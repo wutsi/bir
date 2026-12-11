@@ -5,8 +5,8 @@ is [`WORKFLOW.md`](WORKFLOW.md). Everything here is harness-neutral: no file nam
 and each harness reads it through what `tools/bir.py install` puts in its user directories.
 
 **One install per machine, shared by every repository.** The kit lives at `~/.bir/kit`; an improvement made here
-reaches every repository on the machine at the next `python3 ~/.bir/tools/bir.py update`, which moves to the newest
-release tag. A repository holds only what is its own: `AGENTS.md` (with its one-line `CLAUDE.md` stub),
+reaches every repository on the machine at the next `bir update` (or the install line again), which moves to the
+newest release tag. A repository holds only what is its own: `AGENTS.md` (with its one-line `CLAUDE.md` stub),
 `.agents/project-profile.yaml`, and `MEMORY.md`. It never keeps a copy of a kit agent or skill — a harness prefers a
 project's copy over the shared one, so a copy would silently win; `check_kit.py` flags it.
 

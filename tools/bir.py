@@ -7,16 +7,18 @@ Commands:
   (`~/.claude/skills/<skill>`, `~/.config/opencode/skills/<skill>` → `~/.bir/kit/skills/<skill>`). Without
   `--harness`, every harness whose config directory exists. A path that exists and bir did not create is never
   overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`.
-- `update [--channel release|main]` — moves this checkout to the newest release tag (`release`, the default) or the
-  tip of `main`, then installs again. A change reaches every repository on the machine only when it is tagged.
-- `uninstall` — removes what the install created, and nothing else.
+- `update [--channel release|main] [--version vX.Y.Z] [--force]` — moves this checkout to the newest release tag
+  (`release`, the default), the tip of `main`, or the release `--version` names, then installs again (`--force` as for
+  `install`). A change reaches every repository on the machine only when it is tagged.
+- `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
   instructions pair, where missing.
 
 The checkout must live at `~/.bir`, the path the prompts name; installed elsewhere, `install` links `~/.bir` to it.
-What the install created is recorded in `~/.config/bir/installed.json`. Standard library only.
+`install.sh`, at the repository root, is the one-line install and update: it clones or updates `~/.bir` and writes a
+`bir` command into `~/.local/bin`. What the install created is recorded in `~/.config/bir/installed.json`. Standard library only.
 """
 
 from __future__ import annotations
@@ -50,6 +52,13 @@ REQUIRED_SKILLS = {
     "power-design": "ItsssssJack/power-design",
     "impeccable": "pbakaus/impeccable",
 }
+
+
+SHIM_MARKER = "# bir command, written by install.sh"
+
+
+def shim_path() -> Path:
+    return Path(os.environ.get("BIR_BIN_DIR") or Path.home() / ".local/bin") / "bir"
 
 
 def config_home() -> Path:
@@ -235,6 +244,8 @@ def uninstall() -> int:
     manifest_path().unlink(missing_ok=True)
     if home_link().is_symlink() and home_link().resolve() == BIR:
         home_link().unlink()
+    if shim_path().is_file() and SHIM_MARKER in shim_path().read_text():
+        shim_path().unlink()
     print(f"removed {len(manifest['files'])} agents and {len(manifest['links'])} skill links")
     return 0
 
@@ -243,7 +254,7 @@ def _git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(BIR), *args], capture_output=True, text=True)
 
 
-def update(channel: str, selected: list[str]) -> int:
+def update(channel: str, selected: list[str], force: bool = False, version: str | None = None) -> int:
     if _git("status", "--porcelain", "--untracked-files=no").stdout.strip():
         print(f"{BIR} has local changes; commit or discard them before updating")
         return 1
@@ -252,7 +263,13 @@ def update(channel: str, selected: list[str]) -> int:
     if fetched.returncode != 0:
         print(fetched.stderr.strip())
         return 1
-    if channel == "main":
+    if version:
+        if not _git("rev-parse", "--quiet", "--verify", f"refs/tags/{version}").stdout.strip():
+            print(f"no release {version}")
+            return 1
+        moved = _git("checkout", "--quiet", version)
+        channel = version
+    elif channel == "main":
         moved = _git("checkout", "--quiet", "main")
         moved = moved if moved.returncode else _git("merge", "--quiet", "--ff-only", "origin/main")
     else:
@@ -265,7 +282,7 @@ def update(channel: str, selected: list[str]) -> int:
         print(moved.stderr.strip())
         return 1
     print(f"bir {before} -> {kit_version()} ({channel})")
-    return install(selected or read_manifest().get("harnesses") or detected(), force=False)
+    return install(selected or read_manifest().get("harnesses") or detected(), force)
 
 
 def detected() -> list[str]:
@@ -345,10 +362,10 @@ def main(argv: list[str]) -> int:
     for name in ("install", "update"):
         command = sub.add_parser(name)
         command.add_argument("--harness", help="comma-separated: claude, opencode (default: those configured here)")
-        if name == "install":
-            command.add_argument("--force", action="store_true", help="move aside paths bir did not create")
-        else:
+        command.add_argument("--force", action="store_true", help="move aside paths bir did not create")
+        if name == "update":
             command.add_argument("--channel", choices=["release", "main"], default="release")
+            command.add_argument("--version", help="a release tag, e.g. v0.2.0, instead of the newest")
     sub.add_parser("uninstall")
     doctor_cmd = sub.add_parser("doctor")
     doctor_cmd.add_argument("project", nargs="?", type=Path)
@@ -366,7 +383,7 @@ def main(argv: list[str]) -> int:
             return 1
         return install(selected, args.force)
     if args.command == "update":
-        return update(args.channel, selected)
+        return update(args.channel, selected, args.force, args.version)
     if args.command == "uninstall":
         return uninstall()
     if args.command == "doctor":

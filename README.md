@@ -51,23 +51,32 @@ question naming it; for the others, `bir.py doctor` lists what is missing.
 
 ## Install
 
-Once per machine:
+Once per machine, and again whenever you want the newest release:
 
 ```bash
-git clone https://github.com/wutsi/bir.git ~/.bir
-python3 ~/.bir/tools/bir.py install            # --harness claude,opencode (default: both)
+curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash
 ```
 
-`install` renders the agents into `~/.claude/agents/` and `~/.config/opencode/agents/`, and links each kit skill
-into `~/.claude/skills/` and `~/.config/opencode/skills/`. It refuses to replace a file or folder it did not install
-(a skill of yours with the same name, say) and lists them; `--force` moves each aside to `<name>.pre-bir`. What it
-wrote is recorded in `~/.config/bir/installed.json`, so `uninstall` removes exactly that. A checkout elsewhere works
-too: `install` links `~/.bir` to it, since the agents read the kit at `~/.bir/kit`.
+The first run clones bir into `~/.bir` at the newest release tag and installs it; a later run updates `~/.bir` to the
+newest release and reinstalls. Either way it then puts a `bir` command in `~/.local/bin` (it says so if that is not
+on your `PATH`) and runs `bir doctor`, which lists the third-party skills still missing. It needs `git` and Python
+3.10+, writes only under your home directory, refuses to run as root, and never touches a `~/.bir` with local changes.
+
+- Arguments reach the installer: `curl … | bash -s -- --harness claude --force`.
+- A given release instead of the newest: `curl … | BIR_VERSION=v0.2.0 bash`.
+- To read it before running it: `curl -fsSLO https://raw.githubusercontent.com/wutsi/bir/main/install.sh`, then
+  `bash install.sh`. The script is short; everything it does after cloning is `tools/bir.py` at the release tag.
+
+`install` renders the agents into `~/.claude/agents/` and `~/.config/opencode/agents/`, and links each kit skill into
+`~/.claude/skills/` and `~/.config/opencode/skills/` — for each harness configured on the machine, or those
+`--harness` names. It refuses to replace a file or folder it did not install (a skill of yours with the same name,
+say) and lists them; `--force` moves each aside to `<name>.pre-bir`. What it wrote is recorded in
+`~/.config/bir/installed.json`, so `bir uninstall` removes exactly that, and the `bir` command with it.
 
 Then, once per repository:
 
 ```bash
-python3 ~/.bir/tools/bir.py init path/to/your-project
+bir init path/to/your-project
 ```
 
 `init` writes the three files a repository owns — `.agents/project-profile.yaml` from
@@ -76,19 +85,21 @@ python3 ~/.bir/tools/bir.py init path/to/your-project
 
 1. fill in the profile (every `CHANGE ME`); its first line points your editor at the schema;
 2. put your repository's instructions in `AGENTS.md`;
-3. run `python3 ~/.bir/tools/bir.py doctor path/to/your-project` and commit the three files.
+3. run `bir doctor path/to/your-project` and commit the three files.
 
 Then ask your harness: `Run the story skill for ship <story-id>`.
 
 ## Update
 
 ```bash
-python3 ~/.bir/tools/bir.py update             # --channel main to follow main instead of releases
+bir update                                     # or the curl line again
+bir update --channel main                      # the tip of main instead of the newest release
+bir update --version v0.2.0                    # a given release
 ```
 
-`update` moves the checkout to the newest release tag and re-renders the agents; skills are links, so they follow at
-once. It refuses a checkout with local changes. A repository can require a minimum kit with `kit.min_version` in its
-profile: on an older kit the agents stop and ask you to update.
+`update` moves `~/.bir` to the release and re-renders the agents; skills are links, so they follow at once. It
+refuses a checkout with local changes. A repository can require a minimum kit with `kit.min_version` in its profile:
+on an older kit the agents stop and ask you to update.
 
 In CI, check a repository against the kit it requires:
 
@@ -103,7 +114,8 @@ python3 ~/.bir/kit/scripts/check_kit.py .
 | --- | --- |
 | [`kit/`](kit) | what every repository on the machine shares: agents, skills, rule sets, scripts, the profile schema |
 | [`templates/`](templates) | the starter profile |
-| [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init` |
+| [`install.sh`](install.sh) | the one-line install and update |
+| [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init` — the `bir` command |
 | [`tests/`](tests) | the checks and the installer, end to end |
 
 ## Development
@@ -117,7 +129,7 @@ prove it.
 
 Develop in a checkout of your own, never in `~/.bir`: the install stays a separate clone that only `update` moves, so
 your work in progress never reaches the other repositories. To try a pushed, unreleased change in a real repository,
-run `python3 ~/.bir/tools/bir.py update --channel main`; `update` alone goes back to the newest release.
+run `bir update --channel main`; `bir update` alone goes back to the newest release.
 
 ## License
 

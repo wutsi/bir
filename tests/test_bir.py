@@ -16,7 +16,7 @@ def _git(cwd, *args):
     subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True)
 
 
-class BirTest(unittest.TestCase):
+class ScratchHome(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.home = Path(self._tmp.name) / "home"
@@ -35,6 +35,22 @@ class BirTest(unittest.TestCase):
     def manifest(self):
         return json.loads((self.home / ".config/bir/installed.json").read_text())
 
+    def _origin(self):
+        origin = Path(self._tmp.name) / "origin"
+        shutil.copytree(BIR, origin, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+        _git(origin, "init", "-q", "-b", "main")
+        _git(origin, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "seed")
+        (origin / "kit/VERSION").write_text("0.2.0\n")
+        _git(origin, "add", "-A")
+        _git(origin, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "v0.2.0")
+        _git(origin, "tag", "v0.2.0")
+        (origin / "kit/VERSION").write_text("0.2.1\n")
+        _git(origin, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "v0.2.1")
+        _git(origin, "tag", "v0.2.1")
+        return origin
+
+
+class BirTest(ScratchHome):
     def test_install_renders_agents_and_links_skills_for_both_harnesses(self):
         result = self.bir("install")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -120,16 +136,7 @@ class BirTest(unittest.TestCase):
 
     def _release_repo(self):
         """A bir origin with releases v0.2.0 and v0.2.1, built from this working tree, and a clone of it at v0.2.0."""
-        origin = Path(self._tmp.name) / "origin"
-        shutil.copytree(BIR, origin, ignore=shutil.ignore_patterns(".git", "__pycache__"))
-        _git(origin, "init", "-q", "-b", "main")
-        _git(origin, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "seed")
-        _git(origin, "add", "-A")
-        _git(origin, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "v0.2.0")
-        _git(origin, "tag", "v0.2.0")
-        (origin / "kit/VERSION").write_text("0.2.1\n")
-        _git(origin, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-am", "v0.2.1")
-        _git(origin, "tag", "v0.2.1")
+        origin = self._origin()
         clone = self.home / ".bir"
         subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True)
         _git(clone, "checkout", "-q", "v0.2.0")
@@ -149,6 +156,77 @@ class BirTest(unittest.TestCase):
         result = self.bir("update", checkout=clone)
         self.assertEqual(1, result.returncode)
         self.assertIn("local changes", result.stdout)
+
+
+class InstallScriptTest(ScratchHome):
+    """install.sh, run by the system bash (3.2 on macOS) against a local origin, as `curl … | bash` would."""
+
+    def setUp(self):
+        super().setUp()
+        self.origin = self._origin()
+        self.bin = self.home / ".local/bin"
+        self.env = {**self.env, "BIR_REPO": str(self.origin), "PATH": f"{self.bin}:{os.environ['PATH']}"}
+
+    def script(self, *args, **env):
+        return subprocess.run(["/bin/bash", "-s", "--", *args], input=(BIR / "install.sh").read_text(),
+                              capture_output=True, text=True, env={**self.env, **env})
+
+    def installed(self):
+        return subprocess.run(["git", "-C", str(self.home / ".bir"), "describe", "--tags"],
+                              capture_output=True, text=True).stdout.strip()
+
+    def test_first_run_clones_the_newest_release_installs_and_writes_the_bir_command(self):
+        result = self.script()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual("v0.2.1", self.installed())
+        self.assertEqual("0.2.1", self.manifest()["version"])
+        self.assertTrue((self.home / ".claude/skills/story/SKILL.md").exists())
+        self.assertIn("kit: bir 0.2.1", result.stdout)
+        shim = subprocess.run(["bir", "doctor"], capture_output=True, text=True, env=self.env)
+        self.assertIn("installed: 0.2.1", shim.stdout)
+
+    def test_a_pinned_version_then_a_plain_run_updates(self):
+        self.assertEqual(0, self.script(BIR_VERSION="v0.2.0").returncode)
+        self.assertEqual("v0.2.0", self.installed())
+        result = self.script()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("0.2.0 -> 0.2.1", result.stdout)
+        self.assertEqual("0.2.1", self.manifest()["version"])
+
+    def test_a_pinned_version_moves_an_existing_install_back(self):
+        self.script()
+        result = self.script(BIR_VERSION="v0.2.0")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual("v0.2.0", self.installed())
+        self.assertEqual("0.2.0", self.manifest()["version"])
+
+    def test_arguments_reach_the_installer(self):
+        self.assertEqual(0, self.script("--harness", "claude").returncode)
+        self.assertEqual(["claude"], self.manifest()["harnesses"])
+
+    def test_an_unknown_version_fails(self):
+        result = self.script(BIR_VERSION="v9.9.9")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("no release v9.9.9", result.stderr)
+
+    def test_a_linked_bir_home_is_refused(self):
+        (self.home / ".bir").symlink_to(self.origin)
+        result = self.script()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("is a link", result.stderr)
+
+    def test_a_bir_command_of_yours_is_left_alone(self):
+        self.bin.mkdir(parents=True)
+        (self.bin / "bir").write_text("#!/bin/sh\necho mine\n")
+        result = self.script()
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("left it alone", result.stderr)
+        self.assertEqual("#!/bin/sh\necho mine\n", (self.bin / "bir").read_text())
+
+    def test_uninstall_removes_the_bir_command(self):
+        self.script()
+        self.assertEqual(0, subprocess.run(["bir", "uninstall"], capture_output=True, env=self.env).returncode)
+        self.assertFalse((self.bin / "bir").exists())
 
 
 if __name__ == "__main__":

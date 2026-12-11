@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.1
+
+- `install.sh`: one line installs or updates the kit —
+  `curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash` — and writes a `bir` command into
+  `~/.local/bin`; `BIR_VERSION` pins a release, and arguments reach the installer.
+- `bir.py update --version <tag>` and `update --force`; `uninstall` also removes the `bir` command.
+- Docs: develop in a checkout of your own; `~/.bir` stays the install.
+
 ## v0.2.0
 
 The kit is installed once per machine and shared by every repository, instead of vendored into each.

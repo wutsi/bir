@@ -2,17 +2,19 @@
 
 Commands:
 
-- `install [--harness claude,opencode] [--force]` — renders each agent into the harness's user agents directory
+- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent into the harness's user agents directory
   (`~/.claude/agents/`, `~/.config/opencode/agents/`) and links each kit skill into its user skills directory
   (`~/.claude/skills/<skill>`, `~/.config/opencode/skills/<skill>` → `~/.bir/kit/skills/<skill>`). Without
   `--harness`, every harness found here: its config directory exists or its command is on the PATH. A path that exists and bir did not create is never
-  overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`.
-- `update [--channel release|main] [--version vX.Y.Z] [--force]` — moves this checkout to the newest release tag
+  overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`. Then it runs
+  `skills` (`--no-skills`, or `BIR_SKILLS=0` in the environment, skips it).
+- `update [--channel release|main] [--version vX.Y.Z] [--force] [--no-skills]` — moves this checkout to the newest release tag
   (`release`, the default), the tip of `main`, or the release `--version` names, then installs again (`--force` as for
-  `install`). A change reaches every repository on the machine only when it is tagged.
-- `skills [--harness …] [--yes] [--dry-run]` — installs the third-party skills the agents need and the harness lacks,
-  one command per source, each shown and confirmed before it runs (`--yes`: without asking); a command whose tool
-  (`claude`, `npx`, `git`) is not installed is skipped, and a source with no unattended install prints its manual step.
+  `install`), then runs `skills`. A change reaches every repository on the machine only when it is tagged.
+- `skills [--harness …] [--dry-run]` — installs the third-party skills the agents need and the harness lacks, and
+  updates those it can (a Claude Code plugin, a clone bir made, an `npx` installer run again), one command per source,
+  each shown as it runs; a command whose tool (`claude`, `npx`, `git`) is not installed is skipped, and a source with
+  no unattended install prints its manual step.
 - `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
@@ -75,7 +77,7 @@ SKILL_SOURCES = {
     },
     "pbakaus/impeccable": {
         "skills": ["impeccable"],
-        "claude": ["npx", "impeccable", "install", "--providers=claude", "--scope=global"],
+        "claude": ["npx", "impeccable@latest", "install", "--providers=claude", "--scope=global"],
         "opencode": "run `npx impeccable install` and choose OpenCode (github.com/pbakaus/impeccable)",
     },
 }
@@ -282,7 +284,8 @@ def _git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(BIR), *args], capture_output=True, text=True)
 
 
-def update(channel: str, selected: list[str], force: bool = False, version: str | None = None) -> int:
+def update(channel: str, selected: list[str], force: bool = False, version: str | None = None,
+           with_skills: bool = True) -> int:
     if _git("status", "--porcelain", "--untracked-files=no").stdout.strip():
         print(f"{BIR} has local changes; commit or discard them before updating")
         return 1
@@ -310,7 +313,17 @@ def update(channel: str, selected: list[str], force: bool = False, version: str 
         print(moved.stderr.strip())
         return 1
     print(f"bir {before} -> {kit_version()} ({channel})")
-    return install(selected or read_manifest().get("harnesses") or detected(), force)
+    selected = selected or read_manifest().get("harnesses") or detected()
+    return install_and_skills(selected, force, with_skills)
+
+
+def install_and_skills(selected: list[str], force: bool, with_skills: bool) -> int:
+    """Install the kit, then the third-party skills; a skill that fails is reported here and by `doctor`, and does not
+    fail the install."""
+    code = install(selected, force)
+    if code == 0 and with_skills and os.environ.get("BIR_SKILLS") != "0":
+        skills(selected)
+    return code
 
 
 HARNESS_COMMANDS = {"claude": "claude", "opencode": "opencode"}
@@ -344,39 +357,50 @@ def missing_skills(selected: list[str]) -> dict[str, list[str]]:
     return {h: [n for n in REQUIRED_SKILLS if not _skill_present(n, h)] for h in selected}
 
 
-def skills(selected: list[str], yes: bool, dry_run: bool) -> int:
-    """Install the missing third-party skills: one command per source and harness, shown before it runs."""
+def _update_command(spec: dict, harness: str, install_command: list[str]) -> list[str] | None:
+    """The command that brings an installed source to its newest version, or None when bir cannot update it: a Claude
+    Code plugin is updated in place, a clone bir made is pulled, an `npx` installer is run again; a skill you put in
+    the skills directory yourself is left alone."""
+    tool = install_command[0]
+    if tool == "claude":
+        user_dir = harnesses()[harness]["skills"]
+        if any((user_dir / name / "SKILL.md").exists() for name in spec["skills"]):
+            return None
+        return ["claude", "plugin", "update", install_command[-1]]
+    if tool == "git":
+        target = Path(install_command[-1])
+        return ["git", "-C", str(target), "pull", "--ff-only", "--quiet"] if (target / ".git").exists() else None
+    return install_command
+
+
+def skills(selected: list[str], dry_run: bool = False) -> int:
+    """Install the missing third-party skills and update the present ones: one command per source and harness."""
     failed = 0
-    asked = 0
     for harness, names in missing_skills(selected).items():
         for source, spec in SKILL_SOURCES.items():
-            if not set(spec["skills"]) & set(names):
-                continue
+            missing = bool(set(spec["skills"]) & set(names))
             step = spec[harness]
             if isinstance(step, str):
-                print(f"{harness}: {source} — by hand: {step}")
+                if missing:
+                    print(f"{harness}: {source} — by hand: {step}")
                 continue
             command = [part.replace("{skills}", str(harnesses()[harness]["skills"])) for part in step]
+            if not missing:
+                command = _update_command(spec, harness, command)
+                if command is None:
+                    continue
             if not shutil.which(command[0]):
                 print(f"{harness}: {source} — skipped, needs `{command[0]}`")
-                failed += 1
+                failed += missing
                 continue
-            print(f"{harness}: {source} — $ {shlex.join(command)}")
+            print(f"{harness}: {source} — {'install' if missing else 'update'}: $ {shlex.join(command)}")
             if dry_run:
                 continue
-            if not yes:
-                if not sys.stdin.isatty():
-                    print("  not run: no terminal to confirm on; pass --yes")
-                    failed += 1
-                    continue
-                asked += 1
-                if input("  run it? [y/N] ").strip().lower() not in {"y", "yes"}:
-                    continue
-            if command[0] == "git":
+            if missing and command[0] == "git":
                 Path(command[-1]).parent.mkdir(parents=True, exist_ok=True)
-            if subprocess.run(command).returncode != 0:
-                print(f"  failed: {shlex.join(command)}")
-                failed += 1
+            if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
+                print(f"  failed: {shlex.join(command)}" + ("" if missing else " (the installed version stays)"))
+                failed += missing
     left = {h: n for h, n in missing_skills(selected).items() if n}
     if not dry_run:
         print("skills: all present" if not left else
@@ -443,12 +467,12 @@ def main(argv: list[str]) -> int:
         command = sub.add_parser(name)
         command.add_argument("--harness", help="comma-separated: claude, opencode (default: those configured here)")
         command.add_argument("--force", action="store_true", help="move aside paths bir did not create")
+        command.add_argument("--no-skills", action="store_true", help="do not install or update the third-party skills")
         if name == "update":
             command.add_argument("--channel", choices=["release", "main"], default="release")
             command.add_argument("--version", help="a release tag, e.g. v0.2.0, instead of the newest")
-    skills_cmd = sub.add_parser("skills", help="install the missing third-party skills the agents need")
+    skills_cmd = sub.add_parser("skills", help="install or update the third-party skills the agents need")
     skills_cmd.add_argument("--harness", help="comma-separated: claude, opencode (default: those installed)")
-    skills_cmd.add_argument("--yes", action="store_true", help="run each command without asking")
     skills_cmd.add_argument("--dry-run", action="store_true", help="only list the commands")
     sub.add_parser("uninstall")
     doctor_cmd = sub.add_parser("doctor")
@@ -468,11 +492,11 @@ def main(argv: list[str]) -> int:
                       "pass --harness")
                 return 1
             print(f"found: {', '.join(selected)} (pass --harness to choose)")
-        return install(selected, args.force)
+        return install_and_skills(selected, args.force, not args.no_skills)
     if args.command == "update":
-        return update(args.channel, selected, args.force, args.version)
+        return update(args.channel, selected, args.force, args.version, not args.no_skills)
     if args.command == "skills":
-        return skills(selected or read_manifest().get("harnesses") or detected(), args.yes, args.dry_run)
+        return skills(selected or read_manifest().get("harnesses") or detected(), args.dry_run)
     if args.command == "uninstall":
         return uninstall()
     if args.command == "doctor":

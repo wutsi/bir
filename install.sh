@@ -5,9 +5,9 @@
 #
 # First run: clones bir into ~/.bir at the newest release and installs it (tools/bir.py install). Later runs: update
 # ~/.bir to the newest release and reinstall (tools/bir.py update). Either way it then writes a `bir` command into
-# ~/.local/bin and runs `bir doctor`. Arguments go to install / update: `| bash -s -- --harness claude --force`;
-# `--with-skills` then also runs `bir skills`, which installs the missing third-party skills, asking before each
-# command (on your terminal, even through the pipe) — add `--yes` to run them without asking.
+# ~/.local/bin and runs `bir doctor`. Install and update also install the third-party skills the agents need, and
+# update those already there. Arguments go to install / update: `| bash -s -- --harness claude --force`;
+# `--no-skills` leaves the third-party skills alone.
 #
 # Environment:
 #   BIR_VERSION   a release tag (v0.2.0) instead of the newest
@@ -24,11 +24,10 @@ main() {
     local repo="${BIR_REPO:-https://github.com/wutsi/bir.git}"
     local bin_dir="${BIR_BIN_DIR:-$HOME/.local/bin}"
     local marker="# bir command, written by install.sh"
-    local with_skills="" yes="" args=() arg
+    local args=() arg
     for arg in "$@"; do
         case "$arg" in
-            --with-skills) with_skills=1 ;;
-            --yes) yes=1 ;;
+            --with-skills|--yes) ;;  # the skills are always installed now; kept so older install lines still work
             *) args+=("$arg") ;;
         esac
     done
@@ -67,17 +66,6 @@ main() {
         esac
     fi
 
-    if [ -n "$with_skills" ]; then
-        # Piped from curl, stdin is the script: confirm on the terminal when there is one.
-        if [ -n "$yes" ]; then
-            python3 "$home/tools/bir.py" skills --yes || true
-        elif { exec 3</dev/tty; } 2>/dev/null; then
-            python3 "$home/tools/bir.py" skills <&3 || true
-            exec 3<&-
-        else
-            python3 "$home/tools/bir.py" skills || true
-        fi
-    fi
     python3 "$home/tools/bir.py" doctor || true
 }
 

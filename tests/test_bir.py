@@ -22,7 +22,9 @@ class ScratchHome(unittest.TestCase):
         self.home = Path(self._tmp.name) / "home"
         (self.home / ".claude").mkdir(parents=True)
         (self.home / ".config/opencode").mkdir(parents=True)
-        self.env = {**os.environ, "HOME": str(self.home), "XDG_CONFIG_HOME": str(self.home / ".config")}
+        # BIR_SKILLS=0: an install or update in a test never runs the real `claude`, `npx` or `git clone`.
+        self.env = {**os.environ, "HOME": str(self.home), "XDG_CONFIG_HOME": str(self.home / ".config"),
+                    "BIR_SKILLS": "0"}
         self.checkout = BIR
 
     def tearDown(self):
@@ -223,18 +225,37 @@ class InstallScriptTest(ScratchHome):
         self.assertIn("left it alone", result.stderr)
         self.assertEqual("#!/bin/sh\necho mine\n", (self.bin / "bir").read_text())
 
-    def test_with_skills_and_yes_runs_bir_skills(self):
+    def _stubbed(self):
         stubs = Path(self._tmp.name) / "stubs"
-        stubs.mkdir()
+        stubs.mkdir(exist_ok=True)
         for name in ("claude", "npx"):
             (stubs / name).write_text(STUB)
             (stubs / name).chmod(0o755)
+        # git: a clone from the network is faked, everything else is the real git the install needs.
+        (stubs / "git").write_text(GIT_STUB.replace("REAL_GIT", shutil.which("git")))
+        (stubs / "git").chmod(0o755)
         log = Path(self._tmp.name) / "stub.log"
-        result = self.script("--with-skills", "--yes", "--harness", "claude",
-                             PATH=f"{stubs}:{self.env['PATH']}", STUB_LOG=str(log))
+        return {"PATH": f"{stubs}:{self.env['PATH']}", "STUB_LOG": str(log), "BIR_SKILLS": "1"}, log
+
+    def test_the_skills_are_installed_without_being_asked(self):
+        env, log = self._stubbed()
+        result = self.script("--harness", "claude", **env)
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(["claude"], self.manifest()["harnesses"])
         self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
+        self.assertIn("git clone --quiet https://github.com/Cornjebus/neo-user-journey.git", log.read_text())
+
+    def test_an_older_install_line_still_works(self):
+        env, log = self._stubbed()
+        result = self.script("--with-skills", "--yes", "--harness", "claude", **env)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
+
+    def test_no_skills_leaves_them_alone(self):
+        env, log = self._stubbed()
+        result = self.script("--no-skills", "--harness", "claude", **env)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertFalse(log.exists())
 
     def test_uninstall_removes_the_bir_command(self):
         self.script()
@@ -248,6 +269,17 @@ if [ "$(basename "$0")" = git ] && [ "$1" = clone ]; then
     for target; do :; done
     mkdir -p "$target" && touch "$target/SKILL.md"
 fi
+"""
+
+
+GIT_STUB = """#!/bin/sh
+if [ "$1" = clone ] && case "$*" in *https://*) true ;; *) false ;; esac; then
+    echo "git $*" >> "$STUB_LOG"
+    for target; do :; done
+    mkdir -p "$target" && touch "$target/SKILL.md"
+    exit 0
+fi
+exec REAL_GIT "$@"
 """
 
 
@@ -274,40 +306,49 @@ class SkillsTest(ScratchHome):
         result = self.bir("skills", "--harness", "claude", "--dry-run")
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertIn("$ claude plugin install superpowers@claude-plugins-official", result.stdout)
-        self.assertIn("$ npx impeccable install --providers=claude --scope=global", result.stdout)
+        self.assertIn("install: $ npx impeccable@latest install --providers=claude --scope=global", result.stdout)
         self.assertIn(f"{self.home}/.claude/skills/power-design", result.stdout)
         self.assertEqual([], self.calls())
 
-    def test_yes_runs_each_command(self):
+    def test_each_command_runs_without_asking(self):
         self.stub("claude", "npx", "git")
-        self.bir("skills", "--harness", "claude", "--yes")
+        self.bir("skills", "--harness", "claude")
         calls = self.calls()
         self.assertIn("claude plugin install superpowers@claude-plugins-official", calls)
         self.assertIn("claude plugin install mattpocock-skills@claude-plugins-official", calls)
-        self.assertIn("npx impeccable install --providers=claude --scope=global", calls)
+        self.assertIn("npx impeccable@latest install --providers=claude --scope=global", calls)
         self.assertEqual(2, sum(c.startswith("git clone") for c in calls))
         self.assertTrue((self.home / ".claude/skills/ux-journey-architect/SKILL.md").exists())
 
-    def test_a_present_skill_is_not_installed_again(self):
+    def test_a_skill_of_yours_is_neither_installed_again_nor_updated(self):
         self.stub("claude", "npx", "git")
         (self.home / ".claude/skills/power-design").mkdir(parents=True)
         (self.home / ".claude/skills/power-design/SKILL.md").write_text("x")
-        self.bir("skills", "--harness", "claude", "--yes")
+        self.bir("skills", "--harness", "claude")
         self.assertFalse(any("power-design" in c for c in self.calls()))
+
+    def test_present_skills_are_updated(self):
+        self.stub("claude", "npx", "git")
+        clone = self.home / ".claude/skills/power-design"
+        (clone / ".git").mkdir(parents=True)
+        (clone / "SKILL.md").write_text("x")
+        plugin = self.home / ".claude/plugins/cache/superpowers/skills"
+        for name in ("brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"):
+            (plugin / name).mkdir(parents=True)
+            (plugin / name / "SKILL.md").write_text("x")
+        result = self.bir("skills", "--harness", "claude")
+        calls = self.calls()
+        self.assertIn(f"git -C {clone} pull --ff-only --quiet", calls)
+        self.assertIn("claude plugin update superpowers@claude-plugins-official", calls)
+        self.assertNotIn("claude plugin install superpowers@claude-plugins-official", calls)
+        self.assertIn("update: $ claude plugin update", result.stdout)
 
     def test_a_missing_tool_is_skipped_and_named(self):
         self.stub("git")
-        result = self.bir("skills", "--harness", "claude", "--yes")
+        result = self.bir("skills", "--harness", "claude")
         self.assertEqual(1, result.returncode)
         self.assertIn("skipped, needs `claude`", result.stdout)
         self.assertIn("skipped, needs `npx`", result.stdout)
-
-    def test_without_a_terminal_or_yes_nothing_runs(self):
-        self.stub("claude", "npx", "git")
-        result = self.bir("skills", "--harness", "claude")
-        self.assertEqual(1, result.returncode)
-        self.assertIn("pass --yes", result.stdout)
-        self.assertEqual([], self.calls())
 
     def test_opencode_gets_its_manual_steps_and_reads_claude_skills(self):
         self.stub("claude", "npx", "git")

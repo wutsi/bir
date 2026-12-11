@@ -9,7 +9,8 @@ A fleet of AI coding agents for the whole software lifecycle, driven from a GitH
 Six agents — `product-manager`, `analyst`, `designer`, `developer`, `reviewer`, `deployer` — and the skills that
 orchestrate them (`story` for one story, `ship-sprint` for a whole sprint in parallel lanes) take a story from an idea
 to a merged, deployed change waiting for your QA. You file and triage stories, answer the questions the agents raise,
-approve the PRD and the prototype, and decide when to ship. How it works: [`kit/WORKFLOW.md`](kit/WORKFLOW.md).
+approve the PRD and the prototype, and decide when to ship. Using it, step by step — what each agent does for
+you and what it leaves behind: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md). The reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md).
 
 The kit is **stack-neutral** — everything specific to a project (board, statuses, components, build and test
 commands, models) lives in the project's profile, never in the prompts — and **harness-neutral**: one set of agent
@@ -27,90 +28,112 @@ repository.
 
 - a GitHub repository and a GitHub Projects board whose Status options match the profile's `tracker.statuses`;
 - the [`gh`](https://cli.github.com) CLI, signed in with access to the repository and the board;
-- a harness above, with the skills below installed;
+- a harness above;
 - Python 3.10+ for the installer and the checks (standard library only).
 
 ## Required skills
 
-The agents are prompts: much of what they do comes from skills the harness loads. The kit ships its own four
-(`story`, `ship-sprint`, `prd`, `prd-to-story`); the others are third-party, and never installed without your say:
-`bir skills` (or `--with-skills` on the install line) runs the commands below for each one your harnesses lack,
-showing and confirming each before it runs, and prints the manual step where the source has no unattended install
-(Superpowers and impeccable on OpenCode). `bir skills --dry-run` only lists them.
+The agents rely on these third-party skills. `install` and `update` install the missing ones and update the others
+for you; `bir doctor` lists any still missing.
 
-| Skill | Source | Used by | Install |
-| --- | --- | --- | --- |
-| Superpowers (`brainstorming`, `writing-plans`, `using-git-worktrees`, `subagent-driven-development`, `test-driven-development`, `receiving-code-review`, `verification-before-completion`, …) | [obra/superpowers](https://github.com/obra/superpowers) | `product-manager`, `analyst`, `developer`, `reviewer` | Claude Code: `claude plugin install superpowers@claude-plugins-official`; OpenCode: [its install guide](https://github.com/obra/superpowers#opencode) |
-| `grill-with-docs` (`grilling`, `domain-modeling`) | [mattpocock/skills](https://github.com/mattpocock/skills) | `product-manager`, through the `prd` skill | Claude Code: `claude plugin install mattpocock-skills@claude-plugins-official`; OpenCode: `npx skills@latest add mattpocock/skills -a opencode` |
-| `ux-journey-architect` | [Cornjebus/neo-user-journey](https://github.com/Cornjebus/neo-user-journey) | `designer` (1st: the journey) | `git clone https://github.com/Cornjebus/neo-user-journey.git <skills dir>/ux-journey-architect` |
-| `power-design` | [ItsssssJack/power-design](https://github.com/ItsssssJack/power-design) | `designer` (2nd: the visual language) | `git clone https://github.com/ItsssssJack/power-design <skills dir>/power-design` |
-| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `designer` (3rd: the critique), and the `impeccable detect` CLI the plans run | Claude Code: `npx impeccable install --providers=claude --scope=global`; OpenCode: `npx impeccable install`, choosing OpenCode |
+| Skill | Source | Used by |
+| --- | --- | --- |
+| Superpowers | [obra/superpowers](https://github.com/obra/superpowers) | `product-manager`, `analyst`, `developer`, `reviewer` |
+| `grill-with-docs` | [mattpocock/skills](https://github.com/mattpocock/skills) | `product-manager` |
+| `ux-journey-architect` | [Cornjebus/neo-user-journey](https://github.com/Cornjebus/neo-user-journey) | `designer` |
+| `power-design` | [ItsssssJack/power-design](https://github.com/ItsssssJack/power-design) | `designer` |
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `designer` |
 
-`<skills dir>` is the harness's user skills directory: `~/.claude/skills` for Claude Code,
-`~/.config/opencode/skills` for OpenCode. Which agent needs which skill, and in what order the designer runs its three,
-is in [`kit/agents/README.md`](kit/agents/README.md#required-skills). A missing design skill stops the designer with a
-question naming it; for the others, `bir doctor` lists what is missing, per harness.
+On OpenCode, Superpowers and impeccable have no unattended install: the installer prints the step to run. Which skill
+each agent loads, and when: [`kit/agents/README.md`](kit/agents/README.md#required-skills).
 
 ## Install
 
-Once per machine, and again whenever you want the newest release:
+**1. On your machine, once:**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash
 ```
 
-The first run clones bir into `~/.bir` at the newest release tag and installs it; a later run updates `~/.bir` to the
-newest release and reinstalls. Either way it then puts a `bir` command in `~/.local/bin` (it says so if that is not
-on your `PATH`) and runs `bir doctor`, which lists the third-party skills still missing. It needs `git` and Python
-3.10+, writes only under your home directory, refuses to run as root, and never touches a `~/.bir` with local changes.
+It installs bir into `~/.bir`, adds a `bir` command, and installs the third-party skills the agents need. It needs
+`git` and Python 3.10+.
 
-- Arguments reach the installer: `curl … | bash -s -- --harness claude --force`.
-- The third-party skills too: `curl … | bash -s -- --with-skills`, which runs `bir skills` and asks on your terminal
-  before each command; add `--yes` to run them without asking.
-- A given release instead of the newest: `curl … | BIR_VERSION=v0.2.0 bash`.
-- To read it before running it: `curl -fsSLO https://raw.githubusercontent.com/wutsi/bir/main/install.sh`, then
-  `bash install.sh`. The script is short; everything it does after cloning is `tools/bir.py` at the release tag.
-
-`install` renders the agents into `~/.claude/agents/` and `~/.config/opencode/agents/`, and links each kit skill into
-`~/.claude/skills/` and `~/.config/opencode/skills/` — for each harness found on the machine (its config directory
-exists or its command is on the `PATH`; the install says which), or those `--harness` names. It refuses to replace a file or folder it did not install (a skill of yours with the same name,
-say) and lists them; `--force` moves each aside to `<name>.pre-bir`. What it wrote is recorded in
-`~/.config/bir/installed.json`, so `bir uninstall` removes exactly that, and the `bir` command with it.
-
-Then, once per repository:
+**2. In each repository, once:**
 
 ```bash
 bir init path/to/your-project
 ```
 
-`init` writes the three files a repository owns — `.agents/project-profile.yaml` from
-[the template](templates/project-profile.yaml), and an `AGENTS.md` with its one-line `CLAUDE.md` stub
-(`@AGENTS.md`) — and never overwrites one. Then:
+Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, put your instructions in `AGENTS.md`, run
+`bir doctor path/to/your-project`, and commit the three files `init` wrote.
 
-1. fill in the profile (every `CHANGE ME`); its first line points your editor at the schema;
-2. put your repository's instructions in `AGENTS.md`;
-3. run `bir doctor path/to/your-project` and commit the three files.
+**3. Ask your harness:** `Run the story skill for ship <story-id>`.
 
-Then ask your harness: `Run the story skill for ship <story-id>`.
+<details>
+<summary>Options and what the install does</summary>
+
+- **Options:** pass them after `bash -s --`, for example `--harness claude`, `--force`, or `--no-skills` to leave
+  the third-party skills alone. Pin a release with `curl … | BIR_VERSION=v0.2.0 bash`.
+- **Read it first:** `curl -fsSLO https://raw.githubusercontent.com/wutsi/bir/main/install.sh`, then
+  `bash install.sh`. Everything after the clone is `tools/bir.py` at the release tag.
+- **What it writes:** only under your home directory, never as root. It renders the agents into `~/.claude/agents/`
+  and `~/.config/opencode/agents/` and links the kit skills into `~/.claude/skills/` and
+  `~/.config/opencode/skills/`, for each harness it finds (its config directory or its command). The `bir` command
+  goes in `~/.local/bin`; it warns if that is not on your `PATH`.
+- **Your files are safe:** it refuses to replace a file it did not install; `--force` moves it aside to
+  `<name>.pre-bir`. It never touches a `~/.bir` with local changes.
+- **Uninstall:** `bir uninstall` removes exactly what `~/.config/bir/installed.json` records.
+- **The repository files:** `init` writes `.agents/project-profile.yaml` (from [the template](templates/project-profile.yaml)),
+  `AGENTS.md`, and a one-line `CLAUDE.md` (`@AGENTS.md`), and never overwrites one.
+
+</details>
+
+## Using the agents
+
+You drive every step with a plain prompt to your harness. The agent does the work and stops only when it needs your
+decision. Each step below links to its walkthrough in [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md): what you do, what the
+agent does for you, the artifacts it leaves and where, and the decision that stays yours.
+
+| Step | Say | Agent | You get |
+| --- | --- | --- | --- |
+| [1 · Define the feature](kit/LIFECYCLE.md#1--define-the-feature) | `Run the product-manager for <feature>` | `product-manager`, `designer` | the PRD and its approved prototype in `docs/prd/<NNN>-<slug>/` |
+| [2 · Slice it into stories](kit/LIFECYCLE.md#2--slice-it-into-stories) | `Run the prd-to-story skill for PRD-<NNN>` | — | an epic and its stories in the backlog |
+| [3 · Triage](kit/LIFECYCLE.md#3--triage) | (you, on the board) | — | the stories worth building |
+| [4 · Groom the story](kit/LIFECYCLE.md#4--groom-the-story) | `Run the story skill for groom <story-id>` | `analyst`, `designer` | acceptance criteria, an approved prototype, a plan on the `design` branch |
+| [5 · Implement](kit/LIFECYCLE.md#5--implement) | `Run the story skill for implement <story-id>` | `developer` | the branch, the code and its tests, the pull request |
+| [6 · Review](kit/LIFECYCLE.md#6--review) | `Run the story skill for review <pr-number>` | `reviewer` | an approved pull request, findings fixed |
+| [7 · Deploy](kit/LIFECYCLE.md#7--deploy) | `Run the story skill for merge <pr-number>` | `deployer` | merged, deployed, the story in testing |
+| [8 · QA](kit/LIFECYCLE.md#8--qa) | (you, where it is deployed) | — | the story done, or a new story for the failure |
+
+Steps 5 to 7 run as one command with `Run the story skill for ship <story-id>`, and for every story in Ready with
+`Run the ship-sprint skill`. The points where the agents wait for you are listed in
+[*Your checkpoints*](kit/LIFECYCLE.md#your-checkpoints). The reference behind all of this (board statuses, agent
+permissions, review rules) is [`kit/WORKFLOW.md`](kit/WORKFLOW.md).
 
 ## Update
 
 ```bash
-bir update                                     # or the curl line again
-bir update --channel main                      # the tip of main instead of the newest release
-bir update --version v0.2.0                    # a given release
+bir update
 ```
 
-`update` moves `~/.bir` to the release and re-renders the agents; skills are links, so they follow at once. It
-refuses a checkout with local changes. A repository can require a minimum kit with `kit.min_version` in its profile:
-on an older kit the agents stop and ask you to update.
+It moves `~/.bir` to the newest release, re-renders the agents, and updates the third-party skills. Running the
+install line again does the same.
 
-In CI, check a repository against the kit it requires:
+<details>
+<summary>Other versions and CI</summary>
 
-```bash
-git clone --depth 1 --branch v0.2.0 https://github.com/wutsi/bir.git ~/.bir
-python3 ~/.bir/kit/scripts/check_kit.py .
-```
+- `bir update --channel main` for the tip of main; `bir update --version v0.2.0` for a given release.
+- It refuses a `~/.bir` with local changes. Skills are links, so they follow at once.
+- A repository can require a minimum kit with `kit.min_version` in its profile; on an older kit the agents stop and
+  ask you to update.
+- In CI, check a repository against the kit it requires:
+
+  ```bash
+  git clone --depth 1 --branch v0.2.0 https://github.com/wutsi/bir.git ~/.bir
+  python3 ~/.bir/kit/scripts/check_kit.py .
+  ```
+
+</details>
 
 ## Layout
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `install` and `update` install the missing third-party skills and update the present ones, without asking:
+  `claude plugin update` for a Claude Code plugin, `git pull --ff-only` for a clone bir made, the `npx` installer run
+  again (`impeccable@latest`). A skill you put in the skills directory yourself is left alone, and a failed update
+  keeps the installed version. `--no-skills` (or `BIR_SKILLS=0`) skips the step.
+- `bir skills` no longer asks: `--yes` is gone; `install.sh` accepts `--with-skills` and `--yes` and ignores them.
+- Docs: `kit/LIFECYCLE.md`, the lifecycle step by step; the README's *Using the agents*; shorter *Install*, *Update*
+  and *Required skills*.
+
 ## v0.2.1
 
 - `install.sh`: one line installs or updates the kit —

@@ -113,7 +113,11 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Every change to `kit/` keeps the kit, and a project made from the template, clean under `check_kit.py`; the tests
-prove it. To try a change on your machine, `python3 tools/bir.py install` from the checkout.
+prove it.
+
+Develop in a checkout of your own, never in `~/.bir`: the install stays a separate clone that only `update` moves, so
+your work in progress never reaches the other repositories. To try a pushed, unreleased change in a real repository,
+run `python3 ~/.bir/tools/bir.py update --channel main`; `update` alone goes back to the newest release.
 
 ## License
 

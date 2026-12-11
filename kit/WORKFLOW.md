@@ -11,6 +11,9 @@ For a single story, the entry point is the `story` skill; a whole sprint uses `s
 repository path. `product-manager` is the exception: invoke it directly for a feature's PRD. What each skill does is in
 [`skills/README.md`](skills/README.md).
 
+New to the kit? [`LIFECYCLE.md`](LIFECYCLE.md) walks through the same flow step by step: what you do, what each
+agent does for you, and the artifacts it leaves behind.
+
 ## The board
 
 The labels are the project's, from `tracker.statuses` in the repository's `.agents/project-profile.yaml`; no agent or

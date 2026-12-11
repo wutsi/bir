@@ -1,0 +1,195 @@
+# The lifecycle, step by step
+
+This page walks through a feature from idea to done. At each step it says what you do, what the agent does for you,
+what it leaves behind and where, and the decision that stays yours. The reference for the same flow (statuses,
+permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
+
+```mermaid
+flowchart LR
+    idea([Idea]) --> s1["1 · Define<br/>product-manager"]
+    s1 --> s2["2 · Slice<br/>prd-to-story"]
+    s2 --> s3["3 · Triage<br/>you"]
+    s3 --> s4["4 · Groom<br/>analyst + designer"]
+    s4 --> s5["5 · Implement<br/>developer"]
+    s5 --> s6["6 · Review<br/>reviewer"]
+    s6 -- substantive findings --> s5
+    s6 --> s7["7 · Deploy<br/>deployer"]
+    s7 -- conflict it cannot resolve --> s5
+    s7 --> s8["8 · QA<br/>you"]
+    s8 -- fails: new story --> s3
+    s8 --> done([Done])
+
+    classDef you fill:#fde68a,stroke:#b45309,color:#111;
+    class s3,s8 you;
+```
+
+Steps 1 and 2 are for a feature that needs a product description first. A small change starts at step 3: file an
+issue with a title and a paragraph, and put it in the board's backlog.
+
+Steps 5 to 7 can run as one command: `story ship <story-id>`. Steps 5 to 7 for every story in Ready, in parallel
+lanes, is `ship-sprint`.
+
+## Your checkpoints
+
+The agents stop and wait for you at these points only. Everything in between runs without you.
+
+| When | What the agent shows you | What you answer |
+| --- | --- | --- |
+| Any step | `GATE: question`: a product or plan decision it cannot make | the decision, one question at a time |
+| 1 · Define | the PRD's path and a five-line summary | approve it, or say what to change |
+| 1 or 4 | `GATE: prototype`: the paths of the changed prototype files | open them; approve, or give feedback |
+| 2 · Slice | the epic and a table of the proposed stories | approve the split, or reshape it |
+| 3 · Triage | (nothing: this step is yours) | which stories are worth building |
+| 5–7 | (nothing: you choose the moment) | when to `ship` or `ship-sprint` |
+| 8 · QA | a story in the testing column | move it to done, or file the failure |
+
+---
+
+## 1 · Define the feature
+
+**You say:** `Run the product-manager for <feature>`
+
+**The agent does:** the `product-manager` interviews you, first to explore the idea and then to pressure-test it
+against your product document (`references.product_doc`). It writes the PRD. For a feature with UI, it has the
+`designer` build a clickable prototype, which goes through a user journey, a visual language and a critique before
+you see it.
+
+**You get:**
+
+| Artifact | Where |
+| --- | --- |
+| The PRD | `docs/prd/<NNN>-<slug>/README.md` |
+| The prototype (UI features) | `docs/prd/<NNN>-<slug>/prototype/` |
+| Screenshots and diagrams | `docs/prd/<NNN>-<slug>/images/` |
+| A row in the PRD index: number, status `draft` → `ready`, prototype path | `docs/prd/README.md` |
+
+**Your call:** answer the interview, approve the PRD, and approve the prototype.
+
+## 2 · Slice it into stories
+
+**You say:** `Run the prd-to-story skill for PRD-<NNN>`
+
+**The agent does:** reads the PRD as a slicing brief and cuts it into vertical slices. Each slice delivers something a
+user can see and is small enough for one plan. It files an epic and its sub-issues in dependency order.
+
+**You get:**
+
+| Artifact | Where |
+| --- | --- |
+| An epic issue citing the PRD | the board, in the backlog |
+| One sub-issue per slice, with its dependencies (`blocked by`) | the board, in the backlog |
+| The epic linked back from the PRD and its index row | `docs/prd/` |
+
+**Your call:** approve the split before anything is filed.
+
+## 3 · Triage
+
+**You do:** decide which backlog stories are worth building and move them to triaged, or groom one straight from the
+backlog. No agent runs here. Keep the board honest: every later step reads the board.
+
+## 4 · Groom the story
+
+**You say:** `Run the story skill for groom <story-id>`
+
+**The agent does:** the `analyst` reads the story, the code it touches, the PRD it cites and the repository's lessons
+(`MEMORY.md`). It asks the questions a developer would otherwise get stuck on. It rewrites the story with acceptance
+criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype (or has the designer build or extend one), and
+writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
+reviewer should look hardest.
+
+**You get:**
+
+| Artifact | Where |
+| --- | --- |
+| The enriched story: acceptance criteria, `UI:` flag | the issue body |
+| The implementation plan, `<id>-<title>.md` | the `design` branch, under the PRD's `plans/` or `docs/superpowers/plans/` |
+| The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch |
+| A lesson, when grooming taught one | `MEMORY.md`, default branch |
+| The card moved to **ready** | the board |
+
+**Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the
+implementation. This is the cheapest moment to change course.
+
+## 5 · Implement
+
+**You say:** `Run the story skill for implement <story-id>`
+
+**The agent does:** the `developer` creates the story branch, follows the plan step by step with tests first, runs
+the components' `verify` commands, and opens the pull request. For a UI story, its first step ports the approved
+prototype into the production code.
+
+**You get:**
+
+| Artifact | Where |
+| --- | --- |
+| The story branch, with attributable commits (`AI-Agent`, `AI-Model` trailers) | the repository |
+| The code and its tests | the branch |
+| The pull request, referencing the story | GitHub |
+| The card moved to **in progress**, then **review** | the board |
+
+**Your call:** none, unless it raises a `GATE: question`, for example when the plan turns out to be wrong.
+
+## 6 · Review
+
+**You say:** `Run the story skill for review <pr-number>` (or let `ship` chain it)
+
+**The agent does:** the `reviewer` checks the pull request against the story, the plan and the rule sets the project
+registered. When a pass has only trivial findings, it fixes them itself. When any finding is substantive (behavior,
+contracts, security, a deviation from the plan), it hands the whole pass back to the developer. It allows at most three
+rounds and one final review, and approves only a head with every check green. It never merges.
+
+**You get:**
+
+| Artifact | Where |
+| --- | --- |
+| A review per round: `Round n — Approved` or `Round n — Changes requested`, with inline findings citing rule IDs | the pull request |
+| The fix commits from whoever owned the pass | the branch |
+| A lesson, when the review taught one | `MEMORY.md` |
+
+**Your call:** none, unless the final review is blocked. Then fix the findings or run `story implement <id>`, and
+rerun the review.
+
+## 7 · Deploy
+
+**You say:** `Run the story skill for merge <pr-number>` (or let `ship` chain it)
+
+**The agent does:** the `deployer` merges the approved pull request, waits for the deployment workflows (restarting a
+failed run up to twice), closes the story and moves it to testing. If the merge conflicts, it resolves a mechanical
+conflict and sends the pull request back to review; it leaves a real conflict to the developer.
+
+**You get:**
+
+| Artifact | Where |
+| --- | --- |
+| The merge commit | the default branch |
+| The deployment run | your CI |
+| The story closed, the card moved to **deploying**, then **in testing** | the board |
+
+**Your call:** none. The deployer never merges a head that no review approved.
+
+## 8 · QA
+
+**You do:** test the change where it was deployed. If it passes, move the card to **done**, and prune `MEMORY.md`:
+promote a lesson that generalizes and delete one that went stale.
+
+If it fails, leave the card in testing and file the failure as a new story that cites the original and the failing
+scenario. It goes through steps 4 to 7 like any other story. When it ships, move the original to done.
+
+---
+
+## Every artifact, at a glance
+
+| Artifact | Made at | By | Lives in | Read later by |
+| --- | --- | --- | --- | --- |
+| PRD | 1 | product-manager | `docs/prd/<NNN>-<slug>/README.md` | prd-to-story, analyst |
+| Prototype | 1 or 4 | designer | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer |
+| Epic and stories | 2 (or you) | prd-to-story | the board | every agent |
+| Acceptance criteria | 4 | analyst | the story's issue body | developer, reviewer, you at QA |
+| Plan | 4 | analyst | the `design` branch | developer, reviewer, deployer |
+| Code, tests, pull request | 5 | developer | the story branch, GitHub | reviewer |
+| Reviews | 6 | reviewer | the pull request | developer |
+| Lessons | 4–6 | analyst, developer, reviewer | `MEMORY.md` | every agent, on every story |
+| Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step | every agent | the session | you, the orchestrating skill |
+
+Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them
+was written by a person.

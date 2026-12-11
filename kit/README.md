@@ -14,6 +14,7 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 
 | Path | What | Read by |
 | --- | --- | --- |
+| [`LIFECYCLE.md`](LIFECYCLE.md) | the lifecycle step by step: what you do, what each agent does, the artifacts | you |
 | [`WORKFLOW.md`](WORKFLOW.md) | the board, the agents, the commands, the review loop | you |
 | [`agents/`](agents/README.md) | the agent sources: one prompt each, with a harness-neutral frontmatter | no harness directly: rendered at install |
 | [`skills/`](skills/README.md) | the skills (`SKILL.md` folders, the Agent Skills format) | each harness, through a link in its user skills directory |

@@ -1,11 +1,28 @@
 ---
 name: prd
-description: Use when a feature needs a product requirements document before UI design or planning — the user asks for a PRD, a product brief, or a product-level description of a feature for the designer.
+description: Use when the user says `prd <feature>`, or a feature needs a product requirements document before UI design or planning — the user asks for a PRD, a product brief, or a product-level description of a feature for the designer.
 ---
 
 # PRD
 
 A PRD is the product truth a designer and a planner build from. It is written **after** the questions are answered — never instead of them.
+
+## Entry — `prd <feature>`
+
+Step 1 of the workflow: **`prd`** → `slice` → `groom` → `ship`.
+
+When you are **not** the `product-manager` agent, you are the entry point: do not write the PRD yourself. Dispatch the
+`product-manager` agent in the foreground with the feature in the user's words, as the `story` skill's *Dispatch* says
+(`~/.bir/kit/skills/story/SKILL.md`): the agent ID, the repository path, the harness and the model. Relay each of its
+gates to the user, a question or the prototype's paths, and resume the same session with the answer. A missing
+feature is a question for the user; a missing agent is a block, never a reason to do it yourself. When it is done,
+report the PRD's path and its summary, then the next command:
+
+```text
+Next: slice PRD-NNN
+```
+
+When you **are** the `product-manager`, the rest of this skill is your procedure.
 
 ## Inputs
 

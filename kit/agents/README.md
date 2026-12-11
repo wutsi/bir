@@ -12,8 +12,8 @@ the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.clau
 repository values in [`../project-profile.yaml`](../project-profile.yaml).
 
 `designer` is the child of the `analyst` (a story) or the `product-manager` (a PRD): each dispatches it for a feature
-that changes UI, and no other agent does. Which mode dispatches whom is in
-[`../WORKFLOW.md`](../WORKFLOW.md#running-it). Every
+that changes UI, and no other agent does. Which step dispatches whom is in
+[`../LIFECYCLE.md`](../LIFECYCLE.md). Every
 agent's final message is its report, in the shape of [`../agent-report.md`](../agent-report.md) — that file is a
 template and is never edited.
 

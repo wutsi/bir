@@ -80,4 +80,4 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`prd-to-story`, `prd`) names the session's agent, never the skill.
+- **A skill run in the session** (`slice`, `prd`) names the session's agent, never the skill.

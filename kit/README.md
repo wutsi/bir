@@ -1,7 +1,7 @@
 # The agent kit
 
-The agents, skills, rule sets and scripts that take a story from a PRD to a shipped change — how they work together
-is [`WORKFLOW.md`](WORKFLOW.md). Everything here is harness-neutral: no file names a harness's directory or format,
+The agents, skills, rule sets and scripts that take a story from a PRD to a shipped change — how to use them is
+[`LIFECYCLE.md`](LIFECYCLE.md), how they work together is [`WORKFLOW.md`](WORKFLOW.md). Everything here is harness-neutral: no file names a harness's directory or format,
 and each harness reads it through what `tools/bir.py install` puts in its user directories.
 
 **One install per machine, shared by every repository.** The kit lives at `~/.bir/kit`; an improvement made here
@@ -15,7 +15,7 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 | Path | What | Read by |
 | --- | --- | --- |
 | [`LIFECYCLE.md`](LIFECYCLE.md) | the lifecycle step by step: what you do, what each agent does, the artifacts | you |
-| [`WORKFLOW.md`](WORKFLOW.md) | the board, the agents, the commands, the review loop | you |
+| [`WORKFLOW.md`](WORKFLOW.md) | the reference: the board, the agents' permissions, the review loop, attribution, which rules win | you |
 | [`agents/`](agents/README.md) | the agent sources: one prompt each, with a harness-neutral frontmatter | no harness directly: rendered at install |
 | [`skills/`](skills/README.md) | the skills (`SKILL.md` folders, the Agent Skills format) | each harness, through a link in its user skills directory |
 | [`references/`](references/README.md) | the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), and how the profile's `references` resolve | the agents |

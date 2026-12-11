@@ -79,6 +79,19 @@ class BirTest(ScratchHome):
         result = self.bir("install")
         self.assertEqual(0, result.returncode, result.stdout)
 
+    def test_reinstall_removes_the_link_of_a_skill_the_kit_dropped(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        old = self.home / ".claude/skills/prd-to-story"
+        old.symlink_to(self.home / ".bir/kit/skills/prd-to-story", target_is_directory=True)
+        manifest = self.manifest()
+        manifest["links"][str(old)] = str(self.home / ".bir/kit/skills/prd-to-story")
+        (self.home / ".config/bir/installed.json").write_text(json.dumps(manifest))
+        result = self.bir("install")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertFalse(old.is_symlink())
+        self.assertNotIn(str(old), self.manifest()["links"])
+        self.assertTrue((self.home / ".claude/skills/slice/SKILL.md").exists())
+
     def test_a_skill_of_yours_is_never_overwritten(self):
         mine = self.home / ".claude/skills/prd"
         mine.mkdir(parents=True)

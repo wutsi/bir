@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Four commands, typed as a plain prompt: `prd <feature>` → `slice PRD-NNN` → `groom <story-id>` →
+  `ship <story-id>` | `ship sprint`. `prd-to-story` is renamed `slice` (the old name still triggers it); new `groom` and
+  `ship` skills hand off to `story` and `ship-sprint`; `prd`'s new *Entry* dispatches the `product-manager`. Each step ends with the next command. The
+  longer prompts (`Run the story skill for ship 42`, …) still work.
+- README rewritten short: the team, install, the four commands; development moved to `CONTRIBUTING.md`.
 - `install` and `update` install the missing third-party skills and update the present ones, without asking:
   `claude plugin update` for a Claude Code plugin, `git pull --ff-only` for a clone bir made, the `npx` installer run
   again (`impeccable@latest`). A skill you put in the skills directory yourself is left alone, and a failed update

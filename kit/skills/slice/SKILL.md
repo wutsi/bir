@@ -1,9 +1,11 @@
 ---
-name: prd-to-story
-description: Use when a PRD must become board work — the user asks to break a PRD into stories, file an epic with its sub-issues, or slice a feature vertically for the tracker. Not for grooming, planning or implementing the stories it files.
+name: slice
+description: Use when the user says `slice <PRD-NNN>`, or a PRD must become board work — the user asks to break a PRD into stories (`prd-to-story`, the old name), file an epic with its sub-issues, or slice a feature vertically for the tracker. Not for grooming, planning or implementing the stories it files.
 ---
 
-# PRD to stories
+# Slice
+
+Step 2 of the workflow: `prd` → **`slice`** → `groom` → `ship`.
 
 One PRD becomes one epic and its sub-issues: each sub-issue a vertical slice, all filed in
 `tracker.statuses.backlog`. You file; you never groom, plan or implement. Enriching a story — acceptance criteria,
@@ -172,7 +174,11 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 5. Verify over REST (GHB-2): `gh api repos/<owner>/<repo>/issues/<epic>/sub_issues --jq 'length'` counts the slices,
    `gh api repos/<owner>/<repo>/issues/<slice>/dependencies/blocked_by --jq '[.[].number]'` matches the plan, and every
    item reads Backlog in a refreshed snapshot (`bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project> --refresh`).
-6. Report the table with the numbers, and that grooming is next (`story groom <id>`).
+6. Report the table with the numbers, then the next command:
+
+   ```text
+   Next: groom <story-id>   (one story at a time, in the table's order)
+   ```
 
 ## Re-run
 

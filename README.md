@@ -25,9 +25,27 @@ sources, rendered for each coding agent.
 
 - a GitHub repository and a GitHub Projects board whose Status options match the profile's `tracker.statuses`;
 - the [`gh`](https://cli.github.com) CLI, signed in with access to the repository and the board;
-- a harness above, with the [`superpowers`](https://github.com/obra/superpowers) skills and the design skills the
-  designer loads ([`kit/WORKFLOW.md#requirements`](kit/WORKFLOW.md#requirements));
+- a harness above, with the skills below installed;
 - Python 3.10+ for the sync, the renderer and the checks (standard library only).
+
+## Required skills
+
+The agents are prompts: much of what they do comes from skills the harness loads. The kit ships its own four
+(`story`, `ship-sprint`, `prd`, `prd-to-story`); the others are third-party and **not installed by the sync** —
+install them once per harness, in your user skills, before the first run.
+
+| Skill | Source | Used by | Install |
+| --- | --- | --- | --- |
+| Superpowers (`brainstorming`, `writing-plans`, `using-git-worktrees`, `subagent-driven-development`, `test-driven-development`, `receiving-code-review`, `verification-before-completion`, …) | [obra/superpowers](https://github.com/obra/superpowers) | `product-manager`, `analyst`, `developer`, `reviewer` | Claude Code: `/plugin install superpowers@claude-plugins-official`; OpenCode: [its install guide](https://github.com/obra/superpowers#opencode) |
+| `grill-with-docs` (`grilling`, `domain-modeling`) | [mattpocock/skills](https://github.com/mattpocock/skills) | `product-manager`, through the `prd` skill | Claude Code: `claude plugin install mattpocock-skills@claude-plugins-official`; OpenCode: `npx skills@latest add mattpocock/skills -a opencode` |
+| `ux-journey-architect` | [Cornjebus/neo-user-journey](https://github.com/Cornjebus/neo-user-journey) | `designer` (1st: the journey) | `git clone https://github.com/Cornjebus/neo-user-journey.git <skills dir>/ux-journey-architect` |
+| `power-design` | [ItsssssJack/power-design](https://github.com/ItsssssJack/power-design) | `designer` (2nd: the visual language) | `git clone https://github.com/ItsssssJack/power-design <skills dir>/power-design` |
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `designer` (3rd: the critique), and the `impeccable detect` CLI the plans run | `npx impeccable install` |
+
+`<skills dir>` is the harness's user skills directory: `~/.claude/skills` for Claude Code,
+`~/.config/opencode/skills` for OpenCode. Which agent needs which skill, and in what order the designer runs its three,
+is in [`kit/agents/README.md`](kit/agents/README.md#required-skills). A missing design skill stops the designer with a
+question naming it; for the others, check this list before a run rather than discovering a gap mid-story.
 
 ## Install
 

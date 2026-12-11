@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.1
+
+- Docs: the README lists every third-party skill the agents need, linked to its repository, with its install
+  command per harness; the kit names the source of `grill-with-docs` (mattpocock/skills).
+
 ## v0.1.0
 
 First release, extracted from a production monorepo.

@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.jpeg" alt="bir" width="100%"></p>
+
 # bir
 
 A fleet of AI coding agents for the whole software lifecycle, driven from a GitHub Projects board:

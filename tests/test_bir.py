@@ -124,7 +124,7 @@ class BirTest(ScratchHome):
         self.bir("install")
         result = self.bir("doctor", str(project))
         self.assertIn(f"project: {project.resolve()} — clean", result.stdout)
-        self.assertIn("missing skill: grill-with-docs", result.stdout)
+        self.assertIn("missing skill: grill-with-docs for", result.stdout)
 
     def test_doctor_flags_a_shadowing_project_copy(self):
         project = Path(self._tmp.name) / "project"
@@ -223,10 +223,121 @@ class InstallScriptTest(ScratchHome):
         self.assertIn("left it alone", result.stderr)
         self.assertEqual("#!/bin/sh\necho mine\n", (self.bin / "bir").read_text())
 
+    def test_with_skills_and_yes_runs_bir_skills(self):
+        stubs = Path(self._tmp.name) / "stubs"
+        stubs.mkdir()
+        for name in ("claude", "npx"):
+            (stubs / name).write_text(STUB)
+            (stubs / name).chmod(0o755)
+        log = Path(self._tmp.name) / "stub.log"
+        result = self.script("--with-skills", "--yes", "--harness", "claude",
+                             PATH=f"{stubs}:{self.env['PATH']}", STUB_LOG=str(log))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(["claude"], self.manifest()["harnesses"])
+        self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
+
     def test_uninstall_removes_the_bir_command(self):
         self.script()
         self.assertEqual(0, subprocess.run(["bir", "uninstall"], capture_output=True, env=self.env).returncode)
         self.assertFalse((self.bin / "bir").exists())
+
+
+STUB = """#!/bin/sh
+echo "$(basename "$0") $*" >> "$STUB_LOG"
+if [ "$(basename "$0")" = git ] && [ "$1" = clone ]; then
+    for target; do :; done
+    mkdir -p "$target" && touch "$target/SKILL.md"
+fi
+"""
+
+
+class SkillsTest(ScratchHome):
+    """`bir skills`, with stub `claude`, `npx` and `git` commands that only log what they were asked."""
+
+    def setUp(self):
+        super().setUp()
+        self.stubs = Path(self._tmp.name) / "stubs"
+        self.stubs.mkdir()
+        self.log = Path(self._tmp.name) / "stub.log"
+        self.env = {**self.env, "PATH": f"{self.stubs}:/usr/bin:/bin", "STUB_LOG": str(self.log)}
+
+    def stub(self, *names):
+        for name in names:
+            (self.stubs / name).write_text(STUB)
+            (self.stubs / name).chmod(0o755)
+
+    def calls(self):
+        return self.log.read_text().splitlines() if self.log.exists() else []
+
+    def test_dry_run_lists_one_command_per_source_and_runs_none(self):
+        self.stub("claude", "npx", "git")
+        result = self.bir("skills", "--harness", "claude", "--dry-run")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn("$ claude plugin install superpowers@claude-plugins-official", result.stdout)
+        self.assertIn("$ npx impeccable install --providers=claude --scope=global", result.stdout)
+        self.assertIn(f"{self.home}/.claude/skills/power-design", result.stdout)
+        self.assertEqual([], self.calls())
+
+    def test_yes_runs_each_command(self):
+        self.stub("claude", "npx", "git")
+        self.bir("skills", "--harness", "claude", "--yes")
+        calls = self.calls()
+        self.assertIn("claude plugin install superpowers@claude-plugins-official", calls)
+        self.assertIn("claude plugin install mattpocock-skills@claude-plugins-official", calls)
+        self.assertIn("npx impeccable install --providers=claude --scope=global", calls)
+        self.assertEqual(2, sum(c.startswith("git clone") for c in calls))
+        self.assertTrue((self.home / ".claude/skills/ux-journey-architect/SKILL.md").exists())
+
+    def test_a_present_skill_is_not_installed_again(self):
+        self.stub("claude", "npx", "git")
+        (self.home / ".claude/skills/power-design").mkdir(parents=True)
+        (self.home / ".claude/skills/power-design/SKILL.md").write_text("x")
+        self.bir("skills", "--harness", "claude", "--yes")
+        self.assertFalse(any("power-design" in c for c in self.calls()))
+
+    def test_a_missing_tool_is_skipped_and_named(self):
+        self.stub("git")
+        result = self.bir("skills", "--harness", "claude", "--yes")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("skipped, needs `claude`", result.stdout)
+        self.assertIn("skipped, needs `npx`", result.stdout)
+
+    def test_without_a_terminal_or_yes_nothing_runs(self):
+        self.stub("claude", "npx", "git")
+        result = self.bir("skills", "--harness", "claude")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("pass --yes", result.stdout)
+        self.assertEqual([], self.calls())
+
+    def test_opencode_gets_its_manual_steps_and_reads_claude_skills(self):
+        self.stub("claude", "npx", "git")
+        (self.home / ".claude/skills/power-design").mkdir(parents=True)
+        (self.home / ".claude/skills/power-design/SKILL.md").write_text("x")
+        result = self.bir("skills", "--harness", "opencode", "--dry-run")
+        self.assertIn("opencode: obra/superpowers — by hand: add", result.stdout)
+        self.assertIn("opencode: pbakaus/impeccable — by hand:", result.stdout)
+        self.assertIn("$ npx skills@latest add mattpocock/skills -a opencode", result.stdout)
+        self.assertNotIn("power-design", result.stdout)
+
+    def test_superpowers_in_the_opencode_config_counts(self):
+        (self.home / ".config/opencode/opencode.json").write_text(
+            '{"plugins": ["superpowers@git+https://github.com/obra/superpowers.git"]}')
+        result = self.bir("skills", "--harness", "opencode", "--dry-run")
+        self.assertNotIn("obra/superpowers", result.stdout)
+
+    def test_a_harness_found_by_its_command_alone(self):
+        shutil.rmtree(self.home / ".config/opencode")
+        self.stub("opencode")
+        result = self.bir("install")
+        self.assertIn("found: claude, opencode", result.stdout)
+        self.assertTrue((self.home / ".config/opencode/agents/developer.md").exists())
+
+    def test_no_harness_found(self):
+        shutil.rmtree(self.home / ".config/opencode")
+        shutil.rmtree(self.home / ".claude")
+        result = self.bir("install")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("no harness found", result.stdout)
 
 
 if __name__ == "__main__":

@@ -5,11 +5,14 @@ Commands:
 - `install [--harness claude,opencode] [--force]` — renders each agent into the harness's user agents directory
   (`~/.claude/agents/`, `~/.config/opencode/agents/`) and links each kit skill into its user skills directory
   (`~/.claude/skills/<skill>`, `~/.config/opencode/skills/<skill>` → `~/.bir/kit/skills/<skill>`). Without
-  `--harness`, every harness whose config directory exists. A path that exists and bir did not create is never
+  `--harness`, every harness found here: its config directory exists or its command is on the PATH. A path that exists and bir did not create is never
   overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`.
 - `update [--channel release|main] [--version vX.Y.Z] [--force]` — moves this checkout to the newest release tag
   (`release`, the default), the tip of `main`, or the release `--version` names, then installs again (`--force` as for
   `install`). A change reaches every repository on the machine only when it is tagged.
+- `skills [--harness …] [--yes] [--dry-run]` — installs the third-party skills the agents need and the harness lacks,
+  one command per source, each shown and confirmed before it runs (`--yes`: without asking); a command whose tool
+  (`claude`, `npx`, `git`) is not installed is skipped, and a source with no unattended install prints its manual step.
 - `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
@@ -27,6 +30,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -41,17 +45,41 @@ CLAUDE_TOOLS = {
     "subagent": ["Agent"],
     "question": ["AskUserQuestion"],
 }
-# Third-party skills the agents load; `doctor` looks for each by name (README, *Required skills*).
-REQUIRED_SKILLS = {
-    "brainstorming": "obra/superpowers",
-    "writing-plans": "obra/superpowers",
-    "test-driven-development": "obra/superpowers",
-    "verification-before-completion": "obra/superpowers",
-    "grill-with-docs": "mattpocock/skills",
-    "ux-journey-architect": "Cornjebus/neo-user-journey",
-    "power-design": "ItsssssJack/power-design",
-    "impeccable": "pbakaus/impeccable",
+# Third-party skills the agents load (README, *Required skills*), by source: the skills `doctor` looks for, and the
+# command `skills` runs per harness — `{skills}` is the harness's user skills directory — or, where the source has no
+# non-interactive install for that harness, the manual step it prints instead.
+SKILL_SOURCES = {
+    "obra/superpowers": {
+        "skills": ["brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"],
+        "claude": ["claude", "plugin", "install", "superpowers@claude-plugins-official"],
+        "opencode": 'add "superpowers@git+https://github.com/obra/superpowers.git" to `plugins` in opencode.json, '
+                    "then restart OpenCode (github.com/obra/superpowers, OpenCode)",
+        "opencode_config": "obra/superpowers",
+    },
+    "mattpocock/skills": {
+        "skills": ["grill-with-docs"],
+        "claude": ["claude", "plugin", "install", "mattpocock-skills@claude-plugins-official"],
+        "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "-a", "opencode"],
+    },
+    "Cornjebus/neo-user-journey": {
+        "skills": ["ux-journey-architect"],
+        "claude": ["git", "clone", "--quiet", "https://github.com/Cornjebus/neo-user-journey.git",
+                   "{skills}/ux-journey-architect"],
+        "opencode": ["git", "clone", "--quiet", "https://github.com/Cornjebus/neo-user-journey.git",
+                     "{skills}/ux-journey-architect"],
+    },
+    "ItsssssJack/power-design": {
+        "skills": ["power-design"],
+        "claude": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{skills}/power-design"],
+        "opencode": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{skills}/power-design"],
+    },
+    "pbakaus/impeccable": {
+        "skills": ["impeccable"],
+        "claude": ["npx", "impeccable", "install", "--providers=claude", "--scope=global"],
+        "opencode": "run `npx impeccable install` and choose OpenCode (github.com/pbakaus/impeccable)",
+    },
 }
+REQUIRED_SKILLS = {skill: source for source, spec in SKILL_SOURCES.items() for skill in spec["skills"]}
 
 
 SHIM_MARKER = "# bir command, written by install.sh"
@@ -285,23 +313,75 @@ def update(channel: str, selected: list[str], force: bool = False, version: str 
     return install(selected or read_manifest().get("harnesses") or detected(), force)
 
 
+HARNESS_COMMANDS = {"claude": "claude", "opencode": "opencode"}
+
+
 def detected() -> list[str]:
-    return [name for name, dirs in harnesses().items() if dirs["root"].exists()]
+    """The harnesses on this machine: its config directory exists, or its command is on the PATH."""
+    return [name for name, dirs in harnesses().items() if dirs["root"].exists() or shutil.which(HARNESS_COMMANDS[name])]
 
 
 # --- doctor and init -------------------------------------------------------------------------------------------------
 
 
-def _skill_present(name: str) -> bool:
-    roots = [dirs["skills"] for dirs in harnesses().values()] + [Path.home() / ".claude/plugins"]
-    for root in roots:
-        if not root.exists():
-            continue
-        if (root / name / "SKILL.md").exists():
-            return True
-        if root.name == "plugins" and any(root.glob(f"**/skills/{name}/SKILL.md")):
-            return True
-    return False
+def _skill_present(name: str, harness: str) -> bool:
+    """Whether the harness loads the skill: from its user skills directory, Claude Code's plugins, or (OpenCode, which
+    reads Claude Code's skills too) a plugin named in its config."""
+    if (harnesses()[harness]["skills"] / name / "SKILL.md").exists():
+        return True
+    if harness == "claude":
+        plugins = Path.home() / ".claude/plugins"
+        return plugins.exists() and any(plugins.glob(f"**/skills/{name}/SKILL.md"))
+    if (Path.home() / ".claude/skills" / name / "SKILL.md").exists():
+        return True
+    marker = SKILL_SOURCES[REQUIRED_SKILLS[name]].get("opencode_config")
+    configs = [config_home() / "opencode" / f for f in ("opencode.json", "opencode.jsonc")]
+    return bool(marker) and any(c.exists() and marker in c.read_text() for c in configs)
+
+
+def missing_skills(selected: list[str]) -> dict[str, list[str]]:
+    """Harness -> the required skills it does not load."""
+    return {h: [n for n in REQUIRED_SKILLS if not _skill_present(n, h)] for h in selected}
+
+
+def skills(selected: list[str], yes: bool, dry_run: bool) -> int:
+    """Install the missing third-party skills: one command per source and harness, shown before it runs."""
+    failed = 0
+    asked = 0
+    for harness, names in missing_skills(selected).items():
+        for source, spec in SKILL_SOURCES.items():
+            if not set(spec["skills"]) & set(names):
+                continue
+            step = spec[harness]
+            if isinstance(step, str):
+                print(f"{harness}: {source} — by hand: {step}")
+                continue
+            command = [part.replace("{skills}", str(harnesses()[harness]["skills"])) for part in step]
+            if not shutil.which(command[0]):
+                print(f"{harness}: {source} — skipped, needs `{command[0]}`")
+                failed += 1
+                continue
+            print(f"{harness}: {source} — $ {shlex.join(command)}")
+            if dry_run:
+                continue
+            if not yes:
+                if not sys.stdin.isatty():
+                    print("  not run: no terminal to confirm on; pass --yes")
+                    failed += 1
+                    continue
+                asked += 1
+                if input("  run it? [y/N] ").strip().lower() not in {"y", "yes"}:
+                    continue
+            if command[0] == "git":
+                Path(command[-1]).parent.mkdir(parents=True, exist_ok=True)
+            if subprocess.run(command).returncode != 0:
+                print(f"  failed: {shlex.join(command)}")
+                failed += 1
+    left = {h: n for h, n in missing_skills(selected).items() if n}
+    if not dry_run:
+        print("skills: all present" if not left else
+              "skills: still missing — " + "; ".join(f"{h}: {', '.join(n)}" for h, n in left.items()))
+    return 1 if failed or (left and not dry_run) else 0
 
 
 def doctor(project: Path | None) -> int:
@@ -318,10 +398,10 @@ def doctor(project: Path | None) -> int:
         print(f"installed: {manifest['version']} for {', '.join(manifest.get('harnesses', []))}"
               + (f"; {len(stale)} stale — run `bir.py install`" if stale else "; current"))
         problems += bool(stale)
-    missing = [name for name in REQUIRED_SKILLS if not _skill_present(name)]
-    for name in missing:
-        print(f"missing skill: {name} (github.com/{REQUIRED_SKILLS[name]}; see the README, Required skills)")
-    problems += len(missing)
+    for harness, names in missing_skills(manifest.get("harnesses") or detected()).items():
+        for name in names:
+            print(f"missing skill: {name} for {harness} (github.com/{REQUIRED_SKILLS[name]}); run `bir skills`")
+        problems += len(names)
     if project is not None:
         spec = __import__("importlib.util").util.spec_from_file_location("check_kit", KIT / "scripts/check_kit.py")
         check_kit = __import__("importlib.util").util.module_from_spec(spec)
@@ -366,6 +446,10 @@ def main(argv: list[str]) -> int:
         if name == "update":
             command.add_argument("--channel", choices=["release", "main"], default="release")
             command.add_argument("--version", help="a release tag, e.g. v0.2.0, instead of the newest")
+    skills_cmd = sub.add_parser("skills", help="install the missing third-party skills the agents need")
+    skills_cmd.add_argument("--harness", help="comma-separated: claude, opencode (default: those installed)")
+    skills_cmd.add_argument("--yes", action="store_true", help="run each command without asking")
+    skills_cmd.add_argument("--dry-run", action="store_true", help="only list the commands")
     sub.add_parser("uninstall")
     doctor_cmd = sub.add_parser("doctor")
     doctor_cmd.add_argument("project", nargs="?", type=Path)
@@ -377,13 +461,18 @@ def main(argv: list[str]) -> int:
     if unknown:
         parser.error(f"unknown harness: {', '.join(sorted(unknown))}")
     if args.command == "install":
-        selected = selected or detected()
         if not selected:
-            print("no harness configured here (~/.claude or ~/.config/opencode); pass --harness")
-            return 1
+            selected = detected()
+            if not selected:
+                print("no harness found (no ~/.claude or ~/.config/opencode, no `claude` or `opencode` command); "
+                      "pass --harness")
+                return 1
+            print(f"found: {', '.join(selected)} (pass --harness to choose)")
         return install(selected, args.force)
     if args.command == "update":
         return update(args.channel, selected, args.force, args.version)
+    if args.command == "skills":
+        return skills(selected or read_manifest().get("harnesses") or detected(), args.yes, args.dry_run)
     if args.command == "uninstall":
         return uninstall()
     if args.command == "doctor":

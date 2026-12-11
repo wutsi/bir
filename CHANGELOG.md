@@ -6,6 +6,11 @@
   `curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash` — and writes a `bir` command into
   `~/.local/bin`; `BIR_VERSION` pins a release, and arguments reach the installer.
 - `bir.py update --version <tag>` and `update --force`; `uninstall` also removes the `bir` command.
+- `bir skills [--harness …] [--yes] [--dry-run]`: installs the third-party skills each harness lacks, one command per
+  source, each shown and confirmed first; skips a command whose tool is missing, prints the manual step where there is
+  no unattended install. `install.sh --with-skills` runs it, confirming on the terminal through the pipe.
+- `doctor` reports missing skills per harness; OpenCode counts Claude Code's skills and a Superpowers plugin entry.
+- A harness is found by its config directory or its command on the `PATH`; `install` says which it found.
 - Docs: develop in a checkout of your own; `~/.bir` stays the install.
 
 ## v0.2.0

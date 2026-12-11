@@ -33,21 +33,23 @@ repository.
 ## Required skills
 
 The agents are prompts: much of what they do comes from skills the harness loads. The kit ships its own four
-(`story`, `ship-sprint`, `prd`, `prd-to-story`); the others are third-party and **not installed by `bir.py`** —
-install them once per harness, in your user skills, before the first run.
+(`story`, `ship-sprint`, `prd`, `prd-to-story`); the others are third-party, and never installed without your say:
+`bir skills` (or `--with-skills` on the install line) runs the commands below for each one your harnesses lack,
+showing and confirming each before it runs, and prints the manual step where the source has no unattended install
+(Superpowers and impeccable on OpenCode). `bir skills --dry-run` only lists them.
 
 | Skill | Source | Used by | Install |
 | --- | --- | --- | --- |
-| Superpowers (`brainstorming`, `writing-plans`, `using-git-worktrees`, `subagent-driven-development`, `test-driven-development`, `receiving-code-review`, `verification-before-completion`, …) | [obra/superpowers](https://github.com/obra/superpowers) | `product-manager`, `analyst`, `developer`, `reviewer` | Claude Code: `/plugin install superpowers@claude-plugins-official`; OpenCode: [its install guide](https://github.com/obra/superpowers#opencode) |
+| Superpowers (`brainstorming`, `writing-plans`, `using-git-worktrees`, `subagent-driven-development`, `test-driven-development`, `receiving-code-review`, `verification-before-completion`, …) | [obra/superpowers](https://github.com/obra/superpowers) | `product-manager`, `analyst`, `developer`, `reviewer` | Claude Code: `claude plugin install superpowers@claude-plugins-official`; OpenCode: [its install guide](https://github.com/obra/superpowers#opencode) |
 | `grill-with-docs` (`grilling`, `domain-modeling`) | [mattpocock/skills](https://github.com/mattpocock/skills) | `product-manager`, through the `prd` skill | Claude Code: `claude plugin install mattpocock-skills@claude-plugins-official`; OpenCode: `npx skills@latest add mattpocock/skills -a opencode` |
 | `ux-journey-architect` | [Cornjebus/neo-user-journey](https://github.com/Cornjebus/neo-user-journey) | `designer` (1st: the journey) | `git clone https://github.com/Cornjebus/neo-user-journey.git <skills dir>/ux-journey-architect` |
 | `power-design` | [ItsssssJack/power-design](https://github.com/ItsssssJack/power-design) | `designer` (2nd: the visual language) | `git clone https://github.com/ItsssssJack/power-design <skills dir>/power-design` |
-| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `designer` (3rd: the critique), and the `impeccable detect` CLI the plans run | `npx impeccable install` |
+| `impeccable` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `designer` (3rd: the critique), and the `impeccable detect` CLI the plans run | Claude Code: `npx impeccable install --providers=claude --scope=global`; OpenCode: `npx impeccable install`, choosing OpenCode |
 
 `<skills dir>` is the harness's user skills directory: `~/.claude/skills` for Claude Code,
 `~/.config/opencode/skills` for OpenCode. Which agent needs which skill, and in what order the designer runs its three,
 is in [`kit/agents/README.md`](kit/agents/README.md#required-skills). A missing design skill stops the designer with a
-question naming it; for the others, `bir.py doctor` lists what is missing.
+question naming it; for the others, `bir doctor` lists what is missing, per harness.
 
 ## Install
 
@@ -63,13 +65,15 @@ on your `PATH`) and runs `bir doctor`, which lists the third-party skills still 
 3.10+, writes only under your home directory, refuses to run as root, and never touches a `~/.bir` with local changes.
 
 - Arguments reach the installer: `curl … | bash -s -- --harness claude --force`.
+- The third-party skills too: `curl … | bash -s -- --with-skills`, which runs `bir skills` and asks on your terminal
+  before each command; add `--yes` to run them without asking.
 - A given release instead of the newest: `curl … | BIR_VERSION=v0.2.0 bash`.
 - To read it before running it: `curl -fsSLO https://raw.githubusercontent.com/wutsi/bir/main/install.sh`, then
   `bash install.sh`. The script is short; everything it does after cloning is `tools/bir.py` at the release tag.
 
 `install` renders the agents into `~/.claude/agents/` and `~/.config/opencode/agents/`, and links each kit skill into
-`~/.claude/skills/` and `~/.config/opencode/skills/` — for each harness configured on the machine, or those
-`--harness` names. It refuses to replace a file or folder it did not install (a skill of yours with the same name,
+`~/.claude/skills/` and `~/.config/opencode/skills/` — for each harness found on the machine (its config directory
+exists or its command is on the `PATH`; the install says which), or those `--harness` names. It refuses to replace a file or folder it did not install (a skill of yours with the same name,
 say) and lists them; `--force` moves each aside to `<name>.pre-bir`. What it wrote is recorded in
 `~/.config/bir/installed.json`, so `bir uninstall` removes exactly that, and the `bir` command with it.
 

@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=project-profile.schema.json
+# Project profile: the repository values the agents in .agents/ read before acting.
+# Keep project values here, never in the agent instructions. Precedence, models and the
+# fixed layout are described in .agents/README.md. Replace every value marked CHANGE ME.
+
+platform: github
+
+repository:
+  default_branch: main
+  story_ref: "Refs #<id>"
+  merge_method: merge          # merge | squash | rebase
+
+tracker:
+  provider: github-projects
+  project: My Project          # CHANGE ME: the board title, matched exactly by `gh project list`
+  statuses:                    # the board's Status options, one per workflow step
+    backlog: Backlog
+    triaged: Triaged
+    ready: Ready
+    in_progress: In progress
+    review: In review
+    deploying: Deploying
+    in_testing: In Testing
+    done: Done
+  issue_labels:                # the labels `prd-to-story` files with
+    epic: enhancement
+    story: enhancement
+  story_title:                 # `<scope>: <capability>`, the scope = components[].title_prefix of what a slice touches
+    separator: ", "
+
+product:
+  ui_language: en              # UI copy, e-mails and contracts; code, comments, logs and docs stay English
+
+sprint:
+  # How many story lanes `ship-sprint` may run at once. A lane is a full agent session, so this is also the spend
+  # multiplier. The locks (components[].locks) still serialize the stories that share a resource.
+  lanes: 4
+  # Minutes of silence before `ship-sprint`'s alarm wakes it to re-read the run file and resume a phase that
+  # never reported.
+  watchdog: 40
+
+design:
+  # Long-lived branch holding the process records: story plans and design specs. Never merged into
+  # repository.default_branch.
+  branch: design
+
+plans:
+  # A story whose epic cites a PRD files its plan under that PRD: <prd.dir>/<NNN>-<slug>/<prd_subdir>/.
+  # Every other story files it under dir.
+  dir: docs/superpowers/plans
+  prd_subdir: plans
+  naming:
+    pattern: "<id>-<title>.md"
+    title: "lowercase; accents removed; non-alphanumeric runs collapsed to '-'"
+    max_title_length: 60
+  publish: push        # push the plan to design.branch — never the default branch
+
+prd:
+  # One folder per PRD: <NNN>-<slug>/ with README.md, prototype/ and images/.
+  dir: docs/prd
+
+references:
+  # The documents the agents read before acting; an unregistered rule set is read by nobody.
+  coding_principles: .agents/references/engineering/coding-principles.md
+  security_principles: .agents/references/engineering/security-principles.md
+  # Multi-tenant repositories only: TEN-* (isolation, tenant context, cross-tenant writes, tenant keys).
+  # tenancy_principles: .agents/references/engineering/tenancy-principles.md
+  api_data_principles: .agents/references/engineering/api-and-data-principles.md
+  web_principles: .agents/references/engineering/web-principles.md
+  operations_principles: .agents/references/engineering/operations-principles.md
+  privacy_principles: .agents/references/engineering/privacy-principles.md
+  github_api_budget: .agents/references/github-api-budget.md
+  harnesses: .agents/references/harnesses.md
+  # Project-owned: the product truth every feature extends, and the design system the designer reuses.
+  product_doc: PRODUCT.md
+  design_system: DESIGN.md
+
+prototype:
+  # The standing prototype, updated when a story is implemented; a story with a PRD builds and approves its
+  # prototype in the PRD's prototype/ folder first.
+  dir: "docs/prototype/<component>"
+
+deployment:
+  # Workflow paths to wait for after a merge. Empty: every run the merge commit starts.
+  workflows: []
+
+branch:
+  pattern: "<type>/<story-id>-<scope>-<topic>"
+  example: "feat/123-add-csv-export"
+
+verify:
+  # CHANGE ME: the default commands for every component; a component's own `verify` overrides them key by key.
+  # Placeholders: {path} is the component's path, {tests} the tests the change touches.
+  full: "make -C {path} verify"          # whole suite + formatter check + coverage gate
+  fast: "make -C {path} test TESTS='{tests}'"
+  compile: "make -C {path} build"
+  format: "make -C {path} format"        # the formatter's fix; `full` fails on what it leaves
+  coverage_gate: false
+  notes: ""                              # anything a verify run needs that the commands do not say
+
+components:
+  # CHANGE ME: every deployable or shared unit. A path outside every component touches them all.
+  # `kind`: library | service | web | cli. `depends_on`: components it builds against. `locks`: resources its
+  # verification holds (see `locks`). `prototype`: the standing prototype of a web component.
+  - name: app
+    path: "."
+    kind: service
+    title_prefix: app
+
+locks: {}
+  # A resource two verifications cannot use at once; `ship-sprint` runs one story per lock, e.g.
+  # db: "the endpoint tests share one database schema"
+
+conflicts:
+  # Files CI regenerates on the default branch: the deployer takes the default branch's copy in a merge conflict.
+  generated: []
+
+agent_models:
+  # The model each agent runs on under Claude Code, written into .claude/agents/<agent>.md by render_agents.py.
+  # OpenCode's models are in opencode.jsonc.
+  claude:                      # Claude Code aliases: opus | sonnet | haiku | inherit
+    product-manager: opus
+    analyst: sonnet
+    designer: sonnet
+    developer: sonnet
+    reviewer: opus
+    deployer: haiku

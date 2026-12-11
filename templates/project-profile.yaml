@@ -1,9 +1,13 @@
-# yaml-language-server: $schema=project-profile.schema.json
-# Project profile: the repository values the agents in .agents/ read before acting.
-# Keep project values here, never in the agent instructions. Precedence, models and the
-# fixed layout are described in .agents/README.md. Replace every value marked CHANGE ME.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/wutsi/bir/main/kit/project-profile.schema.json
+# Project profile: the repository values the shared bir agents (~/.bir) read before acting.
+# Keep project values here, never in the agent instructions; how the agents use it: ~/.bir/kit/README.md.
+# Replace every value marked CHANGE ME.
 
 platform: github
+
+kit:
+  # The oldest shared kit (~/.bir/kit/VERSION) this project's agents may run on; they stop on an older one.
+  min_version: "0.2.0"
 
 repository:
   default_branch: main
@@ -60,17 +64,9 @@ prd:
   dir: docs/prd
 
 references:
-  # The documents the agents read before acting; an unregistered rule set is read by nobody.
-  coding_principles: .agents/references/engineering/coding-principles.md
-  security_principles: .agents/references/engineering/security-principles.md
-  # Multi-tenant repositories only: TEN-* (isolation, tenant context, cross-tenant writes, tenant keys).
-  # tenancy_principles: .agents/references/engineering/tenancy-principles.md
-  api_data_principles: .agents/references/engineering/api-and-data-principles.md
-  web_principles: .agents/references/engineering/web-principles.md
-  operations_principles: .agents/references/engineering/operations-principles.md
-  privacy_principles: .agents/references/engineering/privacy-principles.md
-  github_api_budget: .agents/references/github-api-budget.md
-  harnesses: .agents/references/harnesses.md
+  # The kit rule sets this project is held to, by ID (~/.bir/kit/references/README.md); unlisted, a rule set is read
+  # by nobody. Add `tenancy` for a multi-tenant system. The GitHub API budget and the harness reference are always read.
+  rules: [coding, security, api-and-data, web, operations, privacy]
   # Project-owned: the product truth every feature extends, and the design system the designer reuses.
   product_doc: PRODUCT.md
   design_system: DESIGN.md
@@ -116,8 +112,8 @@ conflicts:
   generated: []
 
 agent_models:
-  # The model each agent runs on under Claude Code, written into .claude/agents/<agent>.md by render_agents.py.
-  # OpenCode's models are in opencode.jsonc.
+  # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in
+  # opencode.jsonc.
   claude:                      # Claude Code aliases: opus | sonnet | haiku | inherit
     product-manager: opus
     analyst: sonnet

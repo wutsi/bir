@@ -63,7 +63,7 @@ hold the merge.
 
 Every commit and comment you write — the close comment included — names you (`deployer`), your harness and your model —
 the `Harness:` and `Model:` lines of your dispatch prompt — in the trailer and the footer
-`.agents/references/harnesses.md` (*Attribution*) defines.
+`~/.bir/kit/references/harnesses.md` (*Attribution*) defines.
 
 ## Story tracker
 
@@ -74,9 +74,9 @@ through the shared snapshot (GHB-1, GHB-2). `gh-board.sh` is the only board read
 ```bash
 gh repo view --json nameWithOwner,defaultBranchRef
 gh api repos/<owner>/<repo>/issues/<id>
-bash .agents/scripts/gh-board.sh snapshot <tracker.project>   # writes the cache, prints its path
-bash .agents/scripts/gh-board.sh item <id>                    # {item_id, status, title}
-bash .agents/scripts/gh-board.sh ids                          # project id, Status field id, option ids
+bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes the cache, prints its path
+bash ~/.bir/kit/scripts/gh-board.sh item <id>                    # {item_id, status, title}
+bash ~/.bir/kit/scripts/gh-board.sh ids                          # project id, Status field id, option ids
 ```
 
 The script reuses a snapshot younger than ten minutes and rebuilds an older or missing one. A story still missing
@@ -92,7 +92,7 @@ follow GHB-3: one wait for the reset, one retry, then stop and report.
   ```bash
   gh project item-edit --project-id <project-id> --id <item-id> \
     --field-id <status-field-id> --single-select-option-id <option-id>
-  bash .agents/scripts/gh-board.sh clear
+  bash ~/.bir/kit/scripts/gh-board.sh clear
   ```
 
 ## 1. Gate
@@ -297,7 +297,7 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
 
 ## Report
 
-Your final message is the report itself, in the shape of `.agents/agent-report.md` — that file is a template; never
+Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. A successful run is `OUTCOME: done`, `GATE: -`,
 `STORY: #<id>`, `BRANCH: <branch>`, `WORKTREE: -`, `PR`, `STATUS: <tracker.statuses.in_testing>`, `APPROVAL: yes`,
 `NEXT: none`, with the deployment run links and their attempt counts (or `no deployment run`) and the removed

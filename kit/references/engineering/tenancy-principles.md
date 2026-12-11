@@ -5,8 +5,8 @@ tenant-scoped data, jobs or surfaces, and the `reviewer` agent when reviewing a 
 the vocabulary reviews cite (`TEN-2`, not "this looks unsafe").
 
 **Applies to:** a multi-tenant system — one deployment serving several isolated customers, organizations or
-workspaces. A repository opts in by registering this file under the profile's `references`; a single-tenant one does
-not register it, and nobody reads it.
+workspaces. A repository opts in by listing `tenancy` in the profile's `references.rules`; a single-tenant one does not list
+it, and nobody reads it.
 
 **Precedence:** the repository's agent instructions (`AGENTS.md`), the touched module's instructions and the story's
 plan win over this document, except where the plan requires a MUST violation — a plan defect, not an override. This

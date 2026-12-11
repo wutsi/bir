@@ -29,8 +29,9 @@ configuration, or a plan.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the product document the profile names
 (`references.product_doc`), `MEMORY.md`, the project profile (`.agents/project-profile.yaml`) including the reference
-documents it lists under `references`, and the `prd` skill (`.agents/skills/prd/SKILL.md`). Their rules win over this
-instruction; the profile overrides the generic defaults here. If a value this instruction needs is absent, stop and ask.
+documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says), and the `prd` skill
+(`~/.bir/kit/skills/prd/SKILL.md`). Their rules win over this instruction; the profile overrides the generic defaults
+here. If a value this instruction needs is absent, stop and ask.
 
 ## 1. Worktree
 
@@ -79,7 +80,7 @@ After the prototype approval (or the PRD approval for `UI: no`):
 
 - set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`) and its Status to `ready`;
 - commit the PRD folder and the index in the worktree, with the attribution trailers of
-  `.agents/references/harnesses.md`;
+  `~/.bir/kit/references/harnesses.md`;
 - push the commit to the default branch;
 - remove the worktree and its branch.
 
@@ -87,7 +88,7 @@ If the push is rejected, rebase on the default branch and push again; if it fail
 
 ## 5. Report
 
-Your final message is the report itself, in the shape of `.agents/agent-report.md` — that file is a template; never
+Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. On success: `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>|-`, `APPROVAL: yes`,
 `NEXT: file the story citing PRD-NNN`. When you need the owner, `OUTCOME: gate` with `GATE: question` or
 `GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE`.

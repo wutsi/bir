@@ -28,9 +28,9 @@ Never copy an example value, and never guess.
 |---|---|---|
 | Name in a footer | OpenCode | Claude Code |
 | Co-author trailer | `Co-authored-by: OpenCode <noreply@opencode.ai>` | `Co-authored-by: Claude <noreply@anthropic.com>` |
-| Agent files read | `.opencode/agents/` (rendered) | `.claude/agents/` (rendered) |
-| Skills read | `.agents/skills/` | `.claude/skills/` → symlink to `.agents/skills/` |
-| Model source | `opencode.jsonc` (`agents.<agent>.model`) | the profile's `agent_models.claude.<agent>`, rendered into its agent file |
+| Agents installed by `bir.py install` | `~/.config/opencode/agents/` (rendered) | `~/.claude/agents/` (rendered) |
+| Skills installed by `bir.py install` | `~/.config/opencode/skills/<skill>` → symlink into `~/.bir/kit/skills/` | `~/.claude/skills/<skill>` → symlink into `~/.bir/kit/skills/` |
+| Model source | `opencode.jsonc` (`agents.<agent>.model`) | the profile's `agent_models.claude.<agent>`, passed at dispatch as the subagent tool's `model` |
 | General-purpose helper subagent | `general` | `general-purpose` |
 | Read-only explore subagent | `explore` | `Explore` |
 | Background shell (the sprint alarm) | `shell` with `background: true` | `Bash` with `run_in_background: true` |

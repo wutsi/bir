@@ -132,7 +132,7 @@ a header on an authenticated request; a token logged while debugging.
 ## 3. Tenant isolation
 
 Tenant isolation (`TEN-*`) is its own rule set, `tenancy-principles.md`, read only by a multi-tenant repository that
-registers it under the profile's `references`. The section number is kept so that §4 onwards keep their numbers.
+lists `tenancy` in the profile's `references.rules`. The section number is kept so that §4 onwards keep their numbers.
 
 ---
 

@@ -22,3 +22,5 @@ jobs:
                   python-version: ${{ matrix.python }}
             - name: Tests
               run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+            - name: Check the kit
+              run: python3 kit/scripts/check_kit.py

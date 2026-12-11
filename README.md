@@ -13,25 +13,27 @@ approve the PRD and the prototype, and decide when to ship. How it works: [`kit/
 
 The kit is **stack-neutral** — everything specific to a project (board, statuses, components, build and test
 commands, models) lives in the project's profile, never in the prompts — and **harness-neutral**: one set of agent
-sources, rendered for each coding agent.
+sources, rendered for each coding agent. It is installed **once per machine** and shared by every repository: an
+improvement to an agent or a skill reaches all of them at the next `bir.py update`, with nothing to change in any
+repository.
 
 | Harness | Status |
 | --- | --- |
 | [OpenCode](https://opencode.ai) | supported: agents, skills, subagents, permissions enforced |
 | [Claude Code](https://code.claude.com) | supported: agents, skills, subagents; permissions enforced where expressible |
-| Others reading `AGENTS.md` and `.agents/skills/` (Codex, …) | the skills and instructions; the orchestrated workflow needs subagents |
+| Others reading `AGENTS.md` (Codex, …) | the instructions; link `~/.bir/kit/skills/*` into their skills directory by hand; the orchestrated workflow needs subagents |
 
 ## Requirements
 
 - a GitHub repository and a GitHub Projects board whose Status options match the profile's `tracker.statuses`;
 - the [`gh`](https://cli.github.com) CLI, signed in with access to the repository and the board;
 - a harness above, with the skills below installed;
-- Python 3.10+ for the sync, the renderer and the checks (standard library only).
+- Python 3.10+ for the installer and the checks (standard library only).
 
 ## Required skills
 
 The agents are prompts: much of what they do comes from skills the harness loads. The kit ships its own four
-(`story`, `ship-sprint`, `prd`, `prd-to-story`); the others are third-party and **not installed by the sync** —
+(`story`, `ship-sprint`, `prd`, `prd-to-story`); the others are third-party and **not installed by `bir.py`** —
 install them once per harness, in your user skills, before the first run.
 
 | Skill | Source | Used by | Install |
@@ -45,43 +47,64 @@ install them once per harness, in your user skills, before the first run.
 `<skills dir>` is the harness's user skills directory: `~/.claude/skills` for Claude Code,
 `~/.config/opencode/skills` for OpenCode. Which agent needs which skill, and in what order the designer runs its three,
 is in [`kit/agents/README.md`](kit/agents/README.md#required-skills). A missing design skill stops the designer with a
-question naming it; for the others, check this list before a run rather than discovering a gap mid-story.
+question naming it; for the others, `bir.py doctor` lists what is missing.
 
 ## Install
 
+Once per machine:
+
 ```bash
-git clone https://github.com/wutsi/bir.git
-python3 bir/tools/sync.py path/to/your-project
+git clone https://github.com/wutsi/bir.git ~/.bir
+python3 ~/.bir/tools/bir.py install            # --harness claude,opencode (default: both)
 ```
 
-The sync copies [`kit/`](kit) into the project's `.agents/`, writes `.agents/kit.lock`, creates
-`.agents/project-profile.yaml` from [the template](templates/project-profile.yaml), links `.claude/skills` to
-`.agents/skills`, and renders the agents into `.claude/agents/` and `.opencode/agents/`. Then:
+`install` renders the agents into `~/.claude/agents/` and `~/.config/opencode/agents/`, and links each kit skill
+into `~/.claude/skills/` and `~/.config/opencode/skills/`. It refuses to replace a file or folder it did not install
+(a skill of yours with the same name, say) and lists them; `--force` moves each aside to `<name>.pre-bir`. What it
+wrote is recorded in `~/.config/bir/installed.json`, so `uninstall` removes exactly that. A checkout elsewhere works
+too: `install` links `~/.bir` to it, since the agents read the kit at `~/.bir/kit`.
 
-1. fill in `.agents/project-profile.yaml` (every `CHANGE ME`); your editor validates it against
-   `.agents/project-profile.schema.json`;
-2. put your repository's instructions in `AGENTS.md`, with a one-line `CLAUDE.md` stub: `@AGENTS.md`;
-3. run `python3 .agents/scripts/check_kit.py` — in CI too — and commit the result.
+Then, once per repository:
+
+```bash
+python3 ~/.bir/tools/bir.py init path/to/your-project
+```
+
+`init` writes the three files a repository owns — `.agents/project-profile.yaml` from
+[the template](templates/project-profile.yaml), and an `AGENTS.md` with its one-line `CLAUDE.md` stub
+(`@AGENTS.md`) — and never overwrites one. Then:
+
+1. fill in the profile (every `CHANGE ME`); its first line points your editor at the schema;
+2. put your repository's instructions in `AGENTS.md`;
+3. run `python3 ~/.bir/tools/bir.py doctor path/to/your-project` and commit the three files.
 
 Then ask your harness: `Run the story skill for ship <story-id>`.
 
 ## Update
 
 ```bash
-git -C bir pull && python3 bir/tools/sync.py path/to/your-project
+python3 ~/.bir/tools/bir.py update             # --channel main to follow main instead of releases
 ```
 
-The sync refuses to overwrite a kit file the project edited — change it here instead, or pass `--force` to discard the
-local edit — and never touches the profile once it exists. `--check` reports drift without writing.
+`update` moves the checkout to the newest release tag and re-renders the agents; skills are links, so they follow at
+once. It refuses a checkout with local changes. A repository can require a minimum kit with `kit.min_version` in its
+profile: on an older kit the agents stop and ask you to update.
+
+In CI, check a repository against the kit it requires:
+
+```bash
+git clone --depth 1 --branch v0.2.0 https://github.com/wutsi/bir.git ~/.bir
+python3 ~/.bir/kit/scripts/check_kit.py .
+```
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| [`kit/`](kit) | what a project vendors as `.agents/`: agents, skills, rule sets, scripts, the profile schema |
+| [`kit/`](kit) | what every repository on the machine shares: agents, skills, rule sets, scripts, the profile schema |
 | [`templates/`](templates) | the starter profile |
-| [`tools/sync.py`](tools/sync.py) | install and update a project |
-| [`tests/`](tests) | the checks, the renderer and the sync, end to end |
+| [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init` |
+| [`tests/`](tests) | the checks and the installer, end to end |
 
 ## Development
 
@@ -89,7 +112,8 @@ local edit — and never touches the profile once it exists. `--check` reports d
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Every change to `kit/` keeps a synced template project clean under `check_kit.py`; the tests prove it.
+Every change to `kit/` keeps the kit, and a project made from the template, clean under `check_kit.py`; the tests
+prove it. To try a change on your machine, `python3 tools/bir.py install` from the checkout.
 
 ## License
 

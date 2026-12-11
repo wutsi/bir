@@ -13,7 +13,7 @@ repository path. `product-manager` is the exception: invoke it directly for a fe
 
 ## The board
 
-The labels are the project's, from `tracker.statuses` in [`project-profile.yaml`](project-profile.yaml); no agent or
+The labels are the project's, from `tracker.statuses` in the repository's `.agents/project-profile.yaml`; no agent or
 skill hardcodes a board, a field id or a status label.
 
 | Status key | Who moves it | What it means |
@@ -124,7 +124,7 @@ These win over this page:
 
 - the repository's `AGENTS.md` — its instructions (`CLAUDE.md` only imports it, for Claude Code);
 - each touched module's `AGENTS.md` — its structure, tests and conventions;
-- [`project-profile.yaml`](project-profile.yaml) — the board labels, the plan location, the components with their
+- the repository's `.agents/project-profile.yaml` — the board labels, the plan location, the components with their
   `verify` commands, dependencies and locks, the branch pattern and the registered reference documents;
 - [`references/engineering/`](references/engineering) — the rule sets reviews cite by ID;
 - [`agents/`](agents) — the agents' sources, rendered per harness ([`README.md`](README.md));

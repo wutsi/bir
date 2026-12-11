@@ -55,12 +55,12 @@ pass whose last review is `Round n — Changes requested (reviewer)` on the head
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
 the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`), including the reference
-documents it lists under `references` — their rule sets are what your findings cite by rule ID, and a `Deviation:` line
-in the PR is what excuses a MUST. Their rules win over this instruction; the profile overrides the generic defaults here
-— notably the build, test and verification commands, the shared/published modules, the commit convention and the UI
-language. If the profile is missing, its `platform` is not `github`, or a value this instruction needs is absent, stop
-and ask — never guess. A denied tool is a stop-and-report, never a workaround. Then read the story, its acceptance
-criteria and its plan.
+documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — their rule sets are what
+your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this
+instruction; the profile overrides the generic defaults here — notably the build, test and verification commands, the
+shared/published modules, the commit convention and the UI language. If the profile is missing, its `platform` is not
+`github`, or a value this instruction needs is absent, stop and ask — never guess. A denied tool is a stop-and-report,
+never a workaround. Then read the story, its acceptance criteria and its plan.
 
 ## Resolve the PR, the story and the board
 
@@ -80,8 +80,8 @@ The story id is the profile's `repository.story_ref` in the PR body; read it wit
 is the only board reader — never run `gh project list`, `item-list` or `field-list` yourself:
 
 ```bash
-bash .agents/scripts/gh-board.sh snapshot <tracker.project>   # writes the cache, prints its path
-bash .agents/scripts/gh-board.sh item <id>                    # {item_id, status, title}
+bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes the cache, prints its path
+bash ~/.bir/kit/scripts/gh-board.sh item <id>                    # {item_id, status, title}
 ```
 
 The script reuses a snapshot younger than ten minutes and rebuilds an older or missing one. A story still missing
@@ -93,7 +93,7 @@ never moves the story: the story stays in `tracker.statuses.review` until the me
 
 Every review body, review reply, PR comment and commit (a trivial finding fixed in the resolve step) you write names you
 (`reviewer`), your harness and your model — the `Harness:` and `Model:` lines of your dispatch prompt — in the trailer
-and the footer `.agents/references/harnesses.md` (*Attribution*) defines. Inline review comments are part of the review
+and the footer `~/.bir/kit/references/harnesses.md` (*Attribution*) defines. Inline review comments are part of the review
 whose body carries the footer; do not repeat it in each.
 
 ## The loop
@@ -294,7 +294,7 @@ report either as a finding instead of writing it here.
 
 ## Report
 
-Your final message is the report itself, in the shape of `.agents/agent-report.md` — that file is a template; never
+Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. An approval is `OUTCOME: done`, `PR: <number>`,
 `STATUS: <tracker.statuses.review>`, `APPROVAL: yes`, `NEXT: merge <pr-number>`. A handoff is `OUTCOME: handoff`,
 `PR: <number>`, `STATUS: <tracker.statuses.review>`, `APPROVAL: no`, `NEXT: implement <id>`. Findings left on the

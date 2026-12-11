@@ -6,8 +6,8 @@ The six agent definitions that run the workflow — `product-manager`, `analyst`
 to run.
 
 Each file is the source of one agent: its prompt, and its permissions in a harness-neutral frontmatter. No harness
-reads this directory: [`../scripts/render_agents.py`](../scripts/render_agents.py) writes each harness's copy
-(`.opencode/agents/`, `.claude/agents/`) — see [`../README.md`](../README.md). Models live in
+reads this directory: `tools/bir.py install` renders each harness's copy into its user agents directory — see
+[`../README.md`](../README.md). Models live in
 the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.claude` for Claude Code; the
 repository values in [`../project-profile.yaml`](../project-profile.yaml).
 
@@ -64,10 +64,10 @@ the same page.
 
 ## When editing an agent
 
-- **Edit the source, then render.** Change the file here and run `python3 .agents/scripts/render_agents.py`; never
-  edit `.claude/agents/` or `.opencode/agents/`, which it overwrites. The `agents` CI check fails on a stale copy.
+- **Edit the source, then install.** Change the file here and run `python3 tools/bir.py install`; never edit the
+  rendered copies in `~/.claude/agents/` or `~/.config/opencode/agents/`, which it overwrites.
 - **No model in the agent files.** OpenCode's models are in `opencode.jsonc`, Claude Code's in the profile's
-  `agent_models.claude`, which the renderer writes into Claude Code's copy. The frontmatter keys are `name`,
+  `agent_models.claude`, which the story skills pass at dispatch. The frontmatter keys are `name`,
   `description`, `subagent_only` and `permissions`; the renderer refuses any other.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
   in [`../project-profile.yaml`](../project-profile.yaml); the static permissions are bound to the fixed layout

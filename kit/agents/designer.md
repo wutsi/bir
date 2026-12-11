@@ -36,8 +36,8 @@ brief is incomplete, no directory is available, or a UI decision blocks you, ret
 with the questions in `NOTES`, one per line — do not guess.
 
 Before writing: read the root `AGENTS.md`, the instructions of every module you touch, the PRD when the brief names one,
-the project profile (`.agents/project-profile.yaml`) including the reference documents it lists under `references`
-(`web_principles` governs what you build; `privacy_principles` governs what data a prototype may show), the design
+the project profile (`.agents/project-profile.yaml`) including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says)
+(the `web` rule set governs what you build; `privacy` governs what data a prototype may show), the design
 system those references name (`references.design_system`), whose components and display rules are the
 inventory you reuse, and the existing prototype pages and styles. Their rules win over this instruction; the profile
 overrides the generic defaults here. Match their structure, naming, design tokens, and UI language. Do not invent a new
@@ -85,7 +85,7 @@ analyst relays them and resumes you.
 
 ## Report
 
-Your final message is the report itself, in the shape of `.agents/agent-report.md` — that file is a template; never
+Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. When the prototype is ready, `OUTCOME: gate`, `GATE: prototype`,
 `PROTOTYPE: <paths>`, the design note in `NOTES`, `NEXT: approve the prototype`. When you need an answer, `OUTCOME:
 gate`, `GATE: question`, the questions in `NOTES`.

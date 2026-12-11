@@ -1,4 +1,4 @@
-"""Tests for check_kit: one failing fixture per rule, in a scratch project that vendors the kit."""
+"""Tests for check_kit: one failing fixture per rule, with a scratch bir checkout and a scratch project."""
 
 import tempfile
 import unittest
@@ -31,12 +31,14 @@ agent_models:
 class CheckKitTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self._tmp.name)
-        self.write(".agents/agents/x.md", AGENT)
-        self.write(".agents/skills/s/SKILL.md", SKILL)
+        self.bir = Path(self._tmp.name) / "bir"
+        self.root = Path(self._tmp.name) / "project"
+        self.write("kit/agents/x.md", AGENT)
+        self.write("kit/skills/s/SKILL.md", SKILL)
+        self.write("kit/VERSION", "0.2.0\n")
+        self.write("kit/project-profile.schema.json", '{"required": ["repository"]}')
+        self.write("kit/references/engineering/coding-principles.md", "# coding\n")
         self.write(".agents/project-profile.yaml", PROFILE)
-        self.write(".agents/scripts/render_agents.py", (BIR / "kit/scripts/render_agents.py").read_text())
-        self.write(".agents/project-profile.schema.json", '{"required": ["repository"]}')
         self.write("AGENTS.md", "# AGENTS.md\n")
         self.write("CLAUDE.md", check_kit.CLAUDE_STUB)
 
@@ -44,127 +46,115 @@ class CheckKitTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def write(self, path, text):
-        file = self.root / path
+        """A `kit/` path goes to the bir checkout, anything else to the project."""
+        file = (self.bir if path.startswith("kit/") else self.root) / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text)
 
-    def render(self):
-        render_agents = check_kit.importlib.util.spec_from_file_location(
-            "render_agents", self.root / ".agents/scripts/render_agents.py"
-        )
-        module = check_kit.importlib.util.module_from_spec(render_agents)
-        render_agents.loader.exec_module(module)
-        for path, text in module.render(self.root).items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-
-    def findings(self, render=True):
-        """The checker's findings; the agent copies are rendered first unless a test checks the render itself."""
-        if render:
-            self.render()
-        return check_kit.main(self.root)
+    def findings(self):
+        return check_kit.main(self.root, self.bir)
 
     def test_clean_tree(self):
         self.assertEqual([], self.findings())
 
     def test_hard_coded_co_author_trailer(self):
-        self.write(".agents/agents/x.md", AGENT + "\nEnd with `Co-authored-by: OpenCode <noreply@opencode.ai>`.\n")
+        self.write("kit/agents/x.md", AGENT + "\nEnd with `Co-authored-by: OpenCode <noreply@opencode.ai>`.\n")
         self.assertTrue(any("harness-specific attribution" in f for f in self.findings()))
 
     def test_hard_coded_footer_harness(self):
-        self.write(".agents/skills/s/SKILL.md", SKILL + "\n🤖 s · m/1 · via OpenCode\n")
+        self.write("kit/skills/s/SKILL.md", SKILL + "\n🤖 s · m/1 · via OpenCode\n")
         self.assertTrue(any("harness-specific attribution" in f for f in self.findings()))
 
     def test_attribution_section_without_the_reference(self):
-        self.write(".agents/agents/x.md", AGENT + "\n## Attribution\n\nSign your work.\n")
+        self.write("kit/agents/x.md", AGENT + "\n## Attribution\n\nSign your work.\n")
         self.assertTrue(any("does not point at" in f for f in self.findings()))
 
     def test_attribution_section_with_the_reference(self):
-        self.write(".agents/agents/x.md", AGENT + "\n## Attribution\n\nSee `.agents/references/harnesses.md`.\n")
+        self.write("kit/agents/x.md", AGENT + "\n## Attribution\n\nSee `~/.bir/kit/references/harnesses.md`.\n")
         self.assertEqual([], self.findings())
 
     def test_unknown_outcome(self):
-        self.write(".agents/agents/x.md", AGENT + "\nOUTCOME: shipped\n")
+        self.write("kit/agents/x.md", AGENT + "\nOUTCOME: shipped\n")
         self.assertTrue(any("unknown OUTCOME 'shipped'" in f for f in self.findings()))
 
     def test_staged_is_not_an_agent_outcome(self):
-        self.write(".agents/agents/x.md", AGENT + "\nOUTCOME: staged\n")
+        self.write("kit/agents/x.md", AGENT + "\nOUTCOME: staged\n")
         self.assertTrue(any("staged" in f for f in self.findings()))
 
     def test_round_label(self):
-        self.write(".agents/skills/s/SKILL.md", SKILL + "\nRound 9 — Approved\n")
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 9 — Approved\n")
         self.assertTrue(any("Round 9" in f for f in self.findings()))
 
     def test_ascii_hyphen_round_label(self):
-        self.write(".agents/skills/s/SKILL.md", SKILL + "\nRound 1 - Approved\n")
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 - Approved\n")
         self.assertTrue(any("ASCII hyphen" in f for f in self.findings()))
 
     def test_changes_requested_names_a_fixer(self):
-        self.write(".agents/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested\n")
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested\n")
         self.assertTrue(any("without (author) or (reviewer)" in f for f in self.findings()))
 
     def test_changes_requested_with_fixer(self):
-        self.write(".agents/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested (author)\n")
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested (author)\n")
         self.assertEqual([], self.findings())
 
     def test_conflict_pass_denominator(self):
-        self.write(".agents/agents/x.md", AGENT + "\nConflict-Pass: 1/3\n")
+        self.write("kit/agents/x.md", AGENT + "\nConflict-Pass: 1/3\n")
         self.assertTrue(any("Conflict-Pass" in f for f in self.findings()))
 
     def test_undefined_profile_key(self):
-        self.write(".agents/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
         self.assertTrue(any("tracker.statuses.nope" in f for f in self.findings()))
 
     def test_model_in_agent_frontmatter(self):
-        self.write(".agents/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
-        self.assertTrue(any("model:" in f for f in self.findings(render=False)))
+        self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
+        self.assertTrue(any("model:" in f for f in self.findings()))
 
     def test_force_push_instruction(self):
-        self.write(".agents/agents/x.md", AGENT + "\nRun `git push --force origin main`.\n")
+        self.write("kit/agents/x.md", AGENT + "\nRun `git push --force origin main`.\n")
         self.assertTrue(any("force" in f for f in self.findings()))
 
     def test_force_push_short_flag(self):
-        self.write(".agents/agents/x.md", AGENT + "\nRun `git push -f origin main`.\n")
+        self.write("kit/agents/x.md", AGENT + "\nRun `git push -f origin main`.\n")
         self.assertTrue(any("force" in f for f in self.findings()))
 
     def test_force_with_lease_is_a_finding(self):
-        self.write(".agents/agents/x.md", AGENT + "\nRun `git push --force-with-lease origin main`.\n")
+        self.write("kit/agents/x.md", AGENT + "\nRun `git push --force-with-lease origin main`.\n")
         self.assertTrue(any("--force-with-lease" in f for f in self.findings()))
 
     def test_never_force_prohibition_is_allowed(self):
-        self.write(".agents/agents/x.md", AGENT + "\nNever `git push --force`.\n")
+        self.write("kit/agents/x.md", AGENT + "\nNever `git push --force`.\n")
         self.assertEqual([], self.findings())
 
     def test_never_elsewhere_does_not_excuse_a_force_instruction(self):
-        self.write(".agents/agents/x.md", AGENT + "\nRun `git push --force origin main`; never skip this step.\n")
+        self.write("kit/agents/x.md", AGENT + "\nRun `git push --force origin main`; never skip this step.\n")
         self.assertTrue(any("force" in f for f in self.findings()))
 
     def test_skill_outcome_without_handling(self):
-        self.write(".agents/skills/s/SKILL.md", "# s\n\nOUTCOME: staged|paused\n")
+        self.write("kit/skills/s/SKILL.md", "# s\n\nOUTCOME: staged|paused\n")
         self.assertTrue(any("'paused'" in f and "never handled" in f for f in self.findings()))
 
     def test_next_mode_without_a_handler(self):
-        self.write(".agents/skills/story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
-        self.write(".agents/agents/x.md", AGENT + "\nNEXT: implement <id>\n")
+        self.write("kit/skills/story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
+        self.write("kit/agents/x.md", AGENT + "\nNEXT: implement <id>\n")
         self.assertTrue(any("NEXT 'implement' is not handled" in f for f in self.findings()))
 
     def test_next_mode_handled(self):
-        self.write(".agents/skills/story/SKILL.md", "# story\n\nreviewer `NEXT: implement <id>` → developer\n")
-        self.write(".agents/agents/x.md", AGENT + "\nNEXT: implement <id>\n")
+        self.write("kit/skills/story/SKILL.md", "# story\n\nreviewer `NEXT: implement <id>` → developer\n")
+        self.write("kit/agents/x.md", AGENT + "\nNEXT: implement <id>\n")
         self.assertEqual([], self.findings())
 
     def test_next_free_form_is_allowed(self):
-        self.write(".agents/skills/story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
-        self.write(".agents/agents/x.md", AGENT + "\nNEXT: answer the questions\n")
+        self.write("kit/skills/story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
+        self.write("kit/agents/x.md", AGENT + "\nNEXT: answer the questions\n")
         self.assertEqual([], self.findings())
 
     def test_next_entry_mode_is_not_a_target(self):
-        self.write(".agents/agents/x.md", AGENT + "\nNEXT: ship <id>\n")
+        self.write("kit/agents/x.md", AGENT + "\nNEXT: ship <id>\n")
         self.assertEqual([], self.findings())
 
     def test_force_deny_rule_is_allowed(self):
         self.write(
-            ".agents/agents/x.md",
+            "kit/agents/x.md",
             AGENT + '\npermissions:\n  - action: shell\n    resource: "git push*--force"\n    effect: deny\n',
         )
         self.assertEqual([], self.findings())
@@ -187,12 +177,12 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], self.findings())
 
     def test_required_profile_key_missing(self):
-        self.write(".agents/project-profile.schema.json", '{"required": ["repository", "verify"]}')
+        self.write("kit/project-profile.schema.json", '{"required": ["repository", "verify"]}')
         self.assertTrue(any("required key verify is missing" in f for f in self.findings()))
 
     def test_nested_required_profile_key_missing(self):
         self.write(
-            ".agents/project-profile.schema.json",
+            "kit/project-profile.schema.json",
             '{"required": ["repository"], "properties": {"repository": {"type": "object", "required": ["merge_method"]}}}',
         )
         self.assertTrue(any("repository.merge_method is missing" in f for f in self.findings()))
@@ -201,53 +191,48 @@ class CheckKitTest(unittest.TestCase):
         self.write(".agents/project-profile.yaml", "platform: gitlab\n" + PROFILE)
         self.assertTrue(any("platform 'gitlab' is not supported" in f for f in self.findings()))
 
-    def test_stub_under_a_hidden_directory_is_ignored(self):
-        self.write(".claude/worktrees/w/AGENTS.md", "# w\n")
+
+    def test_rule_id_without_a_file(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding, nope]\n")
+        self.assertTrue(any("names 'nope'" in f for f in self.findings()))
+
+    def test_rule_ids_that_exist(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding]\n")
         self.assertEqual([], self.findings())
 
-    def test_kit_lock_detects_a_local_edit(self):
-        digest = check_kit.file_hash(self.root / ".agents/agents/x.md")
-        self.write(".agents/kit.lock", '{"files": {"agents/x.md": "%s"}}' % digest)
+    def test_kit_older_than_the_profile_requires(self):
+        self.write(".agents/project-profile.yaml", PROFILE + '\nkit:\n  min_version: "0.3.0"\n')
+        self.assertTrue(any("requires bir 0.3.0" in f for f in self.findings()))
+
+    def test_kit_new_enough(self):
+        self.write(".agents/project-profile.yaml", PROFILE + '\nkit:\n  min_version: "0.2.0"\n')
         self.assertEqual([], self.findings())
-        self.write(".agents/agents/x.md", AGENT + "\nA local tweak.\n")
-        self.assertTrue(any(".agents/agents/x.md: edited locally" in f for f in self.findings()))
 
-    def test_kit_lock_detects_a_missing_file(self):
-        self.write(".agents/kit.lock", '{"files": {"agents/gone.md": "sha256:0"}}')
-        self.assertTrue(any(".agents/agents/gone.md: listed" in f for f in self.findings()))
+    def test_project_copy_of_a_kit_agent_shadows_it(self):
+        self.write(".claude/agents/x.md", "---\nname: x\n---\n")
+        self.assertTrue(any(".claude/agents/x.md: a project copy" in f for f in self.findings()))
 
-    def test_rendered_agent_stale(self):
-        self.render()
-        self.write(".agents/agents/x.md", AGENT + "\nA new rule.\n")
-        self.assertTrue(any(".claude/agents/x.md: stale" in f for f in self.findings(render=False)))
+    def test_project_copy_of_a_kit_skill_shadows_it(self):
+        self.write(".agents/skills/s/SKILL.md", SKILL)
+        self.assertTrue(any(".agents/skills/s: a project copy" in f for f in self.findings()))
 
-    def test_rendered_agent_orphan(self):
-        self.write(".opencode/agents/gone.md", "---\nname: gone\n---\n")
-        self.assertTrue(any(".opencode/agents/gone.md: no source" in f for f in self.findings()))
-
-    def test_rendered_claude_agent_takes_model_and_denials(self):
-        self.write(
-            ".agents/agents/x.md",
-            "---\nname: x\ndescription: d\npermissions:\n  - action: subagent\n    resource: \"*\"\n"
-            "    effect: deny\n  - action: edit\n    resource: \"*\"\n    effect: deny\n"
-            "  - action: edit\n    resource: \"docs/*\"\n    effect: allow\n---\n# a\n\nOUTCOME: done\n",
-        )
+    def test_project_agent_of_its_own_is_allowed(self):
+        self.write(".claude/agents/mine.md", "---\nname: mine\n---\n")
         self.assertEqual([], self.findings())
-        claude = (self.root / ".claude/agents/x.md").read_text()
-        self.assertIn("model: sonnet\n", claude)
-        self.assertIn("disallowedTools: Agent\n", claude)
-        opencode = (self.root / ".opencode/agents/x.md").read_text()
-        self.assertIn("mode: all\n", opencode)
-        self.assertIn("    resource: \"docs/*\"", opencode)
 
-    def test_rendered_subagent_only(self):
-        self.write(".agents/agents/x.md", AGENT.replace("description: d\n", "description: d\nsubagent_only: true\n"))
-        self.assertEqual([], self.findings())
-        self.assertIn("mode: subagent\n", (self.root / ".opencode/agents/x.md").read_text())
+    def test_source_with_a_harness_key(self):
+        self.write("kit/agents/x.md", AGENT.replace("description: d\n", "description: d\nmode: all\n"))
+        self.assertTrue(any("frontmatter key 'mode'" in f for f in self.findings()))
 
-    def test_source_with_harness_key_is_refused(self):
-        self.write(".agents/agents/x.md", AGENT.replace("description: d\n", "description: d\nmode: all\n"))
-        self.assertTrue(any("not in the neutral format" in f for f in self.findings(render=False)))
+    def test_kit_alone_is_clean(self):
+        self.assertEqual([], check_kit.main(None, self.bir))
+
+    def test_real_kit_is_clean(self):
+        self.assertEqual([], check_kit.main(None, BIR))
+
+    def test_real_kit_with_the_template_profile_is_clean(self):
+        self.write(".agents/project-profile.yaml", (BIR / "templates/project-profile.yaml").read_text())
+        self.assertEqual([], check_kit.main(self.root, BIR))
 
 
 if __name__ == "__main__":

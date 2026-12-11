@@ -1,15 +1,14 @@
-"""Check the agent kit's cross-file invariants in a project that vendors it under .agents/.
+"""Check the bir kit's invariants, and a project's fit with the shared kit installed at ~/.bir.
 
 The agents and skills are prose read by a model, not a compiler; nothing else notices when one file's vocabulary
 drifts from another's. These checks are deliberately textual and narrow: each one fails on a real drift and names the
-file and line. Run from the project root: `python3 .agents/scripts/check_kit.py`. A project adds its own checks by
-importing this module and calling `main` (see the kit README). Standard library only.
+file and line. Two roots: the bir checkout (`kit/` is read there) and the project (its profile, its instruction files).
+Run `python3 ~/.bir/kit/scripts/check_kit.py [project]`; a project adds its own checks by importing this module and
+calling `main(project)`. Standard library only.
 """
 
 from __future__ import annotations
 
-import hashlib
-import importlib.util
 import json
 import re
 import sys
@@ -20,7 +19,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/2", r"[0-9]\+/2"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|prd|product|sprint|deployment|prototype|verify|components|locks|conflicts|references|agent_models"
+    "tracker|repository|plans|prd|product|sprint|deployment|prototype|verify|components|locks|conflicts|references|agent_models|kit"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
@@ -28,8 +27,7 @@ ROUND_ASCII = re.compile(r"Round\s+[^—\n]+\s+-\s+(?:Approved|Changes requested
 FIXER = re.compile(r"\s*\((?:author|reviewer)(?:\|(?:author|reviewer))?\)")
 CONFLICT_PASS = re.compile(r"Conflict-Pass:\s*(\S+)")
 PROFILE = ".agents/project-profile.yaml"
-SCHEMA = ".agents/project-profile.schema.json"
-LOCK = ".agents/kit.lock"
+SCHEMA = "kit/project-profile.schema.json"
 # Directories never searched for instruction files: dependencies, build output, and hidden ones (.git, worktrees).
 SKIP_DIRS = {"node_modules", "target", "build", "dist", "vendor", "venv"}
 
@@ -49,11 +47,11 @@ def _read(path: Path) -> list[str]:
 
 
 def _agent_files(root: Path) -> list[Path]:
-    return sorted(root.glob(".agents/agents/*.md"))
+    return sorted(root.glob("kit/agents/*.md"))
 
 
 def _skill_files(root: Path) -> list[Path]:
-    return sorted(root.glob(".agents/skills/*/SKILL.md"))
+    return sorted(root.glob("kit/skills/*/SKILL.md"))
 
 
 def _scan(root: Path):
@@ -65,7 +63,7 @@ def _scan(root: Path):
 def check_outcomes(root: Path) -> list[str]:
     findings = []
     for path in _agent_files(root) + _skill_files(root):
-        allowed = AGENT_OUTCOMES if ".agents/agents/" in path.as_posix() else SKILL_OUTCOMES
+        allowed = AGENT_OUTCOMES if "kit/agents/" in path.as_posix() else SKILL_OUTCOMES
         for number, line in enumerate(_read(path), 1):
             for match in re.finditer(r"OUTCOME:\s*([A-Za-z]+(?:\|[A-Za-z]+)*)", line):
                 for token in match.group(1).split("|"):
@@ -109,13 +107,13 @@ def check_conflict_passes(root: Path) -> list[str]:
                 findings.append(
                     f"{_rel(path, root)}:{number}: unexpected Conflict-Pass value {value!r} (use <n>/2)"
                 )
-    for required in (".agents/agents/deployer.md", ".agents/agents/reviewer.md"):
+    for required in ("kit/agents/deployer.md", "kit/agents/reviewer.md"):
         path = root / required
         if path.exists() and "Conflict-Pass: " not in path.read_text():
             findings.append(f"{required}: missing the Conflict-Pass trailer")
-    deployer = root / ".agents/agents/deployer.md"
+    deployer = root / "kit/agents/deployer.md"
     if deployer.exists() and r"[0-9]\+/2" not in deployer.read_text():
-        findings.append(".agents/agents/deployer.md: missing the Conflict-Pass counter regex")
+        findings.append("kit/agents/deployer.md: missing the Conflict-Pass counter regex")
     return findings
 
 
@@ -140,8 +138,8 @@ def _profile_keys(root: Path) -> set[str]:
     return keys
 
 
-def check_profile_keys(root: Path) -> list[str]:
-    defined = _profile_keys(root)
+def check_profile_keys(root: Path, project: Path) -> list[str]:
+    defined = _profile_keys(project)
     roots = {key.split(".")[0] for key in defined}
     findings = []
     for path, number, line in _scan(root):
@@ -166,7 +164,7 @@ NEXT_HANDLER = ("→", "dispatch", "record it")
 
 
 def _next_handled(root: Path, mode: str) -> bool:
-    for path in (root / ".agents/skills/story/SKILL.md", root / ".agents/skills/ship-sprint/SKILL.md"):
+    for path in (root / "kit/skills/story/SKILL.md", root / "kit/skills/ship-sprint/SKILL.md"):
         for line in _read(path):
             if f"NEXT: {mode}" in line and any(marker in line for marker in NEXT_HANDLER):
                 return True
@@ -249,7 +247,7 @@ def check_no_force_push(root: Path) -> list[str]:
 
 
 HARNESS_LITERAL = re.compile(r"Co-authored-by:\s*\S|noreply@|via (?:OpenCode|Claude Code)\b")
-HARNESS_REFERENCE = ".agents/references/harnesses.md"
+HARNESS_REFERENCE = "kit/references/harnesses.md"
 
 
 def check_harness_neutral(root: Path) -> list[str]:
@@ -298,17 +296,17 @@ def _required(schema: dict, prefix: str = "") -> list[str]:
     return keys
 
 
-def check_profile_required(root: Path) -> list[str]:
+def check_profile_required(root: Path, project: Path) -> list[str]:
     """The profile defines every key the schema requires, and `platform` is the one supported value."""
-    if not (root / PROFILE).exists():
+    if not (project / PROFILE).exists():
         return [f"{PROFILE}: missing"]
     try:
         schema = json.loads((root / SCHEMA).read_text())
     except (OSError, ValueError):
         return [f"{SCHEMA}: missing or not JSON"]
-    defined = _profile_keys(root)
+    defined = _profile_keys(project)
     findings = [f"{PROFILE}: required key {key} is missing" for key in _required(schema) if key not in defined]
-    platform = _profile_scalars(root).get("platform")
+    platform = _profile_scalars(project).get("platform")
     if platform is not None and platform != "github":
         findings.append(f"{PROFILE}: platform {platform!r} is not supported (github)")
     return findings
@@ -346,70 +344,106 @@ def check_claude_stubs(root: Path) -> list[str]:
     return findings
 
 
-def check_rendered_agents(root: Path) -> list[str]:
-    """Each harness's agent copy matches its source in .agents/agents/ (render_agents.py --check)."""
-    script = root / ".agents/scripts/render_agents.py"
-    if not script.exists():
-        return [".agents/scripts/render_agents.py: missing"]
-    spec = importlib.util.spec_from_file_location("render_agents", script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    try:
-        return module.stale(root)
-    except ValueError as error:
-        return [str(error)]
-
-
-def file_hash(path: Path) -> str:
-    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def check_kit_lock(root: Path) -> list[str]:
-    """Every kit file the lock lists is present and unedited: a local change to a kit file is lost at the next sync."""
-    path = root / LOCK
-    if not path.exists():
+def _flow_list(value: str) -> list[str]:
+    value = value.strip()
+    if not (value.startswith("[") and value.endswith("]")):
         return []
-    try:
-        files = json.loads(path.read_text())["files"]
-    except (ValueError, KeyError, TypeError):
-        return [f"{LOCK}: not a kit lock (JSON with a files map)"]
+    return [item.strip().strip("'\"") for item in value[1:-1].split(",") if item.strip()]
+
+
+def check_rule_ids(root: Path, project: Path) -> list[str]:
+    """Every rule set the profile lists in `references.rules` is a kit file (references/README.md)."""
+    rules = _flow_list(_profile_scalars(project).get("references.rules", ""))
+    return [
+        f"{PROFILE}: references.rules names {rule!r}, but kit/references/engineering/{rule}-principles.md does not exist"
+        for rule in rules
+        if not (root / f"kit/references/engineering/{rule}-principles.md").exists()
+    ]
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", text)[:3])
+
+
+def check_min_version(root: Path, project: Path) -> list[str]:
+    """The installed kit is at least the version the profile requires (`kit.min_version`)."""
+    wanted = _profile_scalars(project).get("kit.min_version")
+    have = (root / "kit/VERSION").read_text().strip() if (root / "kit/VERSION").exists() else "0"
+    if wanted and _version(have) < _version(wanted):
+        return [f"{PROFILE}: requires bir {wanted}, the installed kit is {have}; run python3 ~/.bir/tools/bir.py update"]
+    return []
+
+
+def check_no_shadow(root: Path, project: Path) -> list[str]:
+    """No project copy of a kit agent or skill: a harness prefers the project's, so a copy silently wins."""
+    agents = [p.stem for p in root.glob("kit/agents/*.md") if p.name != "README.md"]
+    skills = [p.parent.name for p in root.glob("kit/skills/*/SKILL.md")]
+    candidates = [project / d / f"{a}.md" for d in (".claude/agents", ".opencode/agents", ".agents/agents") for a in agents]
+    candidates += [project / d / s for d in (".claude/skills", ".opencode/skills", ".agents/skills") for s in skills]
+    candidates += [project / ".claude/skills"] if (project / ".claude/skills").is_symlink() else []
+    return [
+        f"{_rel(path, project)}: a project copy of a kit agent or skill shadows the shared kit; delete it"
+        for path in candidates
+        if path.exists() or path.is_symlink()
+    ]
+
+
+NEUTRAL_KEYS = {"name", "description", "subagent_only", "permissions"}
+
+
+def check_agent_frontmatter(root: Path) -> list[str]:
+    """Agent sources use only the neutral frontmatter keys the installer renders."""
     findings = []
-    for rel, digest in sorted(files.items()):
-        target = root / ".agents" / rel
-        if not target.exists():
-            findings.append(f".agents/{rel}: listed in {LOCK} but missing; sync the kit again")
-        elif file_hash(target) != digest:
-            findings.append(f".agents/{rel}: edited locally; change it in the kit and sync, or restore it")
+    for path in _agent_files(root):
+        lines = _read(path)
+        if path.name == "README.md" or not lines or lines[0] != "---":
+            continue
+        for line in lines[1:]:
+            if line == "---":
+                break
+            key = line.split(":", 1)[0]
+            if line and not line.startswith(" ") and key not in NEUTRAL_KEYS:
+                findings.append(f"{_rel(path, root)}: frontmatter key {key!r} is not in the neutral format")
     return findings
 
 
-CHECKS = (
+KIT_CHECKS = (
     check_outcomes,
     check_rounds,
     check_conflict_passes,
-    check_profile_required,
-    check_profile_keys,
-    check_claude_stubs,
-    check_rendered_agents,
-    check_kit_lock,
     check_skill_outcomes,
     check_next_targets,
     check_no_model_in_agents,
     check_no_force_push,
     check_harness_neutral,
+    check_agent_frontmatter,
 )
+PROJECT_CHECKS = (
+    check_profile_required,
+    check_profile_keys,
+    check_rule_ids,
+    check_min_version,
+    check_no_shadow,
+)
+BIR = Path(__file__).resolve().parents[2]
 
 
-def main(root: Path) -> list[str]:
-    root = Path(root)
+def main(project: Path | None = None, root: Path | None = None) -> list[str]:
+    """The kit's findings, then the project's when one is given. `root` is the bir checkout (default: this one)."""
+    root = Path(root) if root else BIR
     findings: list[str] = []
-    for check in CHECKS:
+    for check in KIT_CHECKS:
         findings.extend(check(root))
+    if project is not None:
+        project = Path(project)
+        for check in PROJECT_CHECKS:
+            findings.extend(check(root, project))
+        findings.extend(check_claude_stubs(project))
     return findings
 
 
 if __name__ == "__main__":
-    problems = main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd())
+    problems = main(Path(sys.argv[1]) if len(sys.argv) > 1 else None)
     for problem in problems:
         print(problem)
     sys.exit(1 if problems else 0)

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.2.0
+
+The kit is installed once per machine and shared by every repository, instead of vendored into each.
+
+- `tools/bir.py`: `install` renders the agents into the harnesses' user agents directories and links the skills into
+  their user skills directories, from a checkout at `~/.bir`; `update` follows release tags; `uninstall`, `doctor`
+  (installed state, missing third-party skills, a project's fit) and `init` (a repository's profile and `AGENTS.md`).
+- A repository keeps only its `AGENTS.md`, `CLAUDE.md` stub, `.agents/project-profile.yaml` and `MEMORY.md`.
+- Profile: `references.rules` names the kit rule sets by ID; `kit.min_version` stops the agents on an older kit.
+- Claude Code models are passed at dispatch from `agent_models.claude`, no longer rendered into the agent files.
+- `check_kit.py [project]` checks the kit and, given a project, its profile, rule IDs, minimum version and any
+  shadowing copy of a kit agent or skill.
+- Removed: `tools/sync.py`, `kit.lock`, `render_agents.py`. Migrating from v0.1: delete the vendored `.agents/`
+  files except the profile, the rendered `.claude/agents/` and `.opencode/agents/`, and the `.claude/skills` link.
+
 ## v0.1.1
 
 - Docs: the README lists every third-party skill the agents need, linked to its repository, with its install

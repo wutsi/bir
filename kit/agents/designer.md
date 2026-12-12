@@ -51,8 +51,11 @@ not vendored in this repository. If one is not available, return `OUTCOME: gate`
 1. `ux-journey-architect` — read the module's journey map, then map the story's flow onto it: the personas, the
    states and the emotional risk points it implies (UX-1, UX-2).
 2. `power-design` — apply its rules and the project's brand tokens to the prototype.
-3. `impeccable` — critique the result with its detector and critique rubric at 390, 768 and 1440 px; fix every
-   finding, or list it in the design note with the reason it stands (UX-4).
+3. `impeccable` — critique the result with its detector and critique rubric at 390, 768 and 1440 px, on real
+   renders: `impeccable shot`, or `playwright-cli screenshot` after `playwright-cli resize <w> <h>`. With no Chrome,
+   point `IMPECCABLE_BROWSER` at the Playwright Chromium; never settle for reading the CSS. Fix every finding, or list
+   it in the design note with the reason it stands (UX-4). No browser at all is a `GATE: question` naming
+   `bir doctor`.
 
 Build or update only what the story needs in the prototype directory the brief names — the PRD's `prototype/` when the
 story has one, the component's `components[].prototype` otherwise:
@@ -68,8 +71,8 @@ story has one, the component's `components[].prototype` otherwise:
   explains how the feature works — follow the design system's rules for field hints and message length;
 - keep basic accessibility: labels, focus order, and contrast from the project's tokens.
 
-You may run the design skills' read-only checks (for example `impeccable detect`); do not otherwise run shell
-commands, do not touch git, and do not modify anything outside the prototype tree. Do not update the issue, the plan,
+You may run the design skills' read-only checks (for example `impeccable detect`) and the renders above; do not
+otherwise run shell commands, do not touch git, and do not modify anything outside the prototype tree. Do not update the issue, the plan,
 the PRD's `README.md` or the PRD index; the analyst owns those.
 
 When the prototype is ready, report:

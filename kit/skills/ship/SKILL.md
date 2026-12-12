@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Use when the user says `ship <story-id>` or `ship sprint` — take groomed stories from Ready to merged and deployed, waiting for the user's QA. `ship <story-id>` ships one story (the `story` skill's `ship` mode, `--to-review` stops at the approved pull request); `ship sprint` ships every story in Ready in parallel lanes (`ship-sprint`), `ship sprint <id> <id>…` only those.
+description: Use when the user says `ship <story-id>` or `ship sprint` — take groomed stories from Ready to merged, deployed and QA'd, waiting for the user's move to Done. `ship <story-id>` ships one story (the `story` skill's `ship` mode, `--to-review` stops at the approved pull request); `ship sprint` ships every story in Ready in parallel lanes (`ship-sprint`), `ship sprint <id> <id>…` only those.
 ---
 
 # Ship
@@ -24,5 +24,6 @@ for the sprint). That skill owns the dispatch, the routing, the gates and the re
 
 ## Report
 
-What the skill reports, then what is left for the user: the QA of each story in Testing, where it is deployed, and
-the move to Done.
+What the skill reports, then what is left for the user, for each story in Testing: its QA verdict and report link, and
+any QA bug to groom; or "QA manual" with the reason QA was skipped, and where the story is deployed. Then the move to
+Done.

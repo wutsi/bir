@@ -1,7 +1,32 @@
 # Changelog
 
-## Unreleased
+## v0.2.2
 
+- Releases are cut by CI: a pull request that bumps `kit/VERSION` and renames `## Unreleased` to `## vX.Y.Z` releases
+  that version once it is merged, as an annotated tag and a GitHub release whose notes are its changelog section. A
+  check on every pull request fails when the two disagree or the version is not newer than the newest tag
+  (`tools/release.py`).
+- Agents live in `~/.agents/agents/<agent>.md`: bir renders each agent once, into one file every harness reads (the
+  shared `name` and `description`, Claude Code's `disallowedTools`, OpenCode's `mode` and `permissions`), and links
+  `~/.claude/agents/<agent>.md` and `~/.config/opencode/agents/<agent>.md` to it. An agent file an older bir rendered
+  in a harness folder becomes a link.
+- Skills live in `~/.agents/skills`, the folder OpenCode, Codex and other harnesses share: bir links its own skills
+  there, and clones the third-party ones there (`ux-journey-architect`, `power-design`). Claude Code, which does not
+  read it, gets `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`. `install` moves bir's skills out of the old
+  places: its links in `~/.config/opencode/skills` are removed, a skill bir cloned there or into `~/.claude/skills`
+  moves to `~/.agents/skills` (Claude Code gets a link), and anything else stays.
+- The third-party skills really install by default:
+  - `update` installs with the new version's code, so updating from an older bir no longer skips the skills; the
+    install line runs the skills as its own step, so it installs them even when updating from v0.2.1.
+  - A skill inside an installed Claude Code plugin counts at any depth (`grill-with-docs` sits in
+    `skills/engineering/`), read from `installed_plugins.json`; a marketplace's copy of a plugin never installed does
+    not count.
+  - Claude Code's official marketplace is added before a plugin install on a machine where Claude Code never started.
+  - mattpocock's skills for OpenCode install user-level (`npx skills add … --global --skill '*' --yes`): they used to
+    land in whichever folder bir ran from, behind a prompt.
+  - Superpowers on OpenCode is installed, not left to you: added to `plugins` (OpenCode 2.0.4+, `plugin` before) in
+    `~/.config/opencode/opencode.json` or `.jsonc`, comments kept, a `.pre-bir` copy first. An unreadable config or an
+    unknown OpenCode version still prints the manual step.
 - The story links its plan in its description: grooming ends by adding `**Plan:** <url>` and `**QA:** <url>#qa` (the
   plan's `## QA` section, the test plan) next to the `**PRD:**` line, besides the `Plan:` comment it already posted.
   *QA due*, the tester, the developer and the reviewer read the `**Plan:**` line — QA used to look for the plan in the

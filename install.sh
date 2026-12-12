@@ -24,10 +24,11 @@ main() {
     local repo="${BIR_REPO:-https://github.com/wutsi/bir.git}"
     local bin_dir="${BIR_BIN_DIR:-$HOME/.local/bin}"
     local marker="# bir command, written by install.sh"
-    local args=() arg
+    local args=() arg skills=1
     for arg in "$@"; do
         case "$arg" in
             --with-skills|--yes) ;;  # the skills are always installed now; kept so older install lines still work
+            --no-skills) skills="" ;;
             *) args+=("$arg") ;;
         esac
     done
@@ -44,13 +45,17 @@ main() {
         fail "$home is a link to $(readlink "$home"); remove the link to let bir own a clone there"
     elif [ -e "$home" ]; then
         [ -d "$home/.git" ] || fail "$home exists and is not a bir clone; move it aside"
-        python3 "$home/tools/bir.py" update ${BIR_VERSION:+--version "$BIR_VERSION"} "$@"
+        # The skills run as their own step below: a ~/.bir older than this script would update without them.
+        BIR_SKILLS=0 python3 "$home/tools/bir.py" update ${BIR_VERSION:+--version "$BIR_VERSION"} "$@"
     else
         git clone --quiet "$repo" "$home"
         local tag="${BIR_VERSION:-$(git -C "$home" tag --list 'v*' --sort=-v:refname | head -n 1)}"
         [ -n "$tag" ] || fail "no release tag in $repo"
         git -C "$home" checkout --quiet "$tag" || fail "no release $tag in $repo"
-        python3 "$home/tools/bir.py" install "$@"
+        BIR_SKILLS=0 python3 "$home/tools/bir.py" install "$@"
+    fi
+    if [ -n "$skills" ] && [ "${BIR_SKILLS:-1}" != 0 ]; then
+        python3 "$home/tools/bir.py" skills || true
     fi
 
     local shim="$bin_dir/bir"

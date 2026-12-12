@@ -24,13 +24,23 @@ idea → PRD → prototype → stories → code → review → deploy → QA
 
 ## Install
 
+Install the `bir` CLI:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash
-bir init path/to/your-project
 ```
 
+Setup your project:
+```bash
+bir init path/to/your-project
+````
+
 Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, and describe your product in `PRODUCT.md` and your
-design system in `DESIGN.md`: the agents read both. Update with `bir update`.
+design system in `DESIGN.md`: the agents read both. 
+
+Update with
+```bash
+bir update
+```
 
 ## Use it
 

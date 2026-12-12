@@ -156,7 +156,7 @@ repository.
 ```markdown
 # Sprint <date>
 
-Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>
+Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; qa: #<id> (session <id>)
 Lanes: <n> of <cap> — merges: 1 at a time
 
 | # | Lane | Title | Parent | Components | Reason in the queue |
@@ -170,8 +170,8 @@ Lanes: <n> of <cap> — merges: 1 at a time
 
 ## Progress
 
-| # | Status | PR | Phase | Outcome | Notes |
-|---|---|---|---|---|---|
+| # | Status | PR | Phase | Outcome | QA | Notes |
+|---|---|---|---|---|---|---|
 ```
 
 Update it after each report **and before stopping on a gate or a block**, including the `Resume:` line: every running
@@ -199,6 +199,11 @@ it or free its locks.
 - **A lane's next phase** follows that skill's routing: developer `NEXT: review <pr>` → reviewer; reviewer
   `NEXT: implement <id>` → developer; reviewer `NEXT: merge <pr>` → staged, never a deployer from the lane.
 - **A merge** is `deployer <pr-number>`, only when no other deployer is running.
+- **A QA run** is `tester <id>`, dispatched in the background as soon as a deployer reports the story in
+  `tracker.statuses.in_testing` and the story is QA due (the `story` skill's *QA due*). It is not a lane, not the merge
+  slot and holds no lock, but it pushes to `qa.branch` and writes the board for its bug (GHB-6): **one tester at a
+  time**, next to the lanes. A story whose QA is due while a tester runs waits in a QA queue, in deployment order. A QA failure never
+  stops or holds the sprint: the dependents of a story that fails QA keep shipping, and its bug goes to the user.
 
 ## Wake-up
 
@@ -232,11 +237,13 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round, dispatch the developer for the story in the same lane |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings, free the lane, stop the run: the three rounds are spent and the user fixes them, then reruns `review <pr>` |
-| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, dispatch the next merge or story |
+| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, dispatch the tester when the story is QA due (or record why QA was skipped), then the next merge or story |
+| tester `OUTCOME: done` | record the verdict, the report link and any bug from `NOTES`, then dispatch the next tester of the QA queue; nothing else changes: the queue, the lanes and the merge slot carry on |
+| tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command, nothing to check); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
-| a phase agent `OUTCOME: blocked` | record the reason, stop the run; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file |
+| a phase agent other than the tester `OUTCOME: blocked` | record the reason, stop the run; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file |
 | deployer `OUTCOME: blocked` — a deployment still red after its restarts, a refused merge, a surviving worktree or branch | record the reason, stop the run; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`) |
 | a report whose `STATUS` and the board disagree, or a `NEXT` the row of its agent does not route | stop: never guess |
 | missing, unreadable, no contract block, or a report that still names a running child | resume the agent's session, or stop; never guess |
@@ -249,7 +256,8 @@ new — not even the next phase of its story, nor the merge of a pull request it
 
 ## Report
 
-One table — story, lane, title, PR, status, last phase, outcome — then the merge queue left over, the epics with their
+One table — story, lane, title, PR, status, last phase, outcome, QA (the verdict and the report link, the bug filed,
+or why QA was skipped) — then the merge queue left over, the epics with their
 child progress, the stories skipped or deferred and why, the leftover work, the run file path and the command to
 resume. Do not repeat the agents' tool output.
 
@@ -265,5 +273,6 @@ resume. Do not repeat the agents' tool output.
 
 ## Done when
 
-Every queued story is `tracker.statuses.in_testing` and the merge queue is empty, or the run stopped on a gate or a
+Every queued story is `tracker.statuses.in_testing`, the merge queue and the QA queue are empty and every tester
+dispatched has reported, or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

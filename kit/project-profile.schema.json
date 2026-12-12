@@ -87,6 +87,10 @@
             },
             "story": {
               "type": "string"
+            },
+            "bug": {
+              "type": "string",
+              "description": "The label the tester files a QA bug with."
             }
           }
         },
@@ -227,6 +231,102 @@
           "type": "array",
           "items": {
             "type": "string"
+          }
+        }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "required": [
+        "branch"
+      ],
+      "properties": {
+        "branch": {
+          "type": "string",
+          "description": "Long-lived evidence branch for QA screenshots; never merged."
+        },
+        "version_url": {
+          "type": "string",
+          "description": "Optional path returning the deployed SHA; absent, the report says SHA not verified."
+        },
+        "bug_type": {
+          "type": "string",
+          "description": "Optional GitHub issue type for a QA bug."
+        },
+        "ui": {
+          "type": "object",
+          "required": [
+            "base_url",
+            "accounts"
+          ],
+          "properties": {
+            "base_url": {
+              "type": "string"
+            },
+            "viewports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "width",
+                  "height"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "width": {
+                    "type": "integer"
+                  },
+                  "height": {
+                    "type": "integer"
+                  }
+                }
+              }
+            },
+            "accounts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "user_env",
+                  "password_env"
+                ],
+                "properties": {
+                  "user_env": {
+                    "type": "string"
+                  },
+                  "password_env": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "login": {
+              "type": "object",
+              "required": [
+                "start",
+                "steps"
+              ],
+              "properties": {
+                "start": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "expect": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }

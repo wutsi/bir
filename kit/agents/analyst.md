@@ -83,7 +83,8 @@ reset, one retry, then stop and report.
 
 The story must be in the profile's `tracker.statuses.backlog` or `tracker.statuses.triaged` state (ask when the board
 has no such option); otherwise stop and report its status. If the story already links a plan, stop and ask whether to
-revise it — never create a second plan.
+revise it — never create a second plan. A story links a plan through a `**Plan:**` line in its description, or, when
+groomed before that line existed, a `Plan:` comment.
 
 ## 1. Enrich
 
@@ -259,10 +260,21 @@ Before moving the story to Ready, record its story-level prerequisites as `block
 - On a revised plan, the plan is authoritative: remove a link it no longer requires (`--remove-blocked-by`), and report
   every link added or removed.
 
-Comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, then set its Status to the profile's
-`tracker.statuses.ready` with the ids you read above:
+Link the plan from the story's description, where every agent after you looks for it: add, or on a revised plan
+replace, these two lines at the end of the description; its `**PRD:**` line, when it has one, stays where it is.
+`**QA:**` opens the plan at its `## QA` section, the story's test plan:
+
+```text
+**Plan:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
+**QA:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md#qa
+```
+
+Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, so its history shows when the
+plan was published, and set its Status to the profile's `tracker.statuses.ready` with the ids you read above:
 
 ```bash
+gh issue view <id> --json body --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the two lines
+gh issue edit <id> --body-file /tmp/analyst-<owner>-<repo>-<id>.md
 gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 Prototype: <prototype-paths>"
 gh project item-edit --project-id <project-id> --id <item-id> \
@@ -308,5 +320,6 @@ without the prototype approved and committed.
   linked;
 - the grooming worktree and both local branches (`<groom-branch>` and `plan-publish-<id>`) are removed (a gate keeps
   them for the resume);
-- the story is in `tracker.statuses.ready` and links the plan (and the prototype when `UI: yes`);
+- the story is in `tracker.statuses.ready`; its description ends with the `**Plan:**` and `**QA:**` lines, and a
+  comment links the plan (and the prototype when `UI: yes`);
 - no production code was implemented.

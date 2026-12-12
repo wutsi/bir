@@ -253,6 +253,19 @@ class CheckKitTest(unittest.TestCase):
     def test_kit_alone_is_clean(self):
         self.assertEqual([], check_kit.main(None, self.bir))
 
+    def test_analyst_must_write_both_plan_lines(self):
+        self.write("kit/agents/analyst.md", "**Plan:** <url>\n")
+        self.assertIn("kit/agents/analyst.md: never writes the story's **QA:** line", check_kit.main(None, self.bir))
+
+    def test_a_plan_reader_must_name_the_plan_line(self):
+        self.write("kit/agents/analyst.md", "**Plan:** <url>\n**QA:** <url>#qa\n")
+        self.write("kit/agents/tester.md", "read the plan the story links\n")
+        self.assertIn("kit/agents/tester.md: reads the plan without naming the story's **Plan:** line",
+                      check_kit.main(None, self.bir))
+
+    def test_plan_link_files_absent_from_the_kit_are_not_findings(self):
+        self.assertFalse(any("**Plan:**" in f for f in check_kit.main(None, self.bir)))
+
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))
 

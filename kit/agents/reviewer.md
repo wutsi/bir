@@ -132,7 +132,7 @@ Review the PR read-only: do not edit, commit or push in this step. The plan and 
 blocked`, the missing path in `NOTES`. Review the diff itself, not the description, against:
 
 - the story's acceptance criteria, given/when/then by given/when/then;
-- the plan the story links;
+- the plan the story links: its description's `**Plan:**` line, or, for an older story, its latest `Plan:` comment;
 - the repository and touched module rules.
 
 From round 2, also check that the previous round's findings are fixed. Judge by what a person using the software

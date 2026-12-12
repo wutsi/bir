@@ -103,7 +103,7 @@ gh issue view <id> --json parent --jq .parent.number
 ```
 
 No merged pull request, or several, is a stop-and-ask. Fetch `origin <design.branch>` and read the plan the story
-links, by path, with `git show origin/<design.branch>:<path>`. Its `## QA` section holds one fenced `yaml` list. Parse
+links (its description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:` comment), by path, with `git show origin/<design.branch>:<path>`. Its `## QA` section holds one fenced `yaml` list. Parse
 it, and keep each script's `ac`, `type`, `title`, `expect` and its runner's fields. A section that does not parse, or a
 script without `ac`, `type` or `expect`, is `OUTCOME: blocked`, naming the script: the plan is the analyst's to fix.
 

@@ -98,7 +98,7 @@ A native worktree tool that branches from the current `HEAD` is safe only after 
 ask. Name the worktree after the branch so both carry the story id; step 4 opens the PR from this branch.
 
 Resolve the plan (and any spec it links) from the design branch, not the worktree: `git fetch origin <design.branch>`,
-then read the path the story links with `git show origin/<design.branch>:<path>`, and the path the plan's `Spec:` line
+then read the plan the story links (its description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:` comment) with `git show origin/<design.branch>:<path>`, and the path the plan's `Spec:` line
 names the same way. The records are not in your worktree and are never edited or committed. The PR body links the plan
 as `blob/<design.branch>/<path>`.
 

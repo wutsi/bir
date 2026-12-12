@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Agents live in `~/.agents/agents`: bir renders each agent once per harness, into `~/.agents/agents/claude/` and
+  `~/.agents/agents/opencode/` (each harness needs its own frontmatter, so one file cannot serve both), and links
+  `~/.claude/agents/<agent>.md` and `~/.config/opencode/agents/<agent>.md` to its rendering there. An agent file an
+  older bir rendered in a harness folder becomes a link.
 - Skills live in `~/.agents/skills`, the folder OpenCode, Codex and other harnesses share: bir links its own skills
   there, and clones the third-party ones there (`ux-journey-architect`, `power-design`). Claude Code, which does not
   read it, gets `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`. `install` moves bir's skills out of the old

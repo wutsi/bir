@@ -28,8 +28,8 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 
 | Harness | Agents | Skills |
 | --- | --- | --- |
-| Claude Code | `~/.claude/agents/<agent>.md` (rendered) | `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`: Claude Code does not read the shared folder, so it gets a link to each skill there |
-| OpenCode | `~/.config/opencode/agents/<agent>.md` (rendered) | `~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder OpenCode, Codex and other harnesses share |
+| Claude Code | `~/.claude/agents/<agent>.md` → `~/.agents/agents/claude/<agent>.md` (rendered) | `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`: Claude Code does not read the shared folder, so it gets a link to each skill there |
+| OpenCode | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/opencode/<agent>.md` (rendered) | `~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder OpenCode, Codex and other harnesses share |
 
 A skill change is live as soon as the checkout moves; an agent change needs the re-render that `install` and `update`
 both run. The renderer maps the neutral frontmatter to each harness: `subagent_only` becomes OpenCode's `mode`, and the

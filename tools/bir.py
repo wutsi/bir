@@ -2,8 +2,9 @@
 
 Commands:
 
-- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent into the harness's user agents directory
-  (`~/.claude/agents/`, `~/.config/opencode/agents/`) and links each kit skill into its user skills directory
+- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent for each harness into
+  `~/.agents/agents/<harness>/<agent>.md`, linked from the harness's own agents folder (`~/.claude/agents/<agent>.md`,
+  `~/.config/opencode/agents/<agent>.md`), and links each kit skill into the user skills folders
   (`~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder every harness reads but Claude Code, and,
   when Claude Code is installed, `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`). It first moves bir's skills
   out of `~/.config/opencode/skills` and `~/.claude/skills`, where bir 0.2.x put them. Without
@@ -139,6 +140,12 @@ def harnesses() -> dict[str, dict[str, Path]]:
     }
 
 
+def shared_agents(harness: str) -> Path:
+    """Where bir renders a harness's agents: one folder per harness under `~/.agents/agents`, since each harness needs
+    its own frontmatter. The harness's own agents folder gets a link to each file there."""
+    return Path.home() / ".agents/agents" / harness
+
+
 def shared_skills() -> Path:
     """The user skills folder every harness reads except Claude Code, which has its own (`~/.claude/skills`)."""
     return Path.home() / ".agents/skills"
@@ -246,7 +253,9 @@ def planned(selected: list[str]) -> tuple[dict[str, str], dict[str, str]]:
     dirs = harnesses()
     for harness in selected:
         for source in agent_sources():
-            files[str(dirs[harness]["agents"] / source.name)] = render(parse_source(source), harness)
+            rendered = shared_agents(harness) / source.name
+            files[str(rendered)] = render(parse_source(source), harness)
+            links[str(dirs[harness]["agents"] / source.name)] = str(rendered)
     # The kit's skills live in the shared folder; Claude Code, which does not read it, gets a link to each one there.
     for skill in kit_skills():
         links[str(shared_skills() / skill.name)] = str(home_link() / "kit/skills" / skill.name)
@@ -354,9 +363,9 @@ def install(selected: list[str], force: bool) -> int:
     for path, target in links.items():
         link = Path(path)
         link.parent.mkdir(parents=True, exist_ok=True)
-        if link.is_symlink():
-            link.unlink()
-        link.symlink_to(target, target_is_directory=True)
+        if link.is_symlink() or (link.is_file() and path in manifest["files"]):
+            link.unlink()  # a link, or an agent file an older bir rendered here
+        link.symlink_to(target, target_is_directory=Path(target).is_dir())
     manifest_path().parent.mkdir(parents=True, exist_ok=True)
     manifest_path().write_text(json.dumps({"version": kit_version(), "harnesses": selected, "files": {p: "" for p in files},
                                     "links": links}, indent=2, sort_keys=True) + "\n")

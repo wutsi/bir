@@ -70,8 +70,8 @@ the same page.
 ## When editing an agent
 
 - **Edit the source, then release.** Change the file here, push it, and try it with `bir update --channel main`;
-  machines get it at the next release with `bir update`. Never edit the rendered copies in `~/.claude/agents/` or
-  `~/.config/opencode/agents/`, which every install overwrites.
+  machines get it at the next release with `bir update`. Never edit the rendered copies in `~/.agents/agents/<harness>/`
+  (linked from `~/.claude/agents/` and `~/.config/opencode/agents/`), which every install overwrites.
 - **No model in the agent files.** OpenCode's models are in `opencode.jsonc`, Claude Code's in the profile's
   `agent_models.claude`, which the story skills pass at dispatch. The frontmatter keys are `name`,
   `description`, `subagent_only` and `permissions`; the renderer refuses any other.

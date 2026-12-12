@@ -71,6 +71,34 @@ class BirTest(ScratchHome):
         self.assertFalse((self.home / ".config/opencode/skills").exists())
         self.assertEqual(["claude", "opencode"], self.manifest()["harnesses"])
 
+    def test_agents_are_rendered_in_the_shared_folder_and_linked(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        for harness, folder in (("claude", ".claude/agents"), ("opencode", ".config/opencode/agents")):
+            rendered = self.home / ".agents/agents" / harness / "developer.md"
+            self.assertTrue(rendered.is_file() and not rendered.is_symlink())
+            link = self.home / folder / "developer.md"
+            self.assertEqual(str(rendered), os.readlink(link))
+        self.assertIn("disallowedTools", (self.home / ".agents/agents/claude/designer.md").read_text())
+        self.assertIn("mode: subagent", (self.home / ".agents/agents/opencode/designer.md").read_text())
+
+    def test_an_agent_file_an_older_bir_rendered_becomes_a_link(self):
+        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
+        old = self.home / ".claude/agents/developer.md"
+        target = os.readlink(old)
+        old.unlink()
+        old.write_text("rendered by bir 0.2.1\n")
+        manifest = self.manifest()
+        manifest["files"][str(old)] = ""
+        (self.home / ".config/bir/installed.json").write_text(json.dumps(manifest))
+        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
+        self.assertEqual(target, os.readlink(old))
+
+    def test_uninstall_removes_the_rendered_agents_and_their_links(self):
+        self.bir("install")
+        self.bir("uninstall")
+        self.assertFalse((self.home / ".agents/agents/claude/developer.md").exists())
+        self.assertFalse((self.home / ".claude/agents/developer.md").is_symlink())
+
     def test_opencode_alone_links_the_skills_into_the_shared_folder_only(self):
         self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
         self.assertTrue((self.home / ".agents/skills/story/SKILL.md").exists())

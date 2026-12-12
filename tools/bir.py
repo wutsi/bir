@@ -4,7 +4,9 @@ Commands:
 
 - `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent into the harness's user agents directory
   (`~/.claude/agents/`, `~/.config/opencode/agents/`) and links each kit skill into its user skills directory
-  (`~/.claude/skills/<skill>`, `~/.config/opencode/skills/<skill>` → `~/.bir/kit/skills/<skill>`). Without
+  (`~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder every harness reads but Claude Code, and,
+  when Claude Code is installed, `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`). It first moves bir's skills
+  out of `~/.config/opencode/skills` and `~/.claude/skills`, where bir 0.2.x put them. Without
   `--harness`, every harness found here: its config directory exists or its command is on the PATH. A path that exists and bir did not create is never
   overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`. Then it runs
   `skills` (`--no-skills`, or `BIR_SKILLS=0` in the environment, skips it).
@@ -51,7 +53,8 @@ CLAUDE_TOOLS = {
     "question": ["AskUserQuestion"],
 }
 # Third-party skills the agents load (README, *Required skills*), by source: the skills `doctor` looks for, and the
-# command `skills` runs per harness — `{skills}` is the harness's user skills directory — or, where the source has no
+# command `skills` runs per harness — `{skills}` is the harness's user skills directory, `{shared}` ~/.agents/skills, where
+# a clone lives for every harness (Claude Code gets a link to it) — or, where the source has no
 # non-interactive install for that harness, the manual step it prints instead.
 SKILL_SOURCES = {
     "obra/superpowers": {
@@ -70,14 +73,14 @@ SKILL_SOURCES = {
     "Cornjebus/neo-user-journey": {
         "skills": ["ux-journey-architect"],
         "claude": ["git", "clone", "--quiet", "https://github.com/Cornjebus/neo-user-journey.git",
-                   "{skills}/ux-journey-architect"],
+                   "{shared}/ux-journey-architect"],
         "opencode": ["git", "clone", "--quiet", "https://github.com/Cornjebus/neo-user-journey.git",
-                     "{skills}/ux-journey-architect"],
+                     "{shared}/ux-journey-architect"],
     },
     "ItsssssJack/power-design": {
         "skills": ["power-design"],
-        "claude": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{skills}/power-design"],
-        "opencode": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{skills}/power-design"],
+        "claude": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{shared}/power-design"],
+        "opencode": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{shared}/power-design"],
     },
     "pbakaus/impeccable": {
         "skills": ["impeccable"],
@@ -130,9 +133,20 @@ def harnesses() -> dict[str, dict[str, Path]]:
     return {
         "claude": {"root": Path.home() / ".claude", "agents": Path.home() / ".claude/agents",
                    "skills": Path.home() / ".claude/skills"},
+        # OpenCode reads ~/.agents/skills, the folder every harness but Claude Code shares (Codex too).
         "opencode": {"root": config_home() / "opencode", "agents": config_home() / "opencode/agents",
-                     "skills": config_home() / "opencode/skills"},
+                     "skills": Path.home() / ".agents/skills"},
     }
+
+
+def shared_skills() -> Path:
+    """The user skills folder every harness reads except Claude Code, which has its own (`~/.claude/skills`)."""
+    return Path.home() / ".agents/skills"
+
+
+def legacy_opencode_skills() -> Path:
+    """Where bir 0.2.x put OpenCode's skills, before `~/.agents/skills`; `install` moves bir's out of it."""
+    return config_home() / "opencode/skills"
 
 
 def kit_version() -> str:
@@ -233,9 +247,66 @@ def planned(selected: list[str]) -> tuple[dict[str, str], dict[str, str]]:
     for harness in selected:
         for source in agent_sources():
             files[str(dirs[harness]["agents"] / source.name)] = render(parse_source(source), harness)
-        for skill in kit_skills():
-            links[str(dirs[harness]["skills"] / skill.name)] = str(home_link() / "kit/skills" / skill.name)
+    # The kit's skills live in the shared folder; Claude Code, which does not read it, gets a link to each one there.
+    for skill in kit_skills():
+        links[str(shared_skills() / skill.name)] = str(home_link() / "kit/skills" / skill.name)
+        if "claude" in selected:
+            links[str(dirs["claude"]["skills"] / skill.name)] = str(shared_skills() / skill.name)
     return files, links
+
+
+def _clone_sources() -> dict[str, str]:
+    """Skill name -> the repository bir clones it from, for the third-party skills installed by `git clone`."""
+    clones = {}
+    for spec in SKILL_SOURCES.values():
+        step = spec.get("opencode")
+        if isinstance(step, list) and step[0] == "git":
+            clones[Path(step[-1]).name] = step[-2]  # step[-1] is "{shared}/<name>"
+    return clones
+
+
+def migrate_legacy_skills() -> list[str]:
+    """Move bir's skills to where they live now, `~/.agents/skills`, from where bir 0.2.x put them:
+
+    - a link into the kit in `~/.config/opencode/skills` is removed (the install links it in the shared folder);
+    - a skill bir cloned (its `origin` is the repository bir clones it from), in `~/.config/opencode/skills` or as a
+      folder in `~/.claude/skills`, moves to the shared folder, or is removed when the shared folder has it already;
+      Claude Code then gets a link to the shared copy.
+
+    Anything else in those folders is yours and stays. Returns what it did, one line each."""
+    legacy, claude, done = legacy_opencode_skills(), harnesses()["claude"]["skills"], []
+    kit = (home_link() / "kit/skills").resolve()
+    for skill in kit_skills():
+        path = legacy / skill.name
+        if path.is_symlink() and Path(os.path.realpath(path)).parent == kit:
+            path.unlink()
+            done.append(f"removed {path} (now in {shared_skills()})")
+    for name, url in _clone_sources().items():
+        moved_from_claude = False
+        for path in (legacy / name, claude / name):
+            lines = _move_clone(path, name, url)
+            done.extend(lines)
+            moved_from_claude |= bool(lines) and path.parent == claude
+        if moved_from_claude:
+            (claude / name).symlink_to(shared_skills() / name, target_is_directory=True)
+            done.append(f"linked {claude / name} -> {shared_skills() / name}")
+    return done
+
+
+def _move_clone(path: Path, name: str, url: str) -> list[str]:
+    """Move a skill bir cloned outside the shared folder into it, or remove it when the shared folder has it."""
+    if path.is_symlink() or not (path / ".git").is_dir():
+        return []
+    origin = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"], capture_output=True, text=True)
+    if origin.stdout.strip().removesuffix(".git") != url.removesuffix(".git"):
+        return []
+    target = shared_skills() / name
+    if target.exists() or target.is_symlink():
+        shutil.rmtree(path)
+        return [f"removed {path} ({target} has it)"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(path), str(target))
+    return [f"moved {path} -> {target}"]
 
 
 def ensure_home_link() -> str | None:
@@ -256,12 +327,15 @@ def install(selected: list[str], force: bool) -> int:
     if problem:
         print(problem)
         return 1
+    for line in migrate_legacy_skills():
+        print(line)
     manifest = read_manifest()
     files, links = planned(selected)
     foreign = [
         path for path in list(files) + list(links)
         if (Path(path).exists() or Path(path).is_symlink()) and not _claimed(Path(path), manifest)
         and not (path in links and Path(path).is_symlink() and os.readlink(path) == links[path])
+        and not (Path(path).is_symlink() and Path(os.path.realpath(path)).parent == (home_link() / "kit/skills").resolve())
     ]
     if foreign and not force:
         print("These paths exist and bir did not create them; rename yours, or rerun with --force to move them aside:")
@@ -370,7 +444,7 @@ def _skill_present(name: str, harness: str) -> bool:
         return True
     if harness == "claude":
         return any(any(root.glob(f"**/{name}/SKILL.md")) for root in claude_plugin_dirs())
-    if (Path.home() / ".claude/skills" / name / "SKILL.md").exists():
+    if any((folder / name / "SKILL.md").exists() for folder in (Path.home() / ".claude/skills", legacy_opencode_skills())):
         return True
     marker = SKILL_SOURCES[REQUIRED_SKILLS[name]].get("opencode_config")
     configs = [config_home() / "opencode" / f for f in ("opencode.json", "opencode.jsonc")]
@@ -528,6 +602,23 @@ def _update_command(spec: dict, harness: str, install_command: list[str]) -> lis
     return install_command
 
 
+def _link_for_claude(harness: str, clone: Path) -> bool:
+    """Claude Code does not read the shared folder: give it a link to the clone there. False when a folder of yours is
+    in the way."""
+    if harness != "claude":
+        return True
+    link = harnesses()["claude"]["skills"] / clone.name
+    if link.is_symlink() and os.readlink(link) == str(clone):
+        return True
+    if link.exists() or link.is_symlink():
+        print(f"  {link} exists and is not a link to {clone}; left it alone")
+        return False
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(clone, target_is_directory=True)
+    print(f"  linked {link} -> {clone}")
+    return True
+
+
 def skills(selected: list[str], dry_run: bool = False) -> int:
     """Install the missing third-party skills and update the present ones — one command per source and harness — then
     install the missing tools (`REQUIRED_TOOLS`): `playwright-cli`, and its Chromium when there is no Chrome."""
@@ -546,7 +637,12 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
                     print(f"{harness}: {source} — {message}")
                     failed += not done
                 continue
-            command = [part.replace("{skills}", str(harnesses()[harness]["skills"])) for part in step]
+            command = [part.replace("{skills}", str(harnesses()[harness]["skills"])).replace("{shared}", str(shared_skills()))
+                       for part in step]
+            if missing and command[0] == "git" and (Path(command[-1]) / "SKILL.md").exists():
+                print(f"{harness}: {source} — already in {command[-1]}")
+                failed += not _link_for_claude(harness, Path(command[-1]))
+                continue
             if not missing:
                 command = _update_command(spec, harness, command)
                 if command is None:
@@ -568,6 +664,8 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
             if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
                 print(f"  failed: {shlex.join(command)}" + ("" if missing else " (the installed version stays)"))
                 failed += missing
+            elif missing and command[0] == "git":
+                failed += not _link_for_claude(harness, Path(command[-1]))
     for name in missing_tools():
         command = REQUIRED_TOOLS[name]["install"]
         if not shutil.which(command[0]):

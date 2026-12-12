@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Skills live in `~/.agents/skills`, the folder OpenCode, Codex and other harnesses share: bir links its own skills
+  there, and clones the third-party ones there (`ux-journey-architect`, `power-design`). Claude Code, which does not
+  read it, gets `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`. `install` moves bir's skills out of the old
+  places: its links in `~/.config/opencode/skills` are removed, a skill bir cloned there or into `~/.claude/skills`
+  moves to `~/.agents/skills` (Claude Code gets a link), and anything else stays.
 - The third-party skills really install by default:
   - `update` installs with the new version's code, so updating from an older bir no longer skips the skills; the
     install line runs the skills as its own step, so it installs them even when updating from v0.2.1.

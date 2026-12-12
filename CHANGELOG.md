@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.2.2
 
+- Releases are cut by CI: a pull request that bumps `kit/VERSION` and renames `## Unreleased` to `## vX.Y.Z` releases
+  that version once it is merged, as an annotated tag and a GitHub release whose notes are its changelog section. A
+  check on every pull request fails when the two disagree or the version is not newer than the newest tag
+  (`tools/release.py`).
 - Agents live in `~/.agents/agents/<agent>.md`: bir renders each agent once, into one file every harness reads (the
   shared `name` and `description`, Claude Code's `disallowedTools`, OpenCode's `mode` and `permissions`), and links
   `~/.claude/agents/<agent>.md` and `~/.config/opencode/agents/<agent>.md` to it. An agent file an older bir rendered

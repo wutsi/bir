@@ -26,6 +26,10 @@ acceptance criterion. Every type shares these fields; a runner adds its own (its
 Every script is **order-independent and re-runnable**: it never relies on what another script, or an earlier run, left
 behind. A clean precondition comes from its own account, unique names, or set-up and tear-down in its own steps.
 
+The story's description carries the same entries as a `## QA` checklist, one `- [ ] AC<n> — <title>` item each: the
+analyst writes it from the plan, the tester ticks what its run decided and links a failure's bug, the user ticks a
+`manual` item once checked. The plan stays the source; the checklist only shows where QA stands.
+
 ## Picking a runner
 
 The tester reads each script's `type` and loads `~/.bir/kit/references/qa/<type>.md`. `manual`, or a type with no

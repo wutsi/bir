@@ -271,19 +271,31 @@ Before moving the story to Ready, record its story-level prerequisites as `block
   every link added or removed.
 
 Link the plan from the story's description, where every agent after you looks for it: add, or on a revised plan
-replace, these two lines at the end of the description; its `**PRD:**` line, when it has one, stays where it is.
-`**QA:**` opens the plan at its `## QA` section, the story's test plan:
+replace, a `## QA` checklist and these two lines at the end of the description; its `**PRD:**` line, when it has one,
+stays where it is. `**QA:**` opens the plan at its `## QA` section, the story's test plan:
 
 ```text
+## QA
+
+- [ ] AC1 — <title>
+- [ ] AC2 — <title> (covered by tests)
+- [ ] AC3 — <title> (manual)
+
 **Plan:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 **QA:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md#qa
 ```
+
+The checklist is the QA at a glance: one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in its order,
+with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one. It adds
+nothing the plan does not say: the plan stays the source. The tester ticks a `covered` item and the items its scripts
+pass, and links a failure's bug; the user ticks a `manual` item once they have checked it. On a revised plan, rebuild it
+from the plan, keeping the box and anything after the title of an item whose `AC<n>` and title are unchanged.
 
 Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, so its history shows when the
 plan was published, and set its Status to the profile's `tracker.statuses.ready` with the ids you read above:
 
 ```bash
-gh issue view <id> --json body --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the two lines
+gh issue view <id> --json body --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the two lines
 gh issue edit <id> --body-file /tmp/analyst-<owner>-<repo>-<id>.md
 gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 Prototype: <prototype-paths>"
@@ -330,6 +342,7 @@ without the prototype approved and committed.
   linked;
 - the grooming worktree and both local branches (`<groom-branch>` and `plan-publish-<id>`) are removed (a gate keeps
   them for the resume);
-- the story is in `tracker.statuses.ready`; its description ends with the `**Plan:**` and `**QA:**` lines, and a
+- the story is in `tracker.statuses.ready`; its description ends with the `## QA` checklist, one item per entry of the
+  plan's `## QA`, then the `**Plan:**` and `**QA:**` lines, and a
   comment links the plan (and the prototype when `UI: yes`);
 - no production code was implemented.

@@ -18,10 +18,10 @@ acceptance criterion. Every type shares these fields; a runner adds its own (its
 | Field | Meaning |
 | --- | --- |
 | `ac` | the criterion's label in the story body (`AC1`, `AC2`, …) |
-| `type` | a runner's file stem in this folder (`ui`), or `manual` |
+| `type` | a runner's file stem in this folder (`ui`), `manual` or `covered` |
 | `title` | one line, shown in the report |
 | `expect` | the observable results, in plain language: text visible, an element present or absent, a URL, a count, a status, a response field |
-| `note` | for `manual` only: why no runner can check it |
+| `note` | for `manual`: why no runner can check it; for `covered`: why a check on TEST would add nothing to the code's tests |
 
 Every script is **order-independent and re-runnable**: it never relies on what another script, or an earlier run, left
 behind. A clean precondition comes from its own account, unique names, or set-up and tear-down in its own steps.
@@ -31,6 +31,12 @@ behind. A clean precondition comes from its own account, unique names, or set-up
 The tester reads each script's `type` and loads `~/.bir/kit/references/qa/<type>.md`. `manual`, or a type with no
 runner file here, is reported as *○ manual: not checked by the agent*. That is how a test type the kit does not
 support yet degrades.
+
+`covered` is reported as *◇ covered: checked by the code's tests, not by the agent*. It is for a criterion the deployed
+environment cannot change: logic one module decides, that its own tests prove, with nothing on TEST (configuration, a
+gateway, an integration, the logs, real data) to make it behave differently. Its tests carry its label
+(`AC2 - …`), so the reviewer finds them by name. A `covered` entry has `ac`, `type`, `title` and `note`, and no
+`expect`: nothing is observed on TEST.
 
 ## What every runner defines
 
@@ -54,6 +60,7 @@ Every runner reports each script as one of these:
 | ✗ failed | the product does not do what an `expect` says |
 | ? could not check | a step could not be performed after the runner's retries, an `expect` is not observable as written, or the script broke the re-runnable rule. A script problem, never a product bug |
 | ○ manual | `type: manual`, or no runner for its type |
+| ◇ covered | `type: covered`: the code's tests check it, labelled with its `AC<n>` |
 
 ## Adding a type
 

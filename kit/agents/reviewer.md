@@ -149,6 +149,10 @@ Check, in this order:
 - **Architecture** — integration with the surrounding code, security, tenancy/authorization, performance.
 - **Testing** — tests verify real behavior, not mocks; the edge cases and failure paths; the coverage gate where the
   component sets `verify.coverage_gate`.
+  Every criterion the plan's `## QA` marks `type: covered` has a test named after its label (`AC2 - …`) that proves it
+  through real behavior: a missing or weak one is an Important finding, since no agent checks that criterion on TEST.
+  A `covered` criterion the deployed environment could change (configuration, a gateway, an integration, the logs) is
+  a plan defect, reported as *Plan soundness* says.
 - **Production readiness** — migrations when the schema changed, backward compatibility, documentation, no obvious
   bug. A change to a `kind: library` component's contract is checked in every component that depends on it
   (`components[].depends_on`), and stays compatible with whichever of them deploys first (`API-3`, `API-5`).

@@ -67,9 +67,10 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 (or has the designer build or extend one)
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.
-5. It ends the plan with its QA scripts, one per acceptance criterion (`AC1`, `AC2`, …): where to start, what to do,
-what to see. The `tester` runs exactly these after the deployment, so what "passing" means is agreed now. Grooming a
-QA bug reuses the scripts that caught it.
+5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a script — where to start,
+what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's tests
+prove, in tests named after the criterion. The `tester` runs exactly these scripts after the deployment, so what
+"passing" means is agreed now. Grooming a QA bug reuses the scripts that caught it.
 
 **You get:**
 
@@ -77,7 +78,7 @@ QA bug reuses the scripts that caught it.
 |-------------------------------------------------------------|----------------------------------------------------------------------------|
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
 | The implementation plan, `<id>-<title>.md`                  | the `design` branch, under the PRD's `plans/` or `docs/superpowers/plans/` |
-| The QA scripts, one per acceptance criterion                | the plan's `## QA` section                                                 |
+| The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
 | The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch                              |
 | A lesson, when grooming taught one                          | `MEMORY.md`, default branch                                                |
 | The card moved to **ready**                                 | the board                                                                  |

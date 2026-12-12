@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- QA no longer repeats the code's tests. A plan's `## QA` entry for a criterion the deployed environment cannot change
+  (logic one module decides) is `type: covered`: the developer proves it with tests named after its label
+  (`AC2 - …`) and lists them in the PR, the reviewer checks they exist and prove it, and the tester reports it
+  *◇ covered* without running it. A criterion only a unit test can trigger (a lock race, a deadlock) is `covered`,
+  never `manual`. Scripts stay for what TEST can change: configuration, a gateway, an integration, the logs, real
+  data. `check_kit.py` keeps the analyst, the tester and the QA contract naming the type.
+
 ## v0.2.2
 
 - Releases are cut by CI: a pull request that bumps `kit/VERSION` and renames `## Unreleased` to `## vX.Y.Z` releases

@@ -407,6 +407,22 @@ def check_agent_frontmatter(root: Path) -> list[str]:
     return findings
 
 
+RUNNER_SECTIONS = ("## Script fields", "## Profile block", "## Prerequisites", "## How to run", "## Evidence")
+
+
+def check_qa_runners(root: Path) -> list[str]:
+    """Every QA runner (`kit/references/qa/<type>.md`) has the five sections the tester relies on."""
+    findings = []
+    for path in sorted((root / "kit/references/qa").glob("*.md")):
+        if path.name == "README.md":
+            continue
+        lines = {line.strip() for line in _read(path)}
+        findings.extend(
+            f"{_rel(path, root)}: missing runner section {heading!r}" for heading in RUNNER_SECTIONS if heading not in lines
+        )
+    return findings
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_rounds,
@@ -417,6 +433,7 @@ KIT_CHECKS = (
     check_no_force_push,
     check_harness_neutral,
     check_agent_frontmatter,
+    check_qa_runners,
 )
 PROJECT_CHECKS = (
     check_profile_required,

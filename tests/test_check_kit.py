@@ -114,6 +114,18 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`.\n")
         self.assertEqual([], self.findings())
 
+    def test_runner_missing_a_section(self):
+        self.write("kit/references/qa/ui.md", "# ui\n\n## Script fields\n## Profile block\n## Prerequisites\n## How to run\n")
+        self.assertIn("kit/references/qa/ui.md: missing runner section '## Evidence'", self.findings())
+
+    def test_runner_complete(self):
+        self.write("kit/references/qa/ui.md", "# ui\n\n" + "\n".join(check_kit.RUNNER_SECTIONS) + "\n")
+        self.assertEqual([], self.findings())
+
+    def test_qa_readme_is_not_a_runner(self):
+        self.write("kit/references/qa/README.md", "# contract\n")
+        self.assertEqual([], self.findings())
+
     def test_model_in_agent_frontmatter(self):
         self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
         self.assertTrue(any("model:" in f for f in self.findings()))

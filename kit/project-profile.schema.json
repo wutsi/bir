@@ -383,7 +383,7 @@
                 },
                 "token": {
                   "type": "string",
-                  "description": "The jq path of the token in the login response body."
+                  "description": "The dotted path of the token in the login response's JSON body (accessToken, data.token)."
                 }
               }
             },

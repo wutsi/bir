@@ -73,8 +73,8 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 - **For QA (optional): Node with `npx`, Playwright and Chromium** on the machine that runs the tester, in the shared
   runner home `~/.cache/bir/qa` (`npm install --prefix ~/.cache/bir/qa @playwright/test && npx --prefix
   ~/.cache/bir/qa playwright install chromium`), the TEST environment in the profile's `qa.ui.base_url`, and the test accounts'
-  credentials in the environment variables `qa.ui.accounts` names. For API QA, [Hurl](https://hurl.dev) 5+ and `jq`
-  (`brew install hurl jq`), the TEST API in `qa.api.base_url`, and its accounts in `qa.api.accounts`. The tester reports
+  credentials in the environment variables `qa.ui.accounts` names. For API QA, [Hurl](https://hurl.dev) 5+
+  (`bir skills` installs it with Homebrew), the TEST API in `qa.api.base_url`, and its accounts in `qa.api.accounts`. The tester reports
   the exact install command when one is missing. With no runner's base URL set (`qa.ui`, `qa.api`), QA is off.
 - **A profile with `platform: github`** — an agent stops and asks when the profile is missing or a value it needs is
   absent.

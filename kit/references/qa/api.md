@@ -59,7 +59,7 @@ The analyst writes it so that:
 | --- | --- |
 | `qa.api.base_url` | the TEST API's root URL, without a trailing slash; empty means API QA is off |
 | `qa.api.accounts` | `<key>: { user_env, password_env }`, the names of the environment variables holding each account's credentials, never the values; or `<key>: { token_env }` for an account whose token is issued ahead (an API key) and needs no login |
-| `qa.api.login` | `{ request, token }`: `request` is a Hurl request with `{{base_url}}`, `{{user}}` and `{{password}}`, and its `HTTP` status; `token` is the [jq](https://jqlang.org) path of the token in its response body (`.accessToken`) |
+| `qa.api.login` | `{ request, token }`: `request` is a Hurl request with `{{base_url}}`, `{{user}}` and `{{password}}`, and its `HTTP` status; `token` is the dotted path of the token in its JSON response body (`accessToken`, `data.token`; a number picks a list item) |
 | `qa.api.variables` | optional `<name>: <value>`: the values every script gets as variables (a tenant id, an API version), never a secret |
 
 ```yaml
@@ -75,19 +75,18 @@ qa:
         Content-Type: application/json
         { "email": "{{user}}", "password": "{{password}}" }
         HTTP 200
-      token: .accessToken
+      token: accessToken
     variables:
       tenant_id: "1"
 ```
 
 ## Prerequisites
 
-1. `hurl --version` prints Hurl 5 or later. If not, report: `brew install hurl` (macOS, or Linux with Homebrew),
-   otherwise the package for the platform from <https://hurl.dev/docs/installation.html>.
-2. `jq --version` prints a version. If not, report: `brew install jq` (or the platform's package, e.g. `apt install jq`).
-3. Every account the scripts name (`{{token_<account>}}`) is in `qa.api.accounts`, and its variables are set and
+1. `hurl --version` prints Hurl 5 or later. If not, report: `bir skills`, which runs `brew install hurl`; without
+   Homebrew, the package for the platform from <https://hurl.dev/docs/installation.html>.
+2. Every account the scripts name (`{{token_<account>}}`) is in `qa.api.accounts`, and its variables are set and
    non-empty. If not, report the missing account or variable names, never their values.
-4. `qa.api.base_url` answers an HTTP request (any status below 500).
+3. `qa.api.base_url` answers an HTTP request (any status below 500).
 
 ## How to run
 
@@ -95,14 +94,18 @@ qa:
   project, and never commit it. **Never print, `cat` or echo a credential or a token**, nor a file holding one: write
   them with the shell from the environment, so their values never reach your output.
 - **Log in once per account** the scripts name, unless it has a `token_env`. Write its credentials to a variables file
-  and run the login request, saving its response body; the token is read with `token`, straight into the run's
+  and run the login request, saving its response body; the token is read at `token`, straight into the run's
   variables file, never shown:
 
   ```bash
   printf 'base_url=%s\nuser=%s\npassword=%s\n' "<base_url>" "$<user_env>" "$<password_env>" > login-<account>.env
   hurl --variables-file login-<account>.env --output login-<account>.json login.hurl   # login.hurl: qa.api.login.request
-  printf 'token_<account>=%s\n' "$(jq -r '<token>' login-<account>.json)" >> vars.env
-  printf '%s\n%s\n%s\n' "$<user_env>" "$<password_env>" "$(jq -r '<token>' login-<account>.json)" >> secrets.txt
+  token=$(python3 -c 'import json,sys
+  v=json.load(open(sys.argv[1]))
+  for k in sys.argv[2].split("."): v=v[int(k)] if isinstance(v,list) else v[k]
+  print(v)' login-<account>.json '<token>')
+  printf 'token_<account>=%s\n' "$token" >> vars.env
+  printf '%s\n%s\n%s\n' "$<user_env>" "$<password_env>" "$token" >> secrets.txt
   ```
 
   For a `token_env` account, append `token_<account>=$<token_env>` to `vars.env` and the token to `secrets.txt` the

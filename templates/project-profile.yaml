@@ -104,13 +104,13 @@ qa:
     base_url: ""                     # the TEST API, e.g. https://api.test.example.com (no trailing slash)
     accounts:                        # the environment variables holding each account's credentials (or token_env)
       default: { user_env: QA_USER, password_env: QA_PASSWORD }
-    login:                           # run once per account; `token` is the jq path of the token in the response
+    login:                           # run once per account; `token` is the dotted path of the token in the response
       request: |
         POST {{base_url}}/v1/auth/login
         Content-Type: application/json
         { "email": "{{user}}", "password": "{{password}}" }
         HTTP 200
-      token: .accessToken
+      token: accessToken
     variables: {}                    # extra values every API script gets ({{name}}), never a secret
 
 branch:

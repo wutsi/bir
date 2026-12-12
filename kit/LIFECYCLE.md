@@ -69,7 +69,8 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 reviewer should look hardest.
 5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a script — where to start,
 what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's tests
-prove, in tests named after the criterion. The `tester` runs exactly these scripts after the deployment, so what
+prove. Either way, the developer automates each criterion in the unit or integration tests, named after it (`AC2 - …`),
+an API criterion through its endpoint: the script on TEST is a second check. The `tester` runs exactly these scripts after the deployment, so what
 "passing" means is agreed now. Grooming a QA bug reuses the scripts that caught it.
 
 **You get:**

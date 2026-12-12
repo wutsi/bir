@@ -117,9 +117,11 @@ Dispatch each implementation agent in the foreground — independent steps in on
   instructions file: that file changes only with a convention or a cross-cutting rule, within its size budget
   (`DOC-3`, `DOC-7`).
 - Every behavior change has a test; where the component sets `verify.coverage_gate`, its coverage must not drop.
-- Every acceptance criterion the plan's `## QA` marks `type: covered` has at least one test whose name starts with its
-  label (`AC2 - optimistic lock failure hides its text`, or the test framework's closest form): no agent checks it on
-  TEST, so that test is its only check.
+- Every acceptance criterion has at least one unit or integration test whose name starts with its label
+  (`AC2 - optimistic lock failure hides its text`, or the test framework's closest form), at the level the plan names
+  (`TDD-8`): what an API answers is tested through the endpoint, so CI catches it before the merge. Automate all you
+  can there: a QA script on TEST is a second check, and for a `covered` criterion that test is the only one. Only a
+  criterion the plan's `## QA` note says nothing in the repository can reach has none.
 - While iterating, run only the tests the change touches — the component's `verify.fast` with `{tests}` filled in —
   and `verify.compile` for a compile-only check. The whole suite runs in §3 before the push (`verify.full`), never
   after every edit.
@@ -161,8 +163,8 @@ the merge as `chore: merge <repository.default_branch> into <branch>` (skip it w
 ### PR
 
 `gh pr create`: conventional-commit title (`feat(<scope>): …`), body linking the plan, with
-the profile's `repository.story_ref` — never `Closes`/`Fixes` — and, when the plan marks criteria `covered`, a
-`Covered criteria` table naming each one's tests. Then wait for the checks (`gh pr checks <pr> --watch`);
+the profile's `repository.story_ref` — never `Closes`/`Fixes` — and an `Acceptance criteria` table naming each
+`AC<n>`'s tests (or `none: <the plan's note>`). Then wait for the checks (`gh pr checks <pr> --watch`);
 if red, read the failing log, fix, verify, push, and wait again.
 
 Only once the branch is pushed and every check is green: comment the PR link on the story, move it to the profile's

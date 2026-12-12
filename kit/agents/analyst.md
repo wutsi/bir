@@ -169,9 +169,10 @@ prototype into the production templates/components and updates the component's s
 (`components[].prototype`) from the PRD's `prototype/` when the story has one; it does not design it again. Links in the
 plan are absolute `blob/main/...` URLs for repository files; linked records on the design branch (its spec, another
 plan) are relative. Never a relative link to a repository file: the `design.branch`'s copies are frozen. Every step is
-small enough for one coding agent, names the package/module it touches, and carries its tests. Its **Global
+small enough for one coding agent, names the package/module it touches, and carries its tests: each acceptance
+criterion's `AC<n>` test, at its level — unit, or integration through the endpoint for what an API answers (`TDD-8`). Its **Global
 Constraints** cite the rule IDs this change commits to, chosen from whichever reference rule sets it touches — the
-subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
+subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
 WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focus** names where a violation would hide in
 this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
 
@@ -185,7 +186,9 @@ an integration, the logs, real data, a flow across components:
   why a check on TEST would add nothing. No `expect`: the developer proves it with tests named after its label
   (`AC2 - …`). A criterion only a unit test can trigger (a lost lock race, a deadlock, a clock edge) is `covered`, never
   `manual`;
-- **yes**: a script, as below. Keep in it only what TEST can change; a part that is pure logic stays with the tests.
+- **yes**: a script, as below, as well as the criterion's `AC<n>` test: the script checks only what TEST can change,
+  and a part the repository's tests reach stays with them. A criterion nothing in the repository can reach (the
+  deployed log pipeline, a real email) says so in its `note`: it is the only one without an `AC<n>` test.
 
 For a script:
 

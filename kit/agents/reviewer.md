@@ -149,8 +149,10 @@ Check, in this order:
 - **Architecture** — integration with the surrounding code, security, tenancy/authorization, performance.
 - **Testing** — tests verify real behavior, not mocks; the edge cases and failure paths; the coverage gate where the
   component sets `verify.coverage_gate`.
-  Every criterion the plan's `## QA` marks `type: covered` has a test named after its label (`AC2 - …`) that proves it
-  through real behavior: a missing or weak one is an Important finding, since no agent checks that criterion on TEST.
+  Every acceptance criterion has a unit or integration test named after its label (`AC2 - …`) that proves it through
+  real behavior, an API criterion's through the endpoint (`TDD-8`): a missing or weak one is an Important finding —
+  for a `covered` criterion it is the only check — unless the plan's `## QA` note says nothing in the repository can
+  reach it.
   A `covered` criterion the deployed environment could change (configuration, a gateway, an integration, the logs) is
   a plan defect, reported as *Plan soundness* says.
 - **Production readiness** — migrations when the schema changed, backward compatibility, documentation, no obvious

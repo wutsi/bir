@@ -38,8 +38,9 @@ support yet degrades.
 
 `covered` is reported as *◇ covered: checked by the code's tests, not by the agent*. It is for a criterion the deployed
 environment cannot change: logic one module decides, that its own tests prove, with nothing on TEST (configuration, a
-gateway, an integration, the logs, real data) to make it behave differently. Its tests carry its label
-(`AC2 - …`), so the reviewer finds them by name. A `covered` entry has `ac`, `type`, `title` and `note`, and no
+gateway, an integration, the logs, real data) to make it behave differently. Every criterion, `covered` or not, has
+unit or integration tests carrying its label (`AC2 - …`, `TDD-8`), so the reviewer finds them by name; a script is a
+second check on TEST. A `covered` entry has `ac`, `type`, `title` and `note`, and no
 `expect`: nothing is observed on TEST.
 
 ## What every runner defines

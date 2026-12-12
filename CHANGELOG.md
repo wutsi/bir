@@ -14,6 +14,13 @@
   bug (`— #6555`, then `— #6555 (fixed)` once a re-run passes), notes a `?` with the report's link, and never touches
   a manual item: you tick those once checked. A story is done when every box is ticked, a convention the agents do
   not enforce. `check_kit.py` keeps the analyst and the tester naming the same item.
+- Every acceptance criterion is automated in the repository: a new rule, `TDD-8` (MUST), asks for a unit or
+  integration test named after its label (`AC2 - …`), at the criterion's level — what an API answers is tested
+  through the endpoint, with the application's own configuration, so CI catches it before the merge. A QA script on
+  TEST becomes a second check, never the only one; only a criterion nothing in the repository can reach (the deployed
+  log pipeline, a real email) has none, and its `## QA` note says so. The analyst names each criterion's test level in
+  the plan, the developer lists every `AC<n>`'s tests in an `Acceptance criteria` table in the PR, and the reviewer
+  reports a missing one as Important.
 
 ## v0.2.2
 

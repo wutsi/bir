@@ -119,7 +119,7 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], self.findings())
 
     def test_qa_readme_is_not_a_runner(self):
-        self.write("kit/references/qa/README.md", "# contract\n")
+        self.write("kit/references/qa/README.md", "# contract\n\n`manual` and `covered` need no runner.\n")
         self.assertEqual([], self.findings())
 
     def test_qa_key_without_a_qa_block_is_optional(self):
@@ -265,6 +265,17 @@ class CheckKitTest(unittest.TestCase):
 
     def test_plan_link_files_absent_from_the_kit_are_not_findings(self):
         self.assertFalse(any("**Plan:**" in f for f in check_kit.main(None, self.bir)))
+
+    def test_a_qa_file_must_name_the_covered_type(self):
+        self.write("kit/agents/tester.md", "**Plan:** each script's type is a runner or manual\n")
+        self.assertIn("kit/agents/tester.md: never names the `covered` QA type", check_kit.main(None, self.bir))
+
+    def test_a_qa_file_naming_the_covered_type_is_clean(self):
+        self.write("kit/references/qa/README.md", "| `type` | a runner, `manual` or `covered` |\n")
+        self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
+
+    def test_qa_files_absent_from_the_kit_are_not_findings(self):
+        self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
 
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))

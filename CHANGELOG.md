@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- QA no longer repeats the code's tests. A plan's `## QA` entry for a criterion the deployed environment cannot change
+  (logic one module decides) is `type: covered`: the developer proves it with tests named after its label
+  (`AC2 - …`) and lists them in the PR, the reviewer checks they exist and prove it, and the tester reports it
+  *◇ covered* without running it. A criterion only a unit test can trigger (a lock race, a deadlock) is `covered`,
+  never `manual`. Scripts stay for what TEST can change: configuration, a gateway, an integration, the logs, real
+  data. `check_kit.py` keeps the analyst, the tester and the QA contract naming the type.
 - The story links its plan in its description: grooming ends by adding `**Plan:** <url>` and `**QA:** <url>#qa` (the
   plan's `## QA` section, the test plan) next to the `**PRD:**` line, besides the `Plan:` comment it already posted.
   *QA due*, the tester, the developer and the reviewer read the `**Plan:**` line — QA used to look for the plan in the

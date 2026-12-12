@@ -455,6 +455,22 @@ def check_plan_link(root: Path) -> list[str]:
     return findings
 
 
+# The QA script types that need no runner. The analyst writes them, the contract defines them and the tester reports
+# them: a file that dropped one would write, or meet, a script the others no longer know.
+QA_COVERED_FILES = ("kit/agents/analyst.md", "kit/agents/tester.md", "kit/references/qa/README.md")
+
+
+def check_qa_covered(root: Path) -> list[str]:
+    """The analyst, the tester and the QA contract all name the `covered` type; a file absent from the kit is not a
+    finding."""
+    findings = []
+    for name in QA_COVERED_FILES:
+        path = root / name
+        if path.exists() and "`covered`" not in path.read_text():
+            findings.append(f"{name}: never names the `covered` QA type")
+    return findings
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_rounds,
@@ -467,6 +483,7 @@ KIT_CHECKS = (
     check_agent_frontmatter,
     check_qa_runners,
     check_plan_link,
+    check_qa_covered,
 )
 PROJECT_CHECKS = (
     check_profile_required,

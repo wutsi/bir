@@ -176,8 +176,18 @@ WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focu
 this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
 
 Every plan ends with a `## QA` section: the checks the `tester` runs after the deployment, agreed now, before any code
-exists. It holds one fenced `yaml` list with one script per acceptance criterion, in the shape the runner contract
-(`~/.bir/kit/references/qa/README.md`) and each runner's *Script fields* define:
+exists. It holds one fenced `yaml` list with one entry per acceptance criterion, in the shape the runner contract
+(`~/.bir/kit/references/qa/README.md`) and each runner's *Script fields* define. For each criterion, first ask whether
+the deployed environment could make it behave differently from the code's tests — configuration, a gateway or proxy,
+an integration, the logs, real data, a flow across components:
+
+- **no**, the criterion is logic one module decides: `type: covered`, with `ac`, `title` and a one-line `note` saying
+  why a check on TEST would add nothing. No `expect`: the developer proves it with tests named after its label
+  (`AC2 - …`). A criterion only a unit test can trigger (a lost lock race, a deadlock, a clock edge) is `covered`, never
+  `manual`;
+- **yes**: a script, as below. Keep in it only what TEST can change; a part that is pure logic stays with the tests.
+
+For a script:
 
 - `type` is the file stem of a runner in `~/.bir/kit/references/qa/` (other than `README.md`) whose `qa.<type>`
   block is on in the profile — `ui` for what a user sees, `api` for what the API answers (a backend-only criterion, a
@@ -313,7 +323,7 @@ without the prototype approved and committed.
 
 - every open question is answered, or recorded as an assumption in the story;
 - for `UI: yes`, the approved prototype is committed and linked from the story;
-- the plan has a `## QA` section with one script per `AC<n>` of the story;
+- the plan has a `## QA` section with one entry per `AC<n>` of the story: a script, or `covered`;
 - the plan is on `<design.branch>` at `<plan-dir>/<id>-<title>.md` (verify with
   `git fetch origin <design.branch> && git cat-file -e origin/<design.branch>:<plan-dir>/<id>-<title>.md`);
 - every open story-level prerequisite named by the plan has a `blockedBy` link, and no parent or closed story is

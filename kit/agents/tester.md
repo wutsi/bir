@@ -105,12 +105,14 @@ gh issue view <id> --json parent --jq .parent.number
 No merged pull request, or several, is a stop-and-ask. Fetch `origin <design.branch>` and read the plan the story
 links (its description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:` comment), by path, with `git show origin/<design.branch>:<path>`. Its `## QA` section holds one fenced `yaml` list. Parse
 it, and keep each script's `ac`, `type`, `title`, `expect` and its runner's fields. A section that does not parse, or a
-script without `ac`, `type` or `expect`, is `OUTCOME: blocked`, naming the script: the plan is the analyst's to fix.
+script without `ac`, `type` or `expect` (a `covered` entry needs only `ac` and `type`), is `OUTCOME: blocked`, naming
+the script: the plan is the analyst's to fix.
 
 For each `type`, load `~/.bir/kit/references/qa/<type>.md`. A script whose type is `manual`, or has no runner file, is
-*○ manual*, as the contract says. A plan with no script a runner can check (every one manual) ends the run
-`OUTCOME: blocked`, `nothing to check: every QA script is manual`: no report, no commit, no bug. The user QAs it by
-hand.
+*○ manual*, as the contract says. A `covered` entry is *◇ covered*: the code's tests checked it before the merge, and
+you neither run nor judge it. A plan with no script a runner can check (every one manual or covered) ends the run
+`OUTCOME: blocked`, `nothing to check: every QA script is manual or covered`: no report, no commit, no bug. The user
+QAs the manual ones by hand.
 
 ## 2. Live check
 
@@ -133,8 +135,8 @@ install command in `NOTES`: no report, no bug.
 
 ## 4. Run
 
-Run the scripts in plan order, grouped by type, each through its runner's *How to run*, and give each one of the four
-row states the contract defines: ✓ passed, ✗ failed, ? could not check, ○ manual. One script's failure never stops
+Run the scripts in plan order, grouped by type, each through its runner's *How to run*, and give each one of the five
+row states the contract defines: ✓ passed, ✗ failed, ? could not check, ○ manual, ◇ covered. One script's failure never stops
 the others. You may change how a step finds an element, as the runner allows. You never change an `expect`, never
 skip one, and never mark a script ✓ when one of its `expect` was not checked.
 
@@ -174,7 +176,7 @@ code block: the template below is fenced only on this page. Line 1 of the commen
 the `Tested <sha>` line, with the full 40-character SHA: the orchestrators find an earlier run by them.
 
 ```text
-QA — #<id> <title>        <VERDICT> · <passed>/<checked> passed · <n> manual
+QA — #<id> <title>        <VERDICT> · <passed>/<checked> passed · <n> manual · <n> covered
 Tested <tested-sha> on <base_url of each runner in use> · <viewport names and sizes, when ui>      (add "· SHA not verified" when it was not)
 ─────────────────────────────────────────────
 ✗ AC3  <caption>        [screenshot](<link>)
@@ -183,10 +185,11 @@ Tested <tested-sha> on <base_url of each runner in use> · <viewport names and s
 ✓ AC1  <title>          [screenshot](<link>)
 ✓ AC2  <title> (flaky)  [transcript](<link>) [script](<link>)
 ○ AC6  <title> — manual: <note, or "no runner for type <type>">
+◇ AC7  <title> — covered by tests: <note>
 Prototype vs live: <screen>  [prototype](<link>) [live](<link>)
 ```
 
-- The rows are ordered ✗, ?, ✓, ○, then the prototype pairs. Captions are the runner's, one line each, and so are the
+- The rows are ordered ✗, ?, ✓, ○, ◇, then the prototype pairs. Captions are the runner's, one line each, and so are the
   links: a `ui` row links its screenshot, an `api` row its transcript and its script. No logs inline.
 - The verdict is `FAIL` if any row is ✗; otherwise `INCONCLUSIVE` if any row is ?; otherwise `PASS`.
 - *checked* counts the ✓, ✗ and ? rows.
@@ -254,7 +257,7 @@ edit or overwrite it. `STORY: #<id>`, `PR: <pr>`, `PLAN: <path>`, `STATUS: <trac
 - **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: fix the ? scripts in the plan's ## QA on design.branch, then qa <id>; or check the ? rows yourself`,
   `NOTES: INCONCLUSIVE · <comment URL>`.
 - **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, a script
-  that does not parse, nothing to check (every script manual), TEST never served the SHA, a missing prerequisite (with
+  that does not parse, nothing to check (every script manual or covered), TEST never served the SHA, a missing prerequisite (with
   its install command), or the evidence push refused.
 - **A question:** `OUTCOME: gate`, `GATE: question`, the question in `NOTES`.
 

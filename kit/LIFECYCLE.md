@@ -90,8 +90,8 @@ prove, in tests named after the criterion. The `tester` runs exactly these scrip
 
 **You say:** 
 - `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed in three phases 
-(implement, review, deploy), each in a fresh agent session, and stops only when it needs you. A `UI: yes` story whose
-plan has QA scripts gets a fourth phase, QA, when the profile's `qa.ui.base_url` is set.
+(implement, review, deploy), each in a fresh agent session, and stops only when it needs you. A story whose plan has
+a `## QA` section gets a fourth phase, QA, once a QA runner is on (*Turn on QA*, in 5.4).
 - or `ship sprint`, it does the same for every story in **ready**. A QA failure never stops the sprint.
 - `qa <story-id>` runs the QA phase alone, for example again after a fix to the TEST environment.
 
@@ -160,15 +160,18 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 
 ### 5.4 · QA
 
-For a `UI: yes` story whose plan has QA scripts, when the profile's `qa.ui.base_url` names the TEST environment.
+For a story whose plan has a `## QA` section, once a QA runner is on: `ui` when the profile's `qa.ui.base_url` names
+the TEST web app, `api` when `qa.api.base_url` names the TEST API.
 
 **The agent does:**
 1. The `tester` waits until TEST serves the merged change (the profile's `qa.version_url`, when set).
-2. It runs each QA script in a browser (Playwright) and takes a screenshot at every check. A screen the approved
-prototype shows is screenshotted next to the prototype.
+2. It runs each QA script through its runner. A `ui` script runs in a browser (Playwright), with a screenshot at every
+check, and a screen the approved prototype shows is screenshotted next to the prototype. An `api` script runs with
+[Hurl](https://hurl.dev), keeping its transcript.
 3. It gives every script a verdict: ✓ passed, ✗ failed, ? could not check (a script problem, not a bug), ○ manual
 (no agent can check it).
-4. It pushes the screenshots to the `qa` branch and posts one report on the story, failures first.
+4. It pushes the evidence (screenshots, API transcripts) to the `qa` branch and posts one report on the story,
+failures first.
 5. On a failure, it files one bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's epic (or of the story, with no epic),
 carrying the failing scripts, and placed in **triaged**. The story is marked *blocked by* the bug.
 
@@ -177,12 +180,46 @@ carrying the failing scripts, and placed in **triaged**. The story is marked *bl
 | Artifact                                                                 | Where                                     |
 |--------------------------------------------------------------------------|-------------------------------------------|
 | The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
-| The screenshots and console errors                                       | the `qa` branch, `<id>/<run>/`            |
+| The screenshots, console errors and API transcripts                      | the `qa` branch, `<id>/<run>/`            |
 | On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
 
 The story stays in **in testing**: moving it to done is still yours.
 
 > **Your call:** none. The report waits for you.
+
+#### Turn on QA
+
+QA is off until a runner is: with no `qa` block in `.agents/project-profile.yaml`, or every `base_url` empty, every
+script is left to you and `ship` stops at the deployment. To turn it on:
+
+1. **Fill in the `qa` block.** `qa.branch` is required, plus one block per runner you want. Each key is described in
+   the runner's *Profile block* ([`ui.md`](references/qa/ui.md), [`api.md`](references/qa/api.md)) and commented in
+   `templates/project-profile.yaml`. The smallest API setup, for scripts on public endpoints only:
+
+   ```yaml
+   qa:
+     branch: qa                      # the evidence branch, never merged
+     version_url: /version           # optional: a path on TEST returning the deployed commit SHA
+     api:
+       base_url: https://api.test.example.com
+       accounts: {}                  # no script signs in
+       variables:
+         tenant_id: "1"              # values every script gets as {{tenant_id}}, never a secret
+   ```
+
+   A signed-in script needs a test account: `{ user_env, password_env }` with a `login`, or `{ token_env }` for a token
+   issued ahead (an API key). The profile names environment variables, never the values. Sign-in the tester cannot
+   complete on its own — a code sent by email or SMS — needs a TEST account that skips it, or a `token_env`.
+2. **Install the runners' tools.** `bir skills` installs Hurl (`api`); the `ui` runner prints its Playwright install
+   command the first time it is missing.
+3. **Set the account variables** in the shell the agents run in, for every account a script names.
+4. **Make sure the tester tests the new version.** The deployer waits for the workflow runs the merge starts (only
+   `deployment.workflows` when it lists some); the tester starts once they are green. When TEST is deployed some other
+   way, or later than those runs, set `qa.version_url`: the tester waits until TEST serves the merged commit. Without
+   it, the report says *SHA not verified*.
+
+Then `qa <story-id>` on a story in testing whose plan has a `## QA` section runs it once. A missing tool, variable or
+unreachable `base_url` ends the run `blocked`, naming what to fix, with no report and no bug.
 
 ## 6 · QA
 

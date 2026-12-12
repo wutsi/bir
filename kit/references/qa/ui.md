@@ -33,7 +33,7 @@ expectation. The shared script fields, the row states and the contract are in [`
 | --- | --- |
 | `qa.ui.base_url` | the TEST environment's root URL; empty means UI QA is off |
 | `qa.ui.viewports` | a list of `{ name, width, height }`; every script runs once per viewport. Default: `desktop`, 1280×800 |
-| `qa.ui.accounts` | `<key>: { user_env, password_env }`: the names of the environment variables holding each account's credentials, never the values |
+| `qa.ui.accounts` | `<key>: { user_env, password_env }`: the names of the environment variables holding each account's credentials, never the values. `{}` when every script runs `as: anonymous`: only the accounts the scripts use are checked |
 | `qa.ui.login` | optional `{ start, steps, expect }`, the same shape as a script; `${user}` and `${password}` are read from the account's variables |
 
 ## Prerequisites

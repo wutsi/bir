@@ -45,7 +45,9 @@ story.
 **Precondition:** the story is in `tracker.statuses.in_testing`, its pull request is merged, and its plan on
 `design.branch` has a `## QA` section. A story in any other status, or a plan without `## QA`, ends the run
 `OUTCOME: blocked`, naming which. Work in a scratch folder, `/tmp/qa-<owner>-<repo>-<id>/`, never in the repository's
-worktrees.
+worktrees. It holds session cookies and generated scripts, so it never outlives the run: start by removing any leftover
+from an earlier run (`rm -rf /tmp/qa-<owner>-<repo>-<id>`, then `git -C <repo> worktree prune`, which drops the
+registration of an evidence worktree whose folder is gone), and end every run, whatever its outcome (*Clean up*).
 
 Before anything else, read the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, the project profile
 (`.agents/project-profile.yaml`) and the runner contract (`~/.bir/kit/references/qa/README.md`). Their rules win over
@@ -74,14 +76,15 @@ bash ~/.bir/kit/scripts/gh-board.sh item <id>                    # {item_id, sta
 bash ~/.bir/kit/scripts/gh-board.sh ids                          # project id, Status field id, option ids
 ```
 
-Keep the project id, the Status field id, and the option ids for `tracker.statuses.in_testing` and
-`tracker.statuses.triaged`. A board without them is a stop-and-ask. On a rate-limit error follow GHB-3: one wait for
+Keep the project id, the project number, the Status field id, and the option ids for `tracker.statuses.in_testing`
+and `tracker.statuses.triaged` (all from `ids`), and the board's owner (`jq -r .project.owner <snapshot path>`: it may
+be the user, not the repository's owner). A board without them is a stop-and-ask. On a rate-limit error follow GHB-3: one wait for
 the reset, one retry, then stop and report.
 
 The only status you ever set is the new bug's, to `tracker.statuses.triaged`:
 
 ```bash
-gh project item-add <tracker.project> --owner <owner> --url <bug-url> --format json --jq .id
+gh project item-add <project-number> --owner <board-owner> --url <bug-url> --format json --jq .id
 gh project item-edit --project-id <project-id> --id <bug-item-id> \
   --field-id <status-field-id> --single-select-option-id <triaged-option-id>
 bash ~/.bir/kit/scripts/gh-board.sh clear
@@ -105,7 +108,9 @@ it, and keep each script's `ac`, `type`, `title`, `expect` and its runner's fiel
 script without `ac`, `type` or `expect`, is `OUTCOME: blocked`, naming the script: the plan is the analyst's to fix.
 
 For each `type`, load `~/.bir/kit/references/qa/<type>.md`. A script whose type is `manual`, or has no runner file, is
-*○ manual*, as the contract says.
+*○ manual*, as the contract says. A plan with no script a runner can check (every one manual) ends the run
+`OUTCOME: blocked`, `nothing to check: every QA script is manual`: no report, no commit, no bug. The user QAs it by
+hand.
 
 ## 2. Live check
 
@@ -118,8 +123,8 @@ git fetch origin <repository.default_branch>
 git merge-base --is-ancestor <merge-sha> <served-sha>   # exit 0: the served version contains the story
 ```
 
-Keep the served SHA: it is the *tested* SHA in the report. A SHA that never arrives is `OUTCOME: blocked`: no report,
-no bug. When `qa.version_url` is empty, carry on with the merge SHA, and the report says *SHA not verified*.
+Keep the served SHA, in full (40 characters): it is the *tested* SHA in the report. A SHA that never arrives is `OUTCOME: blocked`: no report,
+no bug. When `qa.version_url` is empty, carry on with the merge SHA (in full), and the report says *SHA not verified*.
 
 ## 3. Prerequisites
 
@@ -143,30 +148,37 @@ git -C <repo> fetch origin <qa.branch> || true
 git -C <repo> worktree add /tmp/qa-<owner>-<repo>-<id>/evidence origin/<qa.branch> --detach \
   || { git -C <repo> worktree add --detach /tmp/qa-<owner>-<repo>-<id>/evidence && \
        git -C /tmp/qa-<owner>-<repo>-<id>/evidence switch --orphan <qa.branch>; }
-# copy the run's files to <id>/<UTC yyyymmddThhmmssZ>/ inside that worktree, then:
+# copy to <id>/<UTC yyyymmddThhmmssZ>/ inside that worktree ONLY the files the runner's Evidence table names, by name:
 git -C /tmp/qa-<owner>-<repo>-<id>/evidence add <id>/<run>
 git -C /tmp/qa-<owner>-<repo>-<id>/evidence commit -m "qa: #<id> <verdict> at <tested-sha>" -m "<trailer>"
 git -C /tmp/qa-<owner>-<repo>-<id>/evidence push origin HEAD:<qa.branch>
 git -C <repo> worktree remove /tmp/qa-<owner>-<repo>-<id>/evidence
 ```
 
-A push refused because the branch moved: fetch, rebase this one evidence commit on `origin/<qa.branch>` (it only adds a
-new folder, so it never conflicts) and push again, once. Still refused: `OUTCOME: blocked`. Push to `qa.branch` only.
+**Only evidence goes on the branch.** Copy the files the runner's *Evidence* table names, by name, never a folder
+wholesale: never the generated scripts, the `storageState`, the bug or report drafts, or anything holding a credential
+or a session. The branch is never deleted and anyone with repository access reads it.
+
+A push refused because the branch moved (another run pushed): fetch, rebase this one evidence commit on
+`origin/<qa.branch>` (it only adds a new folder, so it never conflicts) and push again, up to 5 times, waiting about
+10 seconds between tries. Still refused: `OUTCOME: blocked`. Push to `qa.branch` only.
 Never push the default branch, the design branch or a story branch, and never force.
 
 Every evidence link is `https://github.com/<owner>/<repo>/blob/<qa.branch>/<path>?raw=true`.
 
 ## 6. Report
 
-Post one comment on the story (`gh issue comment <id> --body-file <tmp>`), ending with the attribution footer. The
-first two lines are fixed: the orchestrators find an earlier run by them.
+Write the comment to `/tmp/qa-<owner>-<repo>-<id>/report.md` and post it (`gh issue comment <id> --body-file
+/tmp/qa-<owner>-<repo>-<id>/report.md`), ending with the attribution footer. Post it as plain Markdown, never inside a
+code block: the template below is fenced only on this page. Line 1 of the comment is the `QA — #<id>` line and line 2
+the `Tested <sha>` line, with the full 40-character SHA: the orchestrators find an earlier run by them.
 
 ```text
 QA — #<id> <title>        <VERDICT> · <passed>/<checked> passed · <n> manual
 Tested <tested-sha> on <base_url> · <viewport names and sizes>      (add "· SHA not verified" when it was not)
 ─────────────────────────────────────────────
-✗ AC3  <caption>        [screenshot](<link>) [trace](<link>)
-? AC5  <caption>        [screenshot](<link>) [trace](<link>)
+✗ AC3  <caption>        [screenshot](<link>)
+? AC5  <caption>        [screenshot](<link>)
 ✓ AC1  <title>          [screenshot](<link>)
 ✓ AC2  <title> (flaky)  [screenshot](<link>)
 ○ AC6  <title> — manual: <note, or "no runner for type <type>">
@@ -182,6 +194,8 @@ Prototype vs live: <screen>  [prototype](<link>) [live](<link>)
 
 Only when the verdict is `FAIL`. One bug per failed run, never one per ✗ row.
 
+The bug label is `tracker.issue_labels.bug`, or `bug` when the profile does not set it.
+
 First, look for an open QA bug already blocking the story:
 
 ```bash
@@ -195,7 +209,7 @@ open QA bug already blocking the story gets a comment, never a second bug.
 Otherwise, file the bug. Write its body to `/tmp/qa-<owner>-<repo>-<id>/bug.md`:
 
 - `Found by QA of #<id>` and, when the story has a parent epic, `Epic: #<epic>`;
-- for each ✗ row: the criterion, `expected` and `got`, and its screenshot and trace links;
+- for each ✗ row: the criterion, `expected` and `got`, and its screenshot links;
 - the report comment's link and the tested SHA;
 - `UI: <the story's UI flag>`, and the story's `**PRD:**` line when it has one;
 - `## QA scripts`: the failing scripts' `yaml`, verbatim, in one fenced block. Grooming reuses them as the bug's QA.
@@ -217,7 +231,12 @@ repository refuses is noted in `NOTES` and is not a block: the label already mar
 Verify over REST: `gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by --jq '[.[].number]'` lists the bug,
 and the bug reads `tracker.statuses.triaged` in a refreshed snapshot.
 
-Finally, remove the scratch folder.
+## Clean up
+
+On every exit (done, blocked or gate), as the last step: `rm -rf /tmp/qa-<owner>-<repo>-<id>`, then
+`git -C <repo> worktree prune` (it drops the evidence worktree's registration once its folder is gone), then
+`git -C <repo> branch -D <qa.branch>` when the orphan start left a local branch. A run that
+cannot remove it says so in `NOTES`.
 
 ## Report
 
@@ -230,11 +249,11 @@ edit or overwrite it. `STORY: #<id>`, `PR: <pr>`, `PLAN: <path>`, `STATUS: <trac
 - **FAIL:** `OUTCOME: done` (the QA ran; the verdict is the finding), `NEXT: groom #<bug-id>`,
   `NOTES: FAIL <passed>/<checked> · <comment URL> · bug #<bug-id>`. When an open bug got a comment instead,
   `NEXT: groom #<that bug>` and say so in `NOTES`.
-- **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: fix the QA scripts of #<id> (re-groom) or check the ? rows yourself`,
+- **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: fix the ? scripts in the plan's ## QA on design.branch, then qa <id>; or check the ? rows yourself`,
   `NOTES: INCONCLUSIVE · <comment URL>`.
 - **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, a script
-  that does not parse, TEST never served the SHA, a missing prerequisite (with its install command), or the evidence
-  push refused.
+  that does not parse, nothing to check (every script manual), TEST never served the SHA, a missing prerequisite (with
+  its install command), or the evidence push refused.
 - **A question:** `OUTCOME: gate`, `GATE: question`, the question in `NOTES`.
 
 ## Stop and ask
@@ -249,6 +268,6 @@ files, never push anything but `qa.branch`, and never force.
 
 ## Done when
 
-The report is posted on the story, with its evidence pushed to `qa.branch`. On a `FAIL`, one bug is filed (or the open
+The report is posted on the story, with only its evidence pushed to `qa.branch`. On a `FAIL`, one bug is filed (or the open
 one commented): labelled, parented, blocking the story, in `tracker.statuses.triaged`. The story is still in
-`tracker.statuses.in_testing`, and the scratch folder is removed. Or the run stopped, and the report says why.
+`tracker.statuses.in_testing`, and the scratch folder and the evidence worktree are removed (*Clean up*). Or the run stopped, and the report says why.

@@ -138,6 +138,12 @@ def _profile_keys(root: Path) -> set[str]:
     return keys
 
 
+# Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
+# documented default the agents apply when the profile omits them are optional too.
+OPTIONAL_ROOTS = {"qa"}
+OPTIONAL_KEYS = {"tracker.issue_labels.bug"}
+
+
 def check_profile_keys(root: Path, project: Path) -> list[str]:
     defined = _profile_keys(project)
     roots = {key.split(".")[0] for key in defined}
@@ -146,6 +152,8 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
         for match in PROFILE_KEY.finditer(line):
             key = match.group(1)
             if key.startswith("agent_models"):
+                continue
+            if key in OPTIONAL_KEYS or (key.split(".")[0] in OPTIONAL_ROOTS - roots):
                 continue
             clean = key.replace("[]", "")
             if clean in defined:

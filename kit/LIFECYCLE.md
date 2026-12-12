@@ -63,7 +63,7 @@ The agents stop and wait for you at these points only. Everything in between run
 | 3 · Triage | (nothing: this step is yours)                               | which stories are worth building           |
 | 5 · Ship   | (nothing: you choose the moment)                            | when to `ship <story-id>` or `ship sprint` |
 | 6 · QA     | the QA report on the story: verdict, screenshots, prototype vs live | `PASS`: move it to done; `FAIL`: `groom` the bug it filed |
-| 6 · QA     | an `INCONCLUSIVE` report: rows marked `?`                   | fix the scripts (re-groom), or check the `?` rows yourself |
+| 6 · QA     | an `INCONCLUSIVE` report: rows marked `?`                   | fix those scripts in the plan, then `qa <story-id>`; or check the `?` rows yourself |
 
 ---
 
@@ -229,7 +229,7 @@ prototype shows is screenshotted next to the prototype.
 3. It gives every script a verdict: ✓ passed, ✗ failed, ? could not check (a script problem, not a bug), ○ manual
 (no agent can check it).
 4. It pushes the screenshots to the `qa` branch and posts one report on the story, failures first.
-5. On a failure, it files one bug: labelled `bug`, a sub-issue of the story's epic (or of the story, with no epic),
+5. On a failure, it files one bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's epic (or of the story, with no epic),
 carrying the failing scripts, and placed in **triaged**. The story is marked *blocked by* the bug.
 
 **You get:**
@@ -237,7 +237,7 @@ carrying the failing scripts, and placed in **triaged**. The story is marked *bl
 | Artifact                                                                 | Where                                     |
 |--------------------------------------------------------------------------|-------------------------------------------|
 | The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
-| The screenshots, traces and console errors                               | the `qa` branch, `<id>/<run>/`            |
+| The screenshots and console errors                                       | the `qa` branch, `<id>/<run>/`            |
 | On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
 
 The story stays in **in testing**: moving it to done is still yours.
@@ -253,8 +253,9 @@ first, a screenshot per check.
 - **`FAIL`:** the bug is already filed in **triaged**, with the failing scripts. `groom` it: it goes through steps 4
   and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, the original
   is no longer blocked: move it to done.
-- **`INCONCLUSIVE`:** some checks could not be run as written. Fix the scripts (re-groom the story), or check the `?`
-  rows yourself.
+- **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Fix those scripts in the
+  plan's `## QA` section on the `design` branch, then run `qa <story-id>` again; or check the `?` rows yourself.
+  (`groom` refuses a story already in testing.)
 
 A story without QA scripts (`UI: no`, groomed before QA scripts existed, or QA off in the profile) gets no report:
 test it where it was deployed, as before. If it fails, file the failure as a new story citing the original.

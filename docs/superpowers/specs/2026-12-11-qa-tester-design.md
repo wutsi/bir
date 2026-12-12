@@ -294,6 +294,28 @@ its status to triaged, attaching it as a sub-issue (`issues/<parent>/sub_issues`
   runner-contract sections.
 - `CHANGELOG.md`.
 
+## Changes after the final review
+
+The whole-branch review changed these points. The kit's files follow them; the sections above keep the original
+reasoning.
+
+- **Playwright home:** a persistent `~/.cache/bir/qa`. The check is `npx --no-install --prefix ~/.cache/bir/qa
+  playwright --version`, and the install command is `npm install --prefix ~/.cache/bir/qa @playwright/test && npx
+  --prefix ~/.cache/bir/qa playwright install chromium`. A per-run scratch install wouldn't survive the run.
+- **No traces on `qa.branch`:** a Playwright trace records request headers, so the test session's cookie. Only the
+  files the runner's *Evidence* table names are pushed, by name: screenshots and console errors.
+- **Prototype render:** the prototype's whole folder is extracted at the merge commit (`git archive`), so its shared
+  styles come with it.
+- **INCONCLUSIVE next step:** fix the `?` scripts in the plan's `## QA` on `design.branch`, then `qa <id>`. `groom`
+  refuses a story already in testing.
+- **All-manual plans:** with no script a runner can check, the run is `blocked` ("nothing to check"), with no report and
+  no bug.
+- **Sprint:** one tester at a time, in a QA queue next to the lanes, because testers push to `qa.branch` and write the
+  board (GHB-6). The evidence push retries up to 5 times.
+- **Clean-up:** the scratch folder (session cookies, scripts) and the evidence worktree are removed on every exit.
+- **Optional keys:** `check_kit.py` treats `qa.*` as optional when a project's profile has no `qa` block, and
+  `tracker.issue_labels.bug` as optional (default `bug`), so existing projects don't fail `bir doctor` on update.
+
 ## Left to the builder
 
 - The exact wording and section layout of `tester.md` and `ui.md`, following the existing agents' style.

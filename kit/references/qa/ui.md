@@ -38,10 +38,14 @@ expectation. The shared script fields, the row states and the contract are in [`
 
 ## Prerequisites
 
-1. `npx playwright --version` prints a version. If not, report: `npm install -D @playwright/test` (in a scratch folder
-   with a `package.json`, never the project's).
-2. Chromium is installed: a one-line `chromium.launch()` script starts and closes. If not, report:
-   `npx playwright install chromium`.
+Playwright lives in one persistent runner home, `~/.cache/bir/qa`, shared by every run and every project, never in the
+project and never in the scratch folder (which each run removes).
+
+1. `npx --no-install --prefix ~/.cache/bir/qa playwright --version` prints a version (`--no-install`: without it, `npx`
+   downloads a copy on the fly and the check proves nothing). If not, report:
+   `npm install --prefix ~/.cache/bir/qa @playwright/test && npx --prefix ~/.cache/bir/qa playwright install chromium`.
+2. Chromium is installed: a one-line `chromium.launch()` script, run as below, starts and closes. If not, report:
+   `npx --prefix ~/.cache/bir/qa playwright install chromium`.
 3. Every account the scripts use (`as`) has its two variables set and non-empty. If not, report the missing variable
    names, never their values.
 4. `qa.ui.base_url` answers an HTTP request (any status below 500).
@@ -49,7 +53,9 @@ expectation. The shared script fields, the row states and the contract are in [`
 ## How to run
 
 - Work in a scratch folder outside the repository (`/tmp/qa-<owner>-<repo>-<id>/`). Never write a test into the
-  project, and never commit the script.
+  project, and never commit the script. Run each script with the runner home's modules:
+  `NODE_PATH=~/.cache/bir/qa/node_modules node <script>.js` (or `npx --no-install --prefix ~/.cache/bir/qa playwright
+  test <file> --config <scratch config>`).
 - **Log in once per account** with `qa.ui.login`. Save the session with `storageState` and reuse it in every script of
   that account. A failed login turns every script of that account into `?`, with the login's screenshot as the evidence.
 - For each script and each viewport, write one Playwright script: open `base_url + start`, perform the `steps`, and
@@ -64,14 +70,15 @@ expectation. The shared script fields, the row states and the contract are in [`
 
 ## Evidence
 
-Per script, in the run's evidence folder (`<id>/<UTC yyyymmddThhmmssZ>/`), `<ac>` lower-cased:
+Per script, in the run's evidence folder (`<id>/<UTC yyyymmddThhmmssZ>/`), `<ac>` lower-cased. These are the only
+files that go on `qa.branch`. Never the Playwright trace: it records request headers, so the test account's session
+cookie with them. Keep a trace in the scratch folder for the run's own diagnosis only.
 
 | File | When |
 | --- | --- |
 | `<ac>-<viewport>.png` | always: a full-page screenshot at the moment of the last `expect` checked (on a ✗, the failing one) |
-| `<ac>-trace.zip` | on ✗ or `?`: the Playwright trace of the last attempt |
 | `<ac>-console.txt` | on ✗ or `?`, when there are console errors or failed requests |
-| `<ac>-prototype-<viewport>.png` | when `prototype` is set: the prototype page at the merge commit (`git show <merge-sha>:<path>` into the scratch folder), opened over `file://` at the same viewport |
+| `<ac>-prototype-<viewport>.png` | when `prototype` is set: the prototype page at the merge commit, opened over `file://` at the same viewport. Extract the page's whole folder, so its shared styles, scripts and images come with it: `git -C <repo> archive <merge-sha> <dir of prototype> \| tar -x -C <scratch>/prototype` |
 
 The report row's caption: on ✓, the `title`; on ✗, `expected: <the expect> · got: <what the page showed>`, in one
 line; on `?`, `could not check: <the step or expect> · <why>`.

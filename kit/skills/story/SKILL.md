@@ -28,7 +28,7 @@ board, a field id, a status label or a branch.
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>` — or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none` — or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
-| `qa <story-id>` | `tester` | `NEXT: your QA: …` (PASS), `NEXT: groom #<bug>` (FAIL) or `NEXT: fix the QA scripts …` (INCONCLUSIVE) |
+| `qa <story-id>` | `tester` | `NEXT: your QA: …` (PASS), `NEXT: groom #<bug>` (FAIL) or `NEXT: fix the ? scripts …` (INCONCLUSIVE) |
 | `ship <story-id>` | `developer` → `reviewer` → `deployer` → `tester` (when QA is due) | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
 
@@ -119,6 +119,18 @@ blocked run (TEST not serving the change, a missing prerequisite with its instal
 - no comment on the story, carrying the tester's footer (`ai-agent: tester`), starts with `QA — #<id>` and has
   `Tested <sha>` on its second line, with `<sha>` the story's merge commit or a later one.
 
+Read it over REST only, never with git (this skill never touches git):
+
+```bash
+gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # UI: yes, and the plan's path it links
+gh api "repos/<owner>/<repo>/contents/<plan-path>?ref=<design.branch>" --jq .content | base64 -d | grep -q '^## QA'
+gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
+gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
+  --jq '[.[] | select(.body | contains("ai-agent: tester")) | select(.body | startswith("QA — #<id>"))
+        | .body | split("\n")[1] | capture("Tested (?<sha>[0-9a-f]{40})").sha]'
+gh api repos/<owner>/<repo>/compare/<merge-sha>...<tested-sha> --jq .status   # identical or ahead: covered
+```
+
 The first one that fails is the reason QA is skipped: not in testing, QA off (`qa.ui.base_url` empty), `UI: no`, no
 `## QA` section, or already QA'd at `<sha>`. `ship` reports that reason.
 
@@ -185,7 +197,7 @@ developer; reviewer `NEXT: merge <pr>` → deployer; deployer `NEXT: review <pr>
 `NEXT: implement <id>` → developer (the conflict handoff); deployer `NEXT: none` → `tester <id>` when the story is QA due, provided the deployer's report shows the story's
 worktree and local branch removed; otherwise the chain ends with the story in `tracker.statuses.in_testing`, the QA
 left to the user and the skip reason reported. A tester `OUTCOME: done` ends the chain, whatever its verdict: its
-`NEXT` (`your QA: …`, `groom #<bug>`, or `fix the QA scripts …`) is the user's. A gate is relayed and the same session resumed; `blocked` stops the chain.
+`NEXT` (`your QA: …`, `groom #<bug>`, or `fix the ? scripts …`) is the user's. A gate is relayed and the same session resumed; `blocked` stops the chain.
 
 The main thread only orchestrates: no code, commit, push, review, merge or board edit.
 

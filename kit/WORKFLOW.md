@@ -67,8 +67,9 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 - **A `gh` login** that can read the repository and edit the board (`gh auth login`): the agents create branches, pull
   requests and board updates through `gh`.
 - **The model provider keys** of the models the project configures.
-- **For QA (optional): Node with `npx`, Playwright and Chromium** on the machine that runs the tester
-  (`npx playwright install chromium`), the TEST environment in the profile's `qa.ui.base_url`, and the test accounts'
+- **For QA (optional): Node with `npx`, Playwright and Chromium** on the machine that runs the tester, in the shared
+  runner home `~/.cache/bir/qa` (`npm install --prefix ~/.cache/bir/qa @playwright/test && npx --prefix
+  ~/.cache/bir/qa playwright install chromium`), the TEST environment in the profile's `qa.ui.base_url`, and the test accounts'
   credentials in the environment variables `qa.ui.accounts` names. The tester reports the exact install command when
   one is missing. An empty `qa.ui.base_url` turns QA off.
 - **A profile with `platform: github`** — an agent stops and asks when the profile is missing or a value it needs is

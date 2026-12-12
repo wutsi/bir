@@ -158,7 +158,7 @@ Resolve `<plan-dir>` from the story's design home: read the story's parent (`gh 
 one GraphQL read left, GHB-2 — or its `Part of #N` line when the sub-issue link is absent), then the epic body's
 `**PRD:**` link. An epic citing a PRD files
 the plan at `<prd.dir>/<NNN>-<slug>/<plans.prd_subdir>`; a story with no PRD, or an epic citing none, files it at
-`<plans.dir>`. A QA bug (labelled `tracker.issue_labels.bug`) whose parent is a story, not an epic, files its plan at
+`<plans.dir>`. A QA bug (labelled `tracker.issue_labels.bug`, default `bug`) whose parent is a story, not an epic, files its plan at
 `<plans.dir>` and takes its prototype from its own `**PRD:**` line, or else from the component's standing prototype. An
 epic citing several PRDs, and a PRD link that does not resolve to a folder committed on the default
 branch, are a stop and ask — never guess the location.
@@ -187,7 +187,7 @@ exists. It holds one fenced `yaml` list with one script per acceptance criterion
   and tear-down in its own steps. Ask the user for a test account the profile lacks; never invent one;
 - `prototype`, when the criterion ends on a screen the approved prototype shows, is that page's repo-root path.
 
-Grooming a QA bug (labelled `tracker.issue_labels.bug`): its body's `## QA scripts` are the scripts that caught it.
+Grooming a QA bug (labelled `tracker.issue_labels.bug`, default `bug`): its body's `## QA scripts` are the scripts that caught it.
 Reuse them verbatim as its `## QA`, adding a script only for a criterion the bug adds.
 
 Stop once the plan is written: do not offer to execute it.

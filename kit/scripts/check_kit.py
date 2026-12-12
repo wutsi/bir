@@ -19,7 +19,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/2", r"[0-9]\+/2"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|prd|product|sprint|deployment|prototype|verify|components|locks|conflicts|references|agent_models|kit"
+    "tracker|repository|plans|prd|product|sprint|deployment|prototype|verify|components|locks|conflicts|references|agent_models|kit|qa"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
@@ -138,6 +138,12 @@ def _profile_keys(root: Path) -> set[str]:
     return keys
 
 
+# Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
+# documented default the agents apply when the profile omits them are optional too.
+OPTIONAL_ROOTS = {"qa"}
+OPTIONAL_KEYS = {"tracker.issue_labels.bug"}
+
+
 def check_profile_keys(root: Path, project: Path) -> list[str]:
     defined = _profile_keys(project)
     roots = {key.split(".")[0] for key in defined}
@@ -146,6 +152,8 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
         for match in PROFILE_KEY.finditer(line):
             key = match.group(1)
             if key.startswith("agent_models"):
+                continue
+            if key in OPTIONAL_KEYS or (key.split(".")[0] in OPTIONAL_ROOTS - roots):
                 continue
             clean = key.replace("[]", "")
             if clean in defined:
@@ -407,6 +415,22 @@ def check_agent_frontmatter(root: Path) -> list[str]:
     return findings
 
 
+RUNNER_SECTIONS = ("## Script fields", "## Profile block", "## Prerequisites", "## How to run", "## Evidence")
+
+
+def check_qa_runners(root: Path) -> list[str]:
+    """Every QA runner (`kit/references/qa/<type>.md`) has the five sections the tester relies on."""
+    findings = []
+    for path in sorted((root / "kit/references/qa").glob("*.md")):
+        if path.name == "README.md":
+            continue
+        lines = {line.strip() for line in _read(path)}
+        findings.extend(
+            f"{_rel(path, root)}: missing runner section {heading!r}" for heading in RUNNER_SECTIONS if heading not in lines
+        )
+    return findings
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_rounds,
@@ -417,6 +441,7 @@ KIT_CHECKS = (
     check_no_force_push,
     check_harness_neutral,
     check_agent_frontmatter,
+    check_qa_runners,
 )
 PROJECT_CHECKS = (
     check_profile_required,

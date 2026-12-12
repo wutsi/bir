@@ -11,18 +11,24 @@ skill hardcodes a board, a field id or a status label.
 | Status key | Who moves it | What it means |
 | --- | --- | --- |
 | `backlog` | you | the story is filed |
-| `triaged` | you | the story is worth grooming |
+| `triaged` | you, or `tester` (a QA bug) | the story is worth grooming |
 | `ready` | `analyst` | enriched, prototype approved for a UI story, plan on the `design.branch` branch |
 | `in_progress` | `developer` | the story branch is being worked |
 | `review` | `developer` | the pull request is open and references the story |
 | `deploying` | `deployer` | merged; waiting for the deployment workflow to finish |
-| `in_testing` | `deployer` | merged, deployed and the issue closed — waiting for your QA |
+| `in_testing` | `deployer` | merged, deployed and the issue closed — waiting for your QA, which starts from the tester's report when the story has QA scripts |
 | `done` | you | the QA passed |
 
 Triage stays yours: a story may be groomed from the backlog directly or from triaged, and the analyst moves it to
 ready. To file a story: create an issue with a title and a paragraph, add it to the board (`tracker.project`), and
 leave it in the backlog. The analyst then rewrites the body, asks its questions, adds the acceptance criteria and the
 `UI: yes|no` flag, and has the prototype built when the story changes UI.
+
+**QA bugs.** When a story fails its QA, the `tester` files one bug for the run, labelled `tracker.issue_labels.bug`
+(and typed `qa.bug_type`, when set). It is a sub-issue of the story's epic, or of the story when it has no epic; the
+story is marked *blocked by* it; and it goes straight to `triaged`, skipping your triage, with the failing QA scripts in
+its body. The story stays in `in_testing` until its bug ships; then you move it to done. A second failing run while
+the bug is open is a comment on that bug, never a second one.
 
 ## The agents
 
@@ -34,9 +40,10 @@ leave it in the backlog. The analyst then rewrites the body, asks its questions,
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes substantive review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and fixes the trivial findings itself, or hands the whole pass to the developer when any finding is substantive | may edit and run shell commands, may launch the explore helper; never opens or closes a pull request or issue, never merges, never force-pushes — it merges the default branch instead of rebasing |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to twice), closes the story, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (both `MEMORY.md` lessons, a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
+| `tester` | Waits for TEST to serve the merged change, runs the plan's QA scripts (UI: Playwright), pushes the screenshots to `qa.branch`, posts one report on the story, files a linked bug in triaged on a failure | edits only its scratch folder; pushes only `qa.branch`, never forced; comments on the story; creates and links only its own bug and sets only that bug's status; never edits the repository, never touches a pull request, never moves the story, never moves anything to done |
 
-Never dispatch `analyst`, `developer`, `reviewer` or `deployer` yourself: they rely on the skill (`groom`, `ship`,
-`story`, `ship-sprint`) to pass the mode, the id and the repository path. `prd` dispatches the `product-manager`.
+Never dispatch `analyst`, `developer`, `reviewer`, `deployer` or `tester` yourself: they rely on the skill (`groom`,
+`ship`, `story` — its `qa <story-id>` for the tester — `ship-sprint`) to pass the mode, the id and the repository path. `prd` dispatches the `product-manager`.
 
 Where each limit holds — the repository's GitHub rules, the rendered agent frontmatter, or the instructions alone —
 is in [*What holds where*](references/harnesses.md#what-holds-where). Models are set per harness, never in the agent
@@ -63,6 +70,11 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 - **A `gh` login** that can read the repository and edit the board (`gh auth login`): the agents create branches, pull
   requests and board updates through `gh`.
 - **The model provider keys** of the models the project configures.
+- **For QA (optional): Node with `npx`, Playwright and Chromium** on the machine that runs the tester, in the shared
+  runner home `~/.cache/bir/qa` (`npm install --prefix ~/.cache/bir/qa @playwright/test && npx --prefix
+  ~/.cache/bir/qa playwright install chromium`), the TEST environment in the profile's `qa.ui.base_url`, and the test accounts'
+  credentials in the environment variables `qa.ui.accounts` names. The tester reports the exact install command when
+  one is missing. An empty `qa.ui.base_url` turns QA off.
 - **A profile with `platform: github`** — an agent stops and asks when the profile is missing or a value it needs is
   absent.
 

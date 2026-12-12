@@ -2,11 +2,19 @@
 
 ## Unreleased
 
-- `playwright-cli` and a browser for the designer: `doctor` reports a missing `playwright-cli`, or no Chrome and no
-  Playwright Chromium; `skills` (so `install` and `update`, unless `--no-skills`) installs them —
-  `npm install --global @playwright/cli@latest`, then `playwright-cli install-browser chromium`. The designer critiques
-  real renders at 390/768/1440 px (`impeccable shot`, or `playwright-cli screenshot`), points `IMPECCABLE_BROWSER` at
-  the Playwright Chromium when there is no Chrome, and asks rather than settling for a CSS-only review.
+- A seventh agent, `tester`, QAs a deployed story on TEST so your QA becomes a two-minute look at screenshots. It runs
+  the plan's QA scripts in a browser (Playwright), pushes the screenshots to the `qa` branch, and posts one report on
+  the story: the verdict (`PASS`, `FAIL`, `INCONCLUSIVE`), one row per acceptance criterion, prototype vs live. Moving
+  the story to done stays yours. `ship` runs it after the deployer for a `UI: yes` story with QA scripts; `ship
+  sprint` runs it in the background and never stops on a QA failure; `qa <story-id>` runs it alone.
+- On a failure the tester files one bug: labelled `tracker.issue_labels.bug` (typed `qa.bug_type` when set), a
+  sub-issue of the story's epic (or the story), blocking the story, in triaged, with the failing scripts.
+- The analyst labels acceptance criteria `AC1…` and ends every plan with a `## QA` section, one script per criterion.
+- Profile: a `qa` block (`branch`, `version_url`, `bug_type`, `ui.base_url`, `ui.viewports`, `ui.accounts`,
+  `ui.login`) and `tracker.issue_labels.bug`. An empty `qa.ui.base_url` turns QA off. An existing profile needs both
+  added, or `bir doctor` reports the keys the kit now cites.
+- Test types plug in as runners under `kit/references/qa/` (`ui.md` for now); `check_kit.py` checks each runner has
+  its five sections.
 - Four commands, typed as a plain prompt: `prd <feature>` → `slice PRD-NNN` → `groom <story-id>` →
   `ship <story-id>` | `ship sprint`. `prd-to-story` is renamed `slice` (the old name still triggers it); new `groom` and
   `ship` skills hand off to `story` and `ship-sprint`; `prd`'s new *Entry* dispatches the `product-manager`. Each step ends with the next command. The

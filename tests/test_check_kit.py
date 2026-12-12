@@ -105,6 +105,32 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
         self.assertTrue(any("tracker.statuses.nope" in f for f in self.findings()))
 
+    def test_defined_qa_key(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n")
+        self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`.\n")
+        self.assertEqual([], self.findings())
+
+    def test_runner_missing_a_section(self):
+        self.write("kit/references/qa/ui.md", "# ui\n\n## Script fields\n## Profile block\n## Prerequisites\n## How to run\n")
+        self.assertIn("kit/references/qa/ui.md: missing runner section '## Evidence'", self.findings())
+
+    def test_runner_complete(self):
+        self.write("kit/references/qa/ui.md", "# ui\n\n" + "\n".join(check_kit.RUNNER_SECTIONS) + "\n")
+        self.assertEqual([], self.findings())
+
+    def test_qa_readme_is_not_a_runner(self):
+        self.write("kit/references/qa/README.md", "# contract\n")
+        self.assertEqual([], self.findings())
+
+    def test_qa_key_without_a_qa_block_is_optional(self):
+        self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`, label `tracker.issue_labels.bug`.\n")
+        self.assertEqual([], self.findings())
+
+    def test_qa_key_missing_from_a_present_qa_block(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n")
+        self.write("kit/agents/x.md", AGENT + "\nUse `qa.version_url`.\n")
+        self.assertIn("qa.version_url is not defined", "\n".join(self.findings()))
+
     def test_model_in_agent_frontmatter(self):
         self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
         self.assertTrue(any("model:" in f for f in self.findings()))

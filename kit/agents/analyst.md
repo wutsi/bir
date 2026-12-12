@@ -97,7 +97,8 @@ brainstorming skill's design-doc gate is satisfied by the story the user confirm
 text and the comments, and add:
 
 - context: why, who, which components (the profile's `components[].name`), pages and endpoints;
-- acceptance criteria, testable (Given/When/Then, observable behavior, no implementation detail);
+- acceptance criteria, testable (Given/When/Then, observable behavior, no implementation detail), each labelled
+  `AC<n>`, in order (`AC1`, `AC2`, …): the plan's QA scripts cite a criterion by that label;
 - dependencies, risks, assumptions, out of scope — *dependencies* names every story-level prerequisite (the stories
   whose merged work the plan builds on), and §5 turns each open one into a `blockedBy` link;
 - `UI: yes|no` — whether it changes user-facing UI; when a PRD exists, its `UI:` decides.
@@ -157,7 +158,9 @@ Resolve `<plan-dir>` from the story's design home: read the story's parent (`gh 
 one GraphQL read left, GHB-2 — or its `Part of #N` line when the sub-issue link is absent), then the epic body's
 `**PRD:**` link. An epic citing a PRD files
 the plan at `<prd.dir>/<NNN>-<slug>/<plans.prd_subdir>`; a story with no PRD, or an epic citing none, files it at
-`<plans.dir>`. An epic citing several PRDs, and a PRD link that does not resolve to a folder committed on the default
+`<plans.dir>`. A QA bug (labelled `tracker.issue_labels.bug`, default `bug`) whose parent is a story, not an epic, files its plan at
+`<plans.dir>` and takes its prototype from its own `**PRD:**` line, or else from the component's standing prototype. An
+epic citing several PRDs, and a PRD link that does not resolve to a folder committed on the default
 branch, are a stop and ask — never guess the location.
 
 The plan treats the approved prototype as the baseline: for `UI: yes`, its first implementation step ports the approved
@@ -169,8 +172,25 @@ small enough for one coding agent, names the package/module it touches, and carr
 Constraints** cite the rule IDs this change commits to, chosen from whichever reference rule sets it touches — the
 subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
 WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focus** names where a violation would hide in
-this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule. Stop once the
-plan is written: do not offer to execute it.
+this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
+
+Every plan ends with a `## QA` section: the checks the `tester` runs after the deployment, agreed now, before any code
+exists. It holds one fenced `yaml` list with one script per acceptance criterion, in the shape the runner contract
+(`~/.bir/kit/references/qa/README.md`) and each runner's *Script fields* define:
+
+- `type` is the file stem of a runner in `~/.bir/kit/references/qa/` (other than `README.md`), or `manual` with a
+  one-line `note` saying why no runner can check it (backend-only, timing, email);
+- each `expect` is observable: text visible, an element present or absent, a URL, a count. Never an implementation
+  detail, never a judgement ("looks good");
+- every script is order-independent and re-runnable: it never relies on another script's data or an earlier run's.
+  A clean precondition (an empty list, a first-time user) comes from its own account (`as`), unique names, or set-up
+  and tear-down in its own steps. Ask the user for a test account the profile lacks; never invent one;
+- `prototype`, when the criterion ends on a screen the approved prototype shows, is that page's repo-root path.
+
+Grooming a QA bug (labelled `tracker.issue_labels.bug`, default `bug`): its body's `## QA scripts` are the scripts that caught it.
+Reuse them verbatim as its `## QA`, adding a script only for a criterion the bug adds.
+
+Stop once the plan is written: do not offer to execute it.
 
 ## 4. Publish
 
@@ -278,6 +298,7 @@ without the prototype approved and committed.
 
 - every open question is answered, or recorded as an assumption in the story;
 - for `UI: yes`, the approved prototype is committed and linked from the story;
+- the plan has a `## QA` section with one script per `AC<n>` of the story;
 - the plan is on `<design.branch>` at `<plan-dir>/<id>-<title>.md` (verify with
   `git fetch origin <design.branch> && git cat-file -e origin/<design.branch>:<plan-dir>/<id>-<title>.md`);
 - every open story-level prerequisite named by the plan has a `blockedBy` link, and no parent or closed story is

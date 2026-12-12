@@ -29,6 +29,7 @@ tracker:
   issue_labels:                # the labels `slice` files with
     epic: enhancement
     story: enhancement
+    bug: bug                   # the label the tester files a QA bug with
   story_title:                 # `<scope>: <capability>`, the scope = components[].title_prefix of what a slice touches
     separator: ", "
 
@@ -79,6 +80,26 @@ prototype:
 deployment:
   # Workflow paths to wait for after a merge. Empty: every run the merge commit starts.
   workflows: []
+
+qa:
+  # QA by the tester agent, after the deployment, for a `UI: yes` story whose plan has a `## QA` section.
+  # An empty ui.base_url turns QA off: ship then leaves the QA to you, as before.
+  branch: qa                         # evidence branch for the screenshots, never merged (like design.branch)
+  version_url: ""                    # optional: path returning the deployed SHA; empty → the report says "SHA not verified"
+  bug_type: ""                       # optional: GitHub issue type for a QA bug (e.g. Bug), when the org has issue types
+  ui:
+    base_url: ""                     # the TEST environment, e.g. https://test.example.com
+    viewports: [{ name: desktop, width: 1280, height: 800 }]
+    accounts:                        # the environment variables holding each test account's credentials
+      default: { user_env: QA_USER, password_env: QA_PASSWORD }
+    login:                           # run once per account; the session is reused across scripts
+      start: /login
+      steps:
+        - Type ${user} in "Email"
+        - Type ${password} in "Password"
+        - Click "Sign in"
+      expect:
+        - The header shows the account menu
 
 branch:
   pattern: "<type>/<story-id>-<scope>-<topic>"

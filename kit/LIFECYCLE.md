@@ -4,63 +4,6 @@ This page walks through a feature from idea to done. At each step it says what y
 what it leaves behind and where, and the decision that stays yours. The reference for the same flow (statuses,
 permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 
-```mermaid
-flowchart LR
-    idea([Your idea])
-    product[/"PRODUCT.md"/]
-    design[/"DESIGN.md"/]
-
-    s1["1 · Define<br/><small>product-manager<br/>designer</small>"]
-    prd[/"PRD + HTML prototype"/]
-    s2["2 · Slice<br/><small>you</small>"]
-    stories[/"Epic + stories"/]
-    s3["3 · Triage<br/><small>you</small>"]
-    s4["4 · Groom<br/><small>analyst<br/>designer</small>"]
-    plan[/"Acceptance criteria <br/> plan <br/> prototype"/]
-    subgraph s5["5 · Ship: ship &lt;id&gt; · ship sprint"]
-        direction LR
-        impl["Implement<br/><small>developer</small>"]
-        pr[/"Code + tests + pull request"/]
-        rev["Review<br/><small>reviewer</small>"]
-        approved[/"Approved pull request"/]
-        dep["Deploy<br/><small>deployer</small>"]
-        impl --> pr --> rev --> approved --> dep
-        rev -- substantive findings --> impl
-        dep -- conflict it cannot resolve --> impl
-    end
-    deployed[/"Merged + deployed<br/>the story in Testing"/]
-    s6["6 · QA<br/>you"]
-    done([Done])
-
-    idea --> s1
-    product --> s1
-    design --> s1
-    s1 --> prd --> s2 --> stories --> s3 --> s4
-    design -.-> s4
-    s4 --> plan --> impl
-    dep --> deployed --> s6 --> done
-    s6 -- fails: new story --> s3
-
-    classDef you fill:#fde68a,stroke:#b45309,color:#111;
-    classDef artifact fill:#e0f2fe,stroke:#0369a1,color:#111;
-    class s3,s6 you;
-    class idea,product,design,prd,stories,plan,pr,approved,deployed artifact;
-```
-
-## Your checkpoints
-
-The agents stop and wait for you at these points only. Everything in between runs without you.
-
-| When       | What the agent shows you                                    | What you answer                            |
-|------------|-------------------------------------------------------------|--------------------------------------------|
-| Any step   | `GATE: question`: a product or plan decision it cannot make | the decision, one question at a time       |
-| 1 · Define | the PRD's path and a five-line summary                      | approve it, or say what to change          |
-| 1 or 4     | `GATE: prototype`: the paths of the changed prototype files | open them; approve, or give feedback       |
-| 2 · Slice  | the epic and a table of the proposed stories                | approve the split, or reshape it           |
-| 3 · Triage | (nothing: this step is yours)                               | which stories are worth building           |
-| 5 · Ship   | (nothing: you choose the moment)                            | when to `ship <story-id>` or `ship sprint` |
-| 6 · QA     | a story in the testing column                               | move it to done, or file the failure       |
-
 ---
 
 ## 1 · Define the feature
@@ -124,6 +67,9 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 (or has the designer build or extend one)
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.
+5. It ends the plan with its QA scripts, one per acceptance criterion (`AC1`, `AC2`, …): where to start, what to do,
+what to see. The `tester` runs exactly these after the deployment, so what "passing" means is agreed now. Grooming a
+QA bug reuses the scripts that caught it.
 
 **You get:**
 
@@ -131,6 +77,7 @@ reviewer should look hardest.
 |-------------------------------------------------------------|----------------------------------------------------------------------------|
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
 | The implementation plan, `<id>-<title>.md`                  | the `design` branch, under the PRD's `plans/` or `docs/superpowers/plans/` |
+| The QA scripts, one per acceptance criterion                | the plan's `## QA` section                                                 |
 | The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch                              |
 | A lesson, when grooming taught one                          | `MEMORY.md`, default branch                                                |
 | The card moved to **ready**                                 | the board                                                                  |
@@ -142,8 +89,10 @@ reviewer should look hardest.
 
 **You say:** 
 - `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed in three phases 
-(implement, review, deploy), each in a fresh agent session, and stops only when it needs you
-- or `ship sprint`, it does the same for every story in **ready**
+(implement, review, deploy), each in a fresh agent session, and stops only when it needs you. A `UI: yes` story whose
+plan has QA scripts gets a fourth phase, QA, when the profile's `qa.ui.base_url` is set.
+- or `ship sprint`, it does the same for every story in **ready**. A QA failure never stops the sprint.
+- `qa <story-id>` runs the QA phase alone, for example again after a fix to the TEST environment.
 
 ### 5.1 · Implement
 
@@ -206,15 +155,51 @@ real conflict to the developer.
 > **Your call:** none.
 
 To rerun a single phase, for example after fixing something by hand, say `Run the story skill for implement
-<story-id>`, `review <pr-number>` or `merge <pr-number>`.
+<story-id>`, `review <pr-number>`, `merge <pr-number>` or `qa <story-id>`.
+
+### 5.4 · QA
+
+For a `UI: yes` story whose plan has QA scripts, when the profile's `qa.ui.base_url` names the TEST environment.
+
+**The agent does:**
+1. The `tester` waits until TEST serves the merged change (the profile's `qa.version_url`, when set).
+2. It runs each QA script in a browser (Playwright) and takes a screenshot at every check. A screen the approved
+prototype shows is screenshotted next to the prototype.
+3. It gives every script a verdict: ✓ passed, ✗ failed, ? could not check (a script problem, not a bug), ○ manual
+(no agent can check it).
+4. It pushes the screenshots to the `qa` branch and posts one report on the story, failures first.
+5. On a failure, it files one bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's epic (or of the story, with no epic),
+carrying the failing scripts, and placed in **triaged**. The story is marked *blocked by* the bug.
+
+**You get:**
+
+| Artifact                                                                 | Where                                     |
+|--------------------------------------------------------------------------|-------------------------------------------|
+| The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
+| The screenshots and console errors                                       | the `qa` branch, `<id>/<run>/`            |
+| On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
+
+The story stays in **in testing**: moving it to done is still yours.
+
+> **Your call:** none. The report waits for you.
 
 ## 6 · QA
 
-**You do:** test the change where it was deployed. If it passes, move the card to **done**, and prune `MEMORY.md`:
-promote a lesson that generalizes and delete one that went stale.
+**You do:** open the QA report on the story. It is built to take two minutes: the verdict on the first line, failures
+first, a screenshot per check.
 
-If it fails, leave the card in testing and file the failure as a new story that cites the original and the failing
-scenario. It goes through steps 4 and 5 like any other story. When it ships, move the original to done.
+- **`PASS`:** skim the screenshots and the prototype-vs-live pairs, then move the card to **done**.
+- **`FAIL`:** the bug is already filed in **triaged**, with the failing scripts. `groom` it: it goes through steps 4
+  and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, the original
+  is no longer blocked: move it to done.
+- **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Fix those scripts in the
+  plan's `## QA` section on the `design` branch, then run `qa <story-id>` again; or check the `?` rows yourself.
+  (`groom` refuses a story already in testing.)
+
+A story without QA scripts (`UI: no`, groomed before QA scripts existed, or QA off in the profile) gets no report:
+test it where it was deployed, as before. If it fails, file the failure as a new story citing the original.
+
+Either way, once a story is done, prune `MEMORY.md`: promote a lesson that generalizes and delete one that went stale.
 
 ---
 
@@ -225,10 +210,13 @@ scenario. It goes through steps 4 and 5 like any other story. When it ships, mov
 | PRD                                      | 1             | product-manager              | `docs/prd/<NNN>-<slug>/README.md`                        | slice, analyst                 |
 | Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
-| Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you at QA |
+| Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, tester    |
+| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `design` branch       | tester                         |
 | Plan                                     | 4             | analyst                      | the `design` branch                                      | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
+| QA report and evidence                   | 5 · QA        | tester                       | a comment on the story, the `qa` branch                  | you                            |
+| Bug                                      | 5 · QA        | tester                       | the board, in triaged                                    | analyst                        |
 | Lessons                                  | 4–5           | analyst, developer, reviewer | `MEMORY.md`                                              | every agent, on every story    |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 

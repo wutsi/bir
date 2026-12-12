@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `story` and `ship-sprint` skills, which dispatch the analyst, developer, reviewer and deployer, add two lines to the dispatch
+The `story` and `ship-sprint` skills, which dispatch the analyst, developer, reviewer, deployer and tester, add two lines to the dispatch
 prompt. The designer writes no commit or comment, so its dispatchers pass neither:
 
 ```text

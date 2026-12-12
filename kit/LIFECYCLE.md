@@ -179,6 +179,7 @@ carrying the failing scripts, and placed in **triaged**. The story is marked *bl
 | The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
 | The screenshots and console errors                                       | the `qa` branch, `<id>/<run>/`            |
 | On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
+| The `## QA` checklist ticked: covered and passed items, a failure's bug  | the story's description                   |
 
 The story stays in **in testing**: moving it to done is still yours.
 
@@ -187,12 +188,18 @@ The story stays in **in testing**: moving it to done is still yours.
 ## 6 · QA
 
 **You do:** open the QA report on the story. It is built to take two minutes: the verdict on the first line, failures
-first, a screenshot per check.
+first, a screenshot per check. The story's `## QA` checklist shows the same at a glance: the tester ticks the items the
+code's tests cover and the ones its scripts pass, and links a failure's bug (`- [ ] AC3 — Sign in — #6555`). The
+`(manual)` items are yours: check each one on TEST and tick it.
 
-- **`PASS`:** skim the screenshots and the prototype-vs-live pairs, then move the card to **done**.
+**Done when every box is ticked.** Move a story to done only once its checklist is complete: a convention you keep, not
+one the agents enforce (moving to done stays yours).
+
+- **`PASS`:** skim the screenshots and the prototype-vs-live pairs, tick the manual items once checked, then move the
+  card to **done**.
 - **`FAIL`:** the bug is already filed in **triaged**, with the failing scripts. `groom` it: it goes through steps 4
-  and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, the original
-  is no longer blocked: move it to done.
+  and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, run
+  `qa <story-id>` on the original: its items are ticked, the bug link kept as ` — #<bug> (fixed)`. Then move it to done.
 - **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Fix those scripts in the
   plan's `## QA` section on the `design` branch, then run `qa <story-id>` again; or check the `?` rows yourself.
   (`groom` refuses a story already in testing.)

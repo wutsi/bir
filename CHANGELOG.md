@@ -8,6 +8,12 @@
   *◇ covered* without running it. A criterion only a unit test can trigger (a lock race, a deadlock) is `covered`,
   never `manual`. Scripts stay for what TEST can change: configuration, a gateway, an integration, the logs, real
   data. `check_kit.py` keeps the analyst, the tester and the QA contract naming the type.
+- The story shows its QA at a glance: grooming adds a `## QA` checklist above the `**Plan:**` line, one
+  `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, marked `(covered by tests)` or `(manual)`. The tester
+  ticks the covered items (also when there is nothing else to check) and the ones its scripts pass, links a failure's
+  bug (`— #6555`, then `— #6555 (fixed)` once a re-run passes), notes a `?` with the report's link, and never touches
+  a manual item: you tick those once checked. A story is done when every box is ticked, a convention the agents do
+  not enforce. `check_kit.py` keeps the analyst and the tester naming the same item.
 
 ## v0.2.2
 

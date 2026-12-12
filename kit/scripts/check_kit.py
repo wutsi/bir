@@ -471,6 +471,21 @@ def check_qa_covered(root: Path) -> list[str]:
     return findings
 
 
+# The story's `## QA` checklist: the analyst writes its items, the tester ticks them by their `AC<n>`. A file naming
+# another shape would write items the other cannot find.
+QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
+QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/tester.md")
+
+
+def check_qa_checklist(root: Path) -> list[str]:
+    """The analyst and the tester name the same checklist item; a file absent from the kit is not a finding."""
+    return [
+        f"{name}: never names the QA checklist item {QA_CHECKLIST_ITEM}"
+        for name in QA_CHECKLIST_FILES
+        if (root / name).exists() and QA_CHECKLIST_ITEM not in (root / name).read_text()
+    ]
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_rounds,
@@ -484,6 +499,7 @@ KIT_CHECKS = (
     check_qa_runners,
     check_plan_link,
     check_qa_covered,
+    check_qa_checklist,
 )
 PROJECT_CHECKS = (
     check_profile_required,

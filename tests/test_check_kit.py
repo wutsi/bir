@@ -105,6 +105,15 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
         self.assertTrue(any("tracker.statuses.nope" in f for f in self.findings()))
 
+    def test_undefined_qa_key_is_a_finding(self):
+        self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`.\n")
+        self.assertIn("qa.branch is not defined", "\n".join(self.findings()))
+
+    def test_defined_qa_key(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n")
+        self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`.\n")
+        self.assertEqual([], self.findings())
+
     def test_model_in_agent_frontmatter(self):
         self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
         self.assertTrue(any("model:" in f for f in self.findings()))

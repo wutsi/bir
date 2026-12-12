@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- The third-party skills really install by default:
+  - `update` installs with the new version's code, so updating from an older bir no longer skips the skills; the
+    install line runs the skills as its own step, so it installs them even when updating from v0.2.1.
+  - A skill inside an installed Claude Code plugin counts at any depth (`grill-with-docs` sits in
+    `skills/engineering/`), read from `installed_plugins.json`; a marketplace's copy of a plugin never installed does
+    not count.
+  - Claude Code's official marketplace is added before a plugin install on a machine where Claude Code never started.
+  - mattpocock's skills for OpenCode install user-level (`npx skills add … --global --skill '*' --yes`): they used to
+    land in whichever folder bir ran from, behind a prompt.
+  - Superpowers on OpenCode is installed, not left to you: added to `plugins` (OpenCode 2.0.4+, `plugin` before) in
+    `~/.config/opencode/opencode.json` or `.jsonc`, comments kept, a `.pre-bir` copy first. An unreadable config or an
+    unknown OpenCode version still prints the manual step.
 - The story links its plan in its description: grooming ends by adding `**Plan:** <url>` and `**QA:** <url>#qa` (the
   plan's `## QA` section, the test plan) next to the `**PRD:**` line, besides the `Plan:` comment it already posted.
   *QA due*, the tester, the developer and the reviewer read the `**Plan:**` line — QA used to look for the plan in the

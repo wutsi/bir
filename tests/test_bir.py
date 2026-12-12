@@ -258,6 +258,20 @@ class InstallScriptTest(ScratchHome):
         self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
         self.assertIn("git clone --quiet https://github.com/Cornjebus/neo-user-journey.git", log.read_text())
 
+    def test_an_update_through_the_script_installs_the_skills_too(self):
+        env, log = self._stubbed()
+        self.assertEqual(0, self.script("--harness", "claude", BIR_VERSION="v0.2.0", **env).returncode)
+        log.write_text("")
+        result = self.script(**env)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("0.2.0 -> 0.2.1", result.stdout)
+        self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
+
+    def test_no_skills_through_the_script_installs_none(self):
+        env, log = self._stubbed()
+        self.assertEqual(0, self.script("--harness", "claude", "--no-skills", **env).returncode)
+        self.assertNotIn("claude plugin", log.read_text() if log.exists() else "")
+
     def test_an_older_install_line_still_works(self):
         env, log = self._stubbed()
         result = self.script("--with-skills", "--yes", "--harness", "claude", **env)
@@ -354,10 +368,8 @@ class SkillsTest(StubbedTools):
         clone = self.home / ".claude/skills/power-design"
         (clone / ".git").mkdir(parents=True)
         (clone / "SKILL.md").write_text("x")
-        plugin = self.home / ".claude/plugins/cache/superpowers/skills"
-        for name in ("brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"):
-            (plugin / name).mkdir(parents=True)
-            (plugin / name / "SKILL.md").write_text("x")
+        self.install_plugin("superpowers", "brainstorming", "writing-plans", "test-driven-development",
+                            "verification-before-completion")
         result = self.bir("skills", "--harness", "claude")
         calls = self.calls()
         self.assertIn(f"git -C {clone} pull --ff-only --quiet", calls)
@@ -377,10 +389,102 @@ class SkillsTest(StubbedTools):
         (self.home / ".claude/skills/power-design").mkdir(parents=True)
         (self.home / ".claude/skills/power-design/SKILL.md").write_text("x")
         result = self.bir("skills", "--harness", "opencode", "--dry-run")
-        self.assertIn("opencode: obra/superpowers — by hand: add", result.stdout)
+        self.assertIn("opencode: obra/superpowers — by hand (no `opencode --version`): add", result.stdout)
         self.assertIn("opencode: pbakaus/impeccable — by hand:", result.stdout)
-        self.assertIn("$ npx skills@latest add mattpocock/skills -a opencode", result.stdout)
+        self.assertIn("$ npx skills@latest add mattpocock/skills --global --agent opencode --skill '*' --yes", result.stdout)
         self.assertNotIn("power-design", result.stdout)
+
+    def install_plugin(self, plugin, *skills, nested=""):
+        """A Claude Code plugin recorded in installed_plugins.json, with its skills under `skills/<nested>/<name>`."""
+        root = self.home / f".claude/plugins/cache/claude-plugins-official/{plugin}/1.0.0"
+        for name in skills:
+            (root / "skills" / nested / name).mkdir(parents=True)
+            (root / "skills" / nested / name / "SKILL.md").write_text("x")
+        record = self.home / ".claude/plugins/installed_plugins.json"
+        data = json.loads(record.read_text()) if record.exists() else {"version": 2, "plugins": {}}
+        data["plugins"][f"{plugin}@claude-plugins-official"] = [{"scope": "user", "installPath": str(root)}]
+        record.write_text(json.dumps(data))
+
+    def opencode(self, version):
+        (self.stubs / "opencode").write_text(f"#!/bin/sh\necho {version}\n")
+        (self.stubs / "opencode").chmod(0o755)
+
+    def config(self, name="opencode.json"):
+        return self.home / ".config/opencode" / name
+
+    def test_a_skill_nested_in_an_installed_plugin_counts(self):
+        self.stub("claude", "npx", "git")
+        self.install_plugin("mattpocock-skills", "grill-with-docs", nested="engineering")
+        result = self.bir("skills", "--harness", "claude", "--dry-run")
+        self.assertIn("update: $ claude plugin update mattpocock-skills@claude-plugins-official", result.stdout)
+
+    def test_a_marketplace_copy_of_a_plugin_never_installed_does_not_count(self):
+        self.stub("claude", "npx", "git")
+        copy = self.home / ".claude/plugins/marketplaces/claude-plugins-official/plugins/superpowers/skills"
+        (copy / "brainstorming").mkdir(parents=True)
+        (copy / "brainstorming/SKILL.md").write_text("x")
+        result = self.bir("skills", "--harness", "claude", "--dry-run")
+        self.assertIn("install: $ claude plugin install superpowers@claude-plugins-official", result.stdout)
+
+    def test_the_official_marketplace_is_added_before_a_plugin_install(self):
+        self.stub("claude", "npx", "git")
+        self.bir("skills", "--harness", "claude")
+        calls = self.calls()
+        add = calls.index("claude plugin marketplace add anthropics/claude-plugins-official")
+        self.assertLess(add, calls.index("claude plugin install superpowers@claude-plugins-official"))
+
+    def test_a_known_official_marketplace_is_not_added_again(self):
+        self.stub("claude", "npx", "git")
+        (self.home / ".claude/plugins").mkdir(parents=True, exist_ok=True)
+        (self.home / ".claude/plugins/known_marketplaces.json").write_text('{"claude-plugins-official": {}}')
+        self.bir("skills", "--harness", "claude")
+        self.assertNotIn("claude plugin marketplace add anthropics/claude-plugins-official", self.calls())
+
+    def test_opencode_2_gets_superpowers_in_plugins(self):
+        self.opencode("2.1.0")
+        result = self.bir("skills", "--harness", "opencode")
+        self.assertIn("added superpowers@git+https://github.com/obra/superpowers.git to `plugins`", result.stdout)
+        self.assertEqual({"plugins": ["superpowers@git+https://github.com/obra/superpowers.git"]},
+                         json.loads(self.config().read_text()))
+
+    def test_opencode_1_gets_superpowers_in_plugin(self):
+        self.opencode("opencode 1.14.2")
+        self.bir("skills", "--harness", "opencode")
+        self.assertIn("plugin", json.loads(self.config().read_text()))
+
+    def test_a_jsonc_config_keeps_its_comments_and_a_copy(self):
+        self.opencode("2.1.0")
+        original = '{\n  // my theme\n  "theme": "dark",\n  "plugins": ["other@1"], /* mine */\n}\n'
+        self.config("opencode.jsonc").write_text(original)
+        self.bir("skills", "--harness", "opencode")
+        edited = self.config("opencode.jsonc").read_text()
+        self.assertIn("// my theme", edited)
+        self.assertIn("/* mine */", edited)
+        self.assertIn('"plugins": ["superpowers@git+https://github.com/obra/superpowers.git", "other@1"]', edited)
+        self.assertEqual(original, self.config("opencode.jsonc.pre-bir").read_text())
+        self.assertFalse(self.config().exists())
+
+    def test_a_config_without_the_key_gets_it_first(self):
+        self.opencode("2.1.0")
+        self.config().write_text('{"theme": "dark"}')
+        self.bir("skills", "--harness", "opencode")
+        config = json.loads(self.config().read_text())
+        self.assertEqual("dark", config["theme"])
+        self.assertEqual(["superpowers@git+https://github.com/obra/superpowers.git"], config["plugins"])
+
+    def test_an_unreadable_config_is_left_alone_with_the_manual_step(self):
+        self.opencode("2.1.0")
+        self.config().write_text("{ not json")
+        result = self.bir("skills", "--harness", "opencode")
+        self.assertIn("by hand (", result.stdout)
+        self.assertIn("does not parse", result.stdout)
+        self.assertEqual("{ not json", self.config().read_text())
+
+    def test_the_dry_run_writes_no_config(self):
+        self.opencode("2.1.0")
+        result = self.bir("skills", "--harness", "opencode", "--dry-run")
+        self.assertIn("would add superpowers@git+https://github.com/obra/superpowers.git", result.stdout)
+        self.assertFalse(self.config().exists())
 
     def test_superpowers_in_the_opencode_config_counts(self):
         (self.home / ".config/opencode/opencode.json").write_text(

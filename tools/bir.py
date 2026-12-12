@@ -9,12 +9,15 @@ Commands:
   overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`. Then it runs
   `skills` (`--no-skills`, or `BIR_SKILLS=0` in the environment, skips it).
 - `update [--channel release|main] [--version vX.Y.Z] [--force] [--no-skills]` — moves this checkout to the newest release tag
-  (`release`, the default), the tip of `main`, or the release `--version` names, then installs again (`--force` as for
-  `install`), then runs `skills`. A change reaches every repository on the machine only when it is tagged.
+  (`release`, the default), the tip of `main`, or the release `--version` names, then installs again with the new
+  version's own code (`--force` as for `install`), skills included. A change reaches every repository on the machine
+  only when it is tagged.
 - `skills [--harness …] [--dry-run]` — installs the third-party skills the agents need and the harness lacks, and
   updates those it can (a Claude Code plugin, a clone bir made, an `npx` installer run again), one command per source,
   each shown as it runs; a command whose tool (`claude`, `npx`, `git`) is not installed is skipped, and a source with
-  no unattended install prints its manual step.
+  no unattended install prints its manual step. Claude Code's official marketplace is added first when the machine has
+  never had it; Superpowers on OpenCode is added to the user's `opencode.json(c)`, its comments kept, a `.pre-bir`
+  copy saved first.
 - `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
@@ -54,14 +57,15 @@ SKILL_SOURCES = {
     "obra/superpowers": {
         "skills": ["brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"],
         "claude": ["claude", "plugin", "install", "superpowers@claude-plugins-official"],
-        "opencode": 'add "superpowers@git+https://github.com/obra/superpowers.git" to `plugins` in opencode.json, '
-                    "then restart OpenCode (github.com/obra/superpowers, OpenCode)",
+        "opencode": {"opencode_plugin": "superpowers@git+https://github.com/obra/superpowers.git"},
         "opencode_config": "obra/superpowers",
     },
     "mattpocock/skills": {
         "skills": ["grill-with-docs"],
         "claude": ["claude", "plugin", "install", "mattpocock-skills@claude-plugins-official"],
-        "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "-a", "opencode"],
+        # -g: user-level, not into whatever folder bir runs from; --skill and -y: no prompt.
+        "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "--global", "--agent", "opencode",
+                     "--skill", "*", "--yes"],
     },
     "Cornjebus/neo-user-journey": {
         "skills": ["ux-journey-architect"],
@@ -333,7 +337,10 @@ def update(channel: str, selected: list[str], force: bool = False, version: str 
         return 1
     print(f"bir {before} -> {kit_version()} ({channel})")
     selected = selected or read_manifest().get("harnesses") or detected()
-    return install_and_skills(selected, force, with_skills)
+    # The checkout is the new version now, but this process still runs the old one's code: install with the new one's.
+    command = [sys.executable, str(BIR / "tools/bir.py"), "install", "--harness", ",".join(selected)]
+    command += (["--force"] if force else []) + ([] if with_skills else ["--no-skills"])
+    return subprocess.run(command).returncode
 
 
 def install_and_skills(selected: list[str], force: bool, with_skills: bool) -> int:
@@ -362,13 +369,120 @@ def _skill_present(name: str, harness: str) -> bool:
     if (harnesses()[harness]["skills"] / name / "SKILL.md").exists():
         return True
     if harness == "claude":
-        plugins = Path.home() / ".claude/plugins"
-        return plugins.exists() and any(plugins.glob(f"**/skills/{name}/SKILL.md"))
+        return any(any(root.glob(f"**/{name}/SKILL.md")) for root in claude_plugin_dirs())
     if (Path.home() / ".claude/skills" / name / "SKILL.md").exists():
         return True
     marker = SKILL_SOURCES[REQUIRED_SKILLS[name]].get("opencode_config")
     configs = [config_home() / "opencode" / f for f in ("opencode.json", "opencode.jsonc")]
     return bool(marker) and any(c.exists() and marker in c.read_text() for c in configs)
+
+
+def claude_plugin_dirs() -> list[Path]:
+    """The folders of the Claude Code plugins installed for this user, from `installed_plugins.json`: a skill counts at any
+    depth in one (`skills/engineering/grill-with-docs/`), but not in a marketplace's copy of a plugin never installed."""
+    record = Path.home() / ".claude/plugins/installed_plugins.json"
+    try:
+        plugins = json.loads(record.read_text()).get("plugins", {})
+    except (OSError, ValueError, AttributeError):
+        return []
+    return [Path(e["installPath"]) for entries in plugins.values() for e in entries
+            if isinstance(e, dict) and e.get("installPath") and Path(e["installPath"]).is_dir()]
+
+
+OFFICIAL_MARKETPLACE = ("claude-plugins-official", "anthropics/claude-plugins-official")
+
+
+def _official_marketplace_known() -> bool:
+    """Claude Code adds its official marketplace at the first interactive start; until then a plugin install fails."""
+    try:
+        known = json.loads((Path.home() / ".claude/plugins/known_marketplaces.json").read_text())
+    except (OSError, ValueError):
+        return False
+    return OFFICIAL_MARKETPLACE[0] in known
+
+
+def _opencode_version() -> tuple[int, ...] | None:
+    try:
+        out = subprocess.run(["opencode", "--version"], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = re.search(r"(\d+)\.(\d+)\.(\d+)", out)
+    return tuple(int(n) for n in match.groups()) if match else None
+
+
+def _strip_jsonc(text: str) -> str:
+    """The text with its `//` and `/* */` comments and trailing commas removed, strings untouched."""
+    out, i, quote = [], 0, False
+    while i < len(text):
+        c = text[i]
+        if quote:
+            out.append(c)
+            if c == "\\":
+                out.append(text[i + 1:i + 2])
+                i += 1
+            elif c == '"':
+                quote = False
+        elif c == '"':
+            quote = True
+            out.append(c)
+        elif text.startswith("//", i):
+            while i < len(text) and text[i] != "\n":
+                i += 1
+            continue
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = len(text) if end < 0 else end + 2
+            continue
+        else:
+            out.append(c)
+        i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+
+def opencode_add_plugin(entry: str, dry_run: bool) -> tuple[bool, str]:
+    """Add a plugin to the user's OpenCode config — `plugins` from OpenCode 2.0.4, `plugin` before — editing the file's
+    text so its comments survive, and saving a `.pre-bir` copy first. Returns (done, message); not done, the message is
+    the manual step."""
+    manual = f'add "{entry}" to `plugins` (OpenCode 2.0.4+, `plugin` before) in opencode.json, then restart OpenCode'
+    version = _opencode_version()
+    if version is None:
+        return False, f"by hand (no `opencode --version`): {manual}"
+    key = "plugins" if version >= (2, 0, 4) else "plugin"
+    folder = config_home() / "opencode"
+    path = next((folder / f for f in ("opencode.jsonc", "opencode.json") if (folder / f).exists()), folder / "opencode.json")
+    text = path.read_text() if path.exists() else "{}\n"
+    try:
+        config = json.loads(_strip_jsonc(text))
+    except ValueError:
+        return False, f"by hand ({path} does not parse): {manual}"
+    if not isinstance(config, dict) or not isinstance(config.get(key, []), list):
+        return False, f"by hand ({path}: `{key}` is not a list): {manual}"
+    if entry in config.get(key, []):
+        return True, f"already in {path}"
+    if key in config:
+        match = re.search(r'"%s"\s*:\s*\[' % key, text)
+        if not match:
+            return False, f"by hand ({path}: `{key}` not found as written): {manual}"
+        rest = text[match.end():]
+        sep = "" if re.match(r"\s*\]", rest) else ", "
+        edited = text[:match.end()] + json.dumps(entry) + sep + rest
+    else:
+        brace = text.find("{")
+        body = _strip_jsonc(text)[_strip_jsonc(text).find("{") + 1:].strip()
+        sep = "" if body.startswith("}") else ","
+        edited = text[:brace + 1] + f'\n  "{key}": [{json.dumps(entry)}]{sep}' + text[brace + 1:]
+    try:
+        if entry not in json.loads(_strip_jsonc(edited)).get(key, []):
+            raise ValueError
+    except ValueError:
+        return False, f"by hand (could not edit {path} safely): {manual}"
+    if dry_run:
+        return True, f"would add {entry} to `{key}` in {path}"
+    if path.exists() and not path.with_name(path.name + ".pre-bir").exists():
+        shutil.copy2(path, path.with_name(path.name + ".pre-bir"))
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(edited)
+    return True, f"added {entry} to `{key}` in {path}; restart OpenCode"
 
 
 def missing_skills(selected: list[str]) -> dict[str, list[str]]:
@@ -426,6 +540,12 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
                 if missing:
                     print(f"{harness}: {source} — by hand: {step}")
                 continue
+            if isinstance(step, dict):
+                if missing:
+                    done, message = opencode_add_plugin(step["opencode_plugin"], dry_run)
+                    print(f"{harness}: {source} — {message}")
+                    failed += not done
+                continue
             command = [part.replace("{skills}", str(harnesses()[harness]["skills"])) for part in step]
             if not missing:
                 command = _update_command(spec, harness, command)
@@ -440,6 +560,11 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
                 continue
             if missing and command[0] == "git":
                 Path(command[-1]).parent.mkdir(parents=True, exist_ok=True)
+            if command[:3] == ["claude", "plugin", "install"] and command[-1].endswith("@" + OFFICIAL_MARKETPLACE[0]) \
+                    and not _official_marketplace_known():
+                add = ["claude", "plugin", "marketplace", "add", OFFICIAL_MARKETPLACE[1]]
+                print(f"{harness}: {OFFICIAL_MARKETPLACE[0]} — add: $ {shlex.join(add)}")
+                subprocess.run(add, stdin=subprocess.DEVNULL)
             if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
                 print(f"  failed: {shlex.join(command)}" + ("" if missing else " (the installed version stays)"))
                 failed += missing

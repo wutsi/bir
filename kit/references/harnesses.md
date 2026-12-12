@@ -28,8 +28,8 @@ Never copy an example value, and never guess.
 |---|---|---|
 | Name in a footer | OpenCode | Claude Code |
 | Co-author trailer | `Co-authored-by: OpenCode <noreply@opencode.ai>` | `Co-authored-by: Claude <noreply@anthropic.com>` |
-| Agents installed by `bir.py install` | `~/.config/opencode/agents/` (rendered) | `~/.claude/agents/` (rendered) |
-| Skills installed by `bir.py install` | `~/.config/opencode/skills/<skill>` → symlink into `~/.bir/kit/skills/` | `~/.claude/skills/<skill>` → symlink into `~/.bir/kit/skills/` |
+| Agents installed by `bir.py install` | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (one rendering, shared) | `~/.claude/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (one rendering, shared) |
+| Skills installed by `bir.py install` | `~/.agents/skills/<skill>` → symlink into `~/.bir/kit/skills/` (the shared folder) | `~/.claude/skills/<skill>` → symlink to `~/.agents/skills/<skill>` |
 | Model source | `opencode.jsonc` (`agents.<agent>.model`) | the profile's `agent_models.claude.<agent>`, passed at dispatch as the subagent tool's `model` |
 | General-purpose helper subagent | `general` | `general-purpose` |
 | Read-only explore subagent | `explore` | `Explore` |

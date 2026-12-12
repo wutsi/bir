@@ -13,6 +13,13 @@ Develop in a checkout of your own, never in `~/.bir`: the install stays a separa
 your work in progress never reaches the other repositories. To try a pushed, unreleased change in a real repository,
 run `bir update --channel main`; `bir update` alone goes back to the newest release.
 
+## Releasing
+
+A release is a pull request of its own, or the last commit of one: bump `kit/VERSION` to `X.Y.Z` and rename
+`## Unreleased` in `CHANGELOG.md` to `## vX.Y.Z`. Once it is merged and the tests pass on `main`, CI tags `vX.Y.Z`
+and publishes a GitHub release with that section as its notes; never tag by hand. `python3 tools/release.py check`
+runs on every pull request and fails when the two disagree or the version is not newer than the newest tag.
+
 ## Layout
 
 | Path | What |
@@ -21,6 +28,7 @@ run `bir update --channel main`; `bir update` alone goes back to the newest rele
 | [`templates/`](templates) | the starter profile |
 | [`install.sh`](install.sh) | the one-line install and update |
 | [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init` — the `bir` command |
+| [`tools/release.py`](tools/release.py) | the release checks and notes CI runs |
 | [`tests/`](tests) | the checks and the installer, end to end |
 
 ## CI

@@ -64,10 +64,110 @@ class BirTest(ScratchHome):
         self.assertIn("mode: subagent\n", opencode)
         self.assertIn("permissions:\n", opencode)
         link = self.home / ".claude/skills/story"
-        self.assertEqual(str(self.home / ".bir/kit/skills/story"), os.readlink(link))
+        self.assertEqual(str(self.home / ".agents/skills/story"), os.readlink(link))
+        self.assertEqual(str(self.home / ".bir/kit/skills/story"), os.readlink(self.home / ".agents/skills/story"))
         self.assertTrue((link / "SKILL.md").exists())
-        self.assertTrue((self.home / ".config/opencode/skills/ship-sprint/SKILL.md").exists())
+        self.assertTrue((self.home / ".agents/skills/ship-sprint/SKILL.md").exists())
+        self.assertFalse((self.home / ".config/opencode/skills").exists())
         self.assertEqual(["claude", "opencode"], self.manifest()["harnesses"])
+
+    def test_each_agent_is_one_shared_file_both_harnesses_link_to(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        rendered = self.home / ".agents/agents/designer.md"
+        self.assertTrue(rendered.is_file() and not rendered.is_symlink())
+        for folder in (".claude/agents", ".config/opencode/agents"):
+            self.assertEqual(str(rendered), os.readlink(self.home / folder / "designer.md"))
+        header = rendered.read_text().split("\n---\n", 1)[0]
+        for line in ("name: designer", "disallowedTools: Agent, AskUserQuestion", "mode: subagent", "permissions:"):
+            self.assertIn(line, header)
+        self.assertNotIn("\nmodel:", header)
+        self.assertEqual([], [p for p in (self.home / ".agents/agents").iterdir() if p.is_dir()])
+
+    def test_one_harness_still_gets_the_shared_file(self):
+        self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
+        self.assertTrue((self.home / ".agents/agents/developer.md").is_file())
+        self.assertFalse((self.home / ".claude/agents/developer.md").exists())
+
+    def test_an_agent_file_an_older_bir_rendered_becomes_a_link(self):
+        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
+        old = self.home / ".claude/agents/developer.md"
+        target = os.readlink(old)
+        old.unlink()
+        old.write_text("rendered by bir 0.2.1\n")
+        manifest = self.manifest()
+        manifest["files"][str(old)] = ""
+        (self.home / ".config/bir/installed.json").write_text(json.dumps(manifest))
+        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
+        self.assertEqual(target, os.readlink(old))
+
+    def test_uninstall_removes_the_rendered_agents_and_their_links(self):
+        self.bir("install")
+        self.bir("uninstall")
+        self.assertFalse((self.home / ".agents/agents/developer.md").exists())
+        self.assertFalse((self.home / ".claude/agents/developer.md").is_symlink())
+
+    def test_opencode_alone_links_the_skills_into_the_shared_folder_only(self):
+        self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
+        self.assertTrue((self.home / ".agents/skills/story/SKILL.md").exists())
+        self.assertFalse((self.home / ".claude/skills/story").exists())
+
+    def test_claude_alone_links_the_skills_into_both_folders(self):
+        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
+        self.assertTrue((self.home / ".agents/skills/story/SKILL.md").exists())
+        self.assertTrue((self.home / ".claude/skills/story/SKILL.md").exists())
+
+    def legacy(self, name):
+        return self.home / ".config/opencode/skills" / name
+
+    def clone_into(self, path, origin):
+        path.mkdir(parents=True)
+        (path / "SKILL.md").write_text("x")
+        _git(path, "init", "-q")
+        _git(path, "remote", "add", "origin", origin)
+
+    def test_install_takes_birs_links_out_of_the_old_opencode_folder(self):
+        self.legacy("story").parent.mkdir(parents=True)
+        self.legacy("story").symlink_to(self.home / ".bir/kit/skills/story")
+        result = self.bir("install")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertFalse(self.legacy("story").is_symlink())
+        self.assertIn("removed", result.stdout)
+
+    def test_install_moves_a_skill_bir_cloned_into_the_shared_folder(self):
+        self.clone_into(self.legacy("power-design"), "https://github.com/ItsssssJack/power-design.git")
+        result = self.bir("install")
+        self.assertIn("moved", result.stdout)
+        self.assertFalse(self.legacy("power-design").exists())
+        self.assertTrue((self.home / ".agents/skills/power-design/SKILL.md").exists())
+
+    def test_a_cloned_skill_already_in_the_shared_folder_is_removed_from_the_old_one(self):
+        self.clone_into(self.legacy("power-design"), "https://github.com/ItsssssJack/power-design")
+        (self.home / ".agents/skills/power-design").mkdir(parents=True)
+        self.bir("install")
+        self.assertFalse(self.legacy("power-design").exists())
+        self.assertTrue((self.home / ".agents/skills/power-design").exists())
+
+    def test_a_clone_in_claudes_folder_moves_to_the_shared_one_and_is_linked(self):
+        self.clone_into(self.home / ".claude/skills/power-design", "https://github.com/ItsssssJack/power-design.git")
+        result = self.bir("install")
+        self.assertEqual(0, result.returncode, result.stdout)
+        shared = self.home / ".agents/skills/power-design"
+        self.assertTrue((shared / ".git").is_dir())
+        self.assertEqual(str(shared), os.readlink(self.home / ".claude/skills/power-design"))
+
+    def test_an_old_direct_link_of_bir_in_claudes_folder_is_repointed(self):
+        (self.home / ".claude/skills").mkdir(parents=True)
+        (self.home / ".claude/skills/story").symlink_to(self.home / ".bir/kit/skills/story")
+        self.assertEqual(0, self.bir("install").returncode)
+        self.assertEqual(str(self.home / ".agents/skills/story"), os.readlink(self.home / ".claude/skills/story"))
+
+    def test_your_own_skills_in_the_old_opencode_folder_stay(self):
+        self.clone_into(self.legacy("power-design"), "https://github.com/someone/fork-of-power-design.git")
+        (self.legacy("mine")).mkdir()
+        (self.legacy("mine/SKILL.md")).write_text("x")
+        self.bir("install")
+        self.assertTrue(self.legacy("power-design/SKILL.md").exists())
+        self.assertTrue(self.legacy("mine/SKILL.md").exists())
 
     def test_install_one_harness(self):
         self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
@@ -108,7 +208,7 @@ class BirTest(ScratchHome):
         (mine / "SKILL.md").write_text("mine\n")
         self.assertEqual(0, self.bir("install", "--force").returncode)
         self.assertEqual("mine\n", (self.home / ".claude/skills/prd.pre-bir/SKILL.md").read_text())
-        self.assertTrue(os.readlink(mine).endswith("kit/skills/prd"))
+        self.assertEqual(str(self.home / ".agents/skills/prd"), os.readlink(mine))
 
     def test_uninstall_removes_only_what_bir_created(self):
         self.bir("install")
@@ -258,6 +358,20 @@ class InstallScriptTest(ScratchHome):
         self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
         self.assertIn("git clone --quiet https://github.com/Cornjebus/neo-user-journey.git", log.read_text())
 
+    def test_an_update_through_the_script_installs_the_skills_too(self):
+        env, log = self._stubbed()
+        self.assertEqual(0, self.script("--harness", "claude", BIR_VERSION="v0.2.0", **env).returncode)
+        log.write_text("")
+        result = self.script(**env)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("0.2.0 -> 0.2.1", result.stdout)
+        self.assertIn("claude plugin install superpowers@claude-plugins-official", log.read_text())
+
+    def test_no_skills_through_the_script_installs_none(self):
+        env, log = self._stubbed()
+        self.assertEqual(0, self.script("--harness", "claude", "--no-skills", **env).returncode)
+        self.assertNotIn("claude plugin", log.read_text() if log.exists() else "")
+
     def test_an_older_install_line_still_works(self):
         env, log = self._stubbed()
         result = self.script("--with-skills", "--yes", "--harness", "claude", **env)
@@ -329,7 +443,7 @@ class SkillsTest(StubbedTools):
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertIn("$ claude plugin install superpowers@claude-plugins-official", result.stdout)
         self.assertIn("install: $ npx impeccable@latest install --providers=claude --scope=global", result.stdout)
-        self.assertIn(f"{self.home}/.claude/skills/power-design", result.stdout)
+        self.assertIn(f"{self.home}/.agents/skills/power-design", result.stdout)
         self.assertEqual([], self.calls())
 
     def test_each_command_runs_without_asking(self):
@@ -340,7 +454,19 @@ class SkillsTest(StubbedTools):
         self.assertIn("claude plugin install mattpocock-skills@claude-plugins-official", calls)
         self.assertIn("npx impeccable@latest install --providers=claude --scope=global", calls)
         self.assertEqual(2, sum(c.startswith("git clone") for c in calls))
-        self.assertTrue((self.home / ".claude/skills/ux-journey-architect/SKILL.md").exists())
+        self.assertTrue((self.home / ".agents/skills/ux-journey-architect/SKILL.md").exists())
+        self.assertEqual(str(self.home / ".agents/skills/ux-journey-architect"),
+                         os.readlink(self.home / ".claude/skills/ux-journey-architect"))
+
+    def test_a_clone_in_the_shared_folder_only_gets_claudes_link(self):
+        self.stub("claude", "npx", "git")
+        shared = self.home / ".agents/skills/power-design"
+        shared.mkdir(parents=True)
+        (shared / "SKILL.md").write_text("x")
+        result = self.bir("skills", "--harness", "claude")
+        self.assertFalse(any(c.startswith("git clone") and "power-design" in c for c in self.calls()))
+        self.assertEqual(str(shared), os.readlink(self.home / ".claude/skills/power-design"))
+        self.assertIn("already in", result.stdout)
 
     def test_a_skill_of_yours_is_neither_installed_again_nor_updated(self):
         self.stub("claude", "npx", "git")
@@ -351,13 +477,13 @@ class SkillsTest(StubbedTools):
 
     def test_present_skills_are_updated(self):
         self.stub("claude", "npx", "git")
-        clone = self.home / ".claude/skills/power-design"
+        clone = self.home / ".agents/skills/power-design"
         (clone / ".git").mkdir(parents=True)
         (clone / "SKILL.md").write_text("x")
-        plugin = self.home / ".claude/plugins/cache/superpowers/skills"
-        for name in ("brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"):
-            (plugin / name).mkdir(parents=True)
-            (plugin / name / "SKILL.md").write_text("x")
+        (self.home / ".claude/skills").mkdir(parents=True, exist_ok=True)
+        (self.home / ".claude/skills/power-design").symlink_to(clone)
+        self.install_plugin("superpowers", "brainstorming", "writing-plans", "test-driven-development",
+                            "verification-before-completion")
         result = self.bir("skills", "--harness", "claude")
         calls = self.calls()
         self.assertIn(f"git -C {clone} pull --ff-only --quiet", calls)
@@ -377,10 +503,102 @@ class SkillsTest(StubbedTools):
         (self.home / ".claude/skills/power-design").mkdir(parents=True)
         (self.home / ".claude/skills/power-design/SKILL.md").write_text("x")
         result = self.bir("skills", "--harness", "opencode", "--dry-run")
-        self.assertIn("opencode: obra/superpowers — by hand: add", result.stdout)
+        self.assertIn("opencode: obra/superpowers — by hand (no `opencode --version`): add", result.stdout)
         self.assertIn("opencode: pbakaus/impeccable — by hand:", result.stdout)
-        self.assertIn("$ npx skills@latest add mattpocock/skills -a opencode", result.stdout)
+        self.assertIn("$ npx skills@latest add mattpocock/skills --global --agent opencode --skill '*' --yes", result.stdout)
         self.assertNotIn("power-design", result.stdout)
+
+    def install_plugin(self, plugin, *skills, nested=""):
+        """A Claude Code plugin recorded in installed_plugins.json, with its skills under `skills/<nested>/<name>`."""
+        root = self.home / f".claude/plugins/cache/claude-plugins-official/{plugin}/1.0.0"
+        for name in skills:
+            (root / "skills" / nested / name).mkdir(parents=True)
+            (root / "skills" / nested / name / "SKILL.md").write_text("x")
+        record = self.home / ".claude/plugins/installed_plugins.json"
+        data = json.loads(record.read_text()) if record.exists() else {"version": 2, "plugins": {}}
+        data["plugins"][f"{plugin}@claude-plugins-official"] = [{"scope": "user", "installPath": str(root)}]
+        record.write_text(json.dumps(data))
+
+    def opencode(self, version):
+        (self.stubs / "opencode").write_text(f"#!/bin/sh\necho {version}\n")
+        (self.stubs / "opencode").chmod(0o755)
+
+    def config(self, name="opencode.json"):
+        return self.home / ".config/opencode" / name
+
+    def test_a_skill_nested_in_an_installed_plugin_counts(self):
+        self.stub("claude", "npx", "git")
+        self.install_plugin("mattpocock-skills", "grill-with-docs", nested="engineering")
+        result = self.bir("skills", "--harness", "claude", "--dry-run")
+        self.assertIn("update: $ claude plugin update mattpocock-skills@claude-plugins-official", result.stdout)
+
+    def test_a_marketplace_copy_of_a_plugin_never_installed_does_not_count(self):
+        self.stub("claude", "npx", "git")
+        copy = self.home / ".claude/plugins/marketplaces/claude-plugins-official/plugins/superpowers/skills"
+        (copy / "brainstorming").mkdir(parents=True)
+        (copy / "brainstorming/SKILL.md").write_text("x")
+        result = self.bir("skills", "--harness", "claude", "--dry-run")
+        self.assertIn("install: $ claude plugin install superpowers@claude-plugins-official", result.stdout)
+
+    def test_the_official_marketplace_is_added_before_a_plugin_install(self):
+        self.stub("claude", "npx", "git")
+        self.bir("skills", "--harness", "claude")
+        calls = self.calls()
+        add = calls.index("claude plugin marketplace add anthropics/claude-plugins-official")
+        self.assertLess(add, calls.index("claude plugin install superpowers@claude-plugins-official"))
+
+    def test_a_known_official_marketplace_is_not_added_again(self):
+        self.stub("claude", "npx", "git")
+        (self.home / ".claude/plugins").mkdir(parents=True, exist_ok=True)
+        (self.home / ".claude/plugins/known_marketplaces.json").write_text('{"claude-plugins-official": {}}')
+        self.bir("skills", "--harness", "claude")
+        self.assertNotIn("claude plugin marketplace add anthropics/claude-plugins-official", self.calls())
+
+    def test_opencode_2_gets_superpowers_in_plugins(self):
+        self.opencode("2.1.0")
+        result = self.bir("skills", "--harness", "opencode")
+        self.assertIn("added superpowers@git+https://github.com/obra/superpowers.git to `plugins`", result.stdout)
+        self.assertEqual({"plugins": ["superpowers@git+https://github.com/obra/superpowers.git"]},
+                         json.loads(self.config().read_text()))
+
+    def test_opencode_1_gets_superpowers_in_plugin(self):
+        self.opencode("opencode 1.14.2")
+        self.bir("skills", "--harness", "opencode")
+        self.assertIn("plugin", json.loads(self.config().read_text()))
+
+    def test_a_jsonc_config_keeps_its_comments_and_a_copy(self):
+        self.opencode("2.1.0")
+        original = '{\n  // my theme\n  "theme": "dark",\n  "plugins": ["other@1"], /* mine */\n}\n'
+        self.config("opencode.jsonc").write_text(original)
+        self.bir("skills", "--harness", "opencode")
+        edited = self.config("opencode.jsonc").read_text()
+        self.assertIn("// my theme", edited)
+        self.assertIn("/* mine */", edited)
+        self.assertIn('"plugins": ["superpowers@git+https://github.com/obra/superpowers.git", "other@1"]', edited)
+        self.assertEqual(original, self.config("opencode.jsonc.pre-bir").read_text())
+        self.assertFalse(self.config().exists())
+
+    def test_a_config_without_the_key_gets_it_first(self):
+        self.opencode("2.1.0")
+        self.config().write_text('{"theme": "dark"}')
+        self.bir("skills", "--harness", "opencode")
+        config = json.loads(self.config().read_text())
+        self.assertEqual("dark", config["theme"])
+        self.assertEqual(["superpowers@git+https://github.com/obra/superpowers.git"], config["plugins"])
+
+    def test_an_unreadable_config_is_left_alone_with_the_manual_step(self):
+        self.opencode("2.1.0")
+        self.config().write_text("{ not json")
+        result = self.bir("skills", "--harness", "opencode")
+        self.assertIn("by hand (", result.stdout)
+        self.assertIn("does not parse", result.stdout)
+        self.assertEqual("{ not json", self.config().read_text())
+
+    def test_the_dry_run_writes_no_config(self):
+        self.opencode("2.1.0")
+        result = self.bir("skills", "--harness", "opencode", "--dry-run")
+        self.assertIn("would add superpowers@git+https://github.com/obra/superpowers.git", result.stdout)
+        self.assertFalse(self.config().exists())
 
     def test_superpowers_in_the_opencode_config_counts(self):
         (self.home / ".config/opencode/opencode.json").write_text(

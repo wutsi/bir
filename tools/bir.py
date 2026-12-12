@@ -2,19 +2,26 @@
 
 Commands:
 
-- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent into the harness's user agents directory
-  (`~/.claude/agents/`, `~/.config/opencode/agents/`) and links each kit skill into its user skills directory
-  (`~/.claude/skills/<skill>`, `~/.config/opencode/skills/<skill>` → `~/.bir/kit/skills/<skill>`). Without
+- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent once, into
+  `~/.agents/agents/<agent>.md`, a file every harness reads, and links each harness's agents folder to it
+  (`~/.claude/agents/<agent>.md`, `~/.config/opencode/agents/<agent>.md`), then links each kit skill into the user
+  skills folders
+  (`~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder every harness reads but Claude Code, and,
+  when Claude Code is installed, `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`). It first moves bir's skills
+  out of `~/.config/opencode/skills` and `~/.claude/skills`, where bir 0.2.x put them. Without
   `--harness`, every harness found here: its config directory exists or its command is on the PATH. A path that exists and bir did not create is never
   overwritten: the install stops and names it, unless `--force`, which moves it aside to `<path>.pre-bir`. Then it runs
   `skills` (`--no-skills`, or `BIR_SKILLS=0` in the environment, skips it).
 - `update [--channel release|main] [--version vX.Y.Z] [--force] [--no-skills]` — moves this checkout to the newest release tag
-  (`release`, the default), the tip of `main`, or the release `--version` names, then installs again (`--force` as for
-  `install`), then runs `skills`. A change reaches every repository on the machine only when it is tagged.
+  (`release`, the default), the tip of `main`, or the release `--version` names, then installs again with the new
+  version's own code (`--force` as for `install`), skills included. A change reaches every repository on the machine
+  only when it is tagged.
 - `skills [--harness …] [--dry-run]` — installs the third-party skills the agents need and the harness lacks, and
   updates those it can (a Claude Code plugin, a clone bir made, an `npx` installer run again), one command per source,
   each shown as it runs; a command whose tool (`claude`, `npx`, `git`) is not installed is skipped, and a source with
-  no unattended install prints its manual step.
+  no unattended install prints its manual step. Claude Code's official marketplace is added first when the machine has
+  never had it; Superpowers on OpenCode is added to the user's `opencode.json(c)`, its comments kept, a `.pre-bir`
+  copy saved first.
 - `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
@@ -48,32 +55,34 @@ CLAUDE_TOOLS = {
     "question": ["AskUserQuestion"],
 }
 # Third-party skills the agents load (README, *Required skills*), by source: the skills `doctor` looks for, and the
-# command `skills` runs per harness — `{skills}` is the harness's user skills directory — or, where the source has no
+# command `skills` runs per harness — `{skills}` is the harness's user skills directory, `{shared}` ~/.agents/skills, where
+# a clone lives for every harness (Claude Code gets a link to it) — or, where the source has no
 # non-interactive install for that harness, the manual step it prints instead.
 SKILL_SOURCES = {
     "obra/superpowers": {
         "skills": ["brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"],
         "claude": ["claude", "plugin", "install", "superpowers@claude-plugins-official"],
-        "opencode": 'add "superpowers@git+https://github.com/obra/superpowers.git" to `plugins` in opencode.json, '
-                    "then restart OpenCode (github.com/obra/superpowers, OpenCode)",
+        "opencode": {"opencode_plugin": "superpowers@git+https://github.com/obra/superpowers.git"},
         "opencode_config": "obra/superpowers",
     },
     "mattpocock/skills": {
         "skills": ["grill-with-docs"],
         "claude": ["claude", "plugin", "install", "mattpocock-skills@claude-plugins-official"],
-        "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "-a", "opencode"],
+        # -g: user-level, not into whatever folder bir runs from; --skill and -y: no prompt.
+        "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "--global", "--agent", "opencode",
+                     "--skill", "*", "--yes"],
     },
     "Cornjebus/neo-user-journey": {
         "skills": ["ux-journey-architect"],
         "claude": ["git", "clone", "--quiet", "https://github.com/Cornjebus/neo-user-journey.git",
-                   "{skills}/ux-journey-architect"],
+                   "{shared}/ux-journey-architect"],
         "opencode": ["git", "clone", "--quiet", "https://github.com/Cornjebus/neo-user-journey.git",
-                     "{skills}/ux-journey-architect"],
+                     "{shared}/ux-journey-architect"],
     },
     "ItsssssJack/power-design": {
         "skills": ["power-design"],
-        "claude": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{skills}/power-design"],
-        "opencode": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{skills}/power-design"],
+        "claude": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{shared}/power-design"],
+        "opencode": ["git", "clone", "--quiet", "https://github.com/ItsssssJack/power-design.git", "{shared}/power-design"],
     },
     "pbakaus/impeccable": {
         "skills": ["impeccable"],
@@ -126,9 +135,26 @@ def harnesses() -> dict[str, dict[str, Path]]:
     return {
         "claude": {"root": Path.home() / ".claude", "agents": Path.home() / ".claude/agents",
                    "skills": Path.home() / ".claude/skills"},
+        # OpenCode reads ~/.agents/skills, the folder every harness but Claude Code shares (Codex too).
         "opencode": {"root": config_home() / "opencode", "agents": config_home() / "opencode/agents",
-                     "skills": config_home() / "opencode/skills"},
+                     "skills": Path.home() / ".agents/skills"},
     }
+
+
+def shared_agents() -> Path:
+    """Where bir renders the agents, one file each that every harness reads; each harness's own agents folder gets a
+    link to each file there."""
+    return Path.home() / ".agents/agents"
+
+
+def shared_skills() -> Path:
+    """The user skills folder every harness reads except Claude Code, which has its own (`~/.claude/skills`)."""
+    return Path.home() / ".agents/skills"
+
+
+def legacy_opencode_skills() -> Path:
+    """Where bir 0.2.x put OpenCode's skills, before `~/.agents/skills`; `install` moves bir's out of it."""
+    return config_home() / "opencode/skills"
 
 
 def kit_version() -> str:
@@ -198,19 +224,20 @@ def _header(name: str) -> str:
     return f"# Installed by bir {kit_version()} from ~/.bir/kit/agents/{name}.md: edit the source, then `bir.py install`."
 
 
-def render(agent: dict, harness: str) -> str:
+def render(agent: dict) -> str:
+    """One agent file every harness reads: the shared `name` and `description`, Claude Code's `disallowedTools`, and
+    OpenCode's `mode` and `permissions`. Each harness ignores the other's keys (Claude Code checked: the agent loads
+    through a link and its denied tools are gone)."""
     fields = agent["fields"]
     lines = ["---", _header(fields["name"]), f"name: {fields['name']}", f"description: {fields['description']}"]
-    if harness == "opencode":
-        lines.append(f"mode: {'subagent' if fields.get('subagent_only') == 'true' else 'all'}")
-        if agent["permissions"]:
-            lines.append("permissions:")
-            lines.extend(agent["permissions"])
-        return "\n".join(lines).rstrip("\n") + "\n---\n" + agent["body"]
     tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
     if tools:
         lines.append(f"disallowedTools: {', '.join(tools)}")
-    return "\n".join(lines) + "\n---\n" + agent["body"]
+    lines.append(f"mode: {'subagent' if fields.get('subagent_only') == 'true' else 'all'}")
+    if agent["permissions"]:
+        lines.append("permissions:")
+        lines.extend(agent["permissions"])
+    return "\n".join(lines).rstrip("\n") + "\n---\n" + agent["body"]
 
 
 # --- install ---------------------------------------------------------------------------------------------------------
@@ -226,12 +253,71 @@ def planned(selected: list[str]) -> tuple[dict[str, str], dict[str, str]]:
     """What an install creates: (rendered file path -> text, symlink path -> target)."""
     files, links = {}, {}
     dirs = harnesses()
-    for harness in selected:
-        for source in agent_sources():
-            files[str(dirs[harness]["agents"] / source.name)] = render(parse_source(source), harness)
-        for skill in kit_skills():
-            links[str(dirs[harness]["skills"] / skill.name)] = str(home_link() / "kit/skills" / skill.name)
+    for source in agent_sources():
+        rendered = shared_agents() / source.name
+        files[str(rendered)] = render(parse_source(source))
+        for harness in selected:
+            links[str(dirs[harness]["agents"] / source.name)] = str(rendered)
+    # The kit's skills live in the shared folder; Claude Code, which does not read it, gets a link to each one there.
+    for skill in kit_skills():
+        links[str(shared_skills() / skill.name)] = str(home_link() / "kit/skills" / skill.name)
+        if "claude" in selected:
+            links[str(dirs["claude"]["skills"] / skill.name)] = str(shared_skills() / skill.name)
     return files, links
+
+
+def _clone_sources() -> dict[str, str]:
+    """Skill name -> the repository bir clones it from, for the third-party skills installed by `git clone`."""
+    clones = {}
+    for spec in SKILL_SOURCES.values():
+        step = spec.get("opencode")
+        if isinstance(step, list) and step[0] == "git":
+            clones[Path(step[-1]).name] = step[-2]  # step[-1] is "{shared}/<name>"
+    return clones
+
+
+def migrate_legacy_skills() -> list[str]:
+    """Move bir's skills to where they live now, `~/.agents/skills`, from where bir 0.2.x put them:
+
+    - a link into the kit in `~/.config/opencode/skills` is removed (the install links it in the shared folder);
+    - a skill bir cloned (its `origin` is the repository bir clones it from), in `~/.config/opencode/skills` or as a
+      folder in `~/.claude/skills`, moves to the shared folder, or is removed when the shared folder has it already;
+      Claude Code then gets a link to the shared copy.
+
+    Anything else in those folders is yours and stays. Returns what it did, one line each."""
+    legacy, claude, done = legacy_opencode_skills(), harnesses()["claude"]["skills"], []
+    kit = (home_link() / "kit/skills").resolve()
+    for skill in kit_skills():
+        path = legacy / skill.name
+        if path.is_symlink() and Path(os.path.realpath(path)).parent == kit:
+            path.unlink()
+            done.append(f"removed {path} (now in {shared_skills()})")
+    for name, url in _clone_sources().items():
+        moved_from_claude = False
+        for path in (legacy / name, claude / name):
+            lines = _move_clone(path, name, url)
+            done.extend(lines)
+            moved_from_claude |= bool(lines) and path.parent == claude
+        if moved_from_claude:
+            (claude / name).symlink_to(shared_skills() / name, target_is_directory=True)
+            done.append(f"linked {claude / name} -> {shared_skills() / name}")
+    return done
+
+
+def _move_clone(path: Path, name: str, url: str) -> list[str]:
+    """Move a skill bir cloned outside the shared folder into it, or remove it when the shared folder has it."""
+    if path.is_symlink() or not (path / ".git").is_dir():
+        return []
+    origin = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"], capture_output=True, text=True)
+    if origin.stdout.strip().removesuffix(".git") != url.removesuffix(".git"):
+        return []
+    target = shared_skills() / name
+    if target.exists() or target.is_symlink():
+        shutil.rmtree(path)
+        return [f"removed {path} ({target} has it)"]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(path), str(target))
+    return [f"moved {path} -> {target}"]
 
 
 def ensure_home_link() -> str | None:
@@ -252,12 +338,15 @@ def install(selected: list[str], force: bool) -> int:
     if problem:
         print(problem)
         return 1
+    for line in migrate_legacy_skills():
+        print(line)
     manifest = read_manifest()
     files, links = planned(selected)
     foreign = [
         path for path in list(files) + list(links)
         if (Path(path).exists() or Path(path).is_symlink()) and not _claimed(Path(path), manifest)
         and not (path in links and Path(path).is_symlink() and os.readlink(path) == links[path])
+        and not (Path(path).is_symlink() and Path(os.path.realpath(path)).parent == (home_link() / "kit/skills").resolve())
     ]
     if foreign and not force:
         print("These paths exist and bir did not create them; rename yours, or rerun with --force to move them aside:")
@@ -276,9 +365,9 @@ def install(selected: list[str], force: bool) -> int:
     for path, target in links.items():
         link = Path(path)
         link.parent.mkdir(parents=True, exist_ok=True)
-        if link.is_symlink():
-            link.unlink()
-        link.symlink_to(target, target_is_directory=True)
+        if link.is_symlink() or (link.is_file() and path in manifest["files"]):
+            link.unlink()  # a link, or an agent file an older bir rendered here
+        link.symlink_to(target, target_is_directory=Path(target).is_dir())
     manifest_path().parent.mkdir(parents=True, exist_ok=True)
     manifest_path().write_text(json.dumps({"version": kit_version(), "harnesses": selected, "files": {p: "" for p in files},
                                     "links": links}, indent=2, sort_keys=True) + "\n")
@@ -333,7 +422,10 @@ def update(channel: str, selected: list[str], force: bool = False, version: str 
         return 1
     print(f"bir {before} -> {kit_version()} ({channel})")
     selected = selected or read_manifest().get("harnesses") or detected()
-    return install_and_skills(selected, force, with_skills)
+    # The checkout is the new version now, but this process still runs the old one's code: install with the new one's.
+    command = [sys.executable, str(BIR / "tools/bir.py"), "install", "--harness", ",".join(selected)]
+    command += (["--force"] if force else []) + ([] if with_skills else ["--no-skills"])
+    return subprocess.run(command).returncode
 
 
 def install_and_skills(selected: list[str], force: bool, with_skills: bool) -> int:
@@ -362,13 +454,120 @@ def _skill_present(name: str, harness: str) -> bool:
     if (harnesses()[harness]["skills"] / name / "SKILL.md").exists():
         return True
     if harness == "claude":
-        plugins = Path.home() / ".claude/plugins"
-        return plugins.exists() and any(plugins.glob(f"**/skills/{name}/SKILL.md"))
-    if (Path.home() / ".claude/skills" / name / "SKILL.md").exists():
+        return any(any(root.glob(f"**/{name}/SKILL.md")) for root in claude_plugin_dirs())
+    if any((folder / name / "SKILL.md").exists() for folder in (Path.home() / ".claude/skills", legacy_opencode_skills())):
         return True
     marker = SKILL_SOURCES[REQUIRED_SKILLS[name]].get("opencode_config")
     configs = [config_home() / "opencode" / f for f in ("opencode.json", "opencode.jsonc")]
     return bool(marker) and any(c.exists() and marker in c.read_text() for c in configs)
+
+
+def claude_plugin_dirs() -> list[Path]:
+    """The folders of the Claude Code plugins installed for this user, from `installed_plugins.json`: a skill counts at any
+    depth in one (`skills/engineering/grill-with-docs/`), but not in a marketplace's copy of a plugin never installed."""
+    record = Path.home() / ".claude/plugins/installed_plugins.json"
+    try:
+        plugins = json.loads(record.read_text()).get("plugins", {})
+    except (OSError, ValueError, AttributeError):
+        return []
+    return [Path(e["installPath"]) for entries in plugins.values() for e in entries
+            if isinstance(e, dict) and e.get("installPath") and Path(e["installPath"]).is_dir()]
+
+
+OFFICIAL_MARKETPLACE = ("claude-plugins-official", "anthropics/claude-plugins-official")
+
+
+def _official_marketplace_known() -> bool:
+    """Claude Code adds its official marketplace at the first interactive start; until then a plugin install fails."""
+    try:
+        known = json.loads((Path.home() / ".claude/plugins/known_marketplaces.json").read_text())
+    except (OSError, ValueError):
+        return False
+    return OFFICIAL_MARKETPLACE[0] in known
+
+
+def _opencode_version() -> tuple[int, ...] | None:
+    try:
+        out = subprocess.run(["opencode", "--version"], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    match = re.search(r"(\d+)\.(\d+)\.(\d+)", out)
+    return tuple(int(n) for n in match.groups()) if match else None
+
+
+def _strip_jsonc(text: str) -> str:
+    """The text with its `//` and `/* */` comments and trailing commas removed, strings untouched."""
+    out, i, quote = [], 0, False
+    while i < len(text):
+        c = text[i]
+        if quote:
+            out.append(c)
+            if c == "\\":
+                out.append(text[i + 1:i + 2])
+                i += 1
+            elif c == '"':
+                quote = False
+        elif c == '"':
+            quote = True
+            out.append(c)
+        elif text.startswith("//", i):
+            while i < len(text) and text[i] != "\n":
+                i += 1
+            continue
+        elif text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = len(text) if end < 0 else end + 2
+            continue
+        else:
+            out.append(c)
+        i += 1
+    return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+
+def opencode_add_plugin(entry: str, dry_run: bool) -> tuple[bool, str]:
+    """Add a plugin to the user's OpenCode config — `plugins` from OpenCode 2.0.4, `plugin` before — editing the file's
+    text so its comments survive, and saving a `.pre-bir` copy first. Returns (done, message); not done, the message is
+    the manual step."""
+    manual = f'add "{entry}" to `plugins` (OpenCode 2.0.4+, `plugin` before) in opencode.json, then restart OpenCode'
+    version = _opencode_version()
+    if version is None:
+        return False, f"by hand (no `opencode --version`): {manual}"
+    key = "plugins" if version >= (2, 0, 4) else "plugin"
+    folder = config_home() / "opencode"
+    path = next((folder / f for f in ("opencode.jsonc", "opencode.json") if (folder / f).exists()), folder / "opencode.json")
+    text = path.read_text() if path.exists() else "{}\n"
+    try:
+        config = json.loads(_strip_jsonc(text))
+    except ValueError:
+        return False, f"by hand ({path} does not parse): {manual}"
+    if not isinstance(config, dict) or not isinstance(config.get(key, []), list):
+        return False, f"by hand ({path}: `{key}` is not a list): {manual}"
+    if entry in config.get(key, []):
+        return True, f"already in {path}"
+    if key in config:
+        match = re.search(r'"%s"\s*:\s*\[' % key, text)
+        if not match:
+            return False, f"by hand ({path}: `{key}` not found as written): {manual}"
+        rest = text[match.end():]
+        sep = "" if re.match(r"\s*\]", rest) else ", "
+        edited = text[:match.end()] + json.dumps(entry) + sep + rest
+    else:
+        brace = text.find("{")
+        body = _strip_jsonc(text)[_strip_jsonc(text).find("{") + 1:].strip()
+        sep = "" if body.startswith("}") else ","
+        edited = text[:brace + 1] + f'\n  "{key}": [{json.dumps(entry)}]{sep}' + text[brace + 1:]
+    try:
+        if entry not in json.loads(_strip_jsonc(edited)).get(key, []):
+            raise ValueError
+    except ValueError:
+        return False, f"by hand (could not edit {path} safely): {manual}"
+    if dry_run:
+        return True, f"would add {entry} to `{key}` in {path}"
+    if path.exists() and not path.with_name(path.name + ".pre-bir").exists():
+        shutil.copy2(path, path.with_name(path.name + ".pre-bir"))
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(edited)
+    return True, f"added {entry} to `{key}` in {path}; restart OpenCode"
 
 
 def missing_skills(selected: list[str]) -> dict[str, list[str]]:
@@ -414,6 +613,23 @@ def _update_command(spec: dict, harness: str, install_command: list[str]) -> lis
     return install_command
 
 
+def _link_for_claude(harness: str, clone: Path) -> bool:
+    """Claude Code does not read the shared folder: give it a link to the clone there. False when a folder of yours is
+    in the way."""
+    if harness != "claude":
+        return True
+    link = harnesses()["claude"]["skills"] / clone.name
+    if link.is_symlink() and os.readlink(link) == str(clone):
+        return True
+    if link.exists() or link.is_symlink():
+        print(f"  {link} exists and is not a link to {clone}; left it alone")
+        return False
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(clone, target_is_directory=True)
+    print(f"  linked {link} -> {clone}")
+    return True
+
+
 def skills(selected: list[str], dry_run: bool = False) -> int:
     """Install the missing third-party skills and update the present ones — one command per source and harness — then
     install the missing tools (`REQUIRED_TOOLS`): `playwright-cli`, and its Chromium when there is no Chrome."""
@@ -426,7 +642,18 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
                 if missing:
                     print(f"{harness}: {source} — by hand: {step}")
                 continue
-            command = [part.replace("{skills}", str(harnesses()[harness]["skills"])) for part in step]
+            if isinstance(step, dict):
+                if missing:
+                    done, message = opencode_add_plugin(step["opencode_plugin"], dry_run)
+                    print(f"{harness}: {source} — {message}")
+                    failed += not done
+                continue
+            command = [part.replace("{skills}", str(harnesses()[harness]["skills"])).replace("{shared}", str(shared_skills()))
+                       for part in step]
+            if missing and command[0] == "git" and (Path(command[-1]) / "SKILL.md").exists():
+                print(f"{harness}: {source} — already in {command[-1]}")
+                failed += not _link_for_claude(harness, Path(command[-1]))
+                continue
             if not missing:
                 command = _update_command(spec, harness, command)
                 if command is None:
@@ -440,9 +667,16 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
                 continue
             if missing and command[0] == "git":
                 Path(command[-1]).parent.mkdir(parents=True, exist_ok=True)
+            if command[:3] == ["claude", "plugin", "install"] and command[-1].endswith("@" + OFFICIAL_MARKETPLACE[0]) \
+                    and not _official_marketplace_known():
+                add = ["claude", "plugin", "marketplace", "add", OFFICIAL_MARKETPLACE[1]]
+                print(f"{harness}: {OFFICIAL_MARKETPLACE[0]} — add: $ {shlex.join(add)}")
+                subprocess.run(add, stdin=subprocess.DEVNULL)
             if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
                 print(f"  failed: {shlex.join(command)}" + ("" if missing else " (the installed version stays)"))
                 failed += missing
+            elif missing and command[0] == "git":
+                failed += not _link_for_claude(harness, Path(command[-1]))
     for name in missing_tools():
         command = REQUIRED_TOOLS[name]["install"]
         if not shutil.which(command[0]):

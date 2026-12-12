@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The story links its plan in its description: grooming ends by adding `**Plan:** <url>` and `**QA:** <url>#qa` (the
+  plan's `## QA` section, the test plan) next to the `**PRD:**` line, besides the `Plan:` comment it already posted.
+  *QA due*, the tester, the developer and the reviewer read the `**Plan:**` line — QA used to look for the plan in the
+  description, where nothing wrote it — and fall back to the latest `Plan:` comment for a story groomed earlier.
+  `check_kit.py` keeps the writer and the readers in step.
 - API QA: the tester's `api` runner (`kit/references/qa/api.md`) runs a plan's API scripts with
   [Hurl](https://hurl.dev) against `qa.api.base_url`; the Hurl asserts decide, the runner judges nothing. QA is due
   for any story with a `## QA` section once a runner is on (`qa.ui` or `qa.api`), not only `UI: yes` stories.

@@ -118,10 +118,12 @@ blocked run (TEST not serving the change, a missing prerequisite with its instal
 - no comment on the story, carrying the tester's footer (`ai-agent: tester`), starts with `QA — #<id>` and has
   `Tested <sha>` on its second line, with `<sha>` the story's merge commit or a later one.
 
-Read it over REST only, never with git (this skill never touches git):
+The plan is the one the story links: its description's `**Plan:**` line, or, for a story groomed before that line
+existed, the URL on the latest `Plan:` comment. Read it over REST only, never with git (this skill never touches git):
 
 ```bash
-gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # the plan's path it links
+gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # its **Plan:** line: the plan's path
+gh api repos/<owner>/<repo>/issues/<id>/comments --paginate --jq '[.[] | select(.body | startswith("Plan: "))] | last | .body'   # no **Plan:** line
 gh api "repos/<owner>/<repo>/contents/<plan-path>?ref=<design.branch>" --jq .content | base64 -d | grep -q '^## QA'
 gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
 gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \

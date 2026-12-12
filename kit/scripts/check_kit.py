@@ -431,6 +431,30 @@ def check_qa_runners(root: Path) -> list[str]:
     return findings
 
 
+# How a story links its plan: the analyst writes these lines into the story's description, and every agent after it
+# reads the plan from there. A reader naming another way would miss the plan, as the QA steps once did.
+PLAN_LINK_WRITER = ("kit/agents/analyst.md", ("**Plan:**", "**QA:**"))
+PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/agents/tester.md", "kit/skills/story/SKILL.md")
+
+
+def check_plan_link(root: Path) -> list[str]:
+    """The analyst writes the `**Plan:**` and `**QA:**` lines; every agent that reads the plan names `**Plan:**`.
+
+    A reader is a file that mentions a plan; a file absent from the kit, or one that never mentions a plan, is not a
+    finding.
+    """
+    findings = []
+    writer, lines = PLAN_LINK_WRITER
+    if (root / writer).exists():
+        text = (root / writer).read_text()
+        findings.extend(f"{writer}: never writes the story's {line} line" for line in lines if line not in text)
+    for reader in PLAN_LINK_READERS:
+        text = (root / reader).read_text() if (root / reader).exists() else ""
+        if re.search(r"(?i)\bplan\b", text) and "**Plan:**" not in text:
+            findings.append(f"{reader}: reads the plan without naming the story's **Plan:** line")
+    return findings
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_rounds,
@@ -442,6 +466,7 @@ KIT_CHECKS = (
     check_harness_neutral,
     check_agent_frontmatter,
     check_qa_runners,
+    check_plan_link,
 )
 PROJECT_CHECKS = (
     check_profile_required,

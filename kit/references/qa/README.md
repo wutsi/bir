@@ -8,6 +8,7 @@ in this folder.
 | Runner | Type | Tests |
 | --- | --- | --- |
 | [`ui.md`](ui.md) | `ui` | a web page, in a browser, through Playwright |
+| [`api.md`](api.md) | `api` | an HTTP API, through [Hurl](https://hurl.dev): the asserts are exact, the runner judges nothing |
 
 ## The script
 
@@ -19,7 +20,7 @@ acceptance criterion. Every type shares these fields; a runner adds its own (its
 | `ac` | the criterion's label in the story body (`AC1`, `AC2`, …) |
 | `type` | a runner's file stem in this folder (`ui`), or `manual` |
 | `title` | one line, shown in the report |
-| `expect` | the observable results, in plain language: text visible, an element present or absent, a URL, a count |
+| `expect` | the observable results, in plain language: text visible, an element present or absent, a URL, a count, a status, a response field |
 | `note` | for `manual` only: why no runner can check it |
 
 Every script is **order-independent and re-runnable**: it never relies on what another script, or an earlier run, left

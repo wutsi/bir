@@ -243,7 +243,7 @@
       "properties": {
         "branch": {
           "type": "string",
-          "description": "Long-lived evidence branch for QA screenshots; never merged."
+          "description": "Long-lived evidence branch for QA screenshots and API transcripts; never merged."
         },
         "version_url": {
           "type": "string",
@@ -325,6 +325,72 @@
                     "type": "string"
                   }
                 }
+              }
+            }
+          }
+        },
+        "api": {
+          "type": "object",
+          "required": [
+            "base_url",
+            "accounts"
+          ],
+          "description": "API QA with Hurl (kit/references/qa/api.md). An empty base_url turns it off.",
+          "properties": {
+            "base_url": {
+              "type": "string"
+            },
+            "accounts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "user_env": {
+                    "type": "string"
+                  },
+                  "password_env": {
+                    "type": "string"
+                  },
+                  "token_env": {
+                    "type": "string"
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "user_env",
+                      "password_env"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "token_env"
+                    ]
+                  }
+                ]
+              }
+            },
+            "login": {
+              "type": "object",
+              "required": [
+                "request",
+                "token"
+              ],
+              "properties": {
+                "request": {
+                  "type": "string",
+                  "description": "A Hurl request using {{base_url}}, {{user}} and {{password}}, with its HTTP status."
+                },
+                "token": {
+                  "type": "string",
+                  "description": "The dotted path of the token in the login response's JSON body (accessToken, data.token)."
+                }
+              }
+            },
+            "variables": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
               }
             }
           }

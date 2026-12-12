@@ -178,10 +178,13 @@ Every plan ends with a `## QA` section: the checks the `tester` runs after the d
 exists. It holds one fenced `yaml` list with one script per acceptance criterion, in the shape the runner contract
 (`~/.bir/kit/references/qa/README.md`) and each runner's *Script fields* define:
 
-- `type` is the file stem of a runner in `~/.bir/kit/references/qa/` (other than `README.md`), or `manual` with a
-  one-line `note` saying why no runner can check it (backend-only, timing, email);
-- each `expect` is observable: text visible, an element present or absent, a URL, a count. Never an implementation
-  detail, never a judgement ("looks good");
+- `type` is the file stem of a runner in `~/.bir/kit/references/qa/` (other than `README.md`) whose `qa.<type>`
+  block is on in the profile — `ui` for what a user sees, `api` for what the API answers (a backend-only criterion, a
+  permission, tenant isolation) — or `manual` with a one-line `note` saying why no runner can check it (timing, email,
+  no runner on);
+- each `expect` is observable: text visible, an element present or absent, a URL, a count, a status, a response
+  field. Never an implementation detail, never a judgement ("looks good"). An `api` script's Hurl asserts say exactly
+  what its `expect` says;
 - every script is order-independent and re-runnable: it never relies on another script's data or an earlier run's.
   A clean precondition (an empty list, a first-time user) comes from its own account (`as`), unique names, or set-up
   and tear-down in its own steps. Ask the user for a test account the profile lacks; never invent one;

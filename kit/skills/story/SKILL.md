@@ -113,8 +113,7 @@ blocked run (TEST not serving the change, a missing prerequisite with its instal
 **QA due.** A story is QA due when all of these hold:
 
 - it is in `tracker.statuses.in_testing`;
-- `qa.ui.base_url` is set (not empty);
-- its body has `UI: yes`;
+- QA is on: a runner's base URL is set (`qa.ui.base_url`, `qa.api.base_url`, not empty);
 - its plan on `design.branch` has a `## QA` section;
 - no comment on the story, carrying the tester's footer (`ai-agent: tester`), starts with `QA — #<id>` and has
   `Tested <sha>` on its second line, with `<sha>` the story's merge commit or a later one.
@@ -122,7 +121,7 @@ blocked run (TEST not serving the change, a missing prerequisite with its instal
 Read it over REST only, never with git (this skill never touches git):
 
 ```bash
-gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # UI: yes, and the plan's path it links
+gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # the plan's path it links
 gh api "repos/<owner>/<repo>/contents/<plan-path>?ref=<design.branch>" --jq .content | base64 -d | grep -q '^## QA'
 gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
 gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
@@ -131,7 +130,7 @@ gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
 gh api repos/<owner>/<repo>/compare/<merge-sha>...<tested-sha> --jq .status   # identical or ahead: covered
 ```
 
-The first one that fails is the reason QA is skipped: not in testing, QA off (`qa.ui.base_url` empty), `UI: no`, no
+The first one that fails is the reason QA is skipped: not in testing, QA off (no runner's base URL set), no
 `## QA` section, or already QA'd at `<sha>`. `ship` reports that reason.
 
 ## Ship

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- API QA: the tester's `api` runner (`kit/references/qa/api.md`) runs a plan's API scripts with
+  [Hurl](https://hurl.dev) against `qa.api.base_url`; the Hurl asserts decide, the runner judges nothing. QA is due
+  for any story with a `## QA` section once a runner is on (`qa.ui` or `qa.api`), not only `UI: yes` stories.
+  `bir skills` (so `install` and `update`) installs Hurl with `brew install hurl` when it is missing; `doctor` reports it.
 - A seventh agent, `tester`, QAs a deployed story on TEST so your QA becomes a two-minute look at screenshots. It runs
   the plan's QA scripts in a browser (Playwright), pushes the screenshots to the `qa` branch, and posts one report on
   the story: the verdict (`PASS`, `FAIL`, `INCONCLUSIVE`), one row per acceptance criterion, prototype vs live. Moving

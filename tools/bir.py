@@ -81,6 +81,20 @@ SKILL_SOURCES = {
         "opencode": "run `npx impeccable install` and choose OpenCode (github.com/pbakaus/impeccable)",
     },
 }
+# Tools the agents run, beside the skills: the designer renders each viewport in a real browser (Chrome, or a Playwright
+# Chromium) for its 390/768/1440 px critique. `skills` installs a missing one with the command given, in this order.
+REQUIRED_TOOLS = {
+    "playwright-cli": {
+        "why": "the designer's screenshots (github.com/microsoft/playwright-cli)",
+        "install": ["npm", "install", "--global", "@playwright/cli@latest"],
+    },
+    "browser": {
+        "why": "a Chrome or Playwright Chromium for the designer's 390/768/1440 px renders",
+        "install": ["playwright-cli", "install-browser", "chromium"],
+    },
+}
+CHROME_PATHS = ["/Applications/Google Chrome.app", "/Applications/Chromium.app"]
+CHROME_COMMANDS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
 REQUIRED_SKILLS = {skill: source for source, spec in SKILL_SOURCES.items() for skill in spec["skills"]}
 
 
@@ -357,6 +371,28 @@ def missing_skills(selected: list[str]) -> dict[str, list[str]]:
     return {h: [n for n in REQUIRED_SKILLS if not _skill_present(n, h)] for h in selected}
 
 
+def playwright_browsers() -> Path:
+    """Where Playwright keeps its browsers: `PLAYWRIGHT_BROWSERS_PATH`, else its per-platform cache."""
+    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
+        return Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"])
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Caches/ms-playwright"
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "ms-playwright"
+
+
+def _tool_present(name: str) -> bool:
+    if name == "playwright-cli":
+        return bool(shutil.which("playwright-cli"))
+    if any(Path(p).exists() for p in CHROME_PATHS) or any(shutil.which(c) for c in CHROME_COMMANDS):
+        return True
+    cache = playwright_browsers()
+    return cache.exists() and any(cache.glob("chromium*/INSTALLATION_COMPLETE"))
+
+
+def missing_tools() -> list[str]:
+    return [name for name in REQUIRED_TOOLS if not _tool_present(name)]
+
+
 def _update_command(spec: dict, harness: str, install_command: list[str]) -> list[str] | None:
     """The command that brings an installed source to its newest version, or None when bir cannot update it: a Claude
     Code plugin is updated in place, a clone bir made is pulled, an `npx` installer is run again; a skill you put in
@@ -374,7 +410,8 @@ def _update_command(spec: dict, harness: str, install_command: list[str]) -> lis
 
 
 def skills(selected: list[str], dry_run: bool = False) -> int:
-    """Install the missing third-party skills and update the present ones: one command per source and harness."""
+    """Install the missing third-party skills and update the present ones — one command per source and harness — then
+    install the missing tools (`REQUIRED_TOOLS`): `playwright-cli`, and its Chromium when there is no Chrome."""
     failed = 0
     for harness, names in missing_skills(selected).items():
         for source, spec in SKILL_SOURCES.items():
@@ -401,11 +438,25 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
             if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
                 print(f"  failed: {shlex.join(command)}" + ("" if missing else " (the installed version stays)"))
                 failed += missing
+    for name in missing_tools():
+        command = REQUIRED_TOOLS[name]["install"]
+        if not shutil.which(command[0]):
+            print(f"tool: {name} — skipped, needs `{command[0]}`")
+            failed += 1
+            continue
+        print(f"tool: {name} — install: $ {shlex.join(command)}")
+        if dry_run:
+            continue
+        if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
+            print(f"  failed: {shlex.join(command)}")
+            failed += 1
     left = {h: n for h, n in missing_skills(selected).items() if n}
+    tools_left = [] if dry_run else missing_tools()
     if not dry_run:
         print("skills: all present" if not left else
               "skills: still missing — " + "; ".join(f"{h}: {', '.join(n)}" for h, n in left.items()))
-    return 1 if failed or (left and not dry_run) else 0
+        print("tools: all present" if not tools_left else f"tools: still missing — {', '.join(tools_left)}")
+    return 1 if failed or ((left or tools_left) and not dry_run) else 0
 
 
 def doctor(project: Path | None) -> int:
@@ -426,6 +477,9 @@ def doctor(project: Path | None) -> int:
         for name in names:
             print(f"missing skill: {name} for {harness} (github.com/{REQUIRED_SKILLS[name]}); run `bir skills`")
         problems += len(names)
+    for name in missing_tools():
+        print(f"missing tool: {name} — {REQUIRED_TOOLS[name]['why']}; run `bir skills`")
+        problems += 1
     if project is not None:
         spec = __import__("importlib.util").util.spec_from_file_location("check_kit", KIT / "scripts/check_kit.py")
         check_kit = __import__("importlib.util").util.module_from_spec(spec)

@@ -57,6 +57,9 @@ the journey, the states and the critique are part of the gate, not a suggestion.
   [`ux-journey-architect`](https://github.com/Cornjebus/neo-user-journey),
   [`power-design`](https://github.com/ItsssssJack/power-design) and
   [`impeccable`](https://github.com/pbakaus/impeccable).
+- **A browser for the designer's renders:** [`playwright-cli`](https://github.com/microsoft/playwright-cli) and Chrome,
+  or Playwright's Chromium when there is no Chrome. The 390/768/1440 px critique screenshots real renders, never the
+  CSS alone. `bir install` and `bir skills` install both when missing (`npm` needed); `bir doctor` reports them.
 - **A `gh` login** that can read the repository and edit the board (`gh auth login`): the agents create branches, pull
   requests and board updates through `gh`.
 - **The model provider keys** of the models the project configures.

@@ -44,6 +44,10 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `power-design` | applies the visual language and the project's tokens |
 | `impeccable` | critiques the result, and ships the `impeccable` CLI the plans use (`impeccable detect`) |
 
+The critique renders each viewport in a real browser: Chrome, or the Chromium of
+[`playwright-cli`](https://github.com/microsoft/playwright-cli). `bir doctor` checks for one and `bir skills` offers
+to install `playwright-cli` and its Chromium.
+
 Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 [`../references/engineering/web-principles.md`](../references/engineering/web-principles.md).
 

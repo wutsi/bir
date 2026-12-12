@@ -296,15 +296,20 @@ exec REAL_GIT "$@"
 """
 
 
-class SkillsTest(ScratchHome):
-    """`bir skills`, with stub `claude`, `npx` and `git` commands that only log what they were asked."""
+class StubbedTools(ScratchHome):
+    """A scratch home with stub `claude`, `npx` and `git` commands that only log what they were asked."""
 
     def setUp(self):
         super().setUp()
         self.stubs = Path(self._tmp.name) / "stubs"
         self.stubs.mkdir()
         self.log = Path(self._tmp.name) / "stub.log"
-        self.env = {**self.env, "PATH": f"{self.stubs}:/usr/bin:/bin", "STUB_LOG": str(self.log)}
+        browsers = Path(self._tmp.name) / "ms-playwright"
+        (browsers / "chromium-1").mkdir(parents=True)
+        (browsers / "chromium-1/INSTALLATION_COMPLETE").touch()
+        self.env = {**self.env, "PATH": f"{self.stubs}:/usr/bin:/bin", "STUB_LOG": str(self.log),
+                    "PLAYWRIGHT_BROWSERS_PATH": str(browsers)}
+        self.stub("playwright-cli")
 
     def stub(self, *names):
         for name in names:
@@ -313,6 +318,10 @@ class SkillsTest(ScratchHome):
 
     def calls(self):
         return self.log.read_text().splitlines() if self.log.exists() else []
+
+
+class SkillsTest(StubbedTools):
+    """`bir skills`, with stub `claude`, `npx` and `git` commands that only log what they were asked."""
 
     def test_dry_run_lists_one_command_per_source_and_runs_none(self):
         self.stub("claude", "npx", "git")
@@ -393,6 +402,73 @@ class SkillsTest(ScratchHome):
         self.assertEqual(1, result.returncode)
         self.assertIn("no harness found", result.stdout)
 
+
+
+class ToolsTest(StubbedTools):
+    """The tools `bir skills` installs and `doctor` reports: `playwright-cli` and a browser for the designer."""
+
+    def test_a_missing_playwright_cli_is_installed_with_npm(self):
+        (self.stubs / "playwright-cli").unlink()
+        self.stub("claude", "npx", "git", "npm")
+        self.bir("skills", "--harness", "claude")
+        self.assertIn("npm install --global @playwright/cli@latest", self.calls())
+
+    def test_no_npm_skips_playwright_cli_and_names_npm(self):
+        (self.stubs / "playwright-cli").unlink()
+        self.stub("claude", "npx", "git")
+        result = self.bir("skills", "--harness", "claude")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("tool: playwright-cli — skipped, needs `npm`", result.stdout)
+
+    def test_doctor_names_a_missing_playwright_cli(self):
+        (self.stubs / "playwright-cli").unlink()
+        result = self.bir("doctor")
+        self.assertIn("missing tool: playwright-cli", result.stdout)
+
+    def test_a_present_tool_is_not_installed_again(self):
+        self.stub("claude", "npx", "git", "npm")
+        self.bir("skills", "--harness", "claude")
+        self.assertFalse(any(c.startswith(("npm ", "playwright-cli ")) for c in self.calls()))
+
+
+class BrowserTest(unittest.TestCase):
+    """Where `bir` looks for a browser: Chrome, or Playwright's Chromium cache."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("bir_tool", BIR / "tools/bir.py")
+        self.bir = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.bir)
+        self.bir.CHROME_PATHS, self.bir.CHROME_COMMANDS = [], []
+        self._tmp = tempfile.TemporaryDirectory()
+        self.cache = Path(self._tmp.name)
+        self._env = dict(os.environ)
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(self.cache)
+
+    def tearDown(self):
+        os.environ.clear()
+        os.environ.update(self._env)
+        self._tmp.cleanup()
+
+    def test_no_chrome_and_no_chromium_is_missing(self):
+        self.assertIn("browser", self.bir.missing_tools())
+
+    def test_a_half_downloaded_chromium_does_not_count(self):
+        (self.cache / "chromium-1234").mkdir()
+        self.assertIn("browser", self.bir.missing_tools())
+
+    def test_an_installed_playwright_chromium_counts(self):
+        (self.cache / "chromium_headless_shell-1234").mkdir()
+        (self.cache / "chromium_headless_shell-1234/INSTALLATION_COMPLETE").touch()
+        self.assertNotIn("browser", self.bir.missing_tools())
+
+    def test_chrome_counts(self):
+        self.bir.CHROME_PATHS = [str(self.cache)]
+        self.assertNotIn("browser", self.bir.missing_tools())
+
+    def test_a_missing_browser_is_installed_through_playwright_cli(self):
+        self.assertEqual(["playwright-cli", "install-browser", "chromium"], self.bir.REQUIRED_TOOLS["browser"]["install"])
+        self.assertEqual(["playwright-cli", "browser"], list(self.bir.REQUIRED_TOOLS))
 
 if __name__ == "__main__":
     unittest.main()

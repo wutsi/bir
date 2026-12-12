@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `playwright-cli` and a browser for the designer: `doctor` reports a missing `playwright-cli`, or no Chrome and no
+  Playwright Chromium; `skills` (so `install` and `update`, unless `--no-skills`) installs them —
+  `npm install --global @playwright/cli@latest`, then `playwright-cli install-browser chromium`. The designer critiques
+  real renders at 390/768/1440 px (`impeccable shot`, or `playwright-cli screenshot`), points `IMPECCABLE_BROWSER` at
+  the Playwright Chromium when there is no Chrome, and asks rather than settling for a CSS-only review.
 - Four commands, typed as a plain prompt: `prd <feature>` → `slice PRD-NNN` → `groom <story-id>` →
   `ship <story-id>` | `ship sprint`. `prd-to-story` is renamed `slice` (the old name still triggers it); new `groom` and
   `ship` skills hand off to `story` and `ship-sprint`; `prd`'s new *Entry* dispatches the `product-manager`. Each step ends with the next command. The

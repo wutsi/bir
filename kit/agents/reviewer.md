@@ -54,7 +54,7 @@ point at the repo's merge step when it is already merged. Work from the branch's
 pass whose last review is `Round n — Changes requested (reviewer)` on the head resumes your resolve, not a new review.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`), including the reference
+the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — their rule sets are what
 your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this
 instruction; the profile overrides the generic defaults here — notably the build, test and verification commands, the

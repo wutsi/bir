@@ -26,7 +26,7 @@ When you **are** the `product-manager`, the rest of this skill is your procedure
 
 ## Inputs
 
-- Read `.agents/project-profile.yaml`. When it names a `references.product_doc` and that file exists, read it before the first question. Treat what it answers as settled; link to it rather than copy it. If the feature would contradict it, stop and put the contradiction to the user. Never create or edit the product document.
+- Read `.agents/project-profile.yaml`, each `${NAME}` in it read from the environment. When it names a `references.product_doc` and that file exists, read it before the first question. Treat what it answers as settled; link to it rather than copy it. If the feature would contradict it, stop and put the contradiction to the user. Never create or edit the product document.
 - Read the issue when one exists, and every file it references. Do not ask what they answer.
 - Read `<prd.dir>/README.md`, the PRD index. If a PRD already exists for this feature, update its folder; do not fork it.
 

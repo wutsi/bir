@@ -50,7 +50,7 @@ conflict handoff*). On any resume, `git fetch origin` first and read the branch 
 `origin/<repository.default_branch>`, never a stale local `main`.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`), including the reference
+the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — every rule set registered
 there is a rule this work is held to. Their rules win over this instruction; the profile overrides the generic defaults
 here — notably the components and their `verify` commands, the prototype directory, the branch pattern and the UI

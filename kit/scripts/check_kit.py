@@ -10,6 +10,7 @@ calling `main(project)`. Standard library only.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -471,6 +472,39 @@ def check_qa_covered(root: Path) -> list[str]:
     return findings
 
 
+# A profile value may name an environment variable, `${NAME}` in upper case; the agents read it from the environment
+# (kit/README.md, *The profile*). Lower-case `${user}` is a runner's own placeholder, not one of these.
+PROFILE_VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
+
+
+def _profile_readers(root: Path) -> list[Path]:
+    return [p for p in _agent_files(root) + _skill_files(root) if p.name != "README.md"]
+
+
+def check_profile_variable_readers(root: Path) -> list[str]:
+    """Every agent or skill that reads the profile names the `${NAME}` rule, so none reads a variable as a literal."""
+    findings = []
+    for path in _profile_readers(root):
+        text = path.read_text()
+        if PROFILE not in text:
+            continue
+        if "`${NAME}`" not in text:
+            findings.append(f"{_rel(path, root)}: reads the profile without resolving its ${{NAME}} values")
+    return findings
+
+
+def check_profile_variables(root: Path, project: Path) -> list[str]:
+    """Every `${NAME}` the profile uses outside a comment is set in the environment this runs in."""
+    findings = []
+    seen = set()
+    for line in _read(project / PROFILE):
+        for name in PROFILE_VARIABLE.findall(line.split("#", 1)[0]):
+            if name not in seen and not os.environ.get(name):
+                findings.append(f"{PROFILE}: ${{{name}}} is not set in the environment")
+            seen.add(name)
+    return findings
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_rounds,
@@ -484,6 +518,7 @@ KIT_CHECKS = (
     check_qa_runners,
     check_plan_link,
     check_qa_covered,
+    check_profile_variable_readers,
 )
 PROJECT_CHECKS = (
     check_profile_required,
@@ -491,6 +526,7 @@ PROJECT_CHECKS = (
     check_rule_ids,
     check_min_version,
     check_no_shadow,
+    check_profile_variables,
 )
 BIR = Path(__file__).resolve().parents[2]
 

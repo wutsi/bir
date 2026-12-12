@@ -207,12 +207,17 @@ script is left to you and `ship` stops at the deployment. To turn it on:
          tenant_id: "1"              # values every script gets as {{tenant_id}}, never a secret
    ```
 
+   A value that differs per machine, or that you would rather not commit, can name an environment variable instead:
+   `base_url: ${QA_API_URL}`, `tenant_id: ${QA_TENANT_ID}` (upper case; *The profile* in
+   [`README.md`](README.md)). The agents read it when they run, and `bir doctor <project>` reports one that is not set.
+
    A signed-in script needs a test account: `{ user_env, password_env }` with a `login`, or `{ token_env }` for a token
    issued ahead (an API key). The profile names environment variables, never the values. Sign-in the tester cannot
    complete on its own — a code sent by email or SMS — needs a TEST account that skips it, or a `token_env`.
 2. **Install the runners' tools.** `bir skills` installs Hurl (`api`); the `ui` runner prints its Playwright install
    command the first time it is missing.
-3. **Set the account variables** in the shell the agents run in, for every account a script names.
+3. **Set the variables** in the shell the agents run in: every account's a script names, and every `${NAME}` the
+   profile uses.
 4. **Make sure the tester tests the new version.** The deployer waits for the workflow runs the merge starts (only
    `deployment.workflows` when it lists some); the tester starts once they are green. When TEST is deployed some other
    way, or later than those runs, set `qa.version_url`: the tester waits until TEST serves the merged commit. Without

@@ -1,8 +1,10 @@
 """Tests for check_kit: one failing fixture per rule, with a scratch bir checkout and a scratch project."""
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import importlib.util
 
@@ -276,6 +278,32 @@ class CheckKitTest(unittest.TestCase):
 
     def test_qa_files_absent_from_the_kit_are_not_findings(self):
         self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
+
+    def test_a_profile_variable_that_is_not_set(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  ui:\n    base_url: ${BIR_TEST_UNSET}\n")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertIn(".agents/project-profile.yaml: ${BIR_TEST_UNSET} is not set in the environment",
+                          self.findings())
+
+    def test_a_profile_variable_that_is_set(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  ui:\n    base_url: ${BIR_TEST_URL}/app\n")
+        with mock.patch.dict(os.environ, {"BIR_TEST_URL": "https://test.example.com"}):
+            self.assertEqual([], self.findings())
+
+    def test_lower_case_placeholders_and_comments_are_not_profile_variables(self):
+        self.write(".agents/project-profile.yaml",
+                   PROFILE + "\n# e.g. ${BIR_IN_A_COMMENT}\nqa:\n  ui:\n    login:\n      steps:\n        - Type ${user} in \"Email\"\n")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual([], self.findings())
+
+    def test_a_profile_reader_must_name_the_environment_rule(self):
+        self.write("kit/agents/x.md", AGENT + "\nRead the project profile (`.agents/project-profile.yaml`).\n")
+        self.assertIn("kit/agents/x.md: reads the profile without resolving its ${NAME} values",
+                      check_kit.main(None, self.bir))
+
+    def test_a_profile_reader_naming_the_environment_rule_is_clean(self):
+        self.write("kit/agents/x.md", AGENT + "\nRead `.agents/project-profile.yaml`, its `${NAME}` values from the environment.\n")
+        self.assertFalse(any("${NAME}" in f for f in check_kit.main(None, self.bir)))
 
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))

@@ -82,8 +82,8 @@ deployment:
   workflows: []
 
 qa:
-  # QA by the tester agent, after the deployment, for a `UI: yes` story whose plan has a `## QA` section.
-  # An empty ui.base_url turns QA off: ship then leaves the QA to you, as before.
+  # QA by the tester agent, after the deployment, for a story whose plan has a `## QA` section: `ui` scripts in a
+  # browser, `api` scripts with Hurl. A runner with an empty base_url is off; with both off, ship leaves QA to you.
   branch: qa                         # evidence branch for the screenshots, never merged (like design.branch)
   version_url: ""                    # optional: path returning the deployed SHA; empty → the report says "SHA not verified"
   bug_type: ""                       # optional: GitHub issue type for a QA bug (e.g. Bug), when the org has issue types
@@ -100,6 +100,18 @@ qa:
         - Click "Sign in"
       expect:
         - The header shows the account menu
+  api:
+    base_url: ""                     # the TEST API, e.g. https://api.test.example.com (no trailing slash)
+    accounts:                        # the environment variables holding each account's credentials (or token_env)
+      default: { user_env: QA_USER, password_env: QA_PASSWORD }
+    login:                           # run once per account; `token` is the jq path of the token in the response
+      request: |
+        POST {{base_url}}/v1/auth/login
+        Content-Type: application/json
+        { "email": "{{user}}", "password": "{{password}}" }
+        HTTP 200
+      token: .accessToken
+    variables: {}                    # extra values every API script gets ({{name}}), never a secret
 
 branch:
   pattern: "<type>/<story-id>-<scope>-<topic>"

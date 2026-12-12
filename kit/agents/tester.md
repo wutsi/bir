@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Use when a deployed story in the testing status has QA scripts in its plan — run them against the TEST environment, post the screenshot report on the story, and file a linked bug on a failure.
+description: Use when a deployed story in the testing status has QA scripts in its plan — run them against the TEST environment, post the evidence report on the story, and file a linked bug on a failure.
 subagent_only: true
 permissions:
     -   action: edit
@@ -175,17 +175,19 @@ the `Tested <sha>` line, with the full 40-character SHA: the orchestrators find 
 
 ```text
 QA — #<id> <title>        <VERDICT> · <passed>/<checked> passed · <n> manual
-Tested <tested-sha> on <base_url> · <viewport names and sizes>      (add "· SHA not verified" when it was not)
+Tested <tested-sha> on <base_url of each runner in use> · <viewport names and sizes, when ui>      (add "· SHA not verified" when it was not)
 ─────────────────────────────────────────────
 ✗ AC3  <caption>        [screenshot](<link>)
+✗ AC4  <caption>        [transcript](<link>) [script](<link>)
 ? AC5  <caption>        [screenshot](<link>)
 ✓ AC1  <title>          [screenshot](<link>)
-✓ AC2  <title> (flaky)  [screenshot](<link>)
+✓ AC2  <title> (flaky)  [transcript](<link>) [script](<link>)
 ○ AC6  <title> — manual: <note, or "no runner for type <type>">
 Prototype vs live: <screen>  [prototype](<link>) [live](<link>)
 ```
 
-- The rows are ordered ✗, ?, ✓, ○, then the prototype pairs. Captions are the runner's, one line each. No logs inline.
+- The rows are ordered ✗, ?, ✓, ○, then the prototype pairs. Captions are the runner's, one line each, and so are the
+  links: a `ui` row links its screenshot, an `api` row its transcript and its script. No logs inline.
 - The verdict is `FAIL` if any row is ✗; otherwise `INCONCLUSIVE` if any row is ?; otherwise `PASS`.
 - *checked* counts the ✓, ✗ and ? rows.
 - A ? row is a script problem, not a product bug: a `?` row never files a bug.
@@ -209,7 +211,7 @@ open QA bug already blocking the story gets a comment, never a second bug.
 Otherwise, file the bug. Write its body to `/tmp/qa-<owner>-<repo>-<id>/bug.md`:
 
 - `Found by QA of #<id>` and, when the story has a parent epic, `Epic: #<epic>`;
-- for each ✗ row: the criterion, `expected` and `got`, and its screenshot links;
+- for each ✗ row: the criterion, `expected` and `got`, and its evidence links;
 - the report comment's link and the tested SHA;
 - `UI: <the story's UI flag>`, and the story's `**PRD:**` line when it has one;
 - `## QA scripts`: the failing scripts' `yaml`, verbatim, in one fenced block. Grooming reuses them as the bug's QA.

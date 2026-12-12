@@ -71,15 +71,22 @@ class BirTest(ScratchHome):
         self.assertFalse((self.home / ".config/opencode/skills").exists())
         self.assertEqual(["claude", "opencode"], self.manifest()["harnesses"])
 
-    def test_agents_are_rendered_in_the_shared_folder_and_linked(self):
+    def test_each_agent_is_one_shared_file_both_harnesses_link_to(self):
         self.assertEqual(0, self.bir("install").returncode)
-        for harness, folder in (("claude", ".claude/agents"), ("opencode", ".config/opencode/agents")):
-            rendered = self.home / ".agents/agents" / harness / "developer.md"
-            self.assertTrue(rendered.is_file() and not rendered.is_symlink())
-            link = self.home / folder / "developer.md"
-            self.assertEqual(str(rendered), os.readlink(link))
-        self.assertIn("disallowedTools", (self.home / ".agents/agents/claude/designer.md").read_text())
-        self.assertIn("mode: subagent", (self.home / ".agents/agents/opencode/designer.md").read_text())
+        rendered = self.home / ".agents/agents/designer.md"
+        self.assertTrue(rendered.is_file() and not rendered.is_symlink())
+        for folder in (".claude/agents", ".config/opencode/agents"):
+            self.assertEqual(str(rendered), os.readlink(self.home / folder / "designer.md"))
+        header = rendered.read_text().split("\n---\n", 1)[0]
+        for line in ("name: designer", "disallowedTools: Agent, AskUserQuestion", "mode: subagent", "permissions:"):
+            self.assertIn(line, header)
+        self.assertNotIn("\nmodel:", header)
+        self.assertEqual([], [p for p in (self.home / ".agents/agents").iterdir() if p.is_dir()])
+
+    def test_one_harness_still_gets_the_shared_file(self):
+        self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
+        self.assertTrue((self.home / ".agents/agents/developer.md").is_file())
+        self.assertFalse((self.home / ".claude/agents/developer.md").exists())
 
     def test_an_agent_file_an_older_bir_rendered_becomes_a_link(self):
         self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
@@ -96,7 +103,7 @@ class BirTest(ScratchHome):
     def test_uninstall_removes_the_rendered_agents_and_their_links(self):
         self.bir("install")
         self.bir("uninstall")
-        self.assertFalse((self.home / ".agents/agents/claude/developer.md").exists())
+        self.assertFalse((self.home / ".agents/agents/developer.md").exists())
         self.assertFalse((self.home / ".claude/agents/developer.md").is_symlink())
 
     def test_opencode_alone_links_the_skills_into_the_shared_folder_only(self):

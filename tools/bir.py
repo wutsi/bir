@@ -2,9 +2,10 @@
 
 Commands:
 
-- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent for each harness into
-  `~/.agents/agents/<harness>/<agent>.md`, linked from the harness's own agents folder (`~/.claude/agents/<agent>.md`,
-  `~/.config/opencode/agents/<agent>.md`), and links each kit skill into the user skills folders
+- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent once, into
+  `~/.agents/agents/<agent>.md`, a file every harness reads, and links each harness's agents folder to it
+  (`~/.claude/agents/<agent>.md`, `~/.config/opencode/agents/<agent>.md`), then links each kit skill into the user
+  skills folders
   (`~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder every harness reads but Claude Code, and,
   when Claude Code is installed, `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`). It first moves bir's skills
   out of `~/.config/opencode/skills` and `~/.claude/skills`, where bir 0.2.x put them. Without
@@ -140,10 +141,10 @@ def harnesses() -> dict[str, dict[str, Path]]:
     }
 
 
-def shared_agents(harness: str) -> Path:
-    """Where bir renders a harness's agents: one folder per harness under `~/.agents/agents`, since each harness needs
-    its own frontmatter. The harness's own agents folder gets a link to each file there."""
-    return Path.home() / ".agents/agents" / harness
+def shared_agents() -> Path:
+    """Where bir renders the agents, one file each that every harness reads; each harness's own agents folder gets a
+    link to each file there."""
+    return Path.home() / ".agents/agents"
 
 
 def shared_skills() -> Path:
@@ -223,19 +224,20 @@ def _header(name: str) -> str:
     return f"# Installed by bir {kit_version()} from ~/.bir/kit/agents/{name}.md: edit the source, then `bir.py install`."
 
 
-def render(agent: dict, harness: str) -> str:
+def render(agent: dict) -> str:
+    """One agent file every harness reads: the shared `name` and `description`, Claude Code's `disallowedTools`, and
+    OpenCode's `mode` and `permissions`. Each harness ignores the other's keys (Claude Code checked: the agent loads
+    through a link and its denied tools are gone)."""
     fields = agent["fields"]
     lines = ["---", _header(fields["name"]), f"name: {fields['name']}", f"description: {fields['description']}"]
-    if harness == "opencode":
-        lines.append(f"mode: {'subagent' if fields.get('subagent_only') == 'true' else 'all'}")
-        if agent["permissions"]:
-            lines.append("permissions:")
-            lines.extend(agent["permissions"])
-        return "\n".join(lines).rstrip("\n") + "\n---\n" + agent["body"]
     tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
     if tools:
         lines.append(f"disallowedTools: {', '.join(tools)}")
-    return "\n".join(lines) + "\n---\n" + agent["body"]
+    lines.append(f"mode: {'subagent' if fields.get('subagent_only') == 'true' else 'all'}")
+    if agent["permissions"]:
+        lines.append("permissions:")
+        lines.extend(agent["permissions"])
+    return "\n".join(lines).rstrip("\n") + "\n---\n" + agent["body"]
 
 
 # --- install ---------------------------------------------------------------------------------------------------------
@@ -251,10 +253,10 @@ def planned(selected: list[str]) -> tuple[dict[str, str], dict[str, str]]:
     """What an install creates: (rendered file path -> text, symlink path -> target)."""
     files, links = {}, {}
     dirs = harnesses()
-    for harness in selected:
-        for source in agent_sources():
-            rendered = shared_agents(harness) / source.name
-            files[str(rendered)] = render(parse_source(source), harness)
+    for source in agent_sources():
+        rendered = shared_agents() / source.name
+        files[str(rendered)] = render(parse_source(source))
+        for harness in selected:
             links[str(dirs[harness]["agents"] / source.name)] = str(rendered)
     # The kit's skills live in the shared folder; Claude Code, which does not read it, gets a link to each one there.
     for skill in kit_skills():

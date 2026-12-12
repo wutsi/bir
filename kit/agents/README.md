@@ -1,7 +1,7 @@
 # The agents
 
-The six agent definitions that run the workflow — `product-manager`, `analyst`, `designer`, `developer`, `reviewer`,
-`deployer`. Their roles, models and permissions are in
+The seven agent definitions that run the workflow — `product-manager`, `analyst`, `designer`, `developer`, `reviewer`,
+`deployer`, `tester`. Their roles, models and permissions are in
 [`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one needs in order
 to run.
 
@@ -33,6 +33,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
 | `deployer` | none — it merges, waits, restarts a failed run and reports |
+| `tester` | none — it needs Playwright and Chromium instead (`npx playwright install chromium`), see [`../references/qa/`](../references/qa/README.md) |
 
 ### The design skills
 

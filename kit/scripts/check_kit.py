@@ -18,14 +18,14 @@ from pathlib import Path
 AGENT_OUTCOMES = {"done", "handoff", "gate", "blocked"}
 SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
-CONFLICT_PATTERNS = {"<n>/2", r"[0-9]\+/2"}
+CONFLICT_PATTERNS = {"<n>/<max>", r"[0-9]\+/[0-9]\+"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|product|sprint|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
+    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
 ROUND_ASCII = re.compile(r"Round\s+[^—\n]+\s+-\s+(?:Approved|Changes requested)")
-FIXER = re.compile(r"\s*\((?:author|reviewer)(?:\|(?:author|reviewer))?\)")
+FIXER = re.compile(r"\s*\(author\)")
 CONFLICT_PASS = re.compile(r"Conflict-Pass:\s*(\S+)")
 PROFILE = ".agents/project-profile.yaml"
 SCHEMA = "kit/project-profile.schema.json"
@@ -167,8 +167,8 @@ def check_rounds(root: Path) -> list[str]:
                     )
             if match.group(2) == "Changes requested" and not FIXER.match(line[match.end() :]):
                 findings.append(
-                    f"{_rel(path, root)}:{number}: Changes requested without (author) or (reviewer) — "
-                    f"one fixer per pass"
+                    f"{_rel(path, root)}:{number}: Changes requested without (author) — "
+                    f"the reviewer never fixes, so the developer owns every pass"
                 )
     return findings
 
@@ -180,14 +180,14 @@ def check_conflict_passes(root: Path) -> list[str]:
             value = match.group(1).strip("\"'`(),;.")
             if value not in CONFLICT_PATTERNS:
                 findings.append(
-                    f"{_rel(path, root)}:{number}: unexpected Conflict-Pass value {value!r} (use <n>/2)"
+                    f"{_rel(path, root)}:{number}: unexpected Conflict-Pass value {value!r} (use <n>/<max>)"
                 )
     for required in ("kit/agents/deployer.md", "kit/agents/reviewer.md"):
         path = root / required
         if path.exists() and "Conflict-Pass: " not in path.read_text():
             findings.append(f"{required}: missing the Conflict-Pass trailer")
     deployer = root / "kit/agents/deployer.md"
-    if deployer.exists() and r"[0-9]\+/2" not in deployer.read_text():
+    if deployer.exists() and r"[0-9]\+/[0-9]\+" not in deployer.read_text():
         findings.append("kit/agents/deployer.md: missing the Conflict-Pass counter regex")
     return findings
 
@@ -216,7 +216,7 @@ def _profile_keys(root: Path) -> set[str]:
 # Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
 # documented default the agents apply when the profile omits them are optional too.
 OPTIONAL_ROOTS = {"qa"}
-OPTIONAL_KEYS = {"tracker.issue_labels.bug"}
+OPTIONAL_KEYS = {"tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts"}
 
 
 def check_profile_keys(root: Path, project: Path) -> list[str]:

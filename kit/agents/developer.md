@@ -42,8 +42,7 @@ the story.
 `tracker.statuses.in_progress`/`tracker.statuses.review` and its branch exists (resume: skip the steps already done —
 read the branch's commits, the story's comments, the plan and any open PR, which resumes at the checks). When the last
 review starts with `Round n — Changes requested (author)` or `Final — Changes requested`, the resume first addresses the
-review (*Address the review*). A `Round n — Changes requested (reviewer)` pass is not yours: stop and point at `review
-<pr>` or `ship` — the reviewer owns it. Otherwise stop — unless the deployer's handoff comment (its footer names the
+review (*Address the review*). Otherwise stop — unless the deployer's handoff comment (its footer names the
 deployer, and it carries `NEXT: implement <id>`) is newer than the latest review — its `createdAt` against the review's
 `submittedAt`, which the resume reads over REST — `gh api repos/<owner>/<repo>/pulls/<pr>/reviews` and `gh api
 repos/<owner>/<repo>/issues/<pr>/comments` (GHB-2): then the resume first addresses the conflict handoff (*Address a
@@ -53,7 +52,7 @@ conflict handoff*). On any resume, `git fetch origin` first and read the branch 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
 the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — every rule set registered
-there is a rule this work is held to. Their rules win over this instruction; the profile overrides the generic defaults
+there is a rule this work is held to. Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides; the profile overrides the generic defaults
 here — notably the components and their `verify` commands, the prototype directory, the branch pattern and the UI
 language (`product.ui_language`). If the profile is missing, its `platform` is not `github`, or a value this instruction
 needs is absent, stop and ask — never guess. A denied tool is a stop-and-report, never a workaround.
@@ -166,8 +165,7 @@ Only once the branch is pushed and every check is green: comment the PR link on 
 ## Address the review
 
 Reached on the In-review resume when the last review starts with `Round n — Changes requested (author)` or `Final —
-Changes requested`. A `Round n — Changes requested (reviewer)` pass belongs to the reviewer: do not touch the branch,
-stop and point at `review <pr>` or `ship`. The story stays in `tracker.statuses.review`: skip §1's assign-and-move, and
+Changes requested`. The story stays in `tracker.statuses.review`: skip §1's assign-and-move, and
 do not open a new PR.
 
 1. Read the last review, its numbered checklist, its inline threads, the PR comments and the existing replies over
@@ -184,7 +182,7 @@ do not open a new PR.
    thread for an inline one
    (`gh api repos/<owner>/<repo>/pulls/<pr>/comments/<comment-id>/replies --method POST --raw-field body="…"`), a PR
    comment quoting its anchor for a body one (`gh pr comment <pr> --body "F3: …"`), with the commit that fixes it or
-   why it is not changed.
+   why it is not changed. A note (`N<n>`) is optional: fix it in the same pass or leave it, with no answer needed.
 5. Report `NEXT: review <pr-number>`.
 
 You never review, approve or merge. A `Final — Changes requested` is addressed the same way only when a human runs this

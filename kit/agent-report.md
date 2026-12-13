@@ -42,5 +42,5 @@ NOTES: <one or two lines; for GATE: question, one question per line>
   may define others — they never appear in an agent's `OUTCOME`.
 - `NEXT` — the exact next action, e.g. `review 42`, `merge 42`, `answer the questions`, `approve the prototype`.
 - `LESSON` — a correction you received this run that outlives the story, in `MEMORY.md`'s format; repeated lines are
-  fine; `-` when there is none. The fixer of the pass appends it and commits it on its own; the orchestrator never edits
+  fine; `-` when there is none. The developer of the pass appends it and commits it on its own; the orchestrator never edits
   that file.

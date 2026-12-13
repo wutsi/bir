@@ -128,11 +128,11 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 - Approved\n")
         self.assertTrue(any("ASCII hyphen" in f for f in self.findings()))
 
-    def test_changes_requested_names_a_fixer(self):
+    def test_changes_requested_names_the_author(self):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested\n")
-        self.assertTrue(any("without (author) or (reviewer)" in f for f in self.findings()))
+        self.assertTrue(any("without (author)" in f for f in self.findings()))
 
-    def test_changes_requested_with_fixer(self):
+    def test_changes_requested_with_author(self):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested (author)\n")
         self.assertEqual([], self.findings())
 

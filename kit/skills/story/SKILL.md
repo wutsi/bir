@@ -17,7 +17,7 @@ the pull request.
 
 **Read first:** the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, and the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
-budget (`GHB-*`). Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_ref` and
+budget (`GHB-*`). Their rules win, except `MEMORY.md`, which informs and never overrides. The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 `repository.default_branch`. If the profile is missing or its `platform` is not `github`, stop and ask. Never hardcode a
 board, a field id, a status label or a branch.
 
@@ -184,8 +184,7 @@ Replace the id in `repository.story_ref`. If the issue has no project item or mo
 several pull requests, stop and ask.
 
 Route on the latest review's body and `commit_id`: `<Round n|Final> — Approved` on the head → deployer; `Final —
-Changes requested` → stop, the cap is reached; `Round n — Changes requested (reviewer)` on the head → reviewer;
-`Round n — Changes requested (author)` on the head → developer; any other review whose head has moved since → reviewer.
+Changes requested` → stop, the cap is reached; `Round n — Changes requested (author)` on the head → developer; any other review whose head has moved since → reviewer.
 The head is `gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha`.
 
 Resolve the start point in this order; the first row that matches wins:
@@ -199,11 +198,10 @@ Resolve the start point in this order; the first row that matches wins:
 | a merged pull request in any other status | stop; the status and the merge disagree |
 | `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `groom <id>` |
 | a closed pull request that is not merged | stop and ask |
-| an open pull request whose latest review is `Final — Changes requested` | stop; the three rounds are spent, the user fixes and reruns `review <pr>` |
+| an open pull request whose latest review is `Final — Changes requested` | stop; the `review.rounds` rounds are spent, the user fixes and reruns `review <pr>` |
 | an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
 | an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
 | an open pull request whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
-| an open pull request whose latest review is `Round n — Changes requested (reviewer)` on its head | `reviewer` (resume its resolve) |
 | an open pull request whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request in any other status | stop; the status and the pull request disagree |

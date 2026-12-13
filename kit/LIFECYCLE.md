@@ -142,10 +142,9 @@ the production code.
 
 **The agent does:**
 1. The `reviewer` checks the pull request against the story, the plan and the rule sets the project registered.
-2. When a pass has only trivial findings, it fixes them itself.
-3. When any finding is substantive (behavior, contracts, security, a deviation from the plan), it hands the whole
-pass back to the developer.
-4. It allows at most three rounds and one final review, and approves only a head with every check green. It never
+2. It never changes the code: every blocking finding goes back to the developer in one review; a non-blocking note (a CONSIDER, a nit) rides along
+   with the approval or that review and never costs a round.
+3. It allows at most `review.rounds` rounds (3 by default) and one final review, and approves only a head with every check green. It never
 merges.
 
 **You get:**
@@ -153,7 +152,7 @@ merges.
 | Artifact                                                                                                        | Where            |
 |-----------------------------------------------------------------------------------------------------------------|------------------|
 | A review per round: `Round n — Approved` or `Round n — Changes requested`, with inline findings citing rule IDs | the pull request |
-| The fix commits from whoever owned the pass                                                                     | the branch       |
+| The fix commits from the developer, after each pass                                                             | the branch       |
 | A lesson, when the review taught one                                                                            | `MEMORY.md`      |
 
 > **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the story
@@ -165,7 +164,7 @@ merges.
 1. The `deployer` merges the approved pull request. It never merges a head that no review approved.
 2. If the merge conflicts, it resolves a mechanical conflict and sends the pull request back to review; it leaves a
 real conflict to the developer.
-3. It waits for the deployment workflows, restarting a failed run up to twice.
+3. It waits for the deployment workflows, restarting a failed run up to `deployment.restarts` times (2 by default).
 4. It closes the story and moves it to testing.
 
 **You get:**

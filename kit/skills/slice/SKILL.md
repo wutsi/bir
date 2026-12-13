@@ -15,7 +15,7 @@ You dispatch no agent.
 
 ## Inputs
 
-- Read the repository's agent instructions (`AGENTS.md`), `MEMORY.md` and the project profile. Their rules win; the
+- Read the repository's agent instructions (`AGENTS.md`), `MEMORY.md` and the project profile. Their rules win, except `MEMORY.md`, which informs and never overrides; the
   profile supplies every board value.
 - The argument is `PRD-NNN` or a path. Resolve it to `docs/prd/<NNN>-<slug>/`; missing or ambiguous → ask.
 - Read the PRD's `README.md` in full, the PRD index, and `references.product_doc` / `references.design_system` when a

@@ -30,6 +30,6 @@ commit stays in its worktree for the resume. Any other rejection (a non-fast-for
 3. End the run with `OUTCOME: gate`, `GATE: question`, `PR: <number>`, the worktree as `WORKTREE`, and in `NOTES`: merge
    the pull request, then answer `merged`. Nothing that depends on the commit being on the default branch (the story
    moving to ready, the index row read by the next agent, `slice` filing its links) happens before that.
-4. On the resume, `gh pr view <pr> --json state,mergedAt`. Merged: `git fetch origin`, carry on with the rest of the
+4. On the resume, `gh api repos/<owner>/<repo>/pulls/<pr> --jq '{state, merged_at}'`. Merged: `git fetch origin`, carry on with the rest of the
    step, then remove the worktree and its local branches as the step says. Still open: ask again. Closed unmerged: stop
    and report.

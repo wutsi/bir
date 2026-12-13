@@ -139,7 +139,7 @@ brief must contain:
 - the absolute path of the grooming worktree, where the designer creates and edits the prototype — never in the primary
   checkout;
 - which pages/modules are affected and which existing prototype pages and design tokens to follow;
-- the states the acceptance criteria imply: default, empty, error, loading, and a narrow/mobile viewport.
+- the states the acceptance criteria imply: default, empty, error, loading, denied, and a narrow/mobile viewport.
 
 Launch the `designer` subagent (the `subagent` tool, `agent: designer`) and wait for its report. When the subagent tool takes a `model`, pass the profile's `agent_models.<harness>.designer` (`claude` under Claude Code), if set. If its report has
 `OUTCOME: gate` and `GATE: question`, relay the questions in `NOTES` to the user (one at a time), then resume the same
@@ -314,7 +314,7 @@ Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on t
 plan was published, and set its Status to the profile's `tracker.statuses.ready` with the ids you read above:
 
 ```bash
-gh issue view <id> --json body --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the two lines
+gh api repos/<owner>/<repo>/issues/<id> --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the two lines
 gh issue edit <id> --body-file /tmp/analyst-<owner>-<repo>-<id>.md
 gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 Prototype: <prototype-paths>"

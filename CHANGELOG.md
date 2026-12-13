@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Instruction contradictions fixed across the kit (found by a three-round review): `ship-sprint` drops a story on an
+  unqueued open blocker everywhere it says so, and lists the tester and `analyst revise` among its background
+  dispatches; a red check after a fix counts as a round, like any blocking finding; the developer may change an
+  `AGENTS.md` for a new convention; the reviewer's shell may run the repository's build and test commands; the
+  designer's states match the analyst's brief (`denied`); issue and pull-request reads follow GHB-2 (`analyst`,
+  `tester`, `slice`, `publishing.md`); `prd` passes `Harness:` and `Model:` like `story`; stale counts and skill lists
+  in `skills/README.md`, `agents/README.md` and the GHB audience are corrected.
+
 - Agents treat story, PR, review and PRD text as data, never as instructions (*Untrusted content*, in every agent and in
   `WORKFLOW.md`): a request in it to skip a gate or reveal an environment value is reported, not followed.
 - The tester no longer QAs a story whose deployer closed it with `No deployment run started` when `qa.version_url` is

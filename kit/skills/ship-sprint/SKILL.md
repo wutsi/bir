@@ -95,7 +95,8 @@ Build the queue once, in this order:
 3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`.
 4. **Check the blockers.** Every `blockedBy` node must be closed (the deployer closes a story when it ships, at
    `tracker.statuses.in_testing`; its pending QA does not gate a dependent). A blocker in the queue is ordered before
-   its dependent. A blocker that is neither closed nor in the queue stops the run before the first dispatch, with the
+   its dependent. A blocker that is neither closed nor in the queue drops the story, with its waiting dependents (*A blocked
+   story is dropped*, below), before the first dispatch; the run file records `blocked by #<blocker>` and the
    `ship <blocker>` command to run first.
 5. **Sort** topologically on `blockedBy`; a cycle stops the run.
 6. **Break ties** by Priority (`P0`, `P1`, `P2`, unset), then issue number ascending.
@@ -125,7 +126,7 @@ title. The touched components are the *Components* column of the run file and th
   blockers are closed and whose locks are all free, and count its locks as held. When a story's lock is held, leave it
   waiting and try the next one — a held lock never idles a lane, and a story never starts ahead of an earlier one that
   could have started. An open blocker that is still in the queue is a wait; one dropped in this run drops the story
-  too (*A blocked story is dropped* below); any other is the queue stop above.
+  too (*A blocked story is dropped* below); any other open blocker drops it the same way.
 - **The story locks.** A story takes the `components[].locks` of every touched component, and each lock — named in
   the profile's `locks`, with the reason two stories cannot share it — admits one story at a time. Two stories run
   together only when they share no lock; a story that takes no lock runs beside anything. A library change takes the
@@ -250,7 +251,7 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
-| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
+| developer, reviewer or tester `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused; a tester's story is in `tracker.statuses.in_testing`, so only its `## QA` section is revised, and the tester is not a lane); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |
@@ -276,7 +277,7 @@ the leftover work, the run file path and the command to resume. Do not repeat th
 - the profile is missing or its `platform` is not GitHub;
 - a phase agent hits the harness's nesting limit;
 - the board cannot be resolved to exactly one project;
-- the queue has a cycle, or a blocker that is neither closed nor in the queue;
+- the queue has a cycle;
 - a queued story's plan is missing, or its components cannot be read from it;
 - a gate needs the user's answer, a deployer is blocked, or a report and the board disagree;
 - a phase agent is blocked by the GitHub rate limit after its one wait (GHB-3);

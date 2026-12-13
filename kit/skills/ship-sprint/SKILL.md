@@ -21,7 +21,7 @@ Ready. An id that is not in Ready is not added.
 **Read first:** the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, its *Ship*
-start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
+start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win, except `MEMORY.md`, which informs and never overrides. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
 `plans.dir`, `plans.prd_subdir`, `design.branch`, `components`, `locks`, `agent_models` and, optionally,
 `sprint.lanes` (four when absent) and `sprint.watchdog`. If the profile is missing or its `platform` is not `github`,

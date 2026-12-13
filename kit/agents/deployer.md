@@ -52,8 +52,7 @@ stops. Work from the branch's worktree when it exists
 (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment). Their rules win over this
-instruction; the profile overrides the generic defaults here — notably the branch, statuses, merge method and deployment
+the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment). Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides; the profile overrides the generic defaults here — notably the branch, statuses, merge method and deployment
 workflows. If the profile is missing, its `platform` is not `github`, or `repository.merge_method` is absent, stop and
 ask — never guess. A denied tool is a stop-and-report, never a workaround. You read `MEMORY.md`; the only edit you may
 make to it is the keep-both resolution of §2b. A `MEMORY.md` diff in the PR is the reviewer's call, never a reason to

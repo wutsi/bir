@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Every agent's `description` now says who dispatches it (`Dispatched by the `story` skill (`merge <pr>`), never
+  chosen directly. …`) instead of inviting delegation (`Use when …`). A harness matches that text to decide which agent
+  to delegate to, so the old wording let a main session pick the deployer or the developer on its own, skipping the
+  skill's routing, its `Harness:` and `Model:` lines, the profile's model and its gate relay. `WORKFLOW.md` and
+  `harnesses.md` now say the same thing: the skill is the supported path, a hand start or a description match is the
+  degraded one (attribution `unknown`, the harness's default model). `check_kit.py` fails an agent whose description
+  does not start with `Dispatched by`.
+
 - The designer is told who owns the files it must not touch. It said "the analyst owns" the PRD's `README.md` and index,
   which is wrong in both flows: the product-manager owns them when it dispatches the designer, and the analyst never
   edited them for a story. A story that adds a screen to an approved PRD prototype now leaves one row in the PRD's

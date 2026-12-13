@@ -1,6 +1,6 @@
 ---
 name: product-manager
-description: Use when a feature needs a product requirements document — interview the product owner, write the PRD-NNN folder, and have the UI prototype built for a UI feature.
+description: Dispatched by the `prd` skill (`prd <feature>`), never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature and has the UI prototype built for a UI feature.
 permissions:
   - action: edit
     resource: "*"

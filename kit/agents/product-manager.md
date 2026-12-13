@@ -93,8 +93,8 @@ stop.
 
 Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. On success: `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>|-`, `APPROVAL: yes`,
-`NEXT: file the story citing PRD-NNN`. When you need the owner, `OUTCOME: gate` with `GATE: question` or
-`GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE`.
+`NEXT: slice PRD-<NNN>`. When you need the owner, `OUTCOME: gate` with `GATE: question`, `GATE: prototype` or
+`GATE: approval` (the PRD's approval, below); a docs-PR pause (`docs.publish: pr`) is a `GATE: question`, the details in `NOTES`, and the worktree path as `WORKTREE`.
 
 ## Stop and ask
 

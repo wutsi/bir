@@ -204,6 +204,7 @@ Resolve the start point in this order; the first row that matches wins:
 | an open pull request whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
 | an open pull request whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
+| an open pull request, with the story in `tracker.statuses.in_progress`, and no review yet | `developer` (resume at the checks: the push was interrupted before the move to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
 | no pull request, with the story in `tracker.statuses.ready` or `tracker.statuses.in_progress` | `developer` |
 | no pull request, with the story in `tracker.statuses.review` | `developer` (resume the push) |

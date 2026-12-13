@@ -42,7 +42,7 @@ snapshot() {
   [ -n "$title" ] || die "usage: gh-board.sh snapshot <project-title> [--refresh]"
   local cache
   cache="$(cache_path)"
-  if [ "$force" != "--refresh" ] && is_fresh; then
+  if [ "$force" != "--refresh" ] && is_fresh && [ "$(jq -r '.project.title // empty' "$cache" 2>/dev/null)" = "$title" ]; then
     printf '%s\n' "$cache"
     return 0
   fi
@@ -62,6 +62,8 @@ snapshot() {
 
   fields="$(gh project field-list "$number" --owner "$login" --format json)" || die "gh project field-list failed"
   items="$(gh project item-list "$number" --owner "$login" --limit 1000 --format json)" || die "gh project item-list failed"
+
+  [ "$(jq '.items | length' <<<"$items")" -lt 1000 ] || die "board has 1000 items or more: gh project item-list is capped at 1000; archive done items"
 
   dir="$(mktemp -d)"
   trap 'rm -rf "$dir"' EXIT

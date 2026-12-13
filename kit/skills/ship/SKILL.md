@@ -24,6 +24,6 @@ for the sprint). That skill owns the dispatch, the routing, the gates and the re
 
 ## Report
 
-What the skill reports, then what is left for the user, for each story in Testing: its QA verdict and report link, and
+What the skill reports (with the stories it dropped, skipped or only staged, each with its unblock or resume command), then what is left for the user, for each story in Testing: its QA verdict and report link, and
 any QA bug to groom; or "QA manual" with the reason QA was skipped, and where the story is deployed. Then the move to
 Done.

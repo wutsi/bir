@@ -36,6 +36,6 @@ runs on every pull request and fails when the two disagree or the version is not
 In CI, check a repository against the kit it requires:
 
 ```bash
-git clone --depth 1 --branch v0.2.0 https://github.com/wutsi/bir.git ~/.bir
+git clone --depth 1 --branch v<X.Y.Z> https://github.com/wutsi/bir.git ~/.bir
 python3 ~/.bir/kit/scripts/check_kit.py .
 ```

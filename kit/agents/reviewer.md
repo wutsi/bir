@@ -242,7 +242,7 @@ On a finding that needs a product or plan decision, say so in the finding: the a
 
 On the `Final` review, findings end the run: `OUTCOME: blocked`, `APPROVAL: no`, the findings in `NOTES`, and
 `NEXT: fix the findings, then rerun review <pr-number>`. The PR stays open, the story stays in
-`tracker.statuses.review`; once fixed by hand, re-running the reviewer starts a new count.
+`tracker.statuses.review`; once fixed by hand, re-running the reviewer starts a new count: when the last review on the PR is a `Final — Changes requested` and commits follow it, the next review is `Round 1`.
 
 GitHub refuses `APPROVE` and `REQUEST_CHANGES` on a PR the user authored (the developer agent opens every PR): then
 post the same verdict with `gh pr review <pr> --comment` (approval) or `"event": "COMMENT"` (findings, inline comments

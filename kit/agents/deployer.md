@@ -132,7 +132,7 @@ checks wait; an `UNKNOWN` or `UNSTABLE` state is polled (about 10 times, 15 seco
 conflict never lets the deployer touch a head no review approved.
 
 Wait for every check: `gh pr checks <pr> --watch`. The merge starts only once they are all green; no check reported
-counts as green, but look again after 60 seconds before accepting an empty list. A red check is reported (`gh run view <run-id> --log-failed`) and stops.
+counts as green, but look again after 60 seconds before accepting an empty list. A red check is reported (`gh run view <run-id> --log-failed`) and stops: `OUTCOME: blocked`, `NEXT: none`, the run URL and the failing step in `NOTES`; the user decides whether to fix it (then reruns `merge <pr>`) or to hand it back to the author.
 
 Right before merging, re-read the head and the latest review. If the head moved, or the latest review changed, during
 the wait, go back to the start of this step — never merge a head the approval does not cover.
@@ -207,9 +207,8 @@ resolved files, the pass number and `NEXT: review <pr-number>` — if that comme
 moved, so the approval no longer covers it. Report `OUTCOME: handoff`, `APPROVAL: no`,
 `STATUS: <tracker.statuses.review>`, `NEXT: review <pr-number>` — never merge in this run.
 
-**Hand off.** `git merge --abort` if a merge is in progress, leave the worktree clean apart from the local build
-override, comment the PR (attribution footer) with the conflicting paths, `git merge
-origin/<repository.default_branch>` for the author, and `NEXT: implement <id>`; then report `OUTCOME: handoff`,
+**Hand off.** `git merge --abort` if a merge is in progress, leave the worktree clean, comment the PR (attribution footer) with the conflicting paths, telling the author to run `git merge
+origin/<repository.default_branch>`, and ending with `NEXT: implement <id>`; then report `OUTCOME: handoff`,
 `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`, naming the semantic paths (or the
 exhausted cap) in `NOTES`. Nothing is pushed and no pass is consumed. If the handoff comment cannot be posted, report
 `OUTCOME: blocked` with the reason: the comment is the handoff the orchestrator resumes from.

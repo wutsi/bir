@@ -68,6 +68,11 @@ class ReleaseTest(unittest.TestCase):
     def test_bump_goes_past_a_tag_newer_than_the_version(self):
         self.assertEqual("0.2.4", release.bump(self.root, released=["v0.2.3", "v0.2.1"]))
 
+    def test_bump_a_minor_or_a_major(self):
+        self.assertEqual("0.3.0", release.bump(self.root, released=["v0.2.1"], part="minor"))
+        self.write("0.2.1", CHANGELOG)
+        self.assertEqual("1.0.0", release.bump(self.root, released=["v0.2.1"], part="major"))
+
     def test_bump_with_an_empty_unreleased_section_does_nothing(self):
         empty = CHANGELOG.replace("- next\n\n", "")
         self.write("0.2.1", empty)

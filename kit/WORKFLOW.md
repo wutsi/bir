@@ -63,7 +63,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and cannot commit, push or merge | enforced | enforced on `Edit` (`disallowedTools`); commands: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the product-manager's `docs/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
-| The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the tester pushes only `qa.branch`; the analyst never implements; the reviewer never merges; nobody moves a story to done; one fixer per review pass; the review rounds | instruction only | instruction only |
+| The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the tester pushes only `qa.branch`; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
 Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules
 (layer 1) hold. GitHub cannot hold per-agent limits while every agent works under one identity, so the last two rows

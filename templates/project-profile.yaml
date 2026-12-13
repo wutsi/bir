@@ -45,6 +45,11 @@ sprint:
   # never reported.
   watchdog: 40
 
+review:
+  # Review rounds the reviewer may hand to the developer before its one Final review (default 3). Only a blocking
+  # finding costs a round; a Final that still finds one stops the story for you to fix.
+  rounds: 3
+
 design:
   # Long-lived branch holding the process records: story plans and design specs. Never merged into
   # repository.default_branch.

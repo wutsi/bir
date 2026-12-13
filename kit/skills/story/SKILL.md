@@ -198,7 +198,7 @@ Resolve the start point in this order; the first row that matches wins:
 | a merged pull request in any other status | stop; the status and the merge disagree |
 | `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `groom <id>` |
 | a closed pull request that is not merged | stop and ask |
-| an open pull request whose latest review is `Final — Changes requested` | stop; the three rounds are spent, the user fixes and reruns `review <pr>` |
+| an open pull request whose latest review is `Final — Changes requested` | stop; the `review.rounds` rounds are spent, the user fixes and reruns `review <pr>` |
 | an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
 | an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
 | an open pull request whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |

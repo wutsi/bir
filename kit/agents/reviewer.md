@@ -107,14 +107,15 @@ whose body carries the footer; do not repeat it in each.
 
 ## The loop
 
-Loop on **review → hand off** while findings are left, at most **3 times** (rounds 1–3):
+Loop on **review → hand off** while findings are left, at most **`review.rounds`** times (rounds 1–N, N =
+`review.rounds`, 3 when the profile omits it):
 
-- Round 1, 2, 3: review; no blocking finding → approve, done. Blocking findings → post them and hand the pass to the
+- Round 1 … N: review; no blocking finding → approve, done. Blocking findings → post them and hand the pass to the
   author.
-- After round 3's fixes, one **Final** review: no blocking finding → approve, done; blocking findings → stop, nothing
+- After round N's fixes, one **Final** review: no blocking finding → approve, done; blocking findings → stop, nothing
   more is handed off.
 
-A **round** is one review pass. The review body starts with `Round <n>` (1–3) or `Final`, then `— Changes requested`
+A **round** is one review pass. The review body starts with `Round <n>` (1–N) or `Final`, then `— Changes requested`
 for findings (followed by `(author)`, who fixes them) or `— Approved`. Keep that prefix exact: the merge
 step reads it.
 
@@ -125,7 +126,7 @@ whether it approved the current head. An approval of the head, with its checks g
 `OUTCOME: handoff`, `NEXT: implement <id>`, not a new review. A head moved by a conflict-resolution merge after an
 approval — the deployer's `Conflict-Pass: <n>/2` commit or the author's `chore: merge <default> into <branch>` commit —
 is not a new round when it finds nothing: review it under the label of the pass it follows — the same `Round <n>` or
-`Final` — and do not reset the 3+`Final` budget. A re-review that finds something is the next round (or ends the run,
+`Final` — and do not reset the N+`Final` budget. A re-review that finds something is the next round (or ends the run,
 on a `Final`): the budget always advances.
 
 ## 1. Checks

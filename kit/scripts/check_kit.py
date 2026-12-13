@@ -20,7 +20,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/2", r"[0-9]\+/2"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|product|sprint|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
+    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
@@ -216,7 +216,7 @@ def _profile_keys(root: Path) -> set[str]:
 # Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
 # documented default the agents apply when the profile omits them are optional too.
 OPTIONAL_ROOTS = {"qa"}
-OPTIONAL_KEYS = {"tracker.issue_labels.bug"}
+OPTIONAL_KEYS = {"tracker.issue_labels.bug", "review.rounds"}
 
 
 def check_profile_keys(root: Path, project: Path) -> list[str]:

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The number of review rounds is a profile setting: `review.rounds` (default 3, the old fixed count) is how many passes
+  the reviewer may hand to the developer before its one `Final` review. The reviewer, `WORKFLOW.md`, `LIFECYCLE.md`,
+  `story` and `ship-sprint` read it; a profile without it keeps 3. `check_kit.py` knows the new `review` root.
+
+- The reviewer splits what it raises into blocking findings (`F<n>`) and non-blocking notes (`N<n>`), as
+  `coding-principles.md` §9 already said ("Nothing else blocks"). A CONSIDER, a nit or a typo in a comment is a note: it
+  goes in the approval body, or rides along with a pass that blocks anyway, and never costs a round or a `Final` block.
+
 - `WORKFLOW.md` no longer states the agents' limits as guarantees. A new *How the limits hold* table says which hold on
   which harness: only the no-subagent and no-question limits of the designer, deployer and tester hold on both. Path-bound
   edits, the subagent whitelist and the denied commands are enforced on OpenCode only (the commands on their text, so

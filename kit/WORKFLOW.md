@@ -106,7 +106,7 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 
 ## The review loop
 
-At most three review rounds, then one final review. The reviewer approves the pull request's head when it finds
+At most `review.rounds` review rounds (3 by default), then one final review. The reviewer approves the pull request's head when it finds
 nothing that blocks — what blocks is the rule sets' to say (`coding-principles.md` §9: a CONSIDER never does); the
 rest goes in the approval as notes. A pass with any blocking finding is handed to the developer, who fixes the whole
 pass, its notes optional: the reviewer

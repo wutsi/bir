@@ -144,7 +144,7 @@ the production code.
 1. The `reviewer` checks the pull request against the story, the plan and the rule sets the project registered.
 2. It never changes the code: every blocking finding goes back to the developer in one review; a non-blocking note (a CONSIDER, a nit) rides along
    with the approval or that review and never costs a round.
-3. It allows at most three rounds and one final review, and approves only a head with every check green. It never
+3. It allows at most `review.rounds` rounds (3 by default) and one final review, and approves only a head with every check green. It never
 merges.
 
 **You get:**

@@ -127,6 +127,17 @@
         }
       }
     },
+    "review": {
+      "type": "object",
+      "properties": {
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3,
+          "description": "Review rounds handed to the developer before the one Final review."
+        }
+      }
+    },
     "design": {
       "type": "object",
       "required": [

@@ -64,5 +64,6 @@ project-agnostic, and a project value never goes in them. Its first line names
 - **Version:** `kit.min_version` is the oldest kit the project's agents may run on; on an older one they stop.
 - **Static permissions:** the layout is fixed, not a profile setting — PRDs in `docs/prd/<NNN>-<slug>/`, standing prototypes in
   `docs/prototype/<component>/` — so the agents' permission globs are constants: the product-manager's `edit`
-  permission is bound to `docs/prd/`, the designer's to `docs/prototype/` and every PRD's `prototype/` folder. The
+  permission is bound to `docs/prd/`, the designer's to `docs/prototype/` and every PRD's `prototype/` folder (enforced on
+  OpenCode; an instruction on Claude Code, see [`WORKFLOW.md`](WORKFLOW.md#how-the-limits-hold)). The
   analyst's `edit` is not path-bound.

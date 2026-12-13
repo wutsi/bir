@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `WORKFLOW.md` no longer states the agents' limits as guarantees. A new *How the limits hold* table says which hold on
+  which harness: only the no-subagent and no-question limits of the designer, deployer and tester hold on both. Path-bound
+  edits, the subagent whitelist and the denied commands are enforced on OpenCode only (the commands on their text, so
+  `gh api …/merge` or `git push +<refspec>` gets past them), and the deployer's edit allowlist, the push limits and
+  every "never merges / never moves to done" rule are instructions on both. The agents table's column and the README's
+  *Static permissions* paragraph point at it.
+
 - Every agent's `description` now says who dispatches it (`Dispatched by the `story` skill (`merge <pr>`), never
   chosen directly. …`) instead of inviting delegation (`Use when …`). A harness matches that text to decide which agent
   to delegate to, so the old wording let a main session pick the deployer or the developer on its own, skipping the

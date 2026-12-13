@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `ship-sprint` drops a blocked story instead of stopping the run. A developer, reviewer or analyst that reports
+  `blocked` (a `Final` review's findings and a declined plan revision included) frees its lane and locks, its waiting
+  dependents are dropped with it, and the other lanes, the merge slot and the QA queue carry on. The run file lists
+  each dropped story and its reason, and a re-run queues them again. Only a cause every lane shares still stops the
+  run: the harness's nesting limit, the GitHub rate limit after its one wait, or a blocked deployer.
+
 - The reviewer's limits are stated as they hold. Its edit tools are blocked on both harnesses, but its shell is not, so
   it is not read-only: its `description` no longer says so, `WORKFLOW.md` no longer calls its limit enforced on OpenCode
   or says it *cannot* commit, push or merge, and its instructions now count a repository file changed through the shell

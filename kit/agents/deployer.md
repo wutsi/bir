@@ -45,7 +45,7 @@ the pull request.
 profile's `tracker.statuses.review` or `tracker.statuses.deploying`, and the PR is open or merged. A story in
 `tracker.statuses.deploying` is a resume: its merge succeeded and its deployment did not finish. A merged PR skips the
 gate and the merge and resumes at the deployment wait. A story already in `tracker.statuses.in_testing` or `tracker.statuses.done` reports done and
-stops. Work from the branch's worktree when it exists
+stops — unless the merged PR's worktree or local branch still exists: then it is a cleanup resume, which skips to §3's worktree and branch removal, changes no status and reports `done`. Work from the branch's worktree when it exists
 (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
@@ -108,7 +108,7 @@ The story id is the profile's `repository.story_ref` in the PR body; read it wit
 `git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge: `OUTCOME: blocked`, the missing path in `NOTES`. Resolve the board
 from the story (*Story tracker*). The story must be in `tracker.statuses.review`; a story in
 `tracker.statuses.deploying` here has an unmerged PR, so the status and the merge disagree — a stop. A story in
-`tracker.statuses.in_testing` or `tracker.statuses.done` ends the run.
+`tracker.statuses.in_testing` or `tracker.statuses.done` ends the run (a merged PR's surviving worktree or branch excepted: the cleanup resume above).
 
 The PR's base must be the profile's `repository.default_branch`; another base is a stop — the deployment runs only
 start on the default branch.

@@ -121,7 +121,7 @@ title. The touched components are the *Components* column of the run file and th
 ## Lanes and resource locks
 
 - **Up to `sprint.lanes` lanes at once** (four when the profile has no value). A lane holds one story and runs one
-  phase agent at a time. A *pending lane* story (handed back by the deployer) takes the next free lane whose locks are free, ahead of the queue. Fill the rest from the queue: for each free lane, take the earliest story still waiting whose
+  phase agent at a time. A *pending lane* story (handed back by the deployer) takes the next free lane whose locks are free, ahead of the queue (it never blocks the queue while its locks are held, and a resumed run revalidates it against the PR's state: a merged or closed PR leaves the entry). Fill the rest from the queue: for each free lane, take the earliest story still waiting whose
   blockers are closed and whose locks are all free, and count its locks as held. When a story's lock is held, leave it
   waiting and try the next one — a held lock never idles a lane, and a story never starts ahead of an earlier one that
   could have started. An open blocker that is still in the queue is a wait; one dropped in this run drops the story
@@ -255,8 +255,8 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |
-| deployer `OUTCOME: blocked` — a surviving worktree or branch, or a refused merge for that story alone (its checks, its review state) | record the reason and drop the story (*A blocked story is dropped*), leaving its status as the deployer reported it; free the merge slot and dispatch the next merge |
-| deployer `OUTCOME: blocked` — a deployment still red after its restarts, or a refusal every merge would meet | record the reason, stop the run: every later merge would land on the same default branch, or through the same refusal; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`) |
+| deployer `OUTCOME: blocked`, `NOTES` opening `scope: story` — a surviving worktree or branch, or a refused merge for that story alone (its checks, its review state) | record the reason and drop the story (*A blocked story is dropped*), leaving its status as the deployer reported it; free the merge slot and dispatch the next merge |
+| deployer `OUTCOME: blocked`, `NOTES` opening `scope: all` (or no scope) — a deployment still red after its restarts, or a refusal every merge would meet | record the reason, stop the run: every later merge would land on the same default branch, or through the same refusal; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`) |
 | a report whose `STATUS` and the board disagree, or a `NEXT` the row of its agent does not route | stop: never guess |
 | missing, unreadable, no contract block, or a report that still names a running child | resume the agent's session, or stop; never guess |
 

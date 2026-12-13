@@ -109,8 +109,8 @@ script without `ac`, `type` or `expect` (a `covered` entry needs only `ac` and `
 
 For each `type`, load `~/.bir/kit/references/qa/<type>.md`. A script whose type is `manual`, or has no runner file, is
 *○ manual*, as the contract says. A `covered` entry is *◇ covered*: the code's tests checked it before the merge, and
-you neither run nor judge it. A plan with no script a runner can check (every one manual or covered) is not an error: tick its `covered` items
-(*8. Checklist*), then end the run `OUTCOME: done` with `nothing to check: every QA script is manual or covered` in
+you neither run nor judge it. A plan with no script a runner can check (every one manual, covered or runner-off) is not an error: tick its `covered` items
+(*8. Checklist*), then end the run `OUTCOME: done` with `nothing to check: every QA script is manual, covered or runner-off` in
 `NOTES` (*Report*): no report, no commit, no bug. The user QAs the manual ones by hand.
 
 ## 2. Live check
@@ -183,7 +183,7 @@ Tested <tested-sha> on <base_url of each runner in use> · <viewport names and s
 ? AC5  <caption>        [screenshot](<link>)
 ✓ AC1  <title>          [screenshot](<link>)
 ✓ AC2  <title> (flaky)  [transcript](<link>) [script](<link>)
-○ AC6  <title> — manual: <note, or "no runner for type <type>">
+○ AC6  <title> — manual: <note, or "runner off for type <type>">
 ◇ AC7  <title> — covered by tests: <note>
 Prototype vs live: <screen>  [prototype](<link>) [live](<link>)
 ```

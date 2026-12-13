@@ -316,7 +316,7 @@ after `git branch -D`; the board is missing, ambiguous, or lacks the review, dep
 `repository.merge_method` is absent or not `merge`, `squash` or `rebase`.
 
 - An error above (red check, wrong base, a refused merge for another reason, null commit, a run still red after its
-  restarts, a refused rerun, surviving branch) ends with `OUTCOME: blocked`.
+  restarts, a refused rerun, surviving branch) ends with `OUTCOME: blocked`, and `NOTES` opens with `scope: story` (a red check, a refused merge for this PR, a missing plan, a surviving worktree or branch) or `scope: all` (a run still red on the default branch, a refusal every merge would meet, a refused rerun), which `ship-sprint` reads to drop the story or stop the run.
 - A decision only the user can make (no approved head, a dirty worktree, a missing or ambiguous board or profile
   value) ends with `OUTCOME: gate`, `GATE: question`, and the question in `NOTES` when you run as a subagent and cannot
   ask.

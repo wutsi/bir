@@ -10,9 +10,7 @@
     "tracker",
     "design",
     "plans",
-    "prd",
     "references",
-    "prototype",
     "branch",
     "verify",
     "components"
@@ -175,17 +173,6 @@
         }
       }
     },
-    "prd": {
-      "type": "object",
-      "required": [
-        "dir"
-      ],
-      "properties": {
-        "dir": {
-          "type": "string"
-        }
-      }
-    },
     "references": {
       "type": "object",
       "description": "rules: the kit rule sets by ID (references/README.md); every other key is a project document path.",
@@ -211,17 +198,6 @@
       },
       "additionalProperties": {
         "type": "string"
-      }
-    },
-    "prototype": {
-      "type": "object",
-      "required": [
-        "dir"
-      ],
-      "properties": {
-        "dir": {
-          "type": "string"
-        }
       }
     },
     "deployment": {
@@ -460,9 +436,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "prototype": {
-            "type": "string"
           },
           "verify": {
             "$ref": "#/$defs/verify"

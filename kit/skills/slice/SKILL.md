@@ -17,7 +17,7 @@ You dispatch no agent.
 
 - Read the repository's agent instructions (`AGENTS.md`), `MEMORY.md` and the project profile. Their rules win; the
   profile supplies every board value.
-- The argument is `PRD-NNN` or a path. Resolve it to `<prd.dir>/<NNN>-<slug>/`; missing or ambiguous → ask.
+- The argument is `PRD-NNN` or a path. Resolve it to `docs/prd/<NNN>-<slug>/`; missing or ambiguous → ask.
 - Read the PRD's `README.md` in full, the PRD index, and `references.product_doc` / `references.design_system` when a
   slice touches a screen. Do not re-ask what they answer.
 - Read what already cites it: `gh issue list --search "PRD-NNN in:body" --state all`, and, after
@@ -88,8 +88,8 @@ appears.
 tree). Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef` and the resolved paths:
 
 ```markdown
-**PRD:** [PRD-NNN — <name>](https://github.com/<owner>/<repo>/blob/<default-branch>/<prd.dir>/<NNN>-<slug>/README.md)
-**Prototype:** [<prd.dir>/<NNN>-<slug>/prototype/](https://github.com/<owner>/<repo>/tree/<default-branch>/<prd.dir>/<NNN>-<slug>/prototype)
+**PRD:** [PRD-NNN — <name>](https://github.com/<owner>/<repo>/blob/<default-branch>/docs/prd/<NNN>-<slug>/README.md)
+**Prototype:** [docs/prd/<NNN>-<slug>/prototype/](https://github.com/<owner>/<repo>/tree/<default-branch>/docs/prd/<NNN>-<slug>/prototype)
 
 ## Problem
 

@@ -115,7 +115,7 @@ Update the description (and the title, when a shorter, clearer one fits) with `g
 
 ## 2. Prototype (when `UI: yes`)
 
-When the story cites a PRD (`PRD-NNN`), resolve it by matching `NNN-*` under `prd.dir` and read its `README.md`: it
+When the story cites a PRD (`PRD-NNN`), resolve it by matching `NNN-*` under `docs/prd/` and read its `README.md`: it
 is the product input, and its `prototype/` folder is the design workspace. Take `UI:` from the PRD. A missing or
 ambiguous match is a question.
 
@@ -128,8 +128,8 @@ redesigns it. When the story has no approved PRD prototype, brief the `designer`
 brief must contain:
 
 - the story id, title, and the enriched story body and acceptance criteria;
-- the prototype directory: for a story that cites a PRD (`PRD-NNN`), that PRD's `prototype/` folder under `prd.dir`;
-  otherwise the affected component's `components[].prototype`. Ask the user when it is not obvious;
+- the prototype directory: for a story that cites a PRD (`PRD-NNN`), that PRD's `prototype/` folder under `docs/prd/`;
+  otherwise the standing prototype, `docs/prototype/<component>/`, with `<component>` the affected component's `name`. Ask the user when it is not obvious;
 - the absolute path of the grooming worktree, where the designer creates and edits the prototype — never in the primary
   checkout;
 - which pages/modules are affected and which existing prototype pages and design tokens to follow;
@@ -164,7 +164,7 @@ instead.
 Resolve `<plan-dir>` from the story's design home: read the story's parent (`gh issue view <id> --json parent` — the
 one GraphQL read left, GHB-2 — or its `Part of #N` line when the sub-issue link is absent), then the epic body's
 `**PRD:**` link. An epic citing a PRD files
-the plan at `<prd.dir>/<NNN>-<slug>/<plans.prd_subdir>`; a story with no PRD, or an epic citing none, files it at
+the plan at `docs/prd/<NNN>-<slug>/<plans.prd_subdir>`; a story with no PRD, or an epic citing none, files it at
 `<plans.dir>`. A QA bug (labelled `tracker.issue_labels.bug`, default `bug`) whose parent is a story, not an epic, files its plan at
 `<plans.dir>` and takes its prototype from its own `**PRD:**` line, or else from the component's standing prototype. An
 epic citing several PRDs, and a PRD link that does not resolve to a folder committed on the default
@@ -172,7 +172,7 @@ branch, are a stop and ask — never guess the location.
 
 The plan treats the approved prototype as the baseline: for `UI: yes`, its first implementation step ports the approved
 prototype into the production templates/components and updates the component's standing prototype
-(`components[].prototype`) from the PRD's `prototype/` when the story has one; it does not design it again. Links in the
+(`docs/prototype/<component>/`) from the PRD's `prototype/` when the story has one; it does not design it again. Links in the
 plan are absolute `blob/<repository.default_branch>/...` URLs for repository files; linked records on the design branch (its spec, another
 plan) are relative. Never a relative link to a repository file: the `design.branch`'s copies are frozen. Every step is
 small enough for one coding agent, names the package/module it touches, and carries its tests: each acceptance

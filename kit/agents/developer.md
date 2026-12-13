@@ -110,7 +110,7 @@ Dispatch each implementation agent in the foreground — independent steps in on
 — and never with the background flag: your report ends the phase, so no report may name an agent still running.
 
 - For a story that changes user-facing UI, the plan's first step ports the approved prototype (from the prototype
-  directory the story names, or the component's `components[].prototype`) into the production templates. It
+  directory the story names, or the component's `docs/prototype/<component>/`) into the production templates. It
   does not design it again, and the prototype tree is never served or edited.
 - Follow the touched module's instructions: code organization, test patterns, documentation, UI language, formatting
   helpers and assertion library. Document a feature in its doc comments, tests and plan, not in the module's

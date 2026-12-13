@@ -62,7 +62,7 @@ project-agnostic, and a project value never goes in them. Its first line names
   own placeholder, not a variable. Credentials still go in the `*_env` keys, which the QA runners keep out of the
   evidence; a resolved `${NAME}` may be shown wherever the profile's value would be (a report's base URL).
 - **Version:** `kit.min_version` is the oldest kit the project's agents may run on; on an older one they stop.
-- **Static permissions:** the layout is a fixed convention — PRDs in `docs/prd/<NNN>-<slug>/`, standing prototypes in
+- **Static permissions:** the layout is fixed, not a profile setting — PRDs in `docs/prd/<NNN>-<slug>/`, standing prototypes in
   `docs/prototype/<component>/` — so the agents' permission globs are constants: the product-manager's `edit`
   permission is bound to `docs/prd/`, the designer's to `docs/prototype/` and every PRD's `prototype/` folder. The
   analyst's `edit` is not path-bound.

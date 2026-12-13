@@ -105,6 +105,8 @@ Dispatch `developer <story-id>`. `push` is the same mode, kept as an alias. On d
 Dispatch `reviewer <pr-number>`. Relay its question gates. On `APPROVAL: yes`, report it; next is `merge <pr>`. A
 handoff (`OUTCOME: handoff`, `NEXT: implement <id>`) reports the findings and the developer as the next action. A
 `Final` review with findings stops: report the findings in `NOTES`, the pull request link and the reviewer's `NEXT`.
+On an approval or a `Final` stop, a reviewer `LESSON` other than `-` has no developer pass to commit it: report it to
+the user as a line to add to `MEMORY.md`. On a handoff the developer commits it; never edit that file yourself.
 
 ### `merge <pr-number>`
 

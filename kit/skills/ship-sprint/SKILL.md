@@ -234,8 +234,8 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 |---|---|
 | developer `OUTCOME: done`, `NEXT: review <pr>` | record the PR, dispatch the reviewer for it in the same lane |
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round, dispatch the developer for the story in the same lane |
-| reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
-| reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings, free the lane, stop the run: the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>` |
+| reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it and its `LESSON`, if any, for the final report, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
+| reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings and its `LESSON`, if any, free the lane, stop the run: the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>` |
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, dispatch the tester when the story is QA due (or record why QA was skipped), then the next merge or story |
 | tester `OUTCOME: done` | record the verdict, the report link and any bug from `NOTES`, then dispatch the next tester of the QA queue; nothing else changes: the queue, the lanes and the merge slot carry on |
 | tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
@@ -258,8 +258,9 @@ new — not even the next phase of its story, nor the merge of a pull request it
 ## Report
 
 One table — story, lane, title, PR, status, last phase, outcome, QA (the verdict and the report link, the bug filed,
-or why QA was skipped) — then the merge queue left over, the epics with their
-child progress, the stories skipped or deferred and why, the leftover work, the run file path and the command to
+or why QA was skipped) — then the lessons to add to `MEMORY.md` (each reviewer `LESSON` other than `-` from an
+approval or a `Final` stop, with its story: no developer pass committed them), then the merge queue left over, the
+epics with their child progress, the stories skipped or deferred and why, the leftover work, the run file path and the command to
 resume. Do not repeat the agents' tool output.
 
 ## Stop and ask

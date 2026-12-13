@@ -203,17 +203,19 @@ settled: drop it.
 
 **No blocking finding** — approve it and stop: the PR is approved on its head, ready for the repo's merge step. Any
 notes go in the approval body, after what was checked, as a numbered list (`N1` `file:line` — one line, …), for the
-author to take up in a later change or not at all; nothing is handed off. End with the report (`OUTCOME: done`,
-`APPROVAL: yes`, `NEXT: merge <pr-number>`, the note count in `NOTES`).
+author to take up in a later change or not at all, then the lesson, if any (*Lessons*); nothing is handed off. End
+with the report (`OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr-number>`, the note count in `NOTES`, the lesson in
+`LESSON`).
 
 ```bash
-gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>[ Notes (non-blocking): N1 …]"
+gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>[ Notes (non-blocking): N1 …][ Lesson: <line>]"
 ```
 
 **Any blocking finding** — post them in one review and hand the pass to the author. On a round, the body starts with
 `Round <n> — Changes requested (author)`; on the `Final` review, with `Final — Changes requested`. Then a numbered
 checklist of every finding (`F1` `file:line` — one line, …), then the notes, if any, under `Notes (non-blocking)`
-(`N1` …), then the detail of the findings that are not inline. A
+(`N1` …), then the lesson, if any, as `Lesson: <line>` (*Lessons*), then the detail of the findings that are not
+inline. A
 finding goes inline when it is about a line the PR adds or changes (a line of the diff, on its `RIGHT` side): the comment
 is on that line, or that range (`start_line` + `line`), and starts `F<n> — `. A finding about something the PR misses
 (an acceptance criterion, a missing test, a file it doesn't touch) or a line outside the diff goes in the review body,
@@ -248,11 +250,17 @@ kept), keeping the `<Round n|Final> — Approved` / `Changes requested` body.
 
 ## Lessons
 
-A finding that will recur — a class of mistake, not this diff's instance — gets a `LESSON:` line in your report, in
-`MEMORY.md`'s format, and you never write it to `MEMORY.md` yourself. The author reads it from the review body and
-commits it with the pass's fixes. A lesson from a `Final` review that ends the run is lost unless the person fixing by
-hand adds it. A module fact belongs in that module's file and a general principle in a rule ID — report either as a
-finding instead of writing it here.
+A finding that will recur — a class of mistake, not this diff's instance — is a lesson: one line in `MEMORY.md`'s
+format. You never write it to `MEMORY.md` yourself. Put it in the review body as `Lesson: <line>` (§3), and the same
+line in your report's `LESSON:`; the body is what the author reads, the report what the orchestrator reads.
+
+- **A handoff** — the author commits it with the pass's fixes.
+- **An approval, or a `Final` review that ends the run** — no developer pass follows: the lesson stays on the PR, and
+  the orchestrator hands your `LESSON` to the user to add. Never hold back an approval, or spend a round, to get a
+  lesson committed.
+
+A module fact belongs in that module's file and a general principle in a rule ID — report either as a finding instead
+of writing it here.
 
 ## Report
 

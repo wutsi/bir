@@ -206,8 +206,8 @@ left you the rest; nothing is pushed. The story stays in `tracker.statuses.revie
 
 A correction that outlives the story and has no home in the instructions yet belongs in `MEMORY.md`, in its format.
 
-- **From a review you were handed** — the reviewer's `LESSON:` line is in the review body. Append it, in its own commit
-  (`docs(memory): add the <topic> lesson`), with the fixes of that pass. Do not re-report it.
+- **From a review you were handed** — the reviewer's lesson is the `Lesson:` line of the review body. Append it, in its
+  own commit (`docs(memory): add the <topic> lesson`), with the fixes of that pass. Do not re-report it.
 - **From the human** — a `GATE: question` answer, a QA reply: add your own line the same way, and report it as
   `LESSON:`.
 - **Neither** — the correction was story-specific: report `LESSON: -`.

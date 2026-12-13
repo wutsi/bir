@@ -18,10 +18,10 @@ There is one level of orchestration: you dispatch every phase agent directly, an
 **Arguments:** `$ARGUMENTS` is an optional list of story ids, e.g. `ship-sprint 360 375`. Without it, every story in
 Ready. An id that is not in Ready is not added.
 
-**Read first:** the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, the project profile
+**Read first:** the repository's agent instructions (`AGENTS.md`), the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, its *Ship*
-start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win, except `MEMORY.md`, which informs and never overrides. The
+start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
 `plans.dir`, `plans.prd_subdir`, `design.branch`, `components`, `locks`, `agent_models` and, optionally,
 `sprint.lanes` (four when absent) and `sprint.watchdog`. If the profile is missing or its `platform` is not `github`,
@@ -131,7 +131,7 @@ title. The touched components are the *Components* column of the run file and th
   locks of every component that depends on it, since their suites run. Two stories may share any other component:
   their merges are serial, so an overlap surfaces as a merge conflict in the second one. The deployer resolves it when
   every conflicted file is mechanical (at most `deployment.conflict_passes` times, 2 by default) and sends the PR back to review, or hands it to that story's
-  author — `MEMORY.md` included, where both lesson lines are kept.
+  author.
 - **One merge at a time.** A staged pull request is merged by a deployer, dispatched only when no other deployer is
   running. The merge is not a lane and does not count against the lane cap; it builds nothing locally — the deployer
   only merges, watches CI and restarts a failed run (up to `deployment.restarts` times). The lanes keep running while a merge does. Merges

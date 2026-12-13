@@ -1,7 +1,7 @@
 # Publishing to the default branch
 
-Three steps put a commit on `repository.default_branch` without a story pull request: the `analyst`'s prototype files,
-PRD §9 delta row and `MEMORY.md` lesson (*Publish*), the `product-manager`'s PRD folder and index (*Publish*), and
+Three steps put a commit on `repository.default_branch` without a story pull request: the `analyst`'s prototype files and
+PRD §9 delta row (*Publish*), the `product-manager`'s PRD folder and index (*Publish*), and
 `slice`'s PRD index and §11 line (*File*). Plans are not among them: they go to `design.branch`, which is never merged
 and never protected.
 

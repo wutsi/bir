@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `MEMORY.md` is out of the process for now. No agent or skill reads it, the analyst and developer no longer append
+  lessons to it, the reviewer no longer reports them, and the report drops its `LESSON:` line. The deployer's
+  conflict allowlist is now only `conflicts.generated`. A repository's existing `MEMORY.md` is left in place, unread.
+
 - The number of review rounds is a profile setting: `review.rounds` (default 3, the old fixed count) is how many passes
   the reviewer may hand to the developer before its one `Final` review. The reviewer, `WORKFLOW.md`, `LIFECYCLE.md`,
   `story` and `ship-sprint` read it; a profile without it keeps 3. `check_kit.py` knows the new `review` root.

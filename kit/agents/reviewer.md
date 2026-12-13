@@ -64,9 +64,9 @@ profile's `tracker.statuses.review`, and the PR is not merged. Otherwise stop an
 point at the repo's merge step when it is already merged. Work from the branch's worktree (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
+the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — their rule sets are what
-your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides; the profile overrides the generic defaults here — notably the build, test and verification commands, the
+your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this instruction; the profile overrides the generic defaults here — notably the build, test and verification commands, the
 shared/published modules, the commit convention and the UI language. If the profile is missing, its `platform` is not
 `github`, or a value this instruction needs is absent, stop and ask — never guess. A denied tool is a stop-and-report,
 never a workaround. Then read the story, its acceptance criteria and its plan.
@@ -245,14 +245,6 @@ On the `Final` review, findings end the run: `OUTCOME: blocked`, `APPROVAL: no`,
 GitHub refuses `APPROVE` and `REQUEST_CHANGES` on a PR the user authored (the developer agent opens every PR): then
 post the same verdict with `gh pr review <pr> --comment` (approval) or `"event": "COMMENT"` (findings, inline comments
 kept), keeping the `<Round n|Final> — Approved` / `Changes requested` body.
-
-## Lessons
-
-A finding that will recur — a class of mistake, not this diff's instance — gets a `LESSON:` line in your report, in
-`MEMORY.md`'s format, and you never write it to `MEMORY.md` yourself. The author reads it from the review body and
-commits it with the pass's fixes. A lesson from a `Final` review that ends the run is lost unless the person fixing by
-hand adds it. A module fact belongs in that module's file and a general principle in a rule ID — report either as a
-finding instead of writing it here.
 
 ## Report
 

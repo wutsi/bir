@@ -265,8 +265,7 @@ And the inverse: extracting `fun process(x: Any)` because two call sites looked 
 - **YAGNI-5 (MUST).** YAGNI is not an excuse for a design that cannot be extended. Build today's requirement cleanly and
   in a way that does not preclude tomorrow's, without building tomorrow's.
 - **YAGNI-6 (SHOULD).** Do not gold-plate the plan: no unrequested polish, extra validation, logging, metrics or
-  refactors travelling with the story. File them as follow-ups. The `MEMORY.md` entry for a correction you received is
-  exempt: it is a lesson, not polish.
+  refactors travelling with the story. File them as follow-ups.
 
 ### Reviewer checks
 
@@ -327,6 +326,5 @@ Copy into the PR body.
   the governing question in §0 — say so.
 - **Do not demand a refactor the plan does not ask for (TDD-6)**, nor one the tests cannot protect. The missing safety
   net is a TDD finding first.
-- **Do not widen the scope.** An improvement outside the story is a follow-up, not a review comment (YAGNI-6); a
-  `MEMORY.md` entry for a recurring correction is not scope.
+- **Do not widen the scope.** An improvement outside the story is a follow-up, not a review comment (YAGNI-6).
 - **Approve when the code can be changed safely by a stranger**, not when it is perfect.

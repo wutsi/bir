@@ -15,9 +15,9 @@ git yourself.
 (the chain stops at the approved pull request). If the mode or the id is missing, ask for it — never guess the story or
 the pull request.
 
-**Read first:** the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, and the project profile
+**Read first:** the repository's agent instructions (`AGENTS.md`) and the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
-budget (`GHB-*`). Their rules win, except `MEMORY.md`, which informs and never overrides. The profile supplies `tracker.statuses.*`, `repository.story_ref` and
+budget (`GHB-*`). Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 `repository.default_branch`. If the profile is missing or its `platform` is not `github`, stop and ask. Never hardcode a
 board, a field id, a status label or a branch.
 

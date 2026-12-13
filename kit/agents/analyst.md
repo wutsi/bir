@@ -30,9 +30,9 @@ grooming worktree*, *Resolve the story and its board* and *Revise*, and leaves t
 below is `groom`.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
+the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — those rule sets are what
-the plan you write is held to. Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides; the profile overrides the generic defaults here.
+the plan you write is held to. Their rules win over this instruction; the profile overrides the generic defaults here.
 If the profile is missing, its `platform` is not `github`, or a value this instruction needs is absent, stop and ask —
 never guess. A denied tool is a stop-and-report, never a workaround.
 
@@ -221,8 +221,8 @@ Stop once the plan is written: do not offer to execute it.
 ## 4. Publish
 
 Work in the grooming worktree from *Start in a fresh grooming worktree*, with a tree clean apart from the new plan,
-`MEMORY.md` when the plan taught a lesson (`## Lessons`), and, for `UI: yes`, the prototype files. If `plans.publish`
-is not `push`, stop and ask: this agent publishes the plan to the design branch and the prototype and `MEMORY.md` to
+and, for `UI: yes`, the prototype files. If `plans.publish`
+is not `push`, stop and ask: this agent publishes the plan to the design branch and the prototype to
 the default branch — pushed, or through a pull request when the profile's `docs.publish` is `pr`
 (`~/.bir/kit/references/publishing.md`, which also says what a refused push is).
 
@@ -231,12 +231,11 @@ git -C <worktree> status --porcelain
 git fetch origin
 git -C <worktree> rebase origin/<repository.default_branch>
 
-# 1. default-branch commit: prototype files, the PRD's §9 delta row and MEMORY.md only, when present
+# 1. default-branch commit: prototype files and the PRD's §9 delta row only, when present
 git -C <worktree> add <prototype-paths>          # UI: yes only
 git -C <worktree> add docs/prd/<NNN>-<slug>/README.md   # only for a prototype delta on a PRD story
-git -C <worktree> add MEMORY.md                  # only when the plan produced a lesson
 git -C <worktree> diff --cached --name-only      # only those files
-git -C <worktree> commit -m "docs(<scope>): add the <topic> prototype and lesson" -m "Refs #<id>" \
+git -C <worktree> commit -m "docs(<scope>): add the <topic> prototype" -m "Refs #<id>" \
   -m $'<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
 git -C <worktree> push origin HEAD:<repository.default_branch>   # docs.publish: pr — see below
 
@@ -251,9 +250,7 @@ git -C <worktree> push origin HEAD:<design.branch>
 git -C <worktree> switch <groom-branch>
 ```
 
-When the story is `UI: no` and the plan produced no lesson, skip step 1. When only a prototype is present, use
-`docs(<scope>): add the <topic> prototype`; when only a lesson is present, use
-`docs(memory): add the <topic> lesson` and commit `MEMORY.md` alone. If the tree has other changes, stop and report
+When the story is `UI: no`, skip step 1. If the tree has other changes, stop and report
 them: never `git add -A`, never `--autostash`. `design.branch` missing from the profile, or the branch absent on the
 remote, is a stop and ask — never a silent create. With `docs.publish: pr`, step 1 pushes the groom branch (`git push -u origin <groom-branch>`) and opens its pull request
 instead; do step 2 as usual, then end with the gate `publishing.md` defines, keeping the worktree. On the resume, once the
@@ -344,8 +341,8 @@ ask what to revise. The story's status never changes, and a revision is not a re
 4. A revision that needs a screen or a state the approved prototype does not show runs §2 for that delta only, and
    gates on `GATE: prototype` as there. Never change an approved prototype otherwise.
 5. Write the revised plan at the same path (§3's rules: its `## QA` stays one entry per `AC<n>`) and publish it as one
-   new commit on `<design.branch>` (§4, plan commit only; the default-branch commit only when the revision taught a
-   lesson or the delta added a prototype). Then, as §5: rebuild the `## QA` checklist keeping the box and the text after
+   new commit on `<design.branch>` (§4, plan commit only; the default-branch commit only when the delta added a
+   prototype). Then, as §5: rebuild the `## QA` checklist keeping the box and the text after
    the title of every item whose `AC<n>` and title are unchanged, correct the `blockedBy` links to what the plan now
    requires, and comment on the story: `Plan revised: <plan URL>` and one line naming what changed. Do not set a
    status and do not run `gh project item-edit`.
@@ -355,13 +352,6 @@ Report `OUTCOME: done`, `PLAN: <URL>`, `STATUS: <the story's unchanged status>`,
 that was waiting: `re-read the plan, then resume` for the gated agent, or `qa <id>` for a story in
 `tracker.statuses.in_testing`. A stop that groom would make (an ambiguous requirement, a dirty worktree, a rejected
 push) is a stop here too.
-
-## Lessons
-
-A plan defect you caused or caught — a MUST the plan required, a module rule the plan read wrong, a step the workflow
-forgot — that will recur gets a `LESSON:` line in `MEMORY.md`'s format. Add it to `MEMORY.md` in the default-branch
-commit (§4) when `plans.publish` is `push`; report it only otherwise. Never restate there a module fact, a rule ID or a
-one-off of one story.
 
 ## Report
 

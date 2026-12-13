@@ -50,8 +50,8 @@ worktrees. It holds session cookies and generated scripts, so it never outlives 
 from an earlier run (`rm -rf /tmp/qa-<owner>-<repo>-<id>`, then `git -C <repo> worktree prune`, which drops the
 registration of an evidence worktree whose folder is gone), and end every run, whatever its outcome (*Clean up*).
 
-Before anything else, read the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, the project profile
-(`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) and the runner contract (`~/.bir/kit/references/qa/README.md`). Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides. If the profile is missing, its `platform` is not `github`, `qa.branch` is absent, or a script's type
+Before anything else, read the repository's agent instructions (`AGENTS.md`), the project profile
+(`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) and the runner contract (`~/.bir/kit/references/qa/README.md`). Their rules win over this instruction. If the profile is missing, its `platform` is not `github`, `qa.branch` is absent, or a script's type
 has a runner whose `qa.<type>` block is absent or has an empty base URL, stop and ask. Never guess. A denied tool is a
 stop-and-report, never a workaround. Credentials come only from the environment variables the profile names. Never
 print, comment, commit or write a credential's value anywhere but the scratch folder.

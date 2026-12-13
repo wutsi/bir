@@ -60,8 +60,7 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 **You say:** `groom <story-id>`
 
 **The agent does:** 
-1. The `analyst` reads the story, the code it touches, the PRD it cites and the repository's lessons
-(`MEMORY.md`). 
+1. The `analyst` reads the story, the code it touches and the PRD it cites. 
 2. It asks the questions a developer would otherwise get stuck on. 
 3. It rewrites the story with acceptance criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype 
 (or has the designer build or extend one)
@@ -81,7 +80,6 @@ an API criterion through its endpoint: the script on TEST is a second check. The
 | The implementation plan, `<id>-<title>.md`                  | the `design` branch, under the PRD's `plans/` or `docs/superpowers/plans/` |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
 | The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch                              |
-| A lesson, when grooming taught one                          | `MEMORY.md`, default branch                                                |
 | The card moved to **ready**                                 | the board                                                                  |
 
 > **Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the
@@ -153,7 +151,6 @@ merges.
 |-----------------------------------------------------------------------------------------------------------------|------------------|
 | A review per round: `Round n — Approved` or `Round n — Changes requested`, with inline findings citing rule IDs | the pull request |
 | The fix commits from the developer, after each pass                                                             | the branch       |
-| A lesson, when the review taught one                                                                            | `MEMORY.md`      |
 
 > **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the story
 > skill for implement <story-id>`, and rerun the review: `Run the story skill for review <pr-number>`. That review starts a new count of rounds.
@@ -272,8 +269,6 @@ A story with no QA script a runner can check (groomed before QA scripts existed,
 `manual`, or QA off in the profile) gets no report: test it where it was deployed, as before. `UI: yes` or `no` makes
 no difference; what decides is the plan's `## QA`. If it fails, file the failure as a new story citing the original.
 
-Either way, once a story is done, prune `MEMORY.md`: promote a lesson that generalizes and delete one that went stale.
-
 ---
 
 ## Every artifact, at a glance
@@ -290,7 +285,6 @@ Either way, once a story is done, prune `MEMORY.md`: promote a lesson that gener
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | QA report and evidence                   | 5 · QA        | tester                       | a comment on the story, the `qa` branch                  | you                            |
 | Bug                                      | 5 · QA        | tester                       | the board, in triaged                                    | analyst                        |
-| Lessons                                  | 4–5           | analyst, developer, reviewer | `MEMORY.md`                                              | every agent, on every story    |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

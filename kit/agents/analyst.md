@@ -9,16 +9,13 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
-    resource: "git push*--force"
+    resource: "git push*--force*"
     effect: deny
   - action: shell
-    resource: "git push*--force *"
+    resource: "git push* -f*"
     effect: deny
   - action: shell
-    resource: "git push* -f"
-    effect: deny
-  - action: shell
-    resource: "git push* -f *"
+    resource: "git push* +*"
     effect: deny
   - action: subagent
     resource: "*"
@@ -226,7 +223,7 @@ For a script:
 - `prototype`, when the criterion ends on a screen the approved prototype shows, is that page's repo-root path.
 
 Grooming a QA bug (labelled `tracker.issue_labels.bug`, default `bug`): its body's `## QA scripts` are the scripts that caught it.
-Reuse them verbatim as its `## QA`, adding a script only for a criterion the bug adds.
+Reuse them as its `## QA` verbatim except the `ac:` of each, which you remap to the bug's own `AC<n>` that covers it (the title keeps the story's label, `(was #<story> AC<n>)`), adding a script only for a criterion the bug adds.
 
 Stop once the plan is written: do not offer to execute it.
 

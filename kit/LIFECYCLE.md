@@ -267,7 +267,7 @@ one the agents enforce (moving to done stays yours).
   (`groom` refuses a story already in testing.)
 
 A story with no QA script a runner can check (groomed before QA scripts existed, every criterion `covered` or
-`manual`, or QA off in the profile) gets no report: test it where it was deployed, as before. `UI: yes` or `no` makes
+`manual`, its type's runner off, or QA off in the profile) gets no report: test it where it was deployed, as before. `UI: yes` or `no` makes
 no difference; what decides is the plan's `## QA`. If it fails, file the failure as a new story citing the original.
 
 ---

@@ -18,16 +18,13 @@ permissions:
     resource: "gh pr close*"
     effect: deny
   - action: shell
-    resource: "git push*--force"
+    resource: "git push*--force*"
     effect: deny
   - action: shell
-    resource: "git push*--force *"
+    resource: "git push* -f*"
     effect: deny
   - action: shell
-    resource: "git push* -f"
-    effect: deny
-  - action: shell
-    resource: "git push* -f *"
+    resource: "git push* +*"
     effect: deny
   - action: subagent
     resource: "*"
@@ -195,6 +192,7 @@ do not open a new PR.
    (`gh api repos/<owner>/<repo>/pulls/<pr>/comments/<comment-id>/replies --method POST --raw-field body="…"`), a PR
    comment quoting its anchor for a body one (`gh pr comment <pr> --body "F3: …"`), with the commit that fixes it or
    why it is not changed. A note (`N<n>`) is optional: fix it in the same pass or leave it, with no answer needed.
+   When a finding asks for a merge of the default branch (a conflict the reviewer saw), do steps 1-3 of *Address a conflict handoff* first.
 5. Report `NEXT: review <pr-number>`.
 
 You never review, approve or merge. A `Final — Changes requested` is addressed the same way only when a human runs this

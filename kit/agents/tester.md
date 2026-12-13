@@ -16,7 +16,7 @@ permissions:
         resource: "gh pr *"
         effect: deny
     -   action: shell
-        resource: "git push*--force"
+        resource: "git push*--force*"
         effect: deny
     -   action: shell
         resource: "git push*--force *"
@@ -216,7 +216,7 @@ Otherwise, file the bug. Write its body to `/tmp/qa-<owner>-<repo>-<id>/bug.md`:
 - for each ✗ row: the criterion, `expected` and `got`, and its evidence links;
 - the report comment's link and the tested SHA;
 - `UI: <the story's UI flag>`, and the story's `**PRD:**` line when it has one;
-- `## QA scripts`: the failing scripts' `yaml`, verbatim, in one fenced block. Grooming reuses them as the bug's QA.
+- `## QA scripts`: the failing scripts' `yaml`, verbatim, in one fenced block. Grooming reuses them as the bug's QA, remapping each `ac:` to the bug's own AC label (the story's label kept in the script's title as `(was #<story> AC<n>)`).
 
 The title is `Bug: <the story's title> — <the first ✗ row's title>`. The parent is the story's epic when it has one,
 and otherwise the story itself (GitHub allows one parent):
@@ -282,7 +282,7 @@ edit or overwrite it. `STORY: #<id>`, `PR: <pr>`, `PLAN: <path>`, `STATUS: <trac
 - **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: revise <id> (fix the ? scripts in the plan's ## QA), then qa <id>; or check the ? rows yourself`,
   `NOTES: INCONCLUSIVE · <comment URL>`.
 - **Nothing to check:** `OUTCOME: done`, `NEXT: your QA: check the manual items on #<id>, then move it to done`,
-  `NOTES: nothing to check: every QA script is manual or covered`. No report was posted.
+  `NOTES: nothing to check: every QA script is manual, covered or runner-off`. No report was posted.
 - **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, TEST never served the SHA, a missing prerequisite (with
   its install command), or the evidence push refused.
 - **A plan defect** (a `## QA` section or script that does not parse): `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`.

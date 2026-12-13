@@ -88,7 +88,7 @@ a silently truncated queue.
 
 Build the queue once, in this order:
 
-1. **Keep the explicit ids**, when given: intersect them with the Ready items. A story that is not Ready is not added.
+1. **Keep the explicit ids**, when given: intersect them with the Ready items. A story that is not Ready is not added — except, on a re-run, every story the run file names (its `Resume:` line, progress table or merge queue), whatever its status: a crash leaves stories in `in_progress`, `review` or `deploying`, and the start-point table resumes each.
 2. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
    `#<id> — <closed>/<total> children closed`. Its own status is irrelevant: a child ships while its parent is in
    `tracker.statuses.backlog`.
@@ -144,8 +144,9 @@ title. The touched components are the *Components* column of the run file and th
   paused, occupies no lane, and keeps its story's locks while it waits; when its answer comes back, resume it even
   when every lane is full — it is short, and its questions live only in its session — and its story takes the next
   free lane for the phases after it.
-- **The merge slot is free when its deployer reports** `done`, `handoff`, `gate` or `blocked`; the reports table says
-  what to dispatch next.
+- **The merge slot is free when its deployer reports** `done`, `handoff` or `blocked`; a gated deployer keeps it
+  until its answer is sent and it reports again, so two merges never run at once. The reports table says what to
+  dispatch next.
 - **A lane's gate does not stop the other lanes**, and the merge slot does not gate the lanes.
 - **A blocked story is dropped, not the run.** A phase agent's `blocked` in a lane drops its story: record the reason
   and the command that unblocks it, free the lane and its locks, and fill the lane from the queue. Every story still

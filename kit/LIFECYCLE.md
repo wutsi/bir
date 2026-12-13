@@ -18,7 +18,7 @@ its users and the problems it solves. It never asks what that file already answe
 your design system: its components, colours, type and display rules, so the prototype looks like your product, 
 not a generic one. The prototype goes through a user journey, a visual language and a critique before you see it.
 
-> NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` does not create them.
+> NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` only creates stubs to fill in.
 > 
 > The `product-manager` never edits`PRODUCT.md`: a feature that contradicts it is put to you as a question.
 

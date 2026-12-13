@@ -148,8 +148,8 @@
             "push",
             "pr"
           ],
-          "default": "push",
-          "description": "push: straight to the default branch (the identity needs a bypass when it is protected); pr: a pull request a person merges."
+          "default": "pr",
+          "description": "pr: a pull request a person merges; push: straight to the default branch (the identity needs a bypass when it is protected)."
         }
       }
     },

@@ -168,9 +168,9 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 3. Edit the epic body once, with the numbers.
 4. Update the PRD index's *Story* column and the PRD's §11 *Story* line with the epic, then commit them in the worktree
    (push gate: `git diff --cached --name-only` touches only those two files) and push
-   `HEAD:<repository.default_branch>` — with `docs.publish: pr`, push `stories/<NNN>` and open a pull request instead,
-   and ask the user to merge it before step 5 (`~/.bir/kit/references/publishing.md`; the same page says what to do
-   when the default branch refuses the push) — with the attribution trailers of `~/.bir/kit/references/harnesses.md`, naming the
+   `HEAD:<repository.default_branch>` — by default (`docs.publish: pr`), push `stories/<NNN>` and open a pull request instead
+   and name it in the report; the stories already exist, so nothing waits for the merge
+   (`~/.bir/kit/references/publishing.md`; the same page says what to do when the default branch refuses a push) — with the attribution trailers of `~/.bir/kit/references/harnesses.md`, naming the
    session's agent (never the skill's name), harness and model. Remove the worktree and its branch afterwards; a
    worktree that will not remove cleanly is a stop.
 5. Verify over REST (GHB-2): `gh api repos/<owner>/<repo>/issues/<epic>/sub_issues --jq 'length'` counts the slices,
@@ -216,4 +216,5 @@ renumber. A filed slice no longer in the split is reported to the user, who deci
 
 One epic and its slices are filed — every §5 capability covered exactly once, every slice vertical and sized for one
 plan — each in Backlog, parented and blocked in order, the epic's checklist naming them, the epic linking the PRD and
-its prototype, the PRD index and §11 naming the epic, and the user holding the table.
+its prototype, the PRD index and §11 naming the epic (on the default branch, or in the pull request awaiting its merge), and the user
+holding the table.

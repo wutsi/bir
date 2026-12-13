@@ -81,9 +81,9 @@ After the prototype approval (or the PRD approval for `UI: no`):
 - set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`) and its Status to `ready`;
 - commit the PRD folder and the index in the worktree, with the attribution trailers of
   `~/.bir/kit/references/harnesses.md`;
-- push the commit to the default branch — or, when the profile's `docs.publish` is `pr`, push the `prd/<slug>` branch
-  and open a pull request, then gate until a person merges it (`~/.bir/kit/references/publishing.md`, which also says
-  what a push the default branch refuses is);
+- put the commit on the default branch: push the `prd/<slug>` branch and open a pull request, then gate until a person
+  merges it — or, when the profile's `docs.publish` is `push`, push it to the default branch
+  (`~/.bir/kit/references/publishing.md`, which also says what a push the default branch refuses is);
 - remove the worktree and its branch, once the commit is on the default branch.
 
 If the push is rejected as a non-fast-forward, rebase on the default branch and push again; if it fails a second time,

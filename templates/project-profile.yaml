@@ -55,9 +55,10 @@ design:
 
 docs:
   # How the analyst (prototype, MEMORY.md), product-manager (PRD) and slice (PRD index) put docs on the default branch.
+  # pr (default): a pull request that a person merges; works on a protected default branch.
   # push: straight there — the agents' GitHub identity must be allowed to (no protection, or a ruleset bypass).
-  # pr: a pull request that a person merges — for a protected default branch. See references/publishing.md.
-  publish: push
+  # See references/publishing.md.
+  publish: pr
 
 plans:
   # A story whose epic cites a PRD files its plan under that PRD: docs/prd/<NNN>-<slug>/<prd_subdir>/.

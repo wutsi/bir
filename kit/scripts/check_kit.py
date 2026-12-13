@@ -95,6 +95,20 @@ def check_gates(root: Path) -> list[str]:
     return findings
 
 
+QA_SKIP_FILES = ("kit/LIFECYCLE.md", "kit/skills/story/SKILL.md")
+
+
+def check_qa_skip_reasons(root: Path) -> list[str]:
+    """`UI: no` is never a reason QA is skipped: the analyst writes a `## QA` for every story, and what decides is
+    whether a runner can check an entry."""
+    return [
+        f"{name}:{number}: `UI: no` named in a QA sentence; QA is due on the plan's `## QA`, not on the UI flag"
+        for name in QA_SKIP_FILES
+        for number, line in enumerate(_read(root / name), 1)
+        if "UI: no" in line and "QA" in line
+    ]
+
+
 def check_rounds(root: Path) -> list[str]:
     findings = []
     for path, number, line in _scan(root):
@@ -542,6 +556,7 @@ def check_qa_checklist(root: Path) -> list[str]:
 KIT_CHECKS = (
     check_outcomes,
     check_gates,
+    check_qa_skip_reasons,
     check_rounds,
     check_conflict_passes,
     check_skill_outcomes,

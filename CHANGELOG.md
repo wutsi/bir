@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- QA is due on what the plan's `## QA` holds, not on the story's `UI:` flag. `LIFECYCLE.md` and the `story` skill no
+  longer name `UI: no` as a reason QA is skipped (the analyst writes `## QA` entries for every story, and an `api`
+  script checks a backend one). *QA due* now also needs at least one entry a runner can check, so an all-`covered` or
+  all-`manual` plan is not sent to the tester. If the tester is run on one anyway (`qa <id>`), it ticks the `covered`
+  items and ends `OUTCOME: done`, not `blocked`, so `ship` no longer reports a clean ship as a block.
+  `check_kit.py` keeps those two files from naming `UI: no` as a QA skip reason.
+
 - Stale references in the agent and skill READMEs fixed: `check_kit.py` (not `check_agents.py`), the profile template's real
   path, and the full list of skills that ship here. The analyst's plan links name `repository.default_branch`, not `main`.
 

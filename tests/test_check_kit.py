@@ -79,6 +79,19 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/agents/x.md", AGENT + "\nOUTCOME: shipped\n")
         self.assertTrue(any("unknown OUTCOME 'shipped'" in f for f in self.findings()))
 
+    def test_unknown_gate(self):
+        self.write("kit/agent-report.md", "```\nGATE: question|plan|-\n```\n")
+        self.write("kit/agents/x.md", AGENT + "\nOUTCOME: gate\nGATE: plan\n")
+        self.assertEqual([], self.findings())
+        self.write("kit/agents/x.md", AGENT + "\nOUTCOME: gate\nGATE: permission\n")
+        self.assertTrue(any("unknown GATE 'permission'" in f for f in self.findings()))
+
+    def test_next_revise_must_be_routed(self):
+        self.write("kit/agents/x.md", AGENT + "\nNEXT: revise 12\n")
+        self.assertTrue(any("'revise' is not handled" in f for f in self.findings()))
+        self.write("kit/skills/story/SKILL.md", "# story\n\n`NEXT: revise <id>` → the `revise` mode\n")
+        self.assertEqual([], [f for f in self.findings() if "revise" in f])
+
     def test_staged_is_not_an_agent_outcome(self):
         self.write("kit/agents/x.md", AGENT + "\nOUTCOME: staged\n")
         self.assertTrue(any("staged" in f for f in self.findings()))

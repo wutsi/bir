@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Stale references in the agent and skill READMEs fixed: `check_kit.py` (not `check_agents.py`), the profile template's real
+  path, and the full list of skills that ship here. The analyst's plan links name `repository.default_branch`, not `main`.
+
+- A groomed story's plan can be revised: `revise <story-id>`, a new `story` mode run by the `analyst`. Until now a plan
+  defect found at review, at implementation or by the tester had no way out: no agent may edit a plan, and the analyst
+  only took stories in backlog or triaged. A reviewer or developer that finds the plan wrong now ends with the new
+  `GATE: plan`; the orchestrator asks you, has the analyst revise the plan in place (a story in ready, in progress or
+  in review; only its `## QA` section once in testing), and resumes the gated agent. The status never moves, a revision
+  is not a review round, and a change to an acceptance criterion needs your approval before the story body is edited.
+  The tester's INCONCLUSIVE `NEXT` now points at `revise`. `check_kit.py` keeps every `GATE:` value an agent uses
+  defined in `agent-report.md` and `NEXT: revise` routed.
+
 - *Turn on QA* (`LIFECYCLE.md`, 5.4): the `qa` keys to fill in, with the smallest API setup, the tools and account
   variables, and how `qa.version_url` makes sure the tester tests the new version. `LIFECYCLE.md` no longer says QA is
   for `UI: yes` stories only: any story whose plan has a `## QA` section gets it once a runner (`ui` or `api`) is on.

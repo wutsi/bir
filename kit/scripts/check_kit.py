@@ -76,6 +76,25 @@ def check_outcomes(root: Path) -> list[str]:
     return findings
 
 
+def check_gates(root: Path) -> list[str]:
+    """Every `GATE: <kind>` an agent or skill uses is one `agent-report.md` defines in its template line."""
+    report = root / "kit/agent-report.md"
+    template = re.search(r"^GATE:\s*(\S+)", report.read_text(), re.MULTILINE) if report.exists() else None
+    if not template:
+        return []
+    allowed = set(template.group(1).split("|"))
+    findings = []
+    for path, number, line in _scan(root):
+        for match in re.finditer(r"GATE:\s*([a-z-]+(?:\|[a-z-]+)*)", line):
+            for token in match.group(1).split("|"):
+                if token not in allowed:
+                    findings.append(
+                        f"{_rel(path, root)}:{number}: unknown GATE {token!r} (agent-report.md defines: "
+                        f"{', '.join(sorted(allowed))})"
+                    )
+    return findings
+
+
 def check_rounds(root: Path) -> list[str]:
     findings = []
     for path, number, line in _scan(root):
@@ -167,8 +186,8 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
     return findings
 
 
-NEXT_MODES = {"implement", "review", "merge"}
-NEXT_TARGET = re.compile(r"NEXT:\s*(implement|review|merge)\b")
+NEXT_MODES = {"implement", "review", "merge", "revise"}
+NEXT_TARGET = re.compile(r"NEXT:\s*(implement|review|merge|revise)\b")
 NEXT_HANDLER = ("→", "dispatch", "record it")
 
 
@@ -522,6 +541,7 @@ def check_qa_checklist(root: Path) -> list[str]:
 
 KIT_CHECKS = (
     check_outcomes,
+    check_gates,
     check_rounds,
     check_conflict_passes,
     check_skill_outcomes,

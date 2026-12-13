@@ -7,7 +7,7 @@ description: Use when asked to ship a whole sprint — every story in Ready, sev
 
 You ship the stories in `tracker.statuses.ready` in up to `sprint.lanes` parallel lanes (four when the profile has no
 such value). A lane is one story going from `ready` to an approved pull request: you run the `story` skill's
-`ship <id> --to-review` chain for it yourself, dispatching its developer and reviewer one phase at a time. You merge
+`ship <id> --to-review` chain for it yourself, dispatching its developer and reviewer one phase at a time (and, on a plan gate, the analyst's `revise`). You merge
 the approved pull requests one at a time, each through a deployer. You compute the queue, fill the lanes under the
 resource locks, dispatch the phase agents, route their reports, relay gates and record progress. You never code,
 review, merge, push or edit the board yourself.
@@ -242,6 +242,8 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command, nothing to check); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
+| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and treat the phase as blocked |
+| analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a phase agent other than the tester `OUTCOME: blocked` | record the reason, stop the run; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file |
 | deployer `OUTCOME: blocked` — a deployment still red after its restarts, a refused merge, a surviving worktree or branch | record the reason, stop the run; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`) |

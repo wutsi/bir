@@ -35,7 +35,7 @@ the bug is open is a comment on that bug, never a second one.
 | Agent | Role | May / may not |
 | --- | --- | --- |
 | `product-manager` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
-| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch | may edit, run shell commands, and launch only the `designer`; never implements the story |
+| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
 | `designer` | Builds or updates the static prototype | writes only under `prototype.dir` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the product-manager, never by you |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes substantive review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and fixes the trivial findings itself, or hands the whole pass to the developer when any finding is substantive | may edit and run shell commands, may launch the explore helper; never opens or closes a pull request or issue, never merges, never force-pushes — it merges the default branch instead of rebasing |
@@ -94,6 +94,15 @@ history is never rewritten, and a conflicting merge is the author's to resolve. 
 conflict-resolution merge — the deployer's `Conflict-Pass` commit or the author's `chore: merge` — is re-reviewed under
 the same round label, not a new round. A conflict the deployer cannot resolve mechanically comes back to the author;
 one it can resolve goes straight back to review.
+
+## Plan defects
+
+Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan wrong ends its run with
+`OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator asks the user, dispatches `analyst revise <id>`,
+and resumes the gated session, which re-reads the plan from the `design` branch. `revise` works on a story in `ready`,
+`in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
+criterion needs the user's approval before the story body is edited. A revision is not a review round and does not
+reset the count.
 
 ## Attribution
 

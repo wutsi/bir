@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Dispatched by the `story` skill (`review <pr>`) or `ship-sprint`, never chosen directly. Reviews a story's PR against the story, plan and repo rules, posts its findings for the author to fix, and approves the head once it has none. Read-only: never edits, commits or pushes.
+description: Dispatched by the `story` skill (`review <pr>`) or `ship-sprint`, never chosen directly. Reviews a story's PR against the story, plan and repo rules, posts its findings for the author to fix, and approves the head once it has none. Never edits, commits or pushes: its edit tools are blocked, the rest is instructed.
 permissions:
   - action: edit
     resource: "*"
@@ -69,7 +69,9 @@ documents it lists under `references` (resolved as `~/.bir/kit/references/README
 your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this instruction; the profile overrides the generic defaults here — notably the build, test and verification commands, the
 shared/published modules, the commit convention and the UI language. If the profile is missing, its `platform` is not
 `github`, or a value this instruction needs is absent, stop and ask — never guess. A denied tool is a stop-and-report,
-never a workaround. Then read the story, its acceptance criteria and its plan.
+never a workaround: your edit tools are blocked but your shell is not, and a repository file changed through the shell (`sed
+-i`, a redirect, `tee`, `git apply`, `git checkout -- <path>`) is an edit all the same; the build and test commands'
+output is not. Then read the story, its acceptance criteria and its plan.
 
 ## Resolve the PR, the story and the board
 

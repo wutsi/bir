@@ -27,7 +27,8 @@ leave it in the backlog. The analyst then rewrites the body, asks its questions,
 **QA bugs.** When a story fails its QA, the `tester` files one bug for the run, labelled `tracker.issue_labels.bug`
 (and typed `qa.bug_type`, when set). It is a sub-issue of the story's epic, or of the story when it has no epic; the
 story is marked *blocked by* it; and it goes straight to `triaged`, skipping your triage, with the failing QA scripts in
-its body. The story stays in `in_testing` until its bug ships; then you move it to done. A second failing run while
+its body. The story stays in `in_testing` until its bug ships; then you re-run `qa <story-id>` on it and, once it passes, move it
+to done. A second failing run while
 the bug is open is a comment on that bug, never a second one.
 
 ## The agents
@@ -46,7 +47,7 @@ The skill is the supported way to run an agent: `groom`, `ship`, `story` (its `q
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
 relay the agent's gates. `prd` dispatches the `product-manager`. Every agent's `description` says so, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
-own. Starting one by hand is possible and degraded: its work is attributed to `unknown`, it runs on the harness's
+own. Starting one by hand (not the `designer` and `tester`, which are subagent-only) is possible and degraded: its work is attributed to `unknown`, it runs on the harness's
 default model, and nothing relays its gates.
 
 ### How the limits hold
@@ -60,6 +61,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | `product-manager` edits only `docs/prd/`; `designer` only `docs/prototype/` and a PRD's `prototype/`; `tester` only its scratch folder | enforced | instruction only |
 | Which subagents may launch: the analyst and the product-manager the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
+| The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the product-manager's `docs/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the tester pushes only `qa.branch`; the analyst never implements; the reviewer never merges; nobody moves a story to done; one fixer per review pass; the review rounds | instruction only | instruction only |
 
 Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules
@@ -114,12 +116,13 @@ merges — that is the deployer's step.
 A fix pass never rebases: it merges the default branch into the story branch and pushes plainly, so the branch's
 history is never rewritten, and a conflicting merge is the author's to resolve. A head moved by a
 conflict-resolution merge — the deployer's `Conflict-Pass` commit or the author's `chore: merge` — is re-reviewed under
-the same round label, not a new round. A conflict the deployer cannot resolve mechanically comes back to the author;
+the same round label, not a new round, when the re-review finds nothing; a re-review that finds something is the next
+round, so the count always advances. A conflict the deployer cannot resolve mechanically comes back to the author;
 one it can resolve goes straight back to review.
 
 ## Plan defects
 
-Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan wrong ends its run with
+Only the `analyst` edits a plan. A `developer`, `reviewer` or `tester` (an unparseable `## QA`) that finds the plan wrong ends its run with
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator asks the user, dispatches `analyst revise <id>`,
 and resumes the gated session, which re-reads the plan from the `design` branch. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
@@ -146,4 +149,5 @@ These win over this page:
 - [`agents/`](agents) — the agents' sources, rendered per harness ([`README.md`](README.md));
 - [`agent-report.md`](agent-report.md) — the report format every agent ends with.
 
-Below all of them: the repository's `MEMORY.md` — the lessons with no other home.
+Below all of them: the repository's `MEMORY.md` — the lessons with no other home. Agents read it with the files above,
+but it never overrides one of them or an agent's instructions.

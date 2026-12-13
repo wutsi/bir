@@ -106,8 +106,8 @@ gh issue view <id> --json parent --jq .parent.number
 No merged pull request, or several, is a stop-and-ask. Fetch `origin <design.branch>` and read the plan the story
 links (its description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:` comment), by path, with `git show origin/<design.branch>:<path>`. Its `## QA` section holds one fenced `yaml` list. Parse
 it, and keep each script's `ac`, `type`, `title`, `expect` and its runner's fields. A section that does not parse, or a
-script without `ac`, `type` or `expect` (a `covered` entry needs only `ac` and `type`), is `OUTCOME: blocked`, naming
-the script: the plan is the analyst's to fix.
+script without `ac`, `type` or `expect` (a `covered` entry needs only `ac` and `type`), is a plan defect: end with
+`OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the script in `NOTES` — the plan is the analyst's to fix.
 
 For each `type`, load `~/.bir/kit/references/qa/<type>.md`. A script whose type is `manual`, or has no runner file, is
 *○ manual*, as the contract says. A `covered` entry is *◇ covered*: the code's tests checked it before the merge, and
@@ -266,7 +266,8 @@ gh issue edit <id> --body-file /tmp/qa-<owner>-<repo>-<id>/body.md
 
 On every exit (done, blocked or gate), as the last step: `rm -rf /tmp/qa-<owner>-<repo>-<id>`, then
 `git -C <repo> worktree prune` (it drops the evidence worktree's registration once its folder is gone), then
-`git -C <repo> branch -D <qa.branch>` when the orphan start left a local branch. A run that
+`git -C <repo> branch -D <qa.branch>` only when this run's orphan start created that local branch (it was absent
+at the start of the run): a branch that was already there is the user's. A run that
 cannot remove it says so in `NOTES`.
 
 ## Report

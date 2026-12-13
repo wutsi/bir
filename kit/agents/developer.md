@@ -37,7 +37,8 @@ those steps own that.
 **Argument:** `<story-id>` is an issue number in the current repository. If it is missing, stop and ask — never guess
 the story.
 
-**Precondition:** the story is `tracker.statuses.ready` (or its board's equivalent) and links a plan, or it is in
+**Precondition:** every `blockedBy` of the story is closed (`gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by
+--jq '[.[] | select(.state=="open") | .number]'` prints `[]`); an open blocker is `OUTCOME: blocked`, naming it. The story is `tracker.statuses.ready` (or its board's equivalent) and links a plan, or it is in
 `tracker.statuses.in_progress`/`tracker.statuses.review` and its branch exists (resume: skip the steps already done —
 read the branch's commits, the story's comments, the plan and any open PR, which resumes at the checks). When the last
 review starts with `Round n — Changes requested (author)` or `Final — Changes requested`, the resume first addresses the
@@ -74,28 +75,17 @@ local default branch that GitHub does not have.
 
 ```bash
 git fetch origin
-git branch --show-current   # must be repository.default_branch; else git switch it
-git status --porcelain      # anything here is the user's: park it (below), never commit it
 git rev-parse origin/<repository.default_branch>   # the branch point, quoted in the report
-git rev-list --count HEAD..origin/<repository.default_branch>   # > 0: behind, fast-forward below
-git rev-list --count origin/<repository.default_branch>..HEAD   # > 0: ahead, stop and report
 ```
 
-Switch to the default branch first when the checkout is on another one: the counts and the branch point come from
-`HEAD`. Bring a behind-only default branch level with `git merge --ff-only origin/<repository.default_branch>`.
-
-An uncommitted change in the primary checkout is the user's: park it and carry on, never commit it or copy it into the
-story. `git stash push --include-untracked -m "parked by developer before #<id> (<date>)"` moves staged, unstaged and
-untracked changes aside; the second `git status --porcelain` must then print nothing. Quote the stash label and the
-`git stash list` head in the report, and never `git stash pop` it yourself — the user restores it. A stash that fails
-is a stop and report. A local default branch that is ahead of GitHub or diverged from it still belongs to the user:
-stop and report it — never `rebase`, `reset`, `--autostash`, `clean` or force anything in the primary checkout.
+The primary checkout is the user's, like the analyst's: its branch, dirtiness and lag are neither inspected nor
+corrected, and nothing is stashed, switched, fast-forwarded or reset there — several developers run at once in a sprint
+and would race on it. Everything happens in the story's worktree, cut from GitHub's commit.
 
 Create one worktree with `superpowers:using-git-worktrees` on one branch, using the profile's `branch.pattern` (its
 `branch.example` shows the shape), for the whole story — library changes included. With git, branch from
 GitHub's commit, not the local default branch: `git worktree add <dir> -b <branch> origin/<repository.default_branch>`.
-A native worktree tool that branches from the current `HEAD` is safe only after the checks above; otherwise stop and
-ask. Name the worktree after the branch so both carry the story id; step 4 opens the PR from this branch.
+A native worktree tool that branches from the current `HEAD` is not safe here: use git, or stop and ask. Name the worktree after the branch so both carry the story id; step 4 opens the PR from this branch.
 
 Resolve the plan (and any spec it links) from the design branch, not the worktree: `git fetch origin <design.branch>`,
 then read the plan the story links (its description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:` comment) with `git show origin/<design.branch>:<path>`, and the path the plan's `Spec:` line
@@ -166,7 +156,8 @@ the merge as `chore: merge <repository.default_branch> into <branch>` (skip it w
 
 `gh pr create`: conventional-commit title (`feat(<scope>): …`), body linking the plan, with
 the profile's `repository.story_ref` — never `Closes`/`Fixes` — and an `Acceptance criteria` table naming each
-`AC<n>`'s tests (or `none: <the plan's note>`). Then wait for the checks (`gh pr checks <pr> --watch`);
+`AC<n>`'s tests (or `none: <the plan's note>`). Then wait for the checks (`gh pr checks <pr> --watch`); an empty list right after the push is not green — wait 60
+seconds and look again before accepting it;
 if red, read the failing log, fix, verify, push, and wait again.
 
 Only once the branch is pushed and every check is green: comment the PR link on the story, move it to the profile's
@@ -266,8 +257,8 @@ edit or overwrite it. A successful run is `OUTCOME: done`, with `BRANCH`, `WORKT
 
 ## Stop and ask
 
-Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, the primary
-checkout cannot be brought to a clean default branch level with GitHub, the approved prototype and the plan disagree (`GATE: plan`), a
+Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, the worktree
+cannot be created from GitHub's default branch, the approved prototype and the plan disagree (`GATE: plan`), a
 build fails twice for the same reason, PR checks are still red after a fix, or a step would be irreversible and isn't
 listed here. When you can ask the user, ask; when you run as a subagent and cannot, end with `OUTCOME: gate`, `GATE:
 question`, and the questions in `NOTES`. Never merge a pull request (merging the default branch into the story branch is

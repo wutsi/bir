@@ -135,7 +135,7 @@ checks wait; an `UNKNOWN` or `UNSTABLE` state is polled (about 10 times, 15 seco
 conflict never lets the deployer touch a head no review approved.
 
 Wait for every check: `gh pr checks <pr> --watch`. The merge starts only once they are all green; no check reported
-counts as green. A red check is reported (`gh run view <run-id> --log-failed`) and stops.
+counts as green, but look again after 60 seconds before accepting an empty list. A red check is reported (`gh run view <run-id> --log-failed`) and stops.
 
 Right before merging, re-read the head and the latest review. If the head moved, or the latest review changed, during
 the wait, go back to the start of this step — never merge a head the approval does not cover.
@@ -262,7 +262,9 @@ gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>&per_page=100" \
   (`cancelled`, `startup_failure`, `action_required`, `skipped`, `neutral`, `stale`, …), or a refused rerun is a
   block: report the run URL, the conclusion, the attempt and how many restarts were made, and leave the story in
   `tracker.statuses.deploying` and the issue open — the merge succeeded, so the card stays where the deployment left
-  it, and running `merge <pr-number>` again resumes from there.
+  it, and running `merge <pr-number>` again resumes from there. When the failing log points at the merged code rather than
+  the environment, say so in `NOTES`: rerunning the same merge will not help, and the fix is a new story or a revert PR
+  the user decides on.
 - A merged resume (§1 skipped) reaches this section with no gate and applies the same loop: a failed run still
   inside the cap is restarted, not blocked.
 

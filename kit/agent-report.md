@@ -35,6 +35,8 @@ NOTES: <one or two lines; for GATE: question, one question per line>
   deliver, a prototype it contradicts): `NOTES` names the plan line and the defect, one per line, and `NEXT` is
   `revise <id>`. Only a plan defect is a `plan` gate; any other question is `GATE: question`. The orchestrator asks the
   user, has the `analyst` revise the plan, then resumes the gated session.
+- `GATE: approval` — the product owner's approval of a finished document (the PRD); `NOTES` carries its path and
+  summary.
 - `OUTCOME: blocked` — the agent stopped on an error or an unresolvable conflict; `NOTES` says why.
 - `staged` is not an agent outcome: the `story` skill reports it under `--to-review`, and a skill's own child contract
   may define others — they never appear in an agent's `OUTCOME`.

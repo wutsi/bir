@@ -95,5 +95,8 @@ edit or overwrite it. On success: `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <p
 
 ## Stop and ask
 
+When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question` and the questions in `NOTES`; the
+owner's approval of the PRD is `GATE: approval`, with the path and a five-line summary in `NOTES`.
+
 Stop instead of guessing when the feature is ambiguous, the PRD contradicts the product document, the worktree cannot
 be created, a designer answer changes the product, or the push does not match this instruction.

@@ -149,9 +149,8 @@ title. The touched components are the *Components* column of the run file and th
 
 ## Run file
 
-Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch. The directory is gitignored: the
-developer stops on a dirty primary checkout, so never commit the run file and never leave it untracked in the
-repository.
+Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch. The directory is gitignored: never commit the run file
+and never leave it untracked in the repository.
 
 ```markdown
 # Sprint <date>

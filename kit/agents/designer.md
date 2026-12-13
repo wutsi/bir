@@ -71,7 +71,8 @@ story has one, the component's `docs/prototype/<component>/` otherwise:
   explains how the feature works — follow the design system's rules for field hints and message length;
 - keep basic accessibility: labels, focus order, and contrast from the project's tokens.
 
-You may run the design skills' read-only checks (for example `impeccable detect`) and the renders above; do not
+You may run the design skills' read-only checks (for example `impeccable detect`) and the renders above, writing every
+screenshot and log to a scratch folder outside the worktree (`/tmp/designer-<id or PRD>/`), never inside it; do not
 otherwise run shell commands, do not touch git, and do not modify anything outside the prototype tree. Do not update the issue, the plan,
 the PRD's `README.md` or the PRD index: the agent that dispatched you owns them — the product-manager the PRD folder,
 the analyst the issue and the plan, and the PRD's §9 row for a delta.

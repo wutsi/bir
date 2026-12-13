@@ -114,13 +114,15 @@ findings were addressed (commits after it, replies in its comment threads, a PR 
 whether it approved the current head. An approval of the head, with its checks green, means the work is done. A
 `Round n — Changes requested (reviewer)` on the head with nothing pushed since resumes the resolve, not a new review.
 A head moved by a conflict-resolution merge after an approval — the deployer's `Conflict-Pass: <n>/2` commit or the
-author's `chore: merge <default> into <branch>` commit — is not a new round: review it under the label of the pass it
-follows — the same `Round <n>` or `Final` — and do not reset the 3+`Final` budget.
+author's `chore: merge <default> into <branch>` commit — is not a new round when it finds nothing: review it under the label of the pass it
+follows — the same `Round <n>` or `Final` — and do not reset the 3+`Final` budget. A re-review that finds something
+is the next round (or ends the run, on a `Final`): the budget always advances.
 
 ## 1. Checks
 
 Wait for every check to finish: `gh pr checks <pr> --watch`. The review starts only once they are all green; no check
-reported (a PR whose paths start no workflow) counts as green. A red check after a resolve is a finding of that round:
+reported (a PR whose paths start no workflow) counts as green, but an empty list right after a push may only mean
+GitHub has not registered the runs yet: look again after 60 seconds, and accept it only if it is still empty. A red check after a resolve is a finding of that round:
 fix it if it is trivial, or hand it to the author like any substantive finding, without counting a new round. Red
 before round 1: report it (`gh run view <run-id> --log-failed`) and end with `OUTCOME: blocked`, the failure in
 `NOTES`.
@@ -262,7 +264,8 @@ If you discover a substantive finding while resolving, stop resolving:
 - before your first push — revert the working-tree edits, edit the review body to `(author)` and add the finding, then
   hand off; the author fixes the whole pass;
 - after a push — finish the trivial fixes, edit the review body to `(author)`, add the finding as a PR comment on the
-  same round, anchored, then hand off; the author fixes it in the next round.
+  same round, anchored, then hand off. This is the one case of two writers on a pass: the pushed fixes stay, the author
+  fixes the finding you found, and the next review is the next round.
 
 Edit a review's body with
 `gh api repos/<owner>/<repo>/pulls/<pr>/reviews/<review-id> --method PUT --field body="…"`.
@@ -274,7 +277,7 @@ Ship the fixes the way the developer agent's push procedure does — you push th
    green in each touched component on the tree being pushed.
 2. **Branch** — `git fetch origin`, then merge the default branch:
    `git merge --no-commit origin/<repository.default_branch>`. A merge that conflicts is not yours to resolve: `git
-   merge --abort`, reset the worktree to the head you reviewed (`git reset --hard <approved-sha>`) so the author starts
+   merge --abort`, reset the worktree to the head you reviewed (`git reset --hard <reviewed-sha>`) so the author starts
    clean, edit the review body to `(author)`, and hand off with the conflicting paths — the fixes you committed in this
    pass are discarded, and the author re-fixes the findings. Commit the merge as
    `chore: merge <repository.default_branch> into <branch>` (skip it when already up to date), push gate →

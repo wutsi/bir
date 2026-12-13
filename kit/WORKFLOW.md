@@ -32,7 +32,7 @@ the bug is open is a comment on that bug, never a second one.
 
 ## The agents
 
-| Agent | Role | May / may not |
+| Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
 | `product-manager` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
 | `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
@@ -48,6 +48,24 @@ relay the agent's gates. `prd` dispatches the `product-manager`. Every agent's `
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
 own. Starting one by hand is possible and degraded: its work is attributed to `unknown`, it runs on the harness's
 default model, and nothing relays its gates.
+
+### How the limits hold
+
+The right-hand column says what each agent is instructed to do. Few of those limits are enforced; the table below says
+which, per harness, and [*What holds where*](references/harnesses.md#what-holds-where) gives the three layers.
+
+| Limit | OpenCode | Claude Code |
+| --- | --- | --- |
+| `designer`, `deployer` and `tester` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
+| `product-manager` edits only `docs/prd/`; `designer` only `docs/prototype/` and a PRD's `prototype/`; `tester` only its scratch folder | enforced | instruction only |
+| Which subagents may launch: the analyst and the product-manager the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
+| Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
+| The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the tester pushes only `qa.branch`; the analyst never implements; the reviewer never merges; nobody moves a story to done; one fixer per review pass; the review rounds | instruction only | instruction only |
+
+Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules
+(layer 1) hold. GitHub cannot hold per-agent limits while every agent works under one identity, so the last two rows
+are conventions: the checks inside the flow (the reviewer's approval of the exact head, the merge's
+`--match-head-commit`) catch a mistake, not a determined bypass. Review the pull request.
 
 Where each limit holds — the repository's GitHub rules, the rendered agent frontmatter, or the instructions alone —
 is in [*What holds where*](references/harnesses.md#what-holds-where). Models are set per harness, never in the agent

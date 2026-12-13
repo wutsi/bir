@@ -153,9 +153,11 @@ merges.
 |-----------------------------------------------------------------------------------------------------------------|------------------|
 | A review per round: `Round n — Approved` or `Round n — Changes requested`, with inline findings citing rule IDs | the pull request |
 | The fix commits from the developer, after each pass                                                             | the branch       |
-| A lesson, when the review taught one                                                                            | `MEMORY.md`      |
+| A lesson, when the review taught one: a `Lesson:` line in the review, committed by the developer with its fixes | the pull request, then `MEMORY.md` |
 
-> **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the story
+> **Your call:** add the review's lesson to `MEMORY.md` when the review that taught it approved or ended the run — no
+> developer pass follows to commit it, and the report names it. Otherwise none, unless the final review is blocked.
+> Then fix the findings yourself, or with `Run the story
 > skill for implement <story-id>`, and rerun the review: `Run the story skill for review <pr-number>`. That review starts a new count of rounds.
 
 ### 5.3 · Deploy
@@ -290,7 +292,7 @@ Either way, once a story is done, prune `MEMORY.md`: promote a lesson that gener
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | QA report and evidence                   | 5 · QA        | tester                       | a comment on the story, the `qa` branch                  | you                            |
 | Bug                                      | 5 · QA        | tester                       | the board, in triaged                                    | analyst                        |
-| Lessons                                  | 4–5           | analyst, developer, reviewer | `MEMORY.md`                                              | every agent, on every story    |
+| Lessons                                  | 4–5           | analyst, developer (the reviewer's via the review body) | `MEMORY.md`                       | every agent, on every story    |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

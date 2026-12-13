@@ -25,7 +25,7 @@ PROFILE_ROOTS = (
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
 ROUND_ASCII = re.compile(r"Round\s+[^—\n]+\s+-\s+(?:Approved|Changes requested)")
-FIXER = re.compile(r"\s*\((?:author|reviewer)(?:\|(?:author|reviewer))?\)")
+FIXER = re.compile(r"\s*\(author\)")
 CONFLICT_PASS = re.compile(r"Conflict-Pass:\s*(\S+)")
 PROFILE = ".agents/project-profile.yaml"
 SCHEMA = "kit/project-profile.schema.json"
@@ -167,8 +167,8 @@ def check_rounds(root: Path) -> list[str]:
                     )
             if match.group(2) == "Changes requested" and not FIXER.match(line[match.end() :]):
                 findings.append(
-                    f"{_rel(path, root)}:{number}: Changes requested without (author) or (reviewer) — "
-                    f"one fixer per pass"
+                    f"{_rel(path, root)}:{number}: Changes requested without (author) — "
+                    f"the reviewer never fixes, so the developer owns every pass"
                 )
     return findings
 

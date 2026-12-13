@@ -184,8 +184,7 @@ Replace the id in `repository.story_ref`. If the issue has no project item or mo
 several pull requests, stop and ask.
 
 Route on the latest review's body and `commit_id`: `<Round n|Final> — Approved` on the head → deployer; `Final —
-Changes requested` → stop, the cap is reached; `Round n — Changes requested (reviewer)` on the head → reviewer;
-`Round n — Changes requested (author)` on the head → developer; any other review whose head has moved since → reviewer.
+Changes requested` → stop, the cap is reached; `Round n — Changes requested (author)` on the head → developer; any other review whose head has moved since → reviewer.
 The head is `gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha`.
 
 Resolve the start point in this order; the first row that matches wins:
@@ -203,7 +202,6 @@ Resolve the start point in this order; the first row that matches wins:
 | an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
 | an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
 | an open pull request whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
-| an open pull request whose latest review is `Round n — Changes requested (reviewer)` on its head | `reviewer` (resume its resolve) |
 | an open pull request whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request in any other status | stop; the status and the pull request disagree |

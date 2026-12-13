@@ -58,7 +58,7 @@ The analyst writes it so that:
 | Key | Meaning |
 | --- | --- |
 | `qa.api.base_url` | the TEST API's root URL, without a trailing slash; empty means API QA is off |
-| `qa.api.accounts` | `<key>: { user_env, password_env }`, the names of the environment variables holding each account's credentials, never the values; or `<key>: { token_env }` for an account whose token is issued ahead (an API key) and needs no login |
+| `qa.api.accounts` | `<key>: { user_env, password_env }`, the names of the environment variables holding each account's credentials, never the values; or `<key>: { token_env }` for an account whose token is issued ahead (an API key) and needs no login. `{}` when every script calls public endpoints: only the accounts a script names are checked and logged in |
 | `qa.api.login` | `{ request, token }`: `request` is a Hurl request with `{{base_url}}`, `{{user}}` and `{{password}}`, and its `HTTP` status; `token` is the dotted path of the token in its JSON response body (`accessToken`, `data.token`; a number picks a list item) |
 | `qa.api.variables` | optional `<name>: <value>`: the values every script gets as variables (a tenant id, an API version), never a secret |
 

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- *Turn on QA* (`LIFECYCLE.md`, 5.4): the `qa` keys to fill in, with the smallest API setup, the tools and account
+  variables, and how `qa.version_url` makes sure the tester tests the new version. `LIFECYCLE.md` no longer says QA is
+  for `UI: yes` stories only: any story whose plan has a `## QA` section gets it once a runner (`ui` or `api`) is on.
+  The runners document `accounts: {}` for scripts that never sign in.
+- A profile value can come from the environment: write `${NAME}`, in upper case (`base_url: ${QA_API_URL}`,
+  `https://${QA_HOST}/api`), and the agents read that variable's value, so a TEST URL or a tenant id stays out of the
+  repository. An unset or empty one is a missing value: the agent stops and asks, naming it. `bir doctor <project>`
+  reports every one not set in its shell. Lower case (`${user}` in `qa.ui.login`) stays a runner placeholder, and
+  credentials still go in the `*_env` keys. `check_kit.py` keeps every agent and skill that reads the profile naming
+  the rule.
 - QA no longer repeats the code's tests. A plan's `## QA` entry for a criterion the deployed environment cannot change
   (logic one module decides) is `type: covered`: the developer proves it with tests named after its label
   (`AC2 - …`) and lists them in the PR, the reviewer checks they exist and prove it, and the tester reports it

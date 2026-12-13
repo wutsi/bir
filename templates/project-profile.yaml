@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/wutsi/bir/main/kit/project-profile.schema.json
 # Project profile: the repository values the shared bir agents (~/.bir) read before acting.
 # Keep project values here, never in the agent instructions; how the agents use it: ~/.bir/kit/README.md.
-# Replace every value marked CHANGE ME.
+# Replace every value marked CHANGE ME. A value may name an environment variable as ${NAME} (upper case), read when
+# the agents run: base_url: ${QA_UI_URL}. `bir doctor` reports one that is not set.
 
 platform: github
 

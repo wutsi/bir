@@ -36,7 +36,7 @@ brief is incomplete, no directory is available, or a UI decision blocks you, ret
 with the questions in `NOTES`, one per line — do not guess.
 
 Before writing: read the root `AGENTS.md`, the instructions of every module you touch, the PRD when the brief names one,
-the project profile (`.agents/project-profile.yaml`) including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says)
+the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says)
 (the `web` rule set governs what you build; `privacy` governs what data a prototype may show), the design
 system those references name (`references.design_system`), whose components and display rules are the
 inventory you reuse, and the existing prototype pages and styles. Their rules win over this instruction; the profile

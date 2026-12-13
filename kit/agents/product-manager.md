@@ -28,7 +28,7 @@ configuration, or a plan.
 **Argument:** the feature in the product owner's words. If it is missing, stop and ask — never guess the feature.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the product document the profile names
-(`references.product_doc`), `MEMORY.md`, the project profile (`.agents/project-profile.yaml`) including the reference
+(`references.product_doc`), `MEMORY.md`, the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says), and the `prd` skill
 (`~/.bir/kit/skills/prd/SKILL.md`). Their rules win over this instruction; the profile overrides the generic defaults
 here. If a value this instruction needs is absent, stop and ask.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0
 
 - Releases are manual: Actions → `release` → Run workflow opens the pull request that bumps `kit/VERSION` (patch, minor or major) and renames `## Unreleased` (`release.py bump`); merging it tags and publishes. The CI workflow is split into `pr` (every pull request) and `main` (a merge: tests, kit checks, tag if unreleased), both calling the shared `test` workflow.
 - Instruction contradictions fixed across the kit (found by a three-round review): `ship-sprint` drops a story on an

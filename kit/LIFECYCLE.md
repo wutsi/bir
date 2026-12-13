@@ -69,7 +69,8 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 reviewer should look hardest.
 5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a script — where to start,
 what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's tests
-prove, in tests named after the criterion. The `tester` runs exactly these scripts after the deployment, so what
+prove. Either way, the developer automates each criterion in the unit or integration tests, named after it (`AC2 - …`),
+an API criterion through its endpoint: the script on TEST is a second check. The `tester` runs exactly these scripts after the deployment, so what
 "passing" means is agreed now. Grooming a QA bug reuses the scripts that caught it.
 
 **You get:**
@@ -169,7 +170,7 @@ the TEST web app, `api` when `qa.api.base_url` names the TEST API.
 check, and a screen the approved prototype shows is screenshotted next to the prototype. An `api` script runs with
 [Hurl](https://hurl.dev), keeping its transcript.
 3. It gives every script a verdict: ✓ passed, ✗ failed, ? could not check (a script problem, not a bug), ○ manual
-(no agent can check it).
+(no agent can check it), ◇ covered (the code's tests check it).
 4. It pushes the evidence (screenshots, API transcripts) to the `qa` branch and posts one report on the story,
 failures first.
 5. On a failure, it files one bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's epic (or of the story, with no epic),
@@ -182,6 +183,7 @@ carrying the failing scripts, and placed in **triaged**. The story is marked *bl
 | The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
 | The screenshots, console errors and API transcripts                      | the `qa` branch, `<id>/<run>/`            |
 | On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
+| The `## QA` checklist ticked: covered and passed items, a failure's bug  | the story's description                   |
 
 The story stays in **in testing**: moving it to done is still yours.
 
@@ -229,12 +231,18 @@ unreachable `base_url` ends the run `blocked`, naming what to fix, with no repor
 ## 6 · QA
 
 **You do:** open the QA report on the story. It is built to take two minutes: the verdict on the first line, failures
-first, a screenshot per check.
+first, a screenshot per check. The story's `## QA` checklist shows the same at a glance: the tester ticks the items the
+code's tests cover and the ones its scripts pass, and links a failure's bug (`- [ ] AC3 — Sign in — #6555`). The
+`(manual)` items are yours: check each one on TEST and tick it.
 
-- **`PASS`:** skim the screenshots and the prototype-vs-live pairs, then move the card to **done**.
+**Done when every box is ticked.** Move a story to done only once its checklist is complete: a convention you keep, not
+one the agents enforce (moving to done stays yours).
+
+- **`PASS`:** skim the screenshots and the prototype-vs-live pairs, tick the manual items once checked, then move the
+  card to **done**.
 - **`FAIL`:** the bug is already filed in **triaged**, with the failing scripts. `groom` it: it goes through steps 4
-  and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, the original
-  is no longer blocked: move it to done.
+  and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, run
+  `qa <story-id>` on the original: its items are ticked, the bug link kept as ` — #<bug> (fixed)`. Then move it to done.
 - **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Fix those scripts in the
   plan's `## QA` section on the `design` branch, then run `qa <story-id>` again; or check the `?` rows yourself.
   (`groom` refuses a story already in testing.)

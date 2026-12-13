@@ -305,6 +305,15 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/agents/x.md", AGENT + "\nRead `.agents/project-profile.yaml`, its `${NAME}` values from the environment.\n")
         self.assertFalse(any("${NAME}" in f for f in check_kit.main(None, self.bir)))
 
+    def test_a_checklist_writer_must_name_the_item(self):
+        self.write("kit/agents/analyst.md", "**Plan:** **QA:** `covered`\n- [ ] <title>\n")
+        self.assertIn("kit/agents/analyst.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+                      check_kit.main(None, self.bir))
+
+    def test_checklist_files_naming_the_item_are_clean(self):
+        self.write("kit/agents/tester.md", "**Plan:** `covered`: items read `- [ ] AC<n> — <title>`\n")
+        self.assertFalse(any("checklist" in f for f in check_kit.main(None, self.bir)))
+
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))
 

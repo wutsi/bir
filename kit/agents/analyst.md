@@ -169,9 +169,10 @@ prototype into the production templates/components and updates the component's s
 (`components[].prototype`) from the PRD's `prototype/` when the story has one; it does not design it again. Links in the
 plan are absolute `blob/main/...` URLs for repository files; linked records on the design branch (its spec, another
 plan) are relative. Never a relative link to a repository file: the `design.branch`'s copies are frozen. Every step is
-small enough for one coding agent, names the package/module it touches, and carries its tests. Its **Global
+small enough for one coding agent, names the package/module it touches, and carries its tests: each acceptance
+criterion's `AC<n>` test, at its level — unit, or integration through the endpoint for what an API answers (`TDD-8`). Its **Global
 Constraints** cite the rule IDs this change commits to, chosen from whichever reference rule sets it touches — the
-subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
+subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
 WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focus** names where a violation would hide in
 this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
 
@@ -185,7 +186,9 @@ an integration, the logs, real data, a flow across components:
   why a check on TEST would add nothing. No `expect`: the developer proves it with tests named after its label
   (`AC2 - …`). A criterion only a unit test can trigger (a lost lock race, a deadlock, a clock edge) is `covered`, never
   `manual`;
-- **yes**: a script, as below. Keep in it only what TEST can change; a part that is pure logic stays with the tests.
+- **yes**: a script, as below, as well as the criterion's `AC<n>` test: the script checks only what TEST can change,
+  and a part the repository's tests reach stays with them. A criterion nothing in the repository can reach (the
+  deployed log pipeline, a real email) says so in its `note`: it is the only one without an `AC<n>` test.
 
 For a script:
 
@@ -271,19 +274,31 @@ Before moving the story to Ready, record its story-level prerequisites as `block
   every link added or removed.
 
 Link the plan from the story's description, where every agent after you looks for it: add, or on a revised plan
-replace, these two lines at the end of the description; its `**PRD:**` line, when it has one, stays where it is.
-`**QA:**` opens the plan at its `## QA` section, the story's test plan:
+replace, a `## QA` checklist and these two lines at the end of the description; its `**PRD:**` line, when it has one,
+stays where it is. `**QA:**` opens the plan at its `## QA` section, the story's test plan:
 
 ```text
+## QA
+
+- [ ] AC1 — <title>
+- [ ] AC2 — <title> (covered by tests)
+- [ ] AC3 — <title> (manual)
+
 **Plan:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 **QA:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md#qa
 ```
+
+The checklist is the QA at a glance: one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in its order,
+with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one. It adds
+nothing the plan does not say: the plan stays the source. The tester ticks a `covered` item and the items its scripts
+pass, and links a failure's bug; the user ticks a `manual` item once they have checked it. On a revised plan, rebuild it
+from the plan, keeping the box and anything after the title of an item whose `AC<n>` and title are unchanged.
 
 Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, so its history shows when the
 plan was published, and set its Status to the profile's `tracker.statuses.ready` with the ids you read above:
 
 ```bash
-gh issue view <id> --json body --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the two lines
+gh issue view <id> --json body --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the two lines
 gh issue edit <id> --body-file /tmp/analyst-<owner>-<repo>-<id>.md
 gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 Prototype: <prototype-paths>"
@@ -330,6 +345,7 @@ without the prototype approved and committed.
   linked;
 - the grooming worktree and both local branches (`<groom-branch>` and `plan-publish-<id>`) are removed (a gate keeps
   them for the resume);
-- the story is in `tracker.statuses.ready`; its description ends with the `**Plan:**` and `**QA:**` lines, and a
+- the story is in `tracker.statuses.ready`; its description ends with the `## QA` checklist, one item per entry of the
+  plan's `## QA`, then the `**Plan:**` and `**QA:**` lines, and a
   comment links the plan (and the prototype when `UI: yes`);
 - no production code was implemented.

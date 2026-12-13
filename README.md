@@ -12,7 +12,7 @@ You file the idea. The squad takes it to production.
 | --- | --- |
 | 🧭 **product-manager** | Brainstorms the feature with you and writes it up as a PRD |
 | 🎨 **designer** | Builds an HTML prototype from the PRD |
-| 🔍 **analyst** | Slices the PRD into stories on GitHub Projects and gets each one ready for development |
+| 🔍 **analyst** | Grooms a story: enriches it, has its prototype approved, writes its plan and moves it to Ready (the `slice` skill cuts a PRD into stories) |
 | 💻 **developer** | Takes a ready story and its prototype, implements it and opens a PR |
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |

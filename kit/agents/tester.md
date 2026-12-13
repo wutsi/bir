@@ -16,16 +16,13 @@ permissions:
         resource: "gh pr *"
         effect: deny
     -   action: shell
-        resource: "git push*--force"
+        resource: "git*push*--force*"
         effect: deny
     -   action: shell
-        resource: "git push*--force *"
+        resource: "git*push* +*"
         effect: deny
     -   action: shell
-        resource: "git push* -f"
-        effect: deny
-    -   action: shell
-        resource: "git push* -f *"
+        resource: "git*push* -f*"
         effect: deny
     -   action: subagent
         resource: "*"
@@ -51,8 +48,7 @@ from an earlier run (`rm -rf /tmp/qa-<owner>-<repo>-<id>`, then `git -C <repo> w
 registration of an evidence worktree whose folder is gone), and end every run, whatever its outcome (*Clean up*).
 
 Before anything else, read the repository's agent instructions (`AGENTS.md`), the project profile
-(`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) and the runner contract (`~/.bir/kit/references/qa/README.md`). Their rules win over this instruction. If the profile is missing, its `platform` is not `github`, `qa.branch` is absent, or a script's type
-has a runner whose `qa.<type>` block is absent or has an empty base URL, stop and ask. Never guess. A denied tool is a
+(`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment; stop and ask when `kit.min_version` is newer than `~/.bir/kit/VERSION`, as `~/.bir/kit/references/README.md` says) and the runner contract (`~/.bir/kit/references/qa/README.md`). Their rules win over this instruction. If the profile is missing, its `platform` is not `github`, `qa.branch` is absent, stop and ask. A script whose type has a runner whose `qa.<type>` block is absent or has an empty base URL is left to the user (○ manual, noted "runner off"), as `LIFECYCLE.md` says: it is never a stop. Never guess. A denied tool is a
 stop-and-report, never a workaround. Credentials come only from the environment variables the profile names. Never
 print, comment, commit or write a credential's value anywhere but the scratch folder.
 
@@ -110,8 +106,8 @@ script without `ac`, `type` or `expect` (a `covered` entry needs only `ac` and `
 
 For each `type`, load `~/.bir/kit/references/qa/<type>.md`. A script whose type is `manual`, or has no runner file, is
 *○ manual*, as the contract says. A `covered` entry is *◇ covered*: the code's tests checked it before the merge, and
-you neither run nor judge it. A plan with no script a runner can check (every one manual or covered) is not an error: tick its `covered` items
-(*8. Checklist*), then end the run `OUTCOME: done` with `nothing to check: every QA script is manual or covered` in
+you neither run nor judge it. A plan with no script a runner can check (every one manual, covered or runner-off) is not an error: tick its `covered` items
+(*8. Checklist*), then end the run `OUTCOME: done` with `nothing to check: every QA script is manual, covered or runner-off` in
 `NOTES` (*Report*): no report, no commit, no bug. The user QAs the manual ones by hand.
 
 ## 2. Live check
@@ -184,7 +180,7 @@ Tested <tested-sha> on <base_url of each runner in use> · <viewport names and s
 ? AC5  <caption>        [screenshot](<link>)
 ✓ AC1  <title>          [screenshot](<link>)
 ✓ AC2  <title> (flaky)  [transcript](<link>) [script](<link>)
-○ AC6  <title> — manual: <note, or "no runner for type <type>">
+○ AC6  <title> — manual: <note, or "runner off for type <type>">
 ◇ AC7  <title> — covered by tests: <note>
 Prototype vs live: <screen>  [prototype](<link>) [live](<link>)
 ```
@@ -217,7 +213,7 @@ Otherwise, file the bug. Write its body to `/tmp/qa-<owner>-<repo>-<id>/bug.md`:
 - for each ✗ row: the criterion, `expected` and `got`, and its evidence links;
 - the report comment's link and the tested SHA;
 - `UI: <the story's UI flag>`, and the story's `**PRD:**` line when it has one;
-- `## QA scripts`: the failing scripts' `yaml`, verbatim, in one fenced block. Grooming reuses them as the bug's QA.
+- `## QA scripts`: the failing scripts' `yaml`, verbatim, in one fenced block. Grooming reuses them as the bug's QA, remapping each `ac:` to the bug's own AC label (the story's label kept in the script's title as `(was #<story> AC<n>)`).
 
 The title is `Bug: <the story's title> — <the first ✗ row's title>`. The parent is the story's epic when it has one,
 and otherwise the story itself (GitHub allows one parent):
@@ -277,21 +273,21 @@ edit or overwrite it. `STORY: #<id>`, `PR: <pr>`, `PLAN: <path>`, `STATUS: <trac
 
 - **PASS:** `OUTCOME: done`, `NEXT: your QA: review the report on #<id>, tick its manual QA items, then move it to done`,
   `NOTES: PASS <passed>/<checked> · <comment URL>`.
-- **FAIL:** `OUTCOME: done` (the QA ran; the verdict is the finding), `NEXT: groom #<bug-id>`,
+- **FAIL:** `OUTCOME: done` (the QA ran; the verdict is the finding), `NEXT: groom <bug-id>`,
   `NOTES: FAIL <passed>/<checked> · <comment URL> · bug #<bug-id>`. When an open bug got a comment instead,
-  `NEXT: groom #<that bug>` and say so in `NOTES`.
+  `NEXT: groom <that bug's id>` and say so in `NOTES`.
 - **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: revise <id> (fix the ? scripts in the plan's ## QA), then qa <id>; or check the ? rows yourself`,
   `NOTES: INCONCLUSIVE · <comment URL>`.
 - **Nothing to check:** `OUTCOME: done`, `NEXT: your QA: check the manual items on #<id>, then move it to done`,
-  `NOTES: nothing to check: every QA script is manual or covered`. No report was posted.
-- **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, a script
-  that does not parse, TEST never served the SHA, a missing prerequisite (with
+  `NOTES: nothing to check: every QA script is manual, covered or runner-off`. No report was posted.
+- **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, TEST never served the SHA, a missing prerequisite (with
   its install command), or the evidence push refused.
+- **A plan defect** (a `## QA` section or script that does not parse): `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`.
 - **A question:** `OUTCOME: gate`, `GATE: question`, the question in `NOTES`.
 
 ## Stop and ask
 
-Stop instead of guessing when: the story id is missing; the profile, `qa.branch` or a runner's `qa.<type>` block is
+Stop instead of guessing when: the story id is missing; the profile or `qa.branch` is
 missing; the board lacks the testing or triaged status; the story has no merged pull request, or several. Each of those
 ends with `OUTCOME: gate`, `GATE: question`. The errors of the *Report* list end with `OUTCOME: blocked`, with no report
 and no bug.

@@ -178,6 +178,16 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/agents/x.md", AGENT + "\nRun `git push --force origin main`.\n")
         self.assertTrue(any("force" in f for f in self.findings()))
 
+    def test_shell_agent_needs_the_force_push_denies(self):
+        shell = '---\nname: x\npermissions:\n  - action: shell\n    resource: "*"\n    effect: allow\n---\nOUTCOME: done\n'
+        self.write("kit/agents/x.md", shell)
+        self.assertTrue(any("no deny for" in f for f in self.findings()))
+        denies = "".join(
+            f'  - action: shell\n    resource: "{r}"\n    effect: deny\n' for r in check_kit.PUSH_DENIES
+        )
+        self.write("kit/agents/x.md", shell.replace("---\nOUTCOME", denies + "---\nOUTCOME"))
+        self.assertFalse(any("no deny for" in f for f in self.findings()))
+
     def test_force_push_short_flag(self):
         self.write("kit/agents/x.md", AGENT + "\nRun `git push -f origin main`.\n")
         self.assertTrue(any("force" in f for f in self.findings()))

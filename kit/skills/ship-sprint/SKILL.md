@@ -88,11 +88,11 @@ a silently truncated queue.
 
 Build the queue once, in this order:
 
-1. **Keep the explicit ids**, when given: intersect them with the Ready items. A story that is not Ready is not added.
+1. **Keep the explicit ids**, when given: intersect them with the Ready items. A story that is not Ready is not added — except, on a re-run, every story the run file names (its `Resume:` line, progress table or merge queue), whatever its status: a crash leaves stories in `in_progress`, `review` or `deploying`, and the start-point table resumes each.
 2. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
    `#<id> — <closed>/<total> children closed`. Its own status is irrelevant: a child ships while its parent is in
    `tracker.statuses.backlog`.
-3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`.
+3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`, unless its worktree or local branch survives its merge: the start-point table sends it to the deployer for the cleanup.
 4. **Check the blockers.** Every `blockedBy` node must be closed (the deployer closes a story when it ships, at
    `tracker.statuses.in_testing`; its pending QA does not gate a dependent). A blocker in the queue is ordered before
    its dependent. A blocker that is neither closed nor in the queue stops the run before the first dispatch, with the
@@ -121,7 +121,7 @@ title. The touched components are the *Components* column of the run file and th
 ## Lanes and resource locks
 
 - **Up to `sprint.lanes` lanes at once** (four when the profile has no value). A lane holds one story and runs one
-  phase agent at a time. Fill them from the queue: for each free lane, take the earliest story still waiting whose
+  phase agent at a time. A *pending lane* story (handed back by the deployer) takes the next free lane whose locks are free, ahead of the queue (it never blocks the queue while its locks are held, and a resumed run revalidates it against the PR's state: a merged or closed PR leaves the entry). Fill the rest from the queue: for each free lane, take the earliest story still waiting whose
   blockers are closed and whose locks are all free, and count its locks as held. When a story's lock is held, leave it
   waiting and try the next one — a held lock never idles a lane, and a story never starts ahead of an earlier one that
   could have started. An open blocker that is still in the queue is a wait; one dropped in this run drops the story
@@ -144,25 +144,27 @@ title. The touched components are the *Components* column of the run file and th
   paused, occupies no lane, and keeps its story's locks while it waits; when its answer comes back, resume it even
   when every lane is full — it is short, and its questions live only in its session — and its story takes the next
   free lane for the phases after it.
-- **The merge slot is free when its deployer reports** `done`, `handoff`, `gate` or `blocked`; the reports table says
-  what to dispatch next.
+- **The merge slot is free when its deployer reports** `done`, `handoff` or `blocked`; a gated deployer keeps it
+  until its answer is sent and it reports again, so two merges never run at once. The reports table says what to
+  dispatch next.
 - **A lane's gate does not stop the other lanes**, and the merge slot does not gate the lanes.
 - **A blocked story is dropped, not the run.** A phase agent's `blocked` in a lane drops its story: record the reason
   and the command that unblocks it, free the lane and its locks, and fill the lane from the queue. Every story still
   waiting whose `blockedBy` reaches the dropped one, directly or through another dropped story, is dropped with it and
   recorded as `blocked by #<id> (dropped)`. The other lanes, the merge slot and the QA queue carry on; the run ends when
   the queue is empty. Only a cause every lane shares stops the run (*Reports*): the harness's nesting limit, the GitHub
-  rate limit after its one wait (GHB-3), or a blocked deployer.
+  rate limit after its one wait (GHB-3), or a deployer blocked by a red default-branch deployment or a refusal every merge would meet.
 
 ## Run file
 
-Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch. The directory is gitignored: never commit the run file
-and never leave it untracked in the repository.
+Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch. Keep the directory out of git: if `.gitignore` and `.git/info/exclude` do not already cover it, add
+it to `.git/info/exclude` (local, never committed) before writing. Never commit the run file and never leave it
+untracked in the repository.
 
 ```markdown
 # Sprint <date>
 
-Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; qa: #<id> (session <id>); dropped: #<id> (<reason>), #<id> (blocked by #<id>)
+Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; qa: #<id> (session <id>); pending lane: #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>)
 Lanes: <n> of <cap> — merges: 1 at a time
 
 | # | Lane | Title | Parent | Components | Reason in the queue |
@@ -181,12 +183,12 @@ Lanes: <n> of <cap> — merges: 1 at a time
 ```
 
 Update it after each report **and before stopping on a gate or a block**, including the `Resume:` line: every running
-or gated phase — its story, agent and session id, one clause each — the merge queue in order, and every dropped story
+or gated phase — its story, agent and session id, one clause each — the merge queue in order, every pending-lane story, and every dropped story
 with its reason. A re-run reads it first: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull
-request and the board — the session ids only serve to resume a gate. A queue head left blocked — a deployment still
-red after its restarts, a refused merge — is merged again by a deployer once its cause is fixed. Without a file, start
+request and the board — the session ids only serve to resume a gate. A queue head left blocked by a shared cause — a deployment still
+red after its restarts, a refusal every merge would meet — is merged again by a deployer once its cause is fixed; a story dropped for its own block is queued again by the start-point table. Without a file, start
 from a fresh snapshot.
 
 ## Dispatch
@@ -202,7 +204,7 @@ it or free its locks.
 - **A story's first phase** comes from the `story` skill's *Ship* start-point table, read once per story when its lane
   starts. A start at the deployer (an approved head, or a merge already done) is a staged story: add it to the merge
   queue without dispatching anyone in the lane. A start that stops (Backlog, a `Final` review, a status the pull
-  request contradicts) skips the story and records why.
+  request contradicts) skips the story and records why; a skipped story is dropped for its waiting dependents (*A blocked story is dropped*), which wait for nothing that will not run.
 - **A lane's next phase** follows that skill's routing: developer `NEXT: review <pr>` → reviewer; reviewer
   `NEXT: implement <id>` → developer; reviewer `NEXT: merge <pr>` → staged, never a deployer from the lane.
 - **A merge** is `deployer <pr-number>`, only when no other deployer is running.
@@ -225,7 +227,7 @@ wait the moment it arrives; the alarm only covers the case where none does.
 
 - A story's first phase: re-read its status from the snapshot (`bash ~/.bir/kit/scripts/gh-board.sh status <id>`, one
   `snapshot <tracker.project> --refresh` when it is missing — an agent clears the cache after a board write, GHB-5);
-  already shipped (`tracker.statuses.in_testing` or `tracker.statuses.done`) → skip it and update the run file.
+  already shipped (`tracker.statuses.in_testing` or `tracker.statuses.done`) → skip it and update the run file — unless its merged PR still has its worktree or local branch, when it is staged again for the deployer's cleanup (the `story` start-point table).
 - Re-read its `blockedBy`; a blocker still open is a wait when it is in the queue (skip the story and try the next
   one), drops the story when it was dropped in this run, and is a stop otherwise, with the blocker's id, its state and
   `ship <blocker>`.
@@ -248,18 +250,21 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, dispatch the tester when the story is QA due (or record why QA was skipped), then the next merge or story |
 | tester `OUTCOME: done` | record the verdict, the report link and any bug from `NOTES`, then dispatch the next tester of the QA queue; nothing else changes: the queue, the lanes and the merge slot carry on |
 | tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
-| deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
-| deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
-| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
+| deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges; until then it waits in the run file as *pending lane*, ahead of the queue, and joins the merge queue's tail when re-approved |
+| deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane (until then it waits in the run file as *pending lane*, ahead of the queue) and dispatch the developer: its next report routes to the reviewer as above |
+| developer, reviewer or tester `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase; a gated tester does not hold the QA slot: dispatch the next tester of the QA queue meanwhile |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |
-| deployer `OUTCOME: blocked` — a deployment still red after its restarts, a refused merge, a surviving worktree or branch | record the reason, stop the run: every later merge would land on the same default branch, or through the same refusal; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`) |
+| deployer `OUTCOME: blocked`, `NOTES` opening `scope: story` — a surviving worktree or branch, or a refused merge for that story alone (its checks, its review state) | record the reason and drop the story (*A blocked story is dropped*), leaving its status as the deployer reported it; free the merge slot and dispatch the next merge |
+| deployer `OUTCOME: blocked`, `NOTES` opening `scope: all` (or no scope) — a deployment still red after its restarts, or a refusal every merge would meet | record the reason, stop the run: every later merge would land on the same default branch, or through the same refusal; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`) |
 | a report whose `STATUS` and the board disagree, or a `NEXT` the row of its agent does not route | stop: never guess |
 | missing, unreadable, no contract block, or a report that still names a running child | resume the agent's session, or stop; never guess |
 
-If the harness cannot resume a session, stop and ask. Never dispatch a new agent to answer a gate: the questions and
-the answers live only in the session that asked.
+If the harness cannot resume a session, stop and ask. Never dispatch a new agent to answer an analyst's gate: its answers live only in the session that asked. A
+developer, reviewer, deployer or tester session that cannot be resumed is re-dispatched for the same phase, with the
+questions already asked and the answers so far, as the `story` skill does: those phases rebuild their state from git, the
+pull request and the story.
 
 A stop never kills a phase already running: let it finish, record its report in the run file, and dispatch nothing
 new — not even the next phase of its story, nor the merge of a pull request it stages.
@@ -278,12 +283,12 @@ the leftover work, the run file path and the command to resume. Do not repeat th
 - the board cannot be resolved to exactly one project;
 - the queue has a cycle, or a blocker that is neither closed nor in the queue;
 - a queued story's plan is missing, or its components cannot be read from it;
-- a gate needs the user's answer, a deployer is blocked, or a report and the board disagree;
+- a gate needs the user's answer, a deployer is blocked on a shared cause, or a report and the board disagree;
 - a phase agent is blocked by the GitHub rate limit after its one wait (GHB-3);
 - an agent session cannot be resumed.
 
 ## Done when
 
-Every queued story is `tracker.statuses.in_testing` or dropped with its reason in the run file, the merge queue and
+Every queued story is `tracker.statuses.in_testing`, or skipped or dropped with its reason in the run file, the merge queue, the pending lanes and
 the QA queue are empty and every tester dispatched has reported, or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

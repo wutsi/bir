@@ -18,7 +18,7 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 | [`WORKFLOW.md`](WORKFLOW.md) | the reference: the board, the agents' permissions, the review loop, attribution, which rules win | you |
 | [`agents/`](agents/README.md) | the agent sources: one prompt each, with a harness-neutral frontmatter | no harness directly: rendered at install |
 | [`skills/`](skills/README.md) | the skills (`SKILL.md` folders, the Agent Skills format) | each harness, through a link in its user skills directory |
-| [`references/`](references/README.md) | the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), and how the profile's `references` resolve | the agents |
+| [`references/`](references/README.md) | the rule sets (`engineering/`), the QA runners (`qa/`), [`publishing.md`](references/publishing.md), the GitHub API budget, [`harnesses.md`](references/harnesses.md), and how the profile's `references` resolve | the agents |
 | `scripts/` | `gh-board.sh` (the board snapshot) and `check_kit.py` | the agents; CI |
 | `agent-report.md` | the report every agent ends with | the agents and the orchestrator skills |
 | `project-profile.schema.json` | the profile's JSON Schema | your editor, `check_kit.py` |

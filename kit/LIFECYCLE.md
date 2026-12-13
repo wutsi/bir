@@ -18,7 +18,7 @@ its users and the problems it solves. It never asks what that file already answe
 your design system: its components, colours, type and display rules, so the prototype looks like your product, 
 not a generic one. The prototype goes through a user journey, a visual language and a critique before you see it.
 
-> NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` does not create them.
+> NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` only creates stubs to fill in.
 > 
 > The `product-manager` never edits`PRODUCT.md`: a feature that contradicts it is put to you as a question.
 
@@ -114,7 +114,7 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 (implement, review, deploy), each in a fresh agent session, and stops only when it needs you. A story whose plan has
 a `## QA` section gets a fourth phase, QA, once a QA runner is on (*Turn on QA*, in 5.4).
 - or `ship sprint`, it does the same for every story in **ready**. A QA failure never stops the sprint, nor does one
-blocked story: it is set aside with the stories that depend on it, and the rest carry on.
+blocked story: it is set aside with the stories that depend on it, and the rest carry on. Only a cause every story shares (the harness's nesting limit, the GitHub rate limit, a red default-branch deployment) stops it.
 - `qa <story-id>` runs the QA phase alone, for example again after a fix to the TEST environment.
 
 ### 5.1 · Implement
@@ -267,7 +267,7 @@ one the agents enforce (moving to done stays yours).
   (`groom` refuses a story already in testing.)
 
 A story with no QA script a runner can check (groomed before QA scripts existed, every criterion `covered` or
-`manual`, or QA off in the profile) gets no report: test it where it was deployed, as before. `UI: yes` or `no` makes
+`manual`, its type's runner off, or QA off in the profile) gets no report: test it where it was deployed, as before. `UI: yes` or `no` makes
 no difference; what decides is the plan's `## QA`. If it fails, file the failure as a new story citing the original.
 
 ---

@@ -64,7 +64,7 @@ Every runner reports each script as one of these:
 | ✓ passed | every `expect` held |
 | ✗ failed | the product does not do what an `expect` says |
 | ? could not check | a step could not be performed after the runner's retries, an `expect` is not observable as written, or the script broke the re-runnable rule. A script problem, never a product bug |
-| ○ manual | `type: manual`, or no runner for its type |
+| ○ manual | `type: manual`, or its type's runner off (no `qa.<type>` block, or an empty base URL) |
 | ◇ covered | `type: covered`: the code's tests check it, labelled with its `AC<n>` |
 
 ## Adding a type

@@ -18,16 +18,13 @@ permissions:
         resource: "gh pr close*"
         effect: deny
     -   action: shell
-        resource: "git push*--force"
+        resource: "git*push*--force*"
         effect: deny
     -   action: shell
-        resource: "git push*--force *"
+        resource: "git*push* +*"
         effect: deny
     -   action: shell
-        resource: "git push* -f"
-        effect: deny
-    -   action: shell
-        resource: "git push* -f *"
+        resource: "git*push* -f*"
         effect: deny
     -   action: subagent
         resource: "*"
@@ -48,11 +45,11 @@ the pull request.
 profile's `tracker.statuses.review` or `tracker.statuses.deploying`, and the PR is open or merged. A story in
 `tracker.statuses.deploying` is a resume: its merge succeeded and its deployment did not finish. A merged PR skips the
 gate and the merge and resumes at the deployment wait. A story already in `tracker.statuses.in_testing` or `tracker.statuses.done` reports done and
-stops. Work from the branch's worktree when it exists
+stops — unless the merged PR's worktree or local branch still exists: then it is a cleanup resume, which skips to §3's worktree and branch removal, changes no status and reports `done`. Work from the branch's worktree when it exists
 (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment). Their rules win over this instruction; the profile overrides the generic defaults here — notably the branch, statuses, merge method and deployment
+the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment; stop and ask when `kit.min_version` is newer than `~/.bir/kit/VERSION`, as `~/.bir/kit/references/README.md` says). Their rules win over this instruction; the profile overrides the generic defaults here — notably the branch, statuses, merge method and deployment
 workflows. If the profile is missing, its `platform` is not `github`, or `repository.merge_method` is absent, stop and
 ask — never guess. A denied tool is a stop-and-report, never a workaround.
 
@@ -108,10 +105,10 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate
 
 The story id is the profile's `repository.story_ref` in the PR body; read it with
 `gh api repos/<owner>/<repo>/issues/<id>/comments --paginate` and resolve the plan it links. Fetch `origin <design.branch>` and read the plan (and any spec it links) by path with
-`git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge. Resolve the board
+`git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge: `OUTCOME: blocked`, the missing path in `NOTES`. Resolve the board
 from the story (*Story tracker*). The story must be in `tracker.statuses.review`; a story in
 `tracker.statuses.deploying` here has an unmerged PR, so the status and the merge disagree — a stop. A story in
-`tracker.statuses.in_testing` or `tracker.statuses.done` ends the run.
+`tracker.statuses.in_testing` or `tracker.statuses.done` ends the run (a merged PR's surviving worktree or branch excepted: the cleanup resume above).
 
 The PR's base must be the profile's `repository.default_branch`; another base is a stop — the deployment runs only
 start on the default branch.
@@ -132,7 +129,7 @@ checks wait; an `UNKNOWN` or `UNSTABLE` state is polled (about 10 times, 15 seco
 conflict never lets the deployer touch a head no review approved.
 
 Wait for every check: `gh pr checks <pr> --watch`. The merge starts only once they are all green; no check reported
-counts as green, but look again after 60 seconds before accepting an empty list. A red check is reported (`gh run view <run-id> --log-failed`) and stops.
+counts as green, but look again after 60 seconds before accepting an empty list. A red check is reported (`gh run view <run-id> --log-failed`) and stops: `OUTCOME: blocked`, `NEXT: none`, the run URL and the failing step in `NOTES`; the user decides whether to fix it (then reruns `merge <pr>`) or to hand it back to the author.
 
 Right before merging, re-read the head and the latest review. If the head moved, or the latest review changed, during
 the wait, go back to the start of this step — never merge a head the approval does not cover.
@@ -207,9 +204,8 @@ resolved files, the pass number and `NEXT: review <pr-number>` — if that comme
 moved, so the approval no longer covers it. Report `OUTCOME: handoff`, `APPROVAL: no`,
 `STATUS: <tracker.statuses.review>`, `NEXT: review <pr-number>` — never merge in this run.
 
-**Hand off.** `git merge --abort` if a merge is in progress, leave the worktree clean apart from the local build
-override, comment the PR (attribution footer) with the conflicting paths, `git merge
-origin/<repository.default_branch>` for the author, and `NEXT: implement <id>`; then report `OUTCOME: handoff`,
+**Hand off.** `git merge --abort` if a merge is in progress, leave the worktree clean, comment the PR (attribution footer) with the conflicting paths, telling the author to run `git merge
+origin/<repository.default_branch>`, and ending with `NEXT: implement <id>`; then report `OUTCOME: handoff`,
 `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`, naming the semantic paths (or the
 exhausted cap) in `NOTES`. Nothing is pushed and no pass is consumed. If the handoff comment cannot be posted, report
 `OUTCOME: blocked` with the reason: the comment is the handoff the orchestrator resumes from.
@@ -317,7 +313,7 @@ after `git branch -D`; the board is missing, ambiguous, or lacks the review, dep
 `repository.merge_method` is absent or not `merge`, `squash` or `rebase`.
 
 - An error above (red check, wrong base, a refused merge for another reason, null commit, a run still red after its
-  restarts, a refused rerun, surviving branch) ends with `OUTCOME: blocked`.
+  restarts, a refused rerun, surviving branch) ends with `OUTCOME: blocked`, and `NOTES` opens with `scope: story` (a red check, a refused merge for this PR, a missing plan, a surviving worktree or branch) or `scope: all` (a run still red on the default branch, a refusal every merge would meet, a refused rerun), which `ship-sprint` reads to drop the story or stop the run.
 - A decision only the user can make (no approved head, a dirty worktree, a missing or ambiguous board or profile
   value) ends with `OUTCOME: gate`, `GATE: question`, and the question in `NOTES` when you run as a subagent and cannot
   ask.

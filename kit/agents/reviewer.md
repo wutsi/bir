@@ -9,7 +9,7 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
-    resource: "git push*"
+    resource: "git*push*"
     effect: deny
   - action: shell
     resource: "git commit*"
@@ -30,16 +30,13 @@ permissions:
     resource: "gh issue close*"
     effect: deny
   - action: shell
-    resource: "git push*--force"
+    resource: "git*push*--force*"
     effect: deny
   - action: shell
-    resource: "git push*--force *"
+    resource: "git*push* -f*"
     effect: deny
   - action: shell
-    resource: "git push* -f"
-    effect: deny
-  - action: shell
-    resource: "git push* -f *"
+    resource: "git*push* +*"
     effect: deny
   - action: subagent
     resource: "*"
@@ -135,7 +132,7 @@ on a `Final`): the budget always advances.
 
 Wait for every check to finish: `gh pr checks <pr> --watch`. The review starts only once they are all green; no check
 reported (a PR whose paths start no workflow) counts as green, but an empty list right after a push may only mean
-GitHub has not registered the runs yet: look again after 60 seconds, and accept it only if it is still empty. A red check after the author's fix is a finding of that round, handed to the author without counting a new round. Red
+GitHub has not registered the runs yet: look again after 60 seconds, and accept it only if it is still empty — and read `mergeStateStatus` first: on `DIRTY` (a conflict starts no workflow) never approve; hand it to the author as a finding — a `Round <n> — Changes requested (author)` review, `NEXT: implement <id>`, asking for `git merge origin/<repository.default_branch>` — that does not advance the round budget, like a red check; on the `Final` pass it ends `blocked`. Check it on every pass, whatever the checks show. A red check after the author's fix is a finding of that round, handed to the author under the same `Round <n>` label without counting a new round; on the `Final` pass it ends `blocked`. Red
 before round 1: report it (`gh run view <run-id> --log-failed`) and end with `OUTCOME: blocked`, the failure in
 `NOTES`.
 
@@ -242,7 +239,7 @@ On a finding that needs a product or plan decision, say so in the finding: the a
 
 On the `Final` review, findings end the run: `OUTCOME: blocked`, `APPROVAL: no`, the findings in `NOTES`, and
 `NEXT: fix the findings, then rerun review <pr-number>`. The PR stays open, the story stays in
-`tracker.statuses.review`; once fixed by hand, re-running the reviewer starts a new count.
+`tracker.statuses.review`; once fixed by hand, re-running the reviewer starts a new count: when the last review on the PR is a `Final — Changes requested` and commits follow it, the next review is `Round 1`.
 
 GitHub refuses `APPROVE` and `REQUEST_CHANGES` on a PR the user authored (the developer agent opens every PR): then
 post the same verdict with `gh pr review <pr> --comment` (approval) or `"event": "COMMENT"` (findings, inline comments

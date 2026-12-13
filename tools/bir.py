@@ -747,9 +747,15 @@ def init(project: Path) -> int:
     if not claude.exists():
         claude.write_text("@AGENTS.md\n")
         created.append(claude)
+    for name, text in (("PRODUCT.md", "# Product\n\nCHANGE ME: what the product is, who it is for, and its vocabulary.\n"),
+                       ("DESIGN.md", "# Design system\n\nCHANGE ME: the visual language, tokens and components the prototypes follow.\n")):
+        doc = project / name
+        if not doc.exists():
+            doc.write_text(text)
+            created.append(doc)
     for path in created:
         print(f"created {path}")
-    print("next: fill in every CHANGE ME in .agents/project-profile.yaml, then `bir.py doctor <project>`")
+    print("next: fill in every CHANGE ME in .agents/project-profile.yaml, PRODUCT.md and DESIGN.md, then `bir.py doctor <project>`")
     return 0
 
 

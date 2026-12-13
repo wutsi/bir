@@ -160,7 +160,7 @@ The first one that fails is the reason QA is skipped: not in testing, QA off (no
 `--to-review` ends the chain at the reviewer's approval: where the routing below would dispatch the `deployer`, stop
 instead and report `OUTCOME: staged` with `PR` and `STATUS: <tracker.statuses.review>`. Nothing else changes — the
 routing, the review rounds and the gates are the same. A pull request already merged under `--to-review` is reported
-the same way, staged, without dispatching anyone.
+the same way, staged, without dispatching anyone (the cleanup-only `deployer` row below still applies: it merges nothing); a story already in `tracker.statuses.in_testing` is resolved by the table as usual (the `--to-review` flag only limits what follows an approval).
 
 Read the story's status once, through the shared board snapshot (GHB-1), and the issue and pull request over REST
 (GHB-2):
@@ -191,6 +191,8 @@ Resolve the start point in this order; the first row that matches wins:
 
 | State | Start with |
 |---|---|
+| a merged pull request whose story worktree or local branch still exists (`git worktree list`, `git branch --list`), the story in `tracker.statuses.in_testing` or `tracker.statuses.done` | `deployer` (finish the cleanup; the tester waits for it) |
+| an open pull request, with the story in `tracker.statuses.in_testing` or `tracker.statuses.done` | stop; the status and the pull request disagree |
 | `tracker.statuses.in_testing`, QA due (*`qa <story-id>`*) | `tester` |
 | `tracker.statuses.in_testing` | report shipped and stop, naming why QA was skipped (QA off, no `## QA` section, nothing in it a runner can check, or already QA'd at `<sha>`); the move to `tracker.statuses.done` is the user's |
 | `tracker.statuses.done` | report done and stop |
@@ -204,6 +206,7 @@ Resolve the start point in this order; the first row that matches wins:
 | an open pull request whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
 | an open pull request whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
+| an open pull request, with the story in `tracker.statuses.in_progress`, and no review yet | `developer` (resume at the checks: the push was interrupted before the move to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
 | no pull request, with the story in `tracker.statuses.ready` or `tracker.statuses.in_progress` | `developer` |
 | no pull request, with the story in `tracker.statuses.review` | `developer` (resume the push) |

@@ -1,7 +1,7 @@
 # GitHub API budget
 
 **Audience:** every agent that reads or writes the board, an issue or a pull request — `analyst`, `developer`,
-`reviewer`, `deployer` — and the `story`, `ship-sprint` and `slice` skills. The IDs below (`GHB-1`, …) are the
+`reviewer`, `deployer`, `tester` — and the `story`, `ship-sprint` and `slice` skills. The IDs below (`GHB-1`, …) are the
 vocabulary a report cites.
 
 **Why:** the token every agent shares gets **5000 GraphQL points per hour** and **5000 REST requests per hour** (search
@@ -21,7 +21,8 @@ report states a reason, **CONSIDER** is a judgement call.
 ## GHB-1 (MUST) — One board read per run, through `gh-board.sh`
 
 Projects v2 has no REST API, so the board is the one GraphQL thing the workflow cannot avoid. Read it **once**, through
-the cache, and reuse it for every agent of the run:
+the cache, and reuse it for every agent of the run (the read is capped at 1000 items: the script stops rather than
+return a truncated board, so archive done items before it is reached):
 
 ```bash
 bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes/reuses the cache, prints its path

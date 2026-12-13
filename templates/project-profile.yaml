@@ -165,3 +165,4 @@ agent_models:
     developer: sonnet
     reviewer: opus
     deployer: haiku
+    tester: sonnet

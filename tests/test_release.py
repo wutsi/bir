@@ -57,5 +57,28 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual("- zero\n", release.notes(self.root))
 
 
+    def test_bump_releases_the_unreleased_entries_as_the_next_patch(self):
+        self.assertEqual("0.2.2", release.bump(self.root, released=["v0.2.1", "v0.2.0"]))
+        self.assertEqual("0.2.2\n", (self.root / "kit/VERSION").read_text())
+        changelog = (self.root / "CHANGELOG.md").read_text()
+        self.assertIn("## v0.2.2\n\n- next", changelog)
+        self.assertNotIn("Unreleased", changelog)
+        self.assertEqual([], release.check(self.root, released=["v0.2.1", "v0.2.0"]))
+
+    def test_bump_goes_past_a_tag_newer_than_the_version(self):
+        self.assertEqual("0.2.4", release.bump(self.root, released=["v0.2.3", "v0.2.1"]))
+
+    def test_bump_with_an_empty_unreleased_section_does_nothing(self):
+        empty = CHANGELOG.replace("- next\n\n", "")
+        self.write("0.2.1", empty)
+        self.assertIsNone(release.bump(self.root, released=["v0.2.1"]))
+        self.assertEqual(empty, (self.root / "CHANGELOG.md").read_text())
+        self.assertEqual("0.2.1\n", (self.root / "kit/VERSION").read_text())
+
+    def test_bump_without_an_unreleased_section_does_nothing(self):
+        self.write("0.2.1", CHANGELOG.replace("## Unreleased", "## v0.2.2"))
+        self.assertIsNone(release.bump(self.root, released=["v0.2.1"]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every merge to `main` that adds entries under `## Unreleased` is released: CI bumps the patch, renames the heading, commits it, tags and publishes (`release.py bump`). A pull request can still bump `kit/VERSION` itself for a minor or major release. The ruleset must let GitHub Actions bypass the pull-request rule.
 - Instruction contradictions fixed across the kit (found by a three-round review): `ship-sprint` drops a story on an
   unqueued open blocker everywhere it says so, and lists the tester and `analyst revise` among its background
   dispatches; a red check after a fix counts as a round, like any blocking finding; the developer may change an

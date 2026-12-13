@@ -15,10 +15,17 @@ run `bir update --channel main`; `bir update` alone goes back to the newest rele
 
 ## Releasing
 
-A release is a pull request of its own, or the last commit of one: bump `kit/VERSION` to `X.Y.Z` and rename
-`## Unreleased` in `CHANGELOG.md` to `## vX.Y.Z`. Once it is merged and the tests pass on `main`, CI tags `vX.Y.Z`
-and publishes a GitHub release with that section as its notes; never tag by hand. `python3 tools/release.py check`
-runs on every pull request and fails when the two disagree or the version is not newer than the newest tag.
+Every merge to `main` is a release. Describe your change under `## Unreleased` in `CHANGELOG.md`; once the tests pass
+on `main`, CI bumps the patch in `kit/VERSION`, renames that heading to `## vX.Y.Z`, commits it to `main`, tags
+`vX.Y.Z` and publishes a GitHub release with that section as its notes. A merge that adds nothing under
+`## Unreleased` releases nothing. Never tag by hand.
+
+For a minor or major release, bump `kit/VERSION` to `X.Y.Z` yourself in the pull request and rename the heading: CI
+then tags that version as it stands. `python3 tools/release.py check` runs on every pull request and fails when the
+two disagree or the version is not newer than the newest tag.
+
+The release commit is pushed by GitHub Actions, so the repository ruleset on `main` must let GitHub Actions bypass its
+pull-request rule.
 
 ## Layout
 

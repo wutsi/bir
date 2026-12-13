@@ -5,9 +5,12 @@
                       is a release already tagged or newer than every tag
   release.py notes    print the changelog section of kit/VERSION, the release notes
   release.py tag      the tag kit/VERSION names, `vX.Y.Z`
+  release.py bump     when `## Unreleased` has entries: the next patch version in kit/VERSION, and that heading
+                      renamed to `## vX.Y.Z`; otherwise nothing changes (prints "nothing to release")
 
-A release is a pull request that bumps kit/VERSION and renames `## Unreleased` to `## vX.Y.Z`; once it is on main, CI
-tags it and publishes its notes (`.github/workflows/ci.yml`).
+Every merge to main whose changelog has `## Unreleased` entries is a release: CI runs `bump`, commits it, tags it and
+publishes its notes (`.github/workflows/main.yml`). A pull request may still bump kit/VERSION and rename the heading
+itself, for a minor or major release; CI then tags that version as it stands.
 """
 
 import re
@@ -45,6 +48,32 @@ def notes(root: Path = ROOT) -> str:
     raise SystemExit(f"CHANGELOG.md has no `## v{version(root)}` section")
 
 
+def next_version(root: Path = ROOT, released: list[str] | None = None) -> str:
+    """The patch after the newest of kit/VERSION and the release tags."""
+    released = tags(root) if released is None else released
+    newest = max([f"v{version(root)}", *released], key=_key)
+    major, minor, patch = _key(newest)
+    return f"{major}.{minor}.{patch + 1}"
+
+
+def bump(root: Path = ROOT, released: list[str] | None = None) -> str | None:
+    """Release the Unreleased entries as the next patch. Returns the new version, or None with nothing to release."""
+    path = root / "CHANGELOG.md"
+    text = path.read_text()
+    headings = list(HEADING.finditer(text))
+    for index, heading in enumerate(headings):
+        if heading.group(1) != "Unreleased":
+            continue
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        if not text[heading.end():end].strip():
+            return None
+        new = next_version(root, released)
+        path.write_text(text[:heading.start()] + f"## v{new}" + heading.group(0)[len("## Unreleased"):] + text[heading.end():])
+        (root / "kit/VERSION").write_text(new + "\n")
+        return new
+    return None
+
+
 def check(root: Path = ROOT, released: list[str] | None = None) -> list[str]:
     """The problems, in check order; an empty list passes."""
     current = version(root)
@@ -68,6 +97,9 @@ def main(argv: list[str]) -> int:
         print(f"v{version()}")
     elif command == "notes":
         sys.stdout.write(notes())
+    elif command == "bump":
+        new = bump()
+        print(f"v{new}" if new else "nothing to release")
     elif command == "check":
         problems = check()
         for problem in problems:

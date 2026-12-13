@@ -1,0 +1,12 @@
+name: pr
+
+# Every pull request: the tests and the kit checks.
+on:
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        uses: ./.github/workflows/test.yml

@@ -18,10 +18,10 @@ There is one level of orchestration: you dispatch every phase agent directly, an
 **Arguments:** `$ARGUMENTS` is an optional list of story ids, e.g. `ship-sprint 360 375`. Without it, every story in
 Ready. An id that is not in Ready is not added.
 
-**Read first:** the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, the project profile
+**Read first:** the repository's agent instructions (`AGENTS.md`), the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, its *Ship*
-start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win, except `MEMORY.md`, which informs and never overrides. The
+start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
 `plans.dir`, `plans.prd_subdir`, `design.branch`, `components`, `locks`, `agent_models` and, optionally,
 `sprint.lanes` (four when absent) and `sprint.watchdog`. If the profile is missing or its `platform` is not `github`,
@@ -131,7 +131,7 @@ title. The touched components are the *Components* column of the run file and th
   locks of every component that depends on it, since their suites run. Two stories may share any other component:
   their merges are serial, so an overlap surfaces as a merge conflict in the second one. The deployer resolves it when
   every conflicted file is mechanical (at most `deployment.conflict_passes` times, 2 by default) and sends the PR back to review, or hands it to that story's
-  author — `MEMORY.md` included, where both lesson lines are kept.
+  author.
 - **One merge at a time.** A staged pull request is merged by a deployer, dispatched only when no other deployer is
   running. The merge is not a lane and does not count against the lane cap; it builds nothing locally — the deployer
   only merges, watches CI and restarts a failed run (up to `deployment.restarts` times). The lanes keep running while a merge does. Merges
@@ -234,8 +234,8 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 |---|---|
 | developer `OUTCOME: done`, `NEXT: review <pr>` | record the PR, dispatch the reviewer for it in the same lane |
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round, dispatch the developer for the story in the same lane |
-| reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it and its `LESSON`, if any, for the final report, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
-| reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings and its `LESSON`, if any, free the lane, stop the run: the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>` |
+| reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
+| reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings, free the lane, stop the run: the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>` |
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, dispatch the tester when the story is QA due (or record why QA was skipped), then the next merge or story |
 | tester `OUTCOME: done` | record the verdict, the report link and any bug from `NOTES`, then dispatch the next tester of the QA queue; nothing else changes: the queue, the lanes and the merge slot carry on |
 | tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
@@ -258,9 +258,8 @@ new — not even the next phase of its story, nor the merge of a pull request it
 ## Report
 
 One table — story, lane, title, PR, status, last phase, outcome, QA (the verdict and the report link, the bug filed,
-or why QA was skipped) — then the lessons to add to `MEMORY.md` (each reviewer `LESSON` other than `-` from an
-approval or a `Final` stop, with its story: no developer pass committed them), then the merge queue left over, the
-epics with their child progress, the stories skipped or deferred and why, the leftover work, the run file path and the command to
+or why QA was skipped) — then the merge queue left over, the epics with their
+child progress, the stories skipped or deferred and why, the leftover work, the run file path and the command to
 resume. Do not repeat the agents' tool output.
 
 ## Stop and ask

@@ -59,7 +59,7 @@ design:
 # standing prototype of a web component in docs/prototype/<component>/, <component> being its `name`.
 
 docs:
-  # How the analyst (prototype, MEMORY.md), product-manager (PRD) and slice (PRD index) put docs on the default branch.
+  # How the analyst (prototype), product-manager (PRD) and slice (PRD index) put docs on the default branch.
   # push: straight there — the agents' GitHub identity must be allowed to (no protection, or a ruleset bypass).
   # pr: a pull request that a person merges — for a protected default branch. See references/publishing.md.
   publish: push
@@ -86,7 +86,7 @@ references:
 deployment:
   # Workflow paths to wait for after a merge. Empty: every run the merge commit starts.
   workflows: []
-  # Mechanical conflict resolutions (MEMORY.md lessons, conflicts.generated) the deployer may make on one PR before
+  # Mechanical conflict resolutions (conflicts.generated) the deployer may make on one PR before
   # handing the conflict to the author (default 2; 0: every conflict goes to the author).
   conflict_passes: 2
   # Reruns the deployer may start for a failed deployment run before blocking (default 2; 0: block on the first failure).

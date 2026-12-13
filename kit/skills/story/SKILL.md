@@ -15,9 +15,9 @@ git yourself.
 (the chain stops at the approved pull request). If the mode or the id is missing, ask for it — never guess the story or
 the pull request.
 
-**Read first:** the repository's agent instructions (`AGENTS.md`), `MEMORY.md`, and the project profile
+**Read first:** the repository's agent instructions (`AGENTS.md`) and the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
-budget (`GHB-*`). Their rules win, except `MEMORY.md`, which informs and never overrides. The profile supplies `tracker.statuses.*`, `repository.story_ref` and
+budget (`GHB-*`). Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 `repository.default_branch`. If the profile is missing or its `platform` is not `github`, stop and ask. Never hardcode a
 board, a field id, a status label or a branch.
 
@@ -105,8 +105,6 @@ Dispatch `developer <story-id>`. `push` is the same mode, kept as an alias. On d
 Dispatch `reviewer <pr-number>`. Relay its question gates. On `APPROVAL: yes`, report it; next is `merge <pr>`. A
 handoff (`OUTCOME: handoff`, `NEXT: implement <id>`) reports the findings and the developer as the next action. A
 `Final` review with findings stops: report the findings in `NOTES`, the pull request link and the reviewer's `NEXT`.
-On an approval or a `Final` stop, a reviewer `LESSON` other than `-` has no developer pass to commit it: report it to
-the user as a line to add to `MEMORY.md`. On a handoff the developer commits it; never edit that file yourself.
 
 ### `merge <pr-number>`
 

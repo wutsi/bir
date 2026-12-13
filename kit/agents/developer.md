@@ -50,9 +50,9 @@ conflict handoff*). On any resume, `git fetch origin` first and read the branch 
 `origin/<repository.default_branch>`, never a stale local `main`.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
+the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — every rule set registered
-there is a rule this work is held to. Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides; the profile overrides the generic defaults
+there is a rule this work is held to. Their rules win over this instruction; the profile overrides the generic defaults
 here — notably the components and their `verify` commands, the prototype directory, the branch pattern and the UI
 language (`product.ui_language`). If the profile is missing, its `platform` is not `github`, or a value this instruction
 needs is absent, stop and ask — never guess. A denied tool is a stop-and-report, never a workaround.
@@ -201,19 +201,6 @@ left you the rest; nothing is pushed. The story stays in `tracker.statuses.revie
 3. Commit `chore: merge <default_branch> into <branch>` (attribution trailers), run §4's push gate exactly as for any
    push, push, and wait for the checks green.
 4. Report `NEXT: review <pr-number>`.
-
-## Lessons
-
-A correction that outlives the story and has no home in the instructions yet belongs in `MEMORY.md`, in its format.
-
-- **From a review you were handed** — the reviewer's lesson is the `Lesson:` line of the review body. Append it, in its
-  own commit (`docs(memory): add the <topic> lesson`), with the fixes of that pass. Do not re-report it.
-- **From the human** — a `GATE: question` answer, a QA reply: add your own line the same way, and report it as
-  `LESSON:`.
-- **Neither** — the correction was story-specific: report `LESSON: -`.
-
-Never write there a module fact (its `AGENTS.md`), a general principle (a rule ID) or something a test could enforce;
-the entry is not scope creep (`YAGNI-6` carves it out), and it never overrides what the instructions say.
 
 ## Story tracker
 

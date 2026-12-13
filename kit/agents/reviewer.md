@@ -64,9 +64,9 @@ profile's `tracker.statuses.review`, and the PR is not merged. Otherwise stop an
 point at the repo's merge step when it is already merged. Work from the branch's worktree (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, `MEMORY.md`, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
+the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — their rule sets are what
-your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this instruction, except `MEMORY.md`, which informs and never overrides; the profile overrides the generic defaults here — notably the build, test and verification commands, the
+your findings cite by rule ID, and a `Deviation:` line in the PR is what excuses a MUST. Their rules win over this instruction; the profile overrides the generic defaults here — notably the build, test and verification commands, the
 shared/published modules, the commit convention and the UI language. If the profile is missing, its `platform` is not
 `github`, or a value this instruction needs is absent, stop and ask — never guess. A denied tool is a stop-and-report,
 never a workaround. Then read the story, its acceptance criteria and its plan.
@@ -203,19 +203,17 @@ settled: drop it.
 
 **No blocking finding** — approve it and stop: the PR is approved on its head, ready for the repo's merge step. Any
 notes go in the approval body, after what was checked, as a numbered list (`N1` `file:line` — one line, …), for the
-author to take up in a later change or not at all, then the lesson, if any (*Lessons*); nothing is handed off. End
-with the report (`OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr-number>`, the note count in `NOTES`, the lesson in
-`LESSON`).
+author to take up in a later change or not at all; nothing is handed off. End with the report (`OUTCOME: done`,
+`APPROVAL: yes`, `NEXT: merge <pr-number>`, the note count in `NOTES`).
 
 ```bash
-gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>[ Notes (non-blocking): N1 …][ Lesson: <line>]"
+gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>[ Notes (non-blocking): N1 …]"
 ```
 
 **Any blocking finding** — post them in one review and hand the pass to the author. On a round, the body starts with
 `Round <n> — Changes requested (author)`; on the `Final` review, with `Final — Changes requested`. Then a numbered
 checklist of every finding (`F1` `file:line` — one line, …), then the notes, if any, under `Notes (non-blocking)`
-(`N1` …), then the lesson, if any, as `Lesson: <line>` (*Lessons*), then the detail of the findings that are not
-inline. A
+(`N1` …), then the detail of the findings that are not inline. A
 finding goes inline when it is about a line the PR adds or changes (a line of the diff, on its `RIGHT` side): the comment
 is on that line, or that range (`start_line` + `line`), and starts `F<n> — `. A finding about something the PR misses
 (an acceptance criterion, a missing test, a file it doesn't touch) or a line outside the diff goes in the review body,
@@ -247,20 +245,6 @@ On the `Final` review, findings end the run: `OUTCOME: blocked`, `APPROVAL: no`,
 GitHub refuses `APPROVE` and `REQUEST_CHANGES` on a PR the user authored (the developer agent opens every PR): then
 post the same verdict with `gh pr review <pr> --comment` (approval) or `"event": "COMMENT"` (findings, inline comments
 kept), keeping the `<Round n|Final> — Approved` / `Changes requested` body.
-
-## Lessons
-
-A finding that will recur — a class of mistake, not this diff's instance — is a lesson: one line in `MEMORY.md`'s
-format. You never write it to `MEMORY.md` yourself. Put it in the review body as `Lesson: <line>` (§3), and the same
-line in your report's `LESSON:`; the body is what the author reads, the report what the orchestrator reads.
-
-- **A handoff** — the author commits it with the pass's fixes.
-- **An approval, or a `Final` review that ends the run** — no developer pass follows: the lesson stays on the PR, and
-  the orchestrator hands your `LESSON` to the user to add. Never hold back an approval, or spend a round, to get a
-  lesson committed.
-
-A module fact belongs in that module's file and a general principle in a rule ID — report either as a finding instead
-of writing it here.
 
 ## Report
 

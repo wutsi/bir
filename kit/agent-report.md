@@ -21,7 +21,6 @@ PROTOTYPE: <paths>|-
 STATUS: <board status>|-
 APPROVAL: yes|no|-
 NEXT: <one line the orchestrator can act on>
-LESSON: <one line for MEMORY.md, or ->
 NOTES: <one or two lines; for GATE: question, one question per line>
 ```
 
@@ -41,7 +40,3 @@ NOTES: <one or two lines; for GATE: question, one question per line>
 - `staged` is not an agent outcome: the `story` skill reports it under `--to-review`, and a skill's own child contract
   may define others — they never appear in an agent's `OUTCOME`.
 - `NEXT` — the exact next action, e.g. `review 42`, `merge 42`, `answer the questions`, `approve the prototype`.
-- `LESSON` — a correction you received this run that outlives the story, in `MEMORY.md`'s format; repeated lines are
-  fine; `-` when there is none. The developer of the next pass appends a reviewer's lesson (it is also in the review
-  body) and commits it on its own; when no developer pass follows — an approval, a `Final` review that ends the run —
-  the orchestrator reports the line to the user to add. The orchestrator never edits that file.

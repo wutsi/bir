@@ -20,7 +20,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/2", r"[0-9]\+/2"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|prd|product|sprint|deployment|prototype|verify|components|locks|conflicts|references|agent_models|kit|qa"
+    "tracker|repository|plans|product|sprint|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
@@ -93,6 +93,36 @@ def check_gates(root: Path) -> list[str]:
                         f"{', '.join(sorted(allowed))})"
                     )
     return findings
+
+
+RETIRED_KEYS = re.compile(r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b")
+RETIRED_PROFILE_KEY = re.compile(r"^(?:prd|prototype):|^\s+prototype:", re.MULTILINE)
+
+
+def check_retired_keys(root: Path) -> list[str]:
+    """The PRD and prototype folders are fixed (docs/prd, docs/prototype/<component>): no agent, skill or doc may send a
+    reader to a profile key for them."""
+    files = sorted(root.glob("kit/**/*.md")) + [root / "templates/project-profile.yaml"]
+    return [
+        f"{_rel(path, root)}:{number}: names a retired profile key ({match.group(0)}); the layout is fixed"
+        for path in files
+        for number, line in enumerate(_read(path), 1)
+        for match in [RETIRED_KEYS.search(line)]
+        if match
+    ]
+
+
+def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
+    """A project profile still setting a retired key: delete it, the paths are fixed."""
+    try:
+        text = (project / PROFILE).read_text()
+    except OSError:
+        return []
+    return [
+        f"{PROFILE}: `{match.group(0).strip().rstrip(':')}` is no longer a setting; the layout is fixed "
+        f"(docs/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
+        for match in RETIRED_PROFILE_KEY.finditer(text)
+    ]
 
 
 QA_SKIP_FILES = ("kit/LIFECYCLE.md", "kit/skills/story/SKILL.md")
@@ -557,6 +587,7 @@ KIT_CHECKS = (
     check_outcomes,
     check_gates,
     check_qa_skip_reasons,
+    check_retired_keys,
     check_rounds,
     check_conflict_passes,
     check_skill_outcomes,
@@ -572,6 +603,7 @@ KIT_CHECKS = (
     check_qa_checklist,
 )
 PROJECT_CHECKS = (
+    check_retired_profile_keys,
     check_profile_required,
     check_profile_keys,
     check_rule_ids,

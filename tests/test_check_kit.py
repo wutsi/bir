@@ -98,6 +98,18 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/LIFECYCLE.md", "A story with nothing a runner can check gets no QA report.\n")
         self.assertEqual([], [f for f in self.findings() if "UI: no" in f])
 
+    def test_retired_key_in_the_kit(self):
+        self.write("kit/agents/x.md", AGENT + "\nThe PRDs are under `<prd.dir>`.\n")
+        self.assertTrue(any("retired profile key" in f for f in self.findings()))
+
+    def test_retired_key_in_a_project_profile(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nprd:\n  dir: docs/prd\n")
+        self.assertTrue(any("`prd` is no longer a setting" in f for f in self.findings()))
+        self.write(".agents/project-profile.yaml", PROFILE + "\ncomponents:\n  - name: web\n    prototype: x\n")
+        self.assertTrue(any("`prototype` is no longer a setting" in f for f in self.findings()))
+        self.write(".agents/project-profile.yaml", PROFILE)
+        self.assertEqual([], [f for f in self.findings() if "no longer a setting" in f])
+
     def test_staged_is_not_an_agent_outcome(self):
         self.write("kit/agents/x.md", AGENT + "\nOUTCOME: staged\n")
         self.assertTrue(any("staged" in f for f in self.findings()))

@@ -23,7 +23,7 @@ Ready. An id that is not in Ready is not added.
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, its *Ship*
 start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
-`plans.dir`, `plans.prd_subdir`, `prd.dir`, `design.branch`, `components`, `locks`, `agent_models` and, optionally,
+`plans.dir`, `plans.prd_subdir`, `design.branch`, `components`, `locks`, `agent_models` and, optionally,
 `sprint.lanes` (four when absent) and `sprint.watchdog`. If the profile is missing or its `platform` is not `github`,
 stop and ask.
 
@@ -109,7 +109,7 @@ prose such as "Part of #294" or "after #297" is ignored.
 
 Fetch `origin <design.branch>` once, then read each queued story's plan from the design branch, not the checkout:
 under `origin/<design.branch>:<plans.dir>/<id>-*.md`, or, when the story's epic cites a PRD, under
-`origin/<design.branch>:<prd.dir>/<NNN>-<slug>/<plans.prd_subdir>/<id>-*.md` (`git ls-tree --name-only
+`origin/<design.branch>:docs/prd/<NNN>-<slug>/<plans.prd_subdir>/<id>-*.md` (`git ls-tree --name-only
 origin/<design.branch> -- <dir>`, then `git show origin/<design.branch>:<path>`). Collect every path it names in
 *Global Constraints* and *File Structure* and map it to the profile's `components` by `path`. Its **touched
 components** are the developer's (§2): the components those paths fall in — every component when a path is outside

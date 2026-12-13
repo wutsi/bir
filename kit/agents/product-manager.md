@@ -62,7 +62,7 @@ the index row and the approval gate; do not reimplement it or shortcut a decisio
 Dispatch the `designer` (the `subagent` tool, `agent: designer`) with:
 
 - the PRD's absolute path and its §6, §7 and §11;
-- the prototype directory, `<prd.dir>/<NNN>-<slug>/prototype/`, absolute in the worktree;
+- the prototype directory, `docs/prd/<NNN>-<slug>/prototype/`, absolute in the worktree;
 - the absolute worktree path;
 - the module(s), screens, states and sample data the PRD carries.
 

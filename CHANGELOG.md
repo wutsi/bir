@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- The PRD and prototype folders are fixed, no longer profile settings. The designer's and product-manager's write
+  permissions were already bound to `docs/prd/` and `docs/prototype/`, so a profile that set `prd.dir`, `prototype.dir`
+  or a component's `prototype` elsewhere passed validation and then failed (OpenCode) or was never limited (Claude Code)
+  mid-run. The keys are gone from the template and the schema, and the agents and skills name the paths:
+  `docs/prd/<NNN>-<slug>/` and `docs/prototype/<component>/`, `<component>` being the component's `name`.
+  **Migration:** delete `prd:`, `prototype:` and every `components[].prototype` from `.agents/project-profile.yaml`, and
+  move a standing prototype folder to `docs/prototype/<component name>/` if it lives elsewhere. `bir doctor <project>`
+  names each leftover key, and `check_kit.py` keeps the kit from naming a retired one.
+
 - QA is due on what the plan's `## QA` holds, not on the story's `UI:` flag. `LIFECYCLE.md` and the `story` skill no
   longer name `UI: no` as a reason QA is skipped (the analyst writes `## QA` entries for every story, and an `api`
   script checks a backend one). *QA due* now also needs at least one entry a runner can check, so an all-`covered` or

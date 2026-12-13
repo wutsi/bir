@@ -15,6 +15,15 @@ permissions:
   - action: shell
     resource: "*"
     effect: allow
+  - action: shell
+    resource: "git*push*--force*"
+    effect: deny
+  - action: shell
+    resource: "git*push* -f*"
+    effect: deny
+  - action: shell
+    resource: "git*push* +*"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny

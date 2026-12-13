@@ -18,16 +18,13 @@ permissions:
         resource: "gh pr close*"
         effect: deny
     -   action: shell
-        resource: "git push*--force*"
+        resource: "git*push*--force*"
         effect: deny
     -   action: shell
-        resource: "git push*--force *"
+        resource: "git*push* +*"
         effect: deny
     -   action: shell
-        resource: "git push* -f"
-        effect: deny
-    -   action: shell
-        resource: "git push* -f *"
+        resource: "git*push* -f*"
         effect: deny
     -   action: subagent
         resource: "*"

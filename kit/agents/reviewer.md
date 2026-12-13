@@ -9,7 +9,7 @@ permissions:
     resource: "*"
     effect: allow
   - action: shell
-    resource: "git push*"
+    resource: "git*push*"
     effect: deny
   - action: shell
     resource: "git commit*"
@@ -30,13 +30,13 @@ permissions:
     resource: "gh issue close*"
     effect: deny
   - action: shell
-    resource: "git push*--force*"
+    resource: "git*push*--force*"
     effect: deny
   - action: shell
-    resource: "git push* -f*"
+    resource: "git*push* -f*"
     effect: deny
   - action: shell
-    resource: "git push* +*"
+    resource: "git*push* +*"
     effect: deny
   - action: subagent
     resource: "*"

@@ -92,7 +92,7 @@ Build the queue once, in this order:
 2. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
    `#<id> — <closed>/<total> children closed`. Its own status is irrelevant: a child ships while its parent is in
    `tracker.statuses.backlog`.
-3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`.
+3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`, unless its worktree or local branch survives its merge: the start-point table sends it to the deployer for the cleanup.
 4. **Check the blockers.** Every `blockedBy` node must be closed (the deployer closes a story when it ships, at
    `tracker.statuses.in_testing`; its pending QA does not gate a dependent). A blocker in the queue is ordered before
    its dependent. A blocker that is neither closed nor in the queue stops the run before the first dispatch, with the
@@ -227,7 +227,7 @@ wait the moment it arrives; the alarm only covers the case where none does.
 
 - A story's first phase: re-read its status from the snapshot (`bash ~/.bir/kit/scripts/gh-board.sh status <id>`, one
   `snapshot <tracker.project> --refresh` when it is missing — an agent clears the cache after a board write, GHB-5);
-  already shipped (`tracker.statuses.in_testing` or `tracker.statuses.done`) → skip it and update the run file.
+  already shipped (`tracker.statuses.in_testing` or `tracker.statuses.done`) → skip it and update the run file — unless its merged PR still has its worktree or local branch, when it is staged again for the deployer's cleanup (the `story` start-point table).
 - Re-read its `blockedBy`; a blocker still open is a wait when it is in the queue (skip the story and try the next
   one), drops the story when it was dropped in this run, and is a stop otherwise, with the blocker's id, its state and
   `ship <blocker>`.

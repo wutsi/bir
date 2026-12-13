@@ -329,6 +329,23 @@ def check_no_force_push(root: Path) -> list[str]:
     return findings
 
 
+PUSH_DENIES = ("git*push*--force*", "git*push* -f*", "git*push* +*")
+SHELL_ALLOW = re.compile(r'action: shell\s+resource: "\*"\s+effect: allow')
+
+
+def check_force_push_denies(root: Path) -> list[str]:
+    """An agent that may run any shell command carries the force-push deny rules."""
+    findings = []
+    for path in sorted((root / "kit/agents").glob("*.md")):
+        text = "".join(_read(path))
+        if not SHELL_ALLOW.search(text):
+            continue
+        for pattern in PUSH_DENIES:
+            if not re.search(r'resource: "' + re.escape(pattern) + r'"\s+effect: deny', text):
+                findings.append(f'{_rel(path, root)}: shell is allowed but no deny for "{pattern}"')
+    return findings
+
+
 HARNESS_LITERAL = re.compile(r"Co-authored-by:\s*\S|noreply@|via (?:OpenCode|Claude Code)\b")
 HARNESS_REFERENCE = "kit/references/harnesses.md"
 
@@ -606,6 +623,7 @@ KIT_CHECKS = (
     check_next_targets,
     check_no_model_in_agents,
     check_no_force_push,
+    check_force_push_denies,
     check_harness_neutral,
     check_agent_frontmatter,
     check_qa_runners,

@@ -20,7 +20,7 @@ You dispatch no agent.
 - The argument is `PRD-NNN` or a path. Resolve it to `docs/prd/<NNN>-<slug>/`; missing or ambiguous → ask.
 - Read the PRD's `README.md` in full, the PRD index, and `references.product_doc` / `references.design_system` when a
   slice touches a screen. Do not re-ask what they answer.
-- Read what already cites it: `gh issue list --search "PRD-NNN in:body" --state all`, and, after
+- Read what already cites it: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`, and, after
   `git fetch origin <design.branch>`, `git grep -l "PRD-NNN" origin/<design.branch> -- <plans.dir>
   <prd path>/<plans.prd_subdir>` — then the plans and open stories on the same domain, by the PRD's feature word and
   glossary terms. A story or plan that contradicts the PRD is reported to the user, never followed and never forked.

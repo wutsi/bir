@@ -266,7 +266,7 @@ Read the description just before editing, never from an earlier read: the user a
 only the checklist, then read it again and check that every item this run decided reads as the table says:
 
 ```bash
-gh issue view <id> --json body --jq .body > /tmp/qa-<owner>-<repo>-<id>/body.md   # edit only the ## QA items
+gh api repos/<owner>/<repo>/issues/<id> --jq .body > /tmp/qa-<owner>-<repo>-<id>/body.md   # edit only the ## QA items
 gh issue edit <id> --body-file /tmp/qa-<owner>-<repo>-<id>/body.md
 ```
 

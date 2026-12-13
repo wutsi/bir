@@ -32,8 +32,8 @@ stop and ask.
 - The harness must allow a subagent to dispatch its own: the phase agents' helpers are one level below them, as under
   the `story` skill (`~/.bir/kit/references/harnesses.md`, *Nesting*). A phase agent that reports the nesting limit is a
   blocked run: report the harness setting it names and stop.
-- The harness must run subagents in the background: up to `sprint.lanes` phase agents plus one deployer. They are the
-  run's only background dispatches: each phase agent dispatches its own helpers in the foreground, so it cannot end
+- The harness must run subagents in the background: up to `sprint.lanes` phase agents, one deployer, one tester and an
+  `analyst revise`. They are the run's only background dispatches (besides the wake-up alarm): each phase agent dispatches its own helpers in the foreground, so it cannot end
   its turn with a helper still running. When the harness cannot run them in the background, run one lane and say so
   in the report; when it can run fewer at once, run as many as it can and say so.
 - Never guess a story, a blocker or a pull request. When a value is ambiguous, stop and ask.
@@ -228,12 +228,12 @@ wait the moment it arrives; the alarm only covers the case where none does.
   `snapshot <tracker.project> --refresh` when it is missing — an agent clears the cache after a board write, GHB-5);
   already shipped (`tracker.statuses.in_testing` or `tracker.statuses.done`) → skip it and update the run file.
 - Re-read its `blockedBy`; a blocker still open is a wait when it is in the queue (skip the story and try the next
-  one), drops the story when it was dropped in this run, and is a stop otherwise, with the blocker's id, its state and
-  `ship <blocker>`.
+  one), drops the story when it was dropped in this run, and drops it the same way when it is neither closed nor in the
+  queue, recording the blocker's id, its state and `ship <blocker>`.
 - An item that gained open sub-issues since the snapshot → skip it and report it as an epic.
 - A story's first phase: re-read every other in-flight story's paths — running or gated — and check that the locks
   this story needs are still free.
-- A board write is one `item-edit` followed by `bash ~/.bir/kit/scripts/gh-board.sh clear`, never a retry loop across
+- A board write, by a dispatched agent, is one `item-edit` followed by `bash ~/.bir/kit/scripts/gh-board.sh clear`, never a retry loop across
   lanes (GHB-3, GHB-6).
 
 ## Reports

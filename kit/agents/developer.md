@@ -130,7 +130,7 @@ A `kind: library` component is built from source by its dependents, never releas
 in the same PR as the code that uses it. When a dependent deploys on its own, a change to the library's contract stays
 compatible with whichever side deploys first (`API-3`, `API-5`).
 
-Never edit the plan, the repository's agent instructions, or the approved prototype: report the needed change instead. A
+Never edit the plan or the approved prototype: report the needed change instead. The repository's agent instructions change only with a new convention or cross-cutting rule (above), never to describe the feature. A
 plan that mandates what a rule forbids, or that contradicts the approved prototype, is a `GATE: plan` (below), not a
 workaround and not a silent deviation.
 

@@ -57,7 +57,7 @@ Run the prd-to-story skill for PRD-001   (slice's old name)
 ## Required skills
 
 `story` and `ship-sprint` load no skill themselves: what they dispatch does. The list is the agents' —
-[`../agents/README.md#required-skills`](../agents/README.md#required-skills). A run needs the four agents registered
+[`../agents/README.md#required-skills`](../agents/README.md#required-skills). A run needs the five phase agents (`analyst`, `developer`, `reviewer`, `deployer`, `tester`) registered
 and, for a `UI: yes` story, the three design skills; a missing agent, skill or profile value is a stop, never a
 fallback.
 
@@ -77,7 +77,7 @@ for a UI feature; `slice` a `gh` login with board write access and a user to app
   designer, for `story` and `ship-sprint` alike. OpenCode sets it in the project's `opencode.jsonc`
   (`experimental.subagent_depth`); see [`../references/harnesses.md`](../references/harnesses.md#nesting).
 - **Background subagents at the root** for `ship-sprint`: up to the profile's `sprint.lanes` phase agents (four when
-  absent) plus one deployer; each phase agent dispatches its helpers in the foreground, so it cannot park with one
+  absent), one deployer, one tester and an `analyst revise`; each phase agent dispatches its helpers in the foreground, so it cannot park with one
   still running. Without background, `ship-sprint` runs one lane and says so.
 - **A `gh` login with board access and a `platform: github` profile** — the board read, the PR search and every status
   move go through `gh`, and the profile supplies the labels; see

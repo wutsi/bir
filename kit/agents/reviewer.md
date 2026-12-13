@@ -141,7 +141,7 @@ on a `Final`): the budget always advances.
 
 Wait for every check to finish: `gh pr checks <pr> --watch`. The review starts only once they are all green; no check
 reported (a PR whose paths start no workflow) counts as green, but an empty list right after a push may only mean
-GitHub has not registered the runs yet: look again after 60 seconds, and accept it only if it is still empty. A red check after the author's fix is a finding of that round, handed to the author without counting a new round. Red
+GitHub has not registered the runs yet: look again after 60 seconds, and accept it only if it is still empty. A red check after the author's fix is a blocking finding like any other: it is handed to the author, and the next review is the next round. Red
 before round 1: report it (`gh run view <run-id> --log-failed`) and end with `OUTCOME: blocked`, the failure in
 `NOTES`.
 

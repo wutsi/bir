@@ -52,7 +52,7 @@ stops. Work from the branch's worktree when it exists
 (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
-the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment). Their rules win over this instruction; the profile overrides the generic defaults here — notably the branch, statuses, merge method and deployment
+the story touches, and the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment; stop and ask when `kit.min_version` is newer than `~/.bir/kit/VERSION`, as `~/.bir/kit/references/README.md` says). Their rules win over this instruction; the profile overrides the generic defaults here — notably the branch, statuses, merge method and deployment
 workflows. If the profile is missing, its `platform` is not `github`, or `repository.merge_method` is absent, stop and
 ask — never guess. A denied tool is a stop-and-report, never a workaround.
 
@@ -108,7 +108,7 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate
 
 The story id is the profile's `repository.story_ref` in the PR body; read it with
 `gh api repos/<owner>/<repo>/issues/<id>/comments --paginate` and resolve the plan it links. Fetch `origin <design.branch>` and read the plan (and any spec it links) by path with
-`git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge. Resolve the board
+`git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge: `OUTCOME: blocked`, the missing path in `NOTES`. Resolve the board
 from the story (*Story tracker*). The story must be in `tracker.statuses.review`; a story in
 `tracker.statuses.deploying` here has an unmerged PR, so the status and the merge disagree — a stop. A story in
 `tracker.statuses.in_testing` or `tracker.statuses.done` ends the run.

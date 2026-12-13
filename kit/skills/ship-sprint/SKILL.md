@@ -121,7 +121,7 @@ title. The touched components are the *Components* column of the run file and th
 ## Lanes and resource locks
 
 - **Up to `sprint.lanes` lanes at once** (four when the profile has no value). A lane holds one story and runs one
-  phase agent at a time. Fill them from the queue: for each free lane, take the earliest story still waiting whose
+  phase agent at a time. A *pending lane* story (handed back by the deployer) takes the next free lane whose locks are free, ahead of the queue. Fill the rest from the queue: for each free lane, take the earliest story still waiting whose
   blockers are closed and whose locks are all free, and count its locks as held. When a story's lock is held, leave it
   waiting and try the next one — a held lock never idles a lane, and a story never starts ahead of an earlier one that
   could have started. An open blocker that is still in the queue is a wait; one dropped in this run drops the story
@@ -186,8 +186,8 @@ or gated phase — its story, agent and session id, one clause each — the merg
 with its reason. A re-run reads it first: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull
-request and the board — the session ids only serve to resume a gate. A queue head left blocked — a deployment still
-red after its restarts, a refused merge — is merged again by a deployer once its cause is fixed. Without a file, start
+request and the board — the session ids only serve to resume a gate. A queue head left blocked by a shared cause — a deployment still
+red after its restarts, a refusal every merge would meet — is merged again by a deployer once its cause is fixed; a story dropped for its own block is queued again by the start-point table. Without a file, start
 from a fresh snapshot.
 
 ## Dispatch
@@ -288,6 +288,6 @@ the leftover work, the run file path and the command to resume. Do not repeat th
 
 ## Done when
 
-Every queued story is `tracker.statuses.in_testing`, or skipped or dropped with its reason in the run file, the merge queue and
+Every queued story is `tracker.statuses.in_testing`, or skipped or dropped with its reason in the run file, the merge queue, the pending lanes and
 the QA queue are empty and every tester dispatched has reported, or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

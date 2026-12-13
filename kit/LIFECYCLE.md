@@ -114,7 +114,7 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 (implement, review, deploy), each in a fresh agent session, and stops only when it needs you. A story whose plan has
 a `## QA` section gets a fourth phase, QA, once a QA runner is on (*Turn on QA*, in 5.4).
 - or `ship sprint`, it does the same for every story in **ready**. A QA failure never stops the sprint, nor does one
-blocked story: it is set aside with the stories that depend on it, and the rest carry on.
+blocked story: it is set aside with the stories that depend on it, and the rest carry on. Only a cause every story shares (the harness's nesting limit, the GitHub rate limit, a red default-branch deployment) stops it.
 - `qa <story-id>` runs the QA phase alone, for example again after a fix to the TEST environment.
 
 ### 5.1 · Implement

@@ -6,7 +6,9 @@
   `blocked` (a `Final` review's findings and a declined plan revision included) frees its lane and locks, its waiting
   dependents are dropped with it, and the other lanes, the merge slot and the QA queue carry on. The run file lists
   each dropped story and its reason, and a re-run queues them again. Only a cause every lane shares still stops the
-  run: the harness's nesting limit, the GitHub rate limit after its one wait, or a blocked deployer.
+  run: the harness's nesting limit, the GitHub rate limit after its one wait, or a deployer blocked by a shared cause (a red default-branch deployment, a refusal every merge would meet). A deployer blocked for one story alone drops that story and frees the merge slot.
+- `ship-sprint` also: a story handed back to a lane waits as *pending lane* (in the run file and `Resume:` line) and is served first; a skipped story drops its dependents; a gated tester no longer holds the QA slot and a tester plan gate routes to `analyst revise`; a developer, reviewer, deployer or tester session that cannot be resumed is re-dispatched; the run file is kept out of git through `.git/info/exclude`.
+- `story` resumes an open PR with the story in `in_progress` at the developer. The product-manager reports `NEXT: slice PRD-<NNN>` and lists `GATE: approval`; the developer denies force pushes; `gh-board.sh` checks the cached project title and fails at its 1000-item cap; the profile template sets `agent_models.claude.tester`.
 
 - The reviewer's limits are stated as they hold. Its edit tools are blocked on both harnesses, but its shell is not, so
   it is not read-only: its `description` no longer says so, `WORKFLOW.md` no longer calls its limit enforced on OpenCode

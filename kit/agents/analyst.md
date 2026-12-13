@@ -223,7 +223,8 @@ Stop once the plan is written: do not offer to execute it.
 Work in the grooming worktree from *Start in a fresh grooming worktree*, with a tree clean apart from the new plan,
 `MEMORY.md` when the plan taught a lesson (`## Lessons`), and, for `UI: yes`, the prototype files. If `plans.publish`
 is not `push`, stop and ask: this agent publishes the plan to the design branch and the prototype and `MEMORY.md` to
-the default branch.
+the default branch — pushed, or through a pull request when the profile's `docs.publish` is `pr`
+(`~/.bir/kit/references/publishing.md`, which also says what a refused push is).
 
 ```bash
 git -C <worktree> status --porcelain
@@ -237,7 +238,7 @@ git -C <worktree> add MEMORY.md                  # only when the plan produced a
 git -C <worktree> diff --cached --name-only      # only those files
 git -C <worktree> commit -m "docs(<scope>): add the <topic> prototype and lesson" -m "Refs #<id>" \
   -m $'<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
-git -C <worktree> push origin HEAD:<repository.default_branch>
+git -C <worktree> push origin HEAD:<repository.default_branch>   # docs.publish: pr — see below
 
 # 2. plan commit: the plan alone, on the design branch
 git fetch origin <design.branch>
@@ -254,7 +255,9 @@ When the story is `UI: no` and the plan produced no lesson, skip step 1. When on
 `docs(<scope>): add the <topic> prototype`; when only a lesson is present, use
 `docs(memory): add the <topic> lesson` and commit `MEMORY.md` alone. If the tree has other changes, stop and report
 them: never `git add -A`, never `--autostash`. `design.branch` missing from the profile, or the branch absent on the
-remote, is a stop and ask — never a silent create. A rejected plan push fetches, rebases on
+remote, is a stop and ask — never a silent create. With `docs.publish: pr`, step 1 pushes the groom branch (`git push -u origin <groom-branch>`) and opens its pull request
+instead; do step 2 as usual, then end with the gate `publishing.md` defines, keeping the worktree. On the resume, once the
+pull request is merged, carry on with §5; the worktree and its branches go as below. A rejected plan push fetches, rebases on
 `origin/<design.branch>`, and retries once; a second rejection is a stop. A failed plan push after the
 default-branch push is a gate: the story never reaches Ready, and the resumed groom retries the plan push (the
 default-branch commit is already there, so its tree is clean). A revised plan is a new commit on `<design.branch>` at

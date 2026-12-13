@@ -24,11 +24,13 @@ Every rule carries an ID and one of three levels:
 **Deviation protocol.** You may break a MUST. You may not break it silently. Any deviation goes in the PR description:
 
 ```
-Deviation: KISS-3 — added the dispatcher interface because the plan requires
-two implementations (e-mail and messaging) in the same story.
+Deviation: KISS-3 — added the dispatcher interface because the second implementation
+(messaging) is already merged on the default branch and e-mail is added in this change.
 ```
 
-A deviation with a real reason is engineering. A deviation without one is a finding.
+A deviation with a real reason is engineering. A deviation without one is a finding. A reason that is only "the plan or
+the story says so" is no deviation: it is a plan defect (below), and a rule a law or a contract imposes is not the PR's
+to waive.
 
 **Binding.** These rules are project-agnostic. Before applying them, read the repository's agent instructions and the
 touched module's: they supply the names, frameworks and invariants this document deliberately omits. Where a rule is
@@ -154,9 +156,10 @@ The unit is knowledge: a business rule, a threshold, an error code, a format. It
   differently in the PR is enough; unifying them is the bug.
 - **DRY-3 (SHOULD).** Rule of three: tolerate the second occurrence, abstract on the third. Do not file a duplication
   finding against two occurrences of a genuinely business-rule-shaped thing — that is DRY-1.
-- **DRY-4 (MUST).** Contracts and shared infrastructure live in released modules. A change there is a release — a
-  deliberate step with its own version bump — never something to route around by copying the code or adding a
-  dependency.
+- **DRY-4 (MUST).** Contracts and shared infrastructure live in shared modules. A change to a released module is a
+  release — a deliberate step with its own version bump — and a change to a `kind: library` component (built from
+  source by its dependents) is made in the same PR as the code that uses it. Never route around either by copying the
+  code or adding a dependency.
 - **DRY-5 (MUST).** A shared abstraction must also pass SOC-1. An extraction that groups unrelated helpers is a DRY win
   and a SOC loss; SOC wins (see §7).
 - **DRY-6 (SHOULD).** Tests get shared fixtures and builders, not a private framework. Three lines of setup repeated

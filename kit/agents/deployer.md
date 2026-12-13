@@ -45,7 +45,7 @@ the pull request.
 profile's `tracker.statuses.review` or `tracker.statuses.deploying`, and the PR is open or merged. A story in
 `tracker.statuses.deploying` is a resume: its merge succeeded and its deployment did not finish. A merged PR skips the
 gate and the merge and resumes at the deployment wait. A story already in `tracker.statuses.in_testing` or `tracker.statuses.done` reports done and
-stops — unless the merged PR's worktree or local branch still exists: then it is a cleanup resume, which skips to §3's worktree and branch removal, changes no status and reports `done`. Work from the branch's worktree when it exists
+stops — unless the merged PR's worktree or local branch still exists: then it is a cleanup resume, which skips §3 and the rest of §4 and runs only §4's worktree and branch removal (resolve the branch with the PR's `head.ref` first), changes no status and reports `done`. Work from the branch's worktree when it exists
 (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module

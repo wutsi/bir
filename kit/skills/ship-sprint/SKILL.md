@@ -164,7 +164,7 @@ untracked in the repository.
 ```markdown
 # Sprint <date>
 
-Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; qa: #<id> (session <id>); pending lane: #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>)
+Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; qa: #<id> (session <id>); qa queue: #<id>, #<id>; pending lane: #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>)
 Lanes: <n> of <cap> — merges: 1 at a time
 
 | # | Lane | Title | Parent | Components | Reason in the queue |
@@ -183,7 +183,7 @@ Lanes: <n> of <cap> — merges: 1 at a time
 ```
 
 Update it after each report **and before stopping on a gate or a block**, including the `Resume:` line: every running
-or gated phase — its story, agent and session id, one clause each — the merge queue in order, every pending-lane story, and every dropped story
+or gated phase — its story, agent and session id, one clause each — the merge queue in order, the QA queue in order, every pending-lane story, and every dropped story
 with its reason. A re-run reads it first: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull

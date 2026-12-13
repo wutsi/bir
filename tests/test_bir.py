@@ -717,10 +717,6 @@ class BrowserTest(unittest.TestCase):
         self.assertEqual(["playwright-cli", "install-browser", "chromium"], self.bir.REQUIRED_TOOLS["browser"]["install"])
         self.assertEqual(["playwright-cli", "browser", "hurl"], list(self.bir.REQUIRED_TOOLS))
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class RenderDescriptionTest(unittest.TestCase):
     def test_a_description_with_a_colon_is_rendered_as_a_quoted_scalar(self):
         import importlib.util
@@ -734,3 +730,7 @@ class RenderDescriptionTest(unittest.TestCase):
             source = bir.parse_source(path)
             line = next(l for l in bir.render(source).splitlines() if l.startswith("description: "))
             self.assertEqual(source["fields"]["description"], json.loads(line[len("description: "):]), path.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

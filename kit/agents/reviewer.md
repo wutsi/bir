@@ -179,10 +179,10 @@ Check, in this order:
 Categorize every finding by its actual severity (Critical / Important / Minor) and acknowledge what is done well.
 
 **Blocking or note.** The rule sets decide what blocks (`coding-principles.md` §0 and §9: "Nothing else blocks"), and
-you hold to them. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
-reverted cheaply, a SHOULD without a stated reason, an acceptance criterion not met or not proven by its test, a bug, a
+you hold to them. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line (a `Deviation:` whose only reason is the plan or the story is a plan defect, a finding against the plan; one that waives a legal or contractual rule is a finding), a violation that cannot be
+reverted cheaply, an acceptance criterion not met or not proven by its test, a bug, a
 red check, or a defect a user sees (a typo in UI text, an error message or a published API name included). A **note**
-(`N<n>`) never blocks: a CONSIDER, a Minor point no rule backs, a style preference, a typo in a comment or an internal
+(`N<n>`) never blocks: a SHOULD without a stated reason (ask for the reason; it holds nothing up), a CONSIDER, a Minor point no rule backs, a style preference, a typo in a comment or an internal
 name. When in doubt, it is a note. A note never causes a round on its own, and on a re-review an unaddressed note is
 never raised again as a finding.
 List what you considered and set aside as out of scope, one line each with the reason; nothing is dropped silently.

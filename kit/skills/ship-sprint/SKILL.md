@@ -23,7 +23,7 @@ Ready. An id that is not in Ready is not added.
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, its *Ship*
 start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
-`plans.dir`, `plans.prd_subdir`, `design.branch`, `components`, `locks`, `agent_models` and, optionally,
+`plans.dir`, `plans.prd_subdir`, `design.branch`, `components`, `locks` and, optionally,
 `sprint.lanes` (four when absent) and `sprint.watchdog`. If the profile is missing or its `platform` is not `github`,
 stop and ask.
 
@@ -194,8 +194,7 @@ from a fresh snapshot.
 ## Dispatch
 
 Dispatch each phase agent as the `story` skill's *Dispatch* says — the agent ID, never a generic agent; the prompt
-with the repository path and the `Harness:` and `Model:` lines; the model from `agent_models` where the harness takes
-one — with one difference: **you dispatch in the background**, which that skill reserves for this one. Keep each
+with the repository path and the `Harness:` and `Model:` lines; with no model passed: the harness decides — with one difference: **you dispatch in the background**, which that skill reserves for this one. Keep each
 session id and read only the agent's final report (`~/.bir/kit/agent-report.md`), never its tool transcript. Read the
 whole report: `NOTES` carries the questions or the prototype paths, one per line. You never poll for a report; a
 report that still names a running child is a parked phase, not a completion: resume that session, and never record

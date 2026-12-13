@@ -72,8 +72,8 @@ are conventions: the checks inside the flow (the reviewer's approval of the exac
 
 Where each limit holds — the repository's GitHub rules, the rendered agent frontmatter, or the instructions alone —
 is in [*What holds where*](references/harnesses.md#what-holds-where). Models are set per harness, never in the agent
-sources: OpenCode's in the project's `opencode.jsonc` (`agents.<id>.model`), Claude Code's in the profile's
-`agent_models.claude`.
+sources: OpenCode's in the project's `opencode.jsonc` (`agents.<id>.model`), Claude Code's follow the
+dispatcher.
 
 The `designer` runs three design skills in sequence — the journey, the visual language, then its own critique; the
 skills each agent needs are in [`agents/README.md`](agents/README.md#required-skills). Their output is governed by the

@@ -13,11 +13,10 @@ Harness: <id>
 Model: <provider/model>
 ```
 
-- `Harness` is the dispatcher's own harness: its id in the table below, the same key as the profile's
-  `agent_models.<harness>`.
-- `Model` is the model the dispatcher passes for that agent: the profile's `agent_models.<harness>.<agent>` written as
-  `anthropic/<value>` under Claude Code, or the agent's `model` in `opencode.jsonc` under OpenCode. For `inherit`, or
-  when no entry exists, it is the dispatcher's own model when it knows it, else `unknown`.
+- `Harness` is the dispatcher's own harness: its id in the table below.
+- `Model` is the model the agent runs on: the agent's `model` in `opencode.jsonc` under OpenCode; under Claude Code the
+  dispatcher passes none, so the agent runs on the dispatcher's own model. When the dispatcher does not know it, it is
+  `unknown`.
 
 An agent started by hand, or picked by a harness that matched its `description`, gets neither line: it writes the harness
 and model it is certain of, otherwise `unknown`. That is the degraded path; the skills are the supported one
@@ -32,7 +31,7 @@ Never copy an example value, and never guess.
 | Co-author trailer | `Co-authored-by: OpenCode <noreply@opencode.ai>` | `Co-authored-by: Claude <noreply@anthropic.com>` |
 | Agents installed by `bir.py install` | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (one rendering, shared) | `~/.claude/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (one rendering, shared) |
 | Skills installed by `bir.py install` | `~/.agents/skills/<skill>` → symlink into `~/.bir/kit/skills/` (the shared folder) | `~/.claude/skills/<skill>` → symlink to `~/.agents/skills/<skill>` |
-| Model source | `opencode.jsonc` (`agents.<agent>.model`) | the profile's `agent_models.claude.<agent>`, passed at dispatch as the subagent tool's `model` |
+| Model source | `opencode.jsonc` (`agents.<agent>.model`) | none: the subagent runs on the dispatcher's model |
 | General-purpose helper subagent | `general` | `general-purpose` |
 | Read-only explore subagent | `explore` | `Explore` |
 | Background shell (the sprint alarm) | `shell` with `background: true` | `Bash` with `run_in_background: true` |

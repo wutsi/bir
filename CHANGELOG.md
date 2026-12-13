@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The profile's `agent_models` is removed (schema, template, agents and skills): OpenCode's models stay in `opencode.jsonc`, a Claude Code subagent runs on the dispatcher's model, and no model is passed at dispatch. `check_kit.py` flags a leftover `agent_models:` in a project profile.
 - `ship-sprint` drops a blocked story instead of stopping the run. A developer, reviewer or analyst that reports
   `blocked` (a `Final` review's findings and a declined plan revision included) frees its lane and locks, its waiting
   dependents are dropped with it, and the other lanes, the merge slot and the QA queue carry on. The run file lists
@@ -11,7 +12,7 @@
 - Resume and merge slot: a gated deployer keeps the merge slot; a re-run requeues every story its run file names, whatever its status; the `story` start-point table adds a merged PR whose worktree or branch survives (to the deployer) and an open PR on an `in_testing` or `done` story (a stop). A deployer `blocked` opens `NOTES` with `scope: story|all`.
 - Agents: every agent that may run shell denies `--force`, `-f` and `+refspec` pushes (also as `git -C <dir> push`), and `check_kit.py` enforces it; a QA bug's reused scripts are remapped to the bug's own `AC<n>`; a runner that is off makes its scripts manual; the reviewer hands a conflicting head to the author without spending a round.
 - `bir init` writes `PRODUCT.md` and `DESIGN.md` stubs when absent.
-- `story` resumes an open PR with the story in `in_progress` at the developer. The product-manager reports `NEXT: slice PRD-<NNN>` and lists `GATE: approval`; the developer denies force pushes; `gh-board.sh` checks the cached project title and fails at its 1000-item cap; the profile template sets `agent_models.claude.tester`.
+- `story` resumes an open PR with the story in `in_progress` at the developer. The product-manager reports `NEXT: slice PRD-<NNN>` and lists `GATE: approval`; the developer denies force pushes; `gh-board.sh` checks the cached project title and fails at its 1000-item cap.
 
 - The reviewer's limits are stated as they hold. Its edit tools are blocked on both harnesses, but its shell is not, so
   it is not read-only: its `description` no longer says so, `WORKFLOW.md` no longer calls its limit enforced on OpenCode

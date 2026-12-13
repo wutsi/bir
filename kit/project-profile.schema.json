@@ -498,18 +498,6 @@
         }
       }
     },
-    "agent_models": {
-      "type": "object",
-      "properties": {
-        "claude": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string",
-            "description": "A Claude Code model alias (opus | sonnet | haiku | inherit) or ID."
-          }
-        }
-      }
-    },
     "kit": {
       "type": "object",
       "properties": {

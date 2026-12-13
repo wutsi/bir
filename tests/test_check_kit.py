@@ -24,9 +24,6 @@ tracker:
   statuses:
     ready: Ready
 
-agent_models:
-  claude:
-    x: sonnet
 """
 
 
@@ -107,6 +104,8 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("`prd` is no longer a setting" in f for f in self.findings()))
         self.write(".agents/project-profile.yaml", PROFILE + "\ncomponents:\n  - name: web\n    prototype: x\n")
         self.assertTrue(any("`prototype` is no longer a setting" in f for f in self.findings()))
+        self.write(".agents/project-profile.yaml", PROFILE + "\nagent_models:\n  claude:\n    x: sonnet\n")
+        self.assertTrue(any("`agent_models` is no longer a setting" in f for f in self.findings()))
         self.write(".agents/project-profile.yaml", PROFILE)
         self.assertEqual([], [f for f in self.findings() if "no longer a setting" in f])
 

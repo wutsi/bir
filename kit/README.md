@@ -53,7 +53,7 @@ project-agnostic, and a project value never goes in them. Its first line names
 - **References:** `references.rules` names the kit rule sets by ID; every other key is a project document
   ([`references/README.md`](references/README.md)).
 - **Models:** the agent sources never name a model. OpenCode reads them from the project's `opencode.jsonc`
-  (`agents.<id>.model`); Claude Code from `agent_models.claude`, which the story skills pass at dispatch.
+  (`agents.<id>.model`); Claude Code runs the agents on the dispatcher's model.
 - **Environment variables:** a value may name one as `${NAME}`, in upper case (`base_url: ${QA_UI_URL}`,
   `base_url: https://${QA_HOST}/api`): an agent reads the profile with each `${NAME}` replaced by that variable's value,
   so a TEST URL or a tenant id that differs per machine stays out of the repository. A variable that is not set, or is

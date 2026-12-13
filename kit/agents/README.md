@@ -8,7 +8,7 @@ to run.
 Each file is the source of one agent: its prompt, and its permissions in a harness-neutral frontmatter. No harness
 reads this directory: `tools/bir.py install` renders each harness's copy into its user agents directory — see
 [`../README.md`](../README.md). Models live in
-the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.claude` for Claude Code; the
+the project's `opencode.jsonc` for OpenCode; Claude Code runs the agents on the dispatcher's model. The
 repository values in [`templates/project-profile.yaml`](../../templates/project-profile.yaml).
 
 `designer` is the child of the `analyst` (a story) or the `product-manager` (a PRD): each dispatches it for a feature
@@ -72,8 +72,7 @@ the same page.
 - **Edit the source, then release.** Change the file here, push it, and try it with `bir update --channel main`;
   machines get it at the next release with `bir update`. Never edit the rendered copies in `~/.agents/agents/<agent>.md`
   (linked from `~/.claude/agents/` and `~/.config/opencode/agents/`), which every install overwrites.
-- **No model in the agent files.** OpenCode's models are in `opencode.jsonc`, Claude Code's in the profile's
-  `agent_models.claude`, which the story skills pass at dispatch. The frontmatter keys are `name`,
+- **No model in the agent files.** OpenCode's models are in `opencode.jsonc`; Claude Code runs the agents on the dispatcher's model. The frontmatter keys are `name`,
   `description`, `subagent_only` and `permissions`; the renderer refuses any other.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
   in [`templates/project-profile.yaml`](../../templates/project-profile.yaml); the static permissions are bound to the fixed layout

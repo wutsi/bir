@@ -54,9 +54,8 @@ board, a field id, a status label or a branch.
   Model: <provider/model>
   ```
 
-- Model: pass the profile's `agent_models.<harness>.<agent>` as the subagent tool's `model` when the tool takes one
-  (`claude` under Claude Code); a harness that configures models itself (OpenCode, `opencode.jsonc`) gets none. Either
-  way, the `Model:` line names the model the agent runs on.
+- Model: pass none — OpenCode configures its models in `opencode.jsonc`, and a Claude Code subagent runs on the
+  dispatcher's model. The `Model:` line names the model the agent runs on.
 
 - Keep the child session id. The agent's final message is its report, in the format of `~/.bir/kit/agent-report.md` —
   `OUTCOME`, `GATE`, `STORY`, `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `PROTOTYPE`, `STATUS`, `APPROVAL`,

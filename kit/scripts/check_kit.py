@@ -20,7 +20,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/<max>", r"[0-9]\+/[0-9]\+"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
+    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|kit|qa"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
@@ -122,6 +122,9 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
         f"{PROFILE}: `{match.group(0).strip().rstrip(':')}` is no longer a setting; the layout is fixed "
         f"(docs/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
         for match in RETIRED_PROFILE_KEY.finditer(text)
+    ] + [
+        f"{PROFILE}: `agent_models` is no longer a setting; models come from opencode.jsonc or the dispatcher: delete it"
+        for _ in re.finditer(r"^agent_models:", text, re.MULTILINE)
     ]
 
 
@@ -226,8 +229,6 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
     for path, number, line in _scan(root):
         for match in PROFILE_KEY.finditer(line):
             key = match.group(1)
-            if key.startswith("agent_models"):
-                continue
             if key in OPTIONAL_KEYS or (key.split(".")[0] in OPTIONAL_ROOTS - roots):
                 continue
             clean = key.replace("[]", "")
@@ -302,7 +303,7 @@ def check_no_model_in_agents(root: Path) -> list[str]:
                 break
             if re.match(r"model\s*:", line):
                 findings.append(
-                    f"{_rel(path, root)}:{number}: model: in an agent file — models live in opencode.jsonc and the profile's agent_models"
+                    f"{_rel(path, root)}:{number}: model: in an agent file — models live in opencode.jsonc"
                 )
     return findings
 

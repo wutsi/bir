@@ -154,15 +154,3 @@ locks: {}
 conflicts:
   # Files CI regenerates on the default branch: the deployer takes the default branch's copy in a merge conflict.
   generated: []
-
-agent_models:
-  # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in
-  # opencode.jsonc.
-  claude:                      # Claude Code aliases: opus | sonnet | haiku | inherit
-    product-manager: opus
-    analyst: sonnet
-    designer: sonnet
-    developer: sonnet
-    reviewer: opus
-    deployer: haiku
-    tester: sonnet

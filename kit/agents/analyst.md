@@ -150,6 +150,9 @@ open, is not one. Report it as `blocked` and wait.
 
 After approval, add the prototype paths and a short "Prototype approved" note to the story, and make the acceptance
 criteria match the approved prototype — for a PRD story, the delta's paths on top of the mapping already recorded.
+For a PRD story whose delta added or changed a screen, also add one row to the Decisions table of the PRD's `## 9`
+(`Prototype delta, #<id>` · what the delta adds · the story's `AC<n>` · `-`), so the PRD still names every screen the
+prototype holds. Change nothing else in the PRD's `README.md`, and never its index: the product-manager owns those.
 For `UI: no`, skip this step.
 
 ## 3. Plan
@@ -227,8 +230,9 @@ git -C <worktree> status --porcelain
 git fetch origin
 git -C <worktree> rebase origin/<repository.default_branch>
 
-# 1. default-branch commit: prototype files and MEMORY.md only, when present
+# 1. default-branch commit: prototype files, the PRD's §9 delta row and MEMORY.md only, when present
 git -C <worktree> add <prototype-paths>          # UI: yes only
+git -C <worktree> add docs/prd/<NNN>-<slug>/README.md   # only for a prototype delta on a PRD story
 git -C <worktree> add MEMORY.md                  # only when the plan produced a lesson
 git -C <worktree> diff --cached --name-only      # only those files
 git -C <worktree> commit -m "docs(<scope>): add the <topic> prototype and lesson" -m "Refs #<id>" \

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- The designer is told who owns the files it must not touch. It said "the analyst owns" the PRD's `README.md` and index,
+  which is wrong in both flows: the product-manager owns them when it dispatches the designer, and the analyst never
+  edited them for a story. A story that adds a screen to an approved PRD prototype now leaves one row in the PRD's
+  `## 9` Decisions table (`Prototype delta, #<id>`), committed with the prototype, so the PRD still names every screen
+  the prototype holds. Nothing else in the PRD changes, and the index stays the product-manager's.
+
 - The PRD and prototype folders are fixed, no longer profile settings. The designer's and product-manager's write
   permissions were already bound to `docs/prd/` and `docs/prototype/`, so a profile that set `prd.dir`, `prototype.dir`
   or a component's `prototype` elsewhere passed validation and then failed (OpenCode) or was never limited (Claude Code)

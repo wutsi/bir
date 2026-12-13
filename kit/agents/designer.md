@@ -73,7 +73,8 @@ story has one, the component's `docs/prototype/<component>/` otherwise:
 
 You may run the design skills' read-only checks (for example `impeccable detect`) and the renders above; do not
 otherwise run shell commands, do not touch git, and do not modify anything outside the prototype tree. Do not update the issue, the plan,
-the PRD's `README.md` or the PRD index; the analyst owns those.
+the PRD's `README.md` or the PRD index: the agent that dispatched you owns them — the product-manager the PRD folder,
+the analyst the issue and the plan, and the PRD's §9 row for a delta.
 
 When the prototype is ready, report:
 

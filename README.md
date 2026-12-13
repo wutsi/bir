@@ -90,7 +90,7 @@ bir/
 ├── tests/                    the tests of the CLI, the kit checks and the release check
 ├── docs/superpowers/         design specs and plans for changes to bir itself
 ├── assets/                   the README's banner and logos
-├── .github/workflows/        ci.yml: the tests and kit checks on every PR, the release on merge
+├── .github/workflows/        test.yml (shared), pr.yml (every PR), main.yml (tests, then the release, on merge)
 ├── install.sh                the install line's script
 ├── CHANGELOG.md              what changed, per release
 └── CONTRIBUTING.md           how to change bir

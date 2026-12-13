@@ -9,7 +9,7 @@
                       renamed to `## vX.Y.Z`; otherwise nothing changes (prints "nothing to release")
 
 Every merge to main whose changelog has `## Unreleased` entries is a release: CI runs `bump`, commits it, tags it and
-publishes its notes (`.github/workflows/ci.yml`). A pull request may still bump kit/VERSION and rename the heading
+publishes its notes (`.github/workflows/main.yml`). A pull request may still bump kit/VERSION and rename the heading
 itself, for a minor or major release; CI then tags that version as it stands.
 """
 

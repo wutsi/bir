@@ -13,7 +13,7 @@ _spec = importlib.util.spec_from_file_location("check_kit", BIR / "kit/scripts/c
 check_kit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_kit)
 
-AGENT = "---\nname: x\ndescription: d\n---\n# a\n\nOUTCOME: done\n"
+AGENT = "---\nname: x\ndescription: Dispatched by the story skill\n---\n# a\n\nOUTCOME: done\n"
 SKILL = "# s\n\nOUTCOME: staged\n\nReport `staged` when the chain stops at the review.\n"
 PROFILE = """# profile
 
@@ -109,6 +109,12 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("`prototype` is no longer a setting" in f for f in self.findings()))
         self.write(".agents/project-profile.yaml", PROFILE)
         self.assertEqual([], [f for f in self.findings() if "no longer a setting" in f])
+
+    def test_description_names_the_dispatcher(self):
+        self.write("kit/agents/x.md", AGENT.replace("Dispatched by the story skill", "Use when grooming"))
+        self.assertTrue(any("must start with `Dispatched by`" in f for f in self.findings()))
+        self.write("kit/agents/x.md", AGENT)
+        self.assertEqual([], [f for f in self.findings() if "Dispatched by" in f])
 
     def test_staged_is_not_an_agent_outcome(self):
         self.write("kit/agents/x.md", AGENT + "\nOUTCOME: staged\n")
@@ -280,7 +286,7 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], self.findings())
 
     def test_source_with_a_harness_key(self):
-        self.write("kit/agents/x.md", AGENT.replace("description: d\n", "description: d\nmode: all\n"))
+        self.write("kit/agents/x.md", AGENT.replace("\n---\n#", "\nmode: all\n---\n#", 1))
         self.assertTrue(any("frontmatter key 'mode'" in f for f in self.findings()))
 
     def test_kit_alone_is_clean(self):

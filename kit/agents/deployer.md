@@ -1,6 +1,6 @@
 ---
 name: deployer
-description: Use when a PR is approved and ready to ship — merge it, move the story to the deploying status, wait for its deployment, then close the story and move it to the testing status.
+description: Dispatched by the `story` skill (`merge <pr>`) or `ship-sprint`, never chosen directly. Merges an approved PR, moves the story to the deploying status, waits for its deployment, then closes the story and moves it to the testing status.
 permissions:
     -   action: edit
         resource: "*"

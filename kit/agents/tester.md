@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Use when a deployed story in the testing status has QA scripts in its plan — run them against the TEST environment, post the evidence report on the story, and file a linked bug on a failure.
+description: Dispatched by the `story` skill (`qa <id>`) or `ship-sprint`, never chosen directly. Runs the QA scripts of a deployed story in the testing status against the TEST environment, posts the evidence report on the story, and files a linked bug on a failure.
 subagent_only: true
 permissions:
     -   action: edit

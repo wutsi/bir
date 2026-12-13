@@ -139,6 +139,17 @@ def check_qa_skip_reasons(root: Path) -> list[str]:
     ]
 
 
+def check_agent_dispatcher(root: Path) -> list[str]:
+    """Every agent's description names who dispatches it: a harness matches that text when it picks an agent, and the
+    main model must not choose one of these on its own."""
+    findings = []
+    for path in _agent_files(root):
+        match = re.search(r"^description:\s*(.*)$", path.read_text(), re.MULTILINE)
+        if match and not match.group(1).startswith("Dispatched by"):
+            findings.append(f"{_rel(path, root)}: the description must start with `Dispatched by` and name the dispatcher")
+    return findings
+
+
 def check_rounds(root: Path) -> list[str]:
     findings = []
     for path, number, line in _scan(root):
@@ -586,6 +597,7 @@ def check_qa_checklist(root: Path) -> list[str]:
 KIT_CHECKS = (
     check_outcomes,
     check_gates,
+    check_agent_dispatcher,
     check_qa_skip_reasons,
     check_retired_keys,
     check_rounds,

@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Use when reviewing a story's PR — review it against the story, plan and repo rules, fix the trivial findings, hand a pass with substantive findings to the author, and loop until it approves the head.
+description: Dispatched by the `story` skill (`review <pr>`) or `ship-sprint`, never chosen directly. Reviews a story's PR against the story, plan and repo rules, fixes the trivial findings, hands a pass with substantive findings to the author, and loops until it approves the head.
 permissions:
   - action: edit
     resource: "*"

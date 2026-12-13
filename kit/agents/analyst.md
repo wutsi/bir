@@ -1,6 +1,6 @@
 ---
 name: analyst
-description: Use when grooming a story in the backlog or triaged state — enrich it, have the UI prototype built and approved, write its plan, publish the plan and move the story to the ready state — or when a story's plan has a defect and must be revised in place.
+description: Dispatched by the `story` skill (`groom <id>`, `revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, has the UI prototype built and approved, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
 permissions:
   - action: edit
     resource: "*"

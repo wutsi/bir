@@ -19,7 +19,9 @@ Model: <provider/model>
   `anthropic/<value>` under Claude Code, or the agent's `model` in `opencode.jsonc` under OpenCode. For `inherit`, or
   when no entry exists, it is the dispatcher's own model when it knows it, else `unknown`.
 
-An agent started by hand gets neither line: it writes the harness and model it is certain of, otherwise `unknown`.
+An agent started by hand, or picked by a harness that matched its `description`, gets neither line: it writes the harness
+and model it is certain of, otherwise `unknown`. That is the degraded path; the skills are the supported one
+(`WORKFLOW.md`, *The agents*).
 Never copy an example value, and never guess.
 
 ## The harnesses

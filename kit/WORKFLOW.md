@@ -42,8 +42,12 @@ the bug is open is a comment on that bug, never a second one.
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to twice), closes the story, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (both `MEMORY.md` lessons, a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 | `tester` | Waits for TEST to serve the merged change, runs the plan's QA scripts (UI: Playwright), pushes the screenshots to `qa.branch`, posts one report on the story, files a linked bug in triaged on a failure | edits only its scratch folder; pushes only `qa.branch`, never forced; comments on the story; creates and links only its own bug and sets only that bug's status; never edits the repository, never touches a pull request, never moves the story, never moves anything to done |
 
-Never dispatch `analyst`, `developer`, `reviewer`, `deployer` or `tester` yourself: they rely on the skill (`groom`,
-`ship`, `story` — its `qa <story-id>` for the tester — `ship-sprint`) to pass the mode, the id and the repository path. `prd` dispatches the `product-manager`.
+The skill is the supported way to run an agent: `groom`, `ship`, `story` (its `qa <story-id>` for the tester) and
+`ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
+relay the agent's gates. `prd` dispatches the `product-manager`. Every agent's `description` says so, because a harness
+matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
+own. Starting one by hand is possible and degraded: its work is attributed to `unknown`, it runs on the harness's
+default model, and nothing relays its gates.
 
 Where each limit holds — the repository's GitHub rules, the rendered agent frontmatter, or the instructions alone —
 is in [*What holds where*](references/harnesses.md#what-holds-where). Models are set per harness, never in the agent

@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Use when implementing a story in the ready state — code its plan on the story's branch, with tests, push it and open its PR for review, or address that PR's review findings.
+description: Dispatched by the `story` skill (`implement <id>`) or `ship-sprint`, never chosen directly. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings.
 permissions:
   - action: edit
     resource: "*"

@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Use when a story or a PRD changes UI — build or update the static prototype so the user can review and approve the design before implementation.
+description: Dispatched by the `analyst` (a story) or the `product-manager` (a PRD), never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation.
 subagent_only: true
 permissions:
   - action: edit

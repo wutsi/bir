@@ -111,9 +111,9 @@ the script: the plan is the analyst's to fix.
 
 For each `type`, load `~/.bir/kit/references/qa/<type>.md`. A script whose type is `manual`, or has no runner file, is
 *○ manual*, as the contract says. A `covered` entry is *◇ covered*: the code's tests checked it before the merge, and
-you neither run nor judge it. A plan with no script a runner can check (every one manual or covered) ends the run
-`OUTCOME: blocked`, `nothing to check: every QA script is manual or covered`: no report, no commit, no bug, but first
-tick its `covered` items (*8. Checklist*). The user QAs the manual ones by hand.
+you neither run nor judge it. A plan with no script a runner can check (every one manual or covered) is not an error: tick its `covered` items
+(*8. Checklist*), then end the run `OUTCOME: done` with `nothing to check: every QA script is manual or covered` in
+`NOTES` (*Report*): no report, no commit, no bug. The user QAs the manual ones by hand.
 
 ## 2. Live check
 
@@ -239,7 +239,7 @@ and the bug reads `tracker.statuses.triaged` in a refreshed snapshot.
 
 ## 8. Checklist
 
-On every run that reaches *6. Report*, after *7. Bug*, and on the *nothing to check* stop: bring the story's `## QA`
+On every run that reaches *6. Report*, after *7. Bug*, and on the *nothing to check* end: bring the story's `## QA`
 checklist up to date. Its items read `- [ ] AC<n> — <title>`; the section runs from its `## QA` heading to the
 `**Plan:**` line. Edit only the items this run decided, found by their `AC<n>`:
 
@@ -282,8 +282,10 @@ edit or overwrite it. `STORY: #<id>`, `PR: <pr>`, `PLAN: <path>`, `STATUS: <trac
   `NEXT: groom #<that bug>` and say so in `NOTES`.
 - **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: revise <id> (fix the ? scripts in the plan's ## QA), then qa <id>; or check the ? rows yourself`,
   `NOTES: INCONCLUSIVE · <comment URL>`.
+- **Nothing to check:** `OUTCOME: done`, `NEXT: your QA: check the manual items on #<id>, then move it to done`,
+  `NOTES: nothing to check: every QA script is manual or covered`. No report was posted.
 - **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, a script
-  that does not parse, nothing to check (every script manual or covered), TEST never served the SHA, a missing prerequisite (with
+  that does not parse, TEST never served the SHA, a missing prerequisite (with
   its install command), or the evidence push refused.
 - **A question:** `OUTCOME: gate`, `GATE: question`, the question in `NOTES`.
 

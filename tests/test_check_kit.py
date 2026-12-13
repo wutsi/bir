@@ -92,6 +92,12 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/story/SKILL.md", "# story\n\n`NEXT: revise <id>` → the `revise` mode\n")
         self.assertEqual([], [f for f in self.findings() if "revise" in f])
 
+    def test_ui_no_is_not_a_qa_skip_reason(self):
+        self.write("kit/LIFECYCLE.md", "A story without QA scripts (`UI: no`) gets no report.\n")
+        self.assertTrue(any("`UI: no` named in a QA sentence" in f for f in self.findings()))
+        self.write("kit/LIFECYCLE.md", "A story with nothing a runner can check gets no QA report.\n")
+        self.assertEqual([], [f for f in self.findings() if "UI: no" in f])
+
     def test_staged_is_not_an_agent_outcome(self):
         self.write("kit/agents/x.md", AGENT + "\nOUTCOME: staged\n")
         self.assertTrue(any("staged" in f for f in self.findings()))

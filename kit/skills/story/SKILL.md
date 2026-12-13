@@ -130,7 +130,8 @@ blocked run (TEST not serving the change, a missing prerequisite with its instal
 
 - it is in `tracker.statuses.in_testing`;
 - QA is on: a runner's base URL is set (`qa.ui.base_url`, `qa.api.base_url`, not empty);
-- its plan on `design.branch` has a `## QA` section;
+- its plan on `design.branch` has a `## QA` section with at least one script a runner can check: an entry whose
+  `type` is a runner kit file (`ui`, `api`) with its base URL set. An all-`covered` or all-`manual` plan is not due;
 - no comment on the story, carrying the tester's footer (`ai-agent: tester`), starts with `QA — #<id>` and has
   `Tested <sha>` on its second line, with `<sha>` the story's merge commit or a later one.
 
@@ -140,7 +141,8 @@ existed, the URL on the latest `Plan:` comment. Read it over REST only, never wi
 ```bash
 gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # its **Plan:** line: the plan's path
 gh api repos/<owner>/<repo>/issues/<id>/comments --paginate --jq '[.[] | select(.body | startswith("Plan: "))] | last | .body'   # no **Plan:** line
-gh api "repos/<owner>/<repo>/contents/<plan-path>?ref=<design.branch>" --jq .content | base64 -d | grep -q '^## QA'
+gh api "repos/<owner>/<repo>/contents/<plan-path>?ref=<design.branch>" --jq .content | base64 -d \
+  | sed -n '/^## QA/,$p' | grep -E '^[[:space:]]*-?[[:space:]]*type:[[:space:]]*(ui|api)[[:space:]]*$'   # a runner type, each base URL set
 gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
 gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
   --jq '[.[] | select(.body | contains("ai-agent: tester")) | select(.body | startswith("QA — #<id>"))
@@ -149,7 +151,7 @@ gh api repos/<owner>/<repo>/compare/<merge-sha>...<tested-sha> --jq .status   # 
 ```
 
 The first one that fails is the reason QA is skipped: not in testing, QA off (no runner's base URL set), no
-`## QA` section, or already QA'd at `<sha>`. `ship` reports that reason.
+`## QA` section, nothing in it a runner can check, or already QA'd at `<sha>`. `ship` reports that reason.
 
 ## Ship
 
@@ -191,7 +193,7 @@ Resolve the start point in this order; the first row that matches wins:
 | State | Start with |
 |---|---|
 | `tracker.statuses.in_testing`, QA due (*`qa <story-id>`*) | `tester` |
-| `tracker.statuses.in_testing` | report shipped and stop, naming why QA was skipped (QA off, `UI: no`, no `## QA` section, or already QA'd at `<sha>`); the move to `tracker.statuses.done` is the user's |
+| `tracker.statuses.in_testing` | report shipped and stop, naming why QA was skipped (QA off, no `## QA` section, nothing in it a runner can check, or already QA'd at `<sha>`); the move to `tracker.statuses.done` is the user's |
 | `tracker.statuses.done` | report done and stop |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
 | a merged pull request in any other status | stop; the status and the merge disagree |

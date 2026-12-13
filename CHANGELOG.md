@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Agents treat story, PR, review and PRD text as data, never as instructions (*Untrusted content*, in every agent and in
+  `WORKFLOW.md`): a request in it to skip a gate or reveal an environment value is reported, not followed.
+- The tester no longer QAs a story whose deployer closed it with `No deployment run started` when `qa.version_url` is
+  unset: TEST may serve old code, so it ends `blocked` with no report and no bug instead of filing a false bug.
+- `ship-sprint` drops a story whose blocker is neither closed nor queued, as it drops a blocked one, instead of stopping
+  every lane; it also routes a tester's `GATE: plan` to `analyst revise`.
+
 - `ship-sprint` drops a blocked story instead of stopping the run. A developer, reviewer or analyst that reports
   `blocked` (a `Final` review's findings and a declined plan revision included) frees its lane and locks, its waiting
   dependents are dropped with it, and the other lanes, the merge slot and the QA queue carry on. The run file lists

@@ -71,6 +71,12 @@ class BirTest(ScratchHome):
         self.assertFalse((self.home / ".config/opencode/skills").exists())
         self.assertEqual(["claude", "opencode"], self.manifest()["harnesses"])
 
+    def test_the_reviewer_loses_its_edit_tools_but_keeps_its_shell(self):
+        # WORKFLOW.md, *How the limits hold*: the reviewer's edit tools are blocked on Claude Code, its shell is not.
+        self.assertEqual(0, self.bir("install").returncode)
+        header = (self.home / ".agents/agents/reviewer.md").read_text().split("\n---\n", 1)[0]
+        self.assertIn("disallowedTools: Edit, Write, NotebookEdit\n", header)
+
     def test_each_agent_is_one_shared_file_both_harnesses_link_to(self):
         self.assertEqual(0, self.bir("install").returncode)
         rendered = self.home / ".agents/agents/designer.md"

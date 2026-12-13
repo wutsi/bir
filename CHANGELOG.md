@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The reviewer's limits are stated as they hold. Its edit tools are blocked on both harnesses, but its shell is not, so
+  it is not read-only: its `description` no longer says so, `WORKFLOW.md` no longer calls its limit enforced on OpenCode
+  or says it *cannot* commit, push or merge, and its instructions now count a repository file changed through the shell
+  (`sed -i`, a redirect, `git apply`) as an edit.
+
 - `MEMORY.md` is out of the process for now. No agent or skill reads it, the analyst and developer no longer append
   lessons to it, the reviewer no longer reports them, and the report drops its `LESSON:` line. The deployer's
   conflict allowlist is now only `conflicts.generated`. A repository's existing `MEMORY.md` is left in place, unread.

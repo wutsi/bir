@@ -26,7 +26,7 @@ Every rule carries an ID and one of three levels, the same as the coding princip
 
 ```
 Deviation: AUTH-3 — the report endpoint is readable by any authenticated member of
-the account because the story's acceptance criteria say so (AC-4).
+the account because it exposes only account-level totals, already shown on the shared dashboard.
 ```
 
 A deviation with a real reason is engineering. A deviation without one is a finding.

@@ -349,7 +349,10 @@ ask what to revise. The story's status never changes, and a revision is not a re
    criterion or a step. A defect elsewhere is a new story; report it.
 4. A revision that needs a screen or a state the approved prototype does not show runs §2 for that delta only, and
    gates on `GATE: prototype` as there. Never change an approved prototype otherwise.
-5. Write the revised plan at the same path (§3's rules: its `## QA` stays one entry per `AC<n>`) and publish it as one
+5. Write the revised plan at the same path (§3's rules: its `## QA` stays one entry per `AC<n>`) — on the plan
+   branch, not in the groom worktree's default-branch tree: the plan exists only on `<design.branch>`, so first
+   `git fetch origin <design.branch>` and `git -C <worktree> switch -c plan-publish-<id> origin/<design.branch>`, then
+   edit the file there (an untracked copy would make that switch fail) — and publish it as one
    new commit on `<design.branch>` (§4, plan commit only; the default-branch commit only when the delta added a
    prototype). Then, as §5: rebuild the `## QA` checklist keeping the box and the text after
    the title of every item whose `AC<n>` and title are unchanged, correct the `blockedBy` links to what the plan now

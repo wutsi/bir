@@ -717,5 +717,20 @@ class BrowserTest(unittest.TestCase):
         self.assertEqual(["playwright-cli", "install-browser", "chromium"], self.bir.REQUIRED_TOOLS["browser"]["install"])
         self.assertEqual(["playwright-cli", "browser", "hurl"], list(self.bir.REQUIRED_TOOLS))
 
+class RenderDescriptionTest(unittest.TestCase):
+    def test_a_description_with_a_colon_is_rendered_as_a_quoted_scalar(self):
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location("bir_render", BIR / "tools/bir.py")
+        bir = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bir)
+        for path in sorted((BIR / "kit/agents").glob("*.md")):
+            if path.name == "README.md":
+                continue
+            source = bir.parse_source(path)
+            line = next(l for l in bir.render(source).splitlines() if l.startswith("description: "))
+            self.assertEqual(source["fields"]["description"], json.loads(line[len("description: "):]), path.name)
+
+
 if __name__ == "__main__":
     unittest.main()

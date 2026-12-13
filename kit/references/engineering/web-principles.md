@@ -30,7 +30,7 @@ Every rule carries an ID and one of three levels, the same as the coding princip
 
 ```
 Deviation: WEB-1 — the map needs JavaScript to render, so the page ships a static
-address and a link to an external map as the no-JavaScript path (story AC-2).
+address and a link to an external map as the no-JavaScript path.
 ```
 
 A deviation with a real reason is engineering. A deviation without one is a finding. A prototype has no PR yet: its

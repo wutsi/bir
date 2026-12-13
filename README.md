@@ -69,6 +69,35 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
   </picture></a>
 </p>
 
+## Repository layout
+
+```
+bir/
+├── kit/                      the kit installed at ~/.bir/kit and shared by every project
+│   ├── agents/               the seven agents, one harness-neutral prompt each
+│   ├── skills/               the skills you call: prd, slice, groom, story, ship, ship-sprint
+│   ├── references/           the rules the agents follow
+│   │   ├── engineering/      coding, API and data, security, privacy, tenancy, operations, web
+│   │   └── qa/               the QA runner contract and its runners (ui, api)
+│   ├── scripts/              check_kit.py (kit and project checks) and gh-board.sh (board snapshot)
+│   ├── LIFECYCLE.md          the walkthrough, from idea to done
+│   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win
+│   ├── agent-report.md       the report every agent ends with
+│   ├── project-profile.schema.json   the schema of a project's .agents/project-profile.yaml
+│   └── VERSION               the kit version
+├── templates/                project-profile.yaml, copied by `bir init`
+├── tools/                    bir.py (the bir CLI) and release.py (the release check and tag)
+├── tests/                    the tests of the CLI, the kit checks and the release check
+├── docs/superpowers/         design specs and plans for changes to bir itself
+├── assets/                   the README's banner and logos
+├── .github/workflows/        ci.yml: the tests and kit checks on every PR, the release on merge
+├── install.sh                the install line's script
+├── CHANGELOG.md              what changed, per release
+└── CONTRIBUTING.md           how to change bir
+```
+
+Every file in `kit/` is described in [`kit/README.md`](kit/README.md).
+
 ## License
 
 [MIT](LICENSE)

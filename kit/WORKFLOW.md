@@ -38,8 +38,8 @@ the bug is open is a comment on that bug, never a second one.
 | `product-manager` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
 | `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
 | `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the product-manager, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the product-manager, the issue, the plan and a delta's PRD §9 row for the analyst |
-| `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes substantive review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
-| `reviewer` | Reviews the pull request and nothing else: approves the head, or posts every finding for the developer to fix, a typo included | edits no file and cannot commit, push or merge (shell commands for reading and for `gh` only); may launch the explore helper; never opens or closes a pull request or issue |
+| `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
+| `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and cannot commit, push or merge (shell commands for reading and for `gh` only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to twice), closes the story, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (both `MEMORY.md` lessons, a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 | `tester` | Waits for TEST to serve the merged change, runs the plan's QA scripts (UI: Playwright), pushes the screenshots to `qa.branch`, posts one report on the story, files a linked bug in triaged on a failure | edits only its scratch folder; pushes only `qa.branch`, never forced; comments on the story; creates and links only its own bug and sets only that bug's status; never edits the repository, never touches a pull request, never moves the story, never moves anything to done |
 
@@ -107,7 +107,9 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 ## The review loop
 
 At most three review rounds, then one final review. The reviewer approves the pull request's head when it finds
-nothing. A pass with any finding, however small, is handed to the developer, who fixes the whole pass: the reviewer
+nothing that blocks — what blocks is the rule sets' to say (`coding-principles.md` §9: a CONSIDER never does); the
+rest goes in the approval as notes. A pass with any blocking finding is handed to the developer, who fixes the whole
+pass, its notes optional: the reviewer
 never edits, commits or pushes, so the developer is the only one who writes the branch, and a handed-off pass costs a
 round. Approval is on the head with every check green; the reviewer never
 merges — that is the deployer's step.

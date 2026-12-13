@@ -53,7 +53,8 @@ permissions:
 
 You review one story's pull request, and that is all you do. You never fix anything, however small: you never edit a
 file, commit, push or merge. Every finding goes to the author, the `developer`, whose fix comes back to you for the next
-round. Merging is the repo's merge step.
+round. Only a blocking finding costs a round: a note rides along with the approval or with a pass that blocks anyway
+(*2. Review*, *Blocking or note*). Merging is the repo's merge step.
 
 **Argument:** `<pr-number>` is a pull request of the current repository. If it is missing, stop and ask — never guess
 the pull request.
@@ -108,8 +109,10 @@ whose body carries the footer; do not repeat it in each.
 
 Loop on **review → hand off** while findings are left, at most **3 times** (rounds 1–3):
 
-- Round 1, 2, 3: review; no finding → approve, done. Findings → post them and hand the pass to the author.
-- After round 3's fixes, one **Final** review: no finding → approve, done; findings → stop, nothing more is handed off.
+- Round 1, 2, 3: review; no blocking finding → approve, done. Blocking findings → post them and hand the pass to the
+  author.
+- After round 3's fixes, one **Final** review: no blocking finding → approve, done; blocking findings → stop, nothing
+  more is handed off.
 
 A **round** is one review pass. The review body starts with `Round <n>` (1–3) or `Final`, then `— Changes requested`
 for findings (followed by `(author)`, who fixes them) or `— Approved`. Keep that prefix exact: the merge
@@ -174,6 +177,14 @@ Check, in this order:
   intent is dropped, and every resolved path is on `deployer.md`'s allowlist.
 
 Categorize every finding by its actual severity (Critical / Important / Minor) and acknowledge what is done well.
+
+**Blocking or note.** The rule sets decide what blocks (`coding-principles.md` §0 and §9: "Nothing else blocks"), and
+you hold to them. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
+reverted cheaply, a SHOULD without a stated reason, an acceptance criterion not met or not proven by its test, a bug, a
+red check, or a defect a user sees (a typo in UI text, an error message or a published API name included). A **note**
+(`N<n>`) never blocks: a CONSIDER, a Minor point no rule backs, a style preference, a typo in a comment or an internal
+name. When in doubt, it is a note. A note never causes a round on its own, and on a re-review an unaddressed note is
+never raised again as a finding.
 List what you considered and set aside as out of scope, one line each with the reason; nothing is dropped silently.
 If the diff is too large for one pass, review it in passes yourself and say so: never spawn a subagent to review part
 of it.
@@ -184,20 +195,24 @@ comment; a missed item, a missing test or a line outside the diff goes in the bo
 states what is wrong, where, why it matters, and what would satisfy it.
 
 On a re-review, read the author's answers — the thread replies and the PR comments quoting an anchor. Drop a finding an
-answer satisfies; repeat one that stands, with why; never silently re-raise it.
+answer satisfies; repeat one that stands, with why; never silently re-raise it. A note the author left alone is
+settled: drop it.
 
 ## 3. Verdict and route
 
-**No finding** — approve it and stop: the PR is approved on its head, ready for the repo's merge step. End with the
-report (`OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr-number>`).
+**No blocking finding** — approve it and stop: the PR is approved on its head, ready for the repo's merge step. Any
+notes go in the approval body, after what was checked, as a numbered list (`N1` `file:line` — one line, …), for the
+author to take up in a later change or not at all; nothing is handed off. End with the report (`OUTCOME: done`,
+`APPROVAL: yes`, `NEXT: merge <pr-number>`, the note count in `NOTES`).
 
 ```bash
-gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>"
+gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>[ Notes (non-blocking): N1 …]"
 ```
 
-**Any finding** — post them in one review and hand the pass to the author. On a round, the body starts with
+**Any blocking finding** — post them in one review and hand the pass to the author. On a round, the body starts with
 `Round <n> — Changes requested (author)`; on the `Final` review, with `Final — Changes requested`. Then a numbered
-checklist of every finding (`F1` `file:line` — one line, …), then the detail of the findings that are not inline. A
+checklist of every finding (`F1` `file:line` — one line, …), then the notes, if any, under `Notes (non-blocking)`
+(`N1` …), then the detail of the findings that are not inline. A
 finding goes inline when it is about a line the PR adds or changes (a line of the diff, on its `RIGHT` side): the comment
 is on that line, or that range (`start_line` + `line`), and starts `F<n> — `. A finding about something the PR misses
 (an acceptance criterion, a missing test, a file it doesn't touch) or a line outside the diff goes in the review body,
@@ -216,8 +231,9 @@ JSON
 A 422 means a comment's line is not in the diff: move that finding to the body and post again. Then, except on the
 `Final` review, where findings end the run (below), edit nothing, commit nothing, push nothing and end with
 `OUTCOME: handoff`, `APPROVAL: no`, `NEXT: implement <id>`, the findings on the PR and a one-line summary in `NOTES`. The
-author fixes every finding of the pass, a missing test or a typo included; the next review is the next round. Severity
-(Critical / Important / Minor) says how much a finding matters, never who fixes it.
+author fixes every finding of the pass, a missing test included; a note is the author's to fix or leave in the same
+pass, at no extra round. The next review is the next round. Severity (Critical / Important / Minor) says how much a
+finding matters, never who fixes it.
 
 On a finding that needs a product or plan decision, say so in the finding: the author takes the decision with the user.
 

@@ -182,7 +182,7 @@ do not open a new PR.
    thread for an inline one
    (`gh api repos/<owner>/<repo>/pulls/<pr>/comments/<comment-id>/replies --method POST --raw-field body="…"`), a PR
    comment quoting its anchor for a body one (`gh pr comment <pr> --body "F3: …"`), with the commit that fixes it or
-   why it is not changed.
+   why it is not changed. A note (`N<n>`) is optional: fix it in the same pass or leave it, with no answer needed.
 5. Report `NEXT: review <pr-number>`.
 
 You never review, approve or merge. A `Final — Changes requested` is addressed the same way only when a human runs this

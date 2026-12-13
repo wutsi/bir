@@ -10,7 +10,7 @@ emitted only after they return. An idle session is not a finished phase.
 
 ```
 OUTCOME: done|handoff|gate|blocked
-GATE: question|prototype|approval|-
+GATE: question|prototype|plan|approval|-
 STORY: #<id>|-
 PRD: <path or URL>|-
 BRANCH: <branch>|-
@@ -31,6 +31,10 @@ NOTES: <one or two lines; for GATE: question, one question per line>
   `blocked`: the chain continues.
 - `OUTCOME: gate` — a human decision is needed; `GATE` names it and `NOTES` carries the question(s) or the prototype
   paths.
+- `GATE: plan` — the plan itself is wrong or out of date (a step the rules forbid, an acceptance criterion it does not
+  deliver, a prototype it contradicts): `NOTES` names the plan line and the defect, one per line, and `NEXT` is
+  `revise <id>`. Only a plan defect is a `plan` gate; any other question is `GATE: question`. The orchestrator asks the
+  user, has the `analyst` revise the plan, then resumes the gated session.
 - `OUTCOME: blocked` — the agent stopped on an error or an unresolvable conflict; `NOTES` says why.
 - `staged` is not an agent outcome: the `story` skill reports it under `--to-review`, and a skill's own child contract
   may define others — they never appear in an agent's `OUTCOME`.

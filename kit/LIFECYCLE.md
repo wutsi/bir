@@ -87,6 +87,28 @@ an API criterion through its endpoint: the script on TEST is a second check. The
 > **Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the
 > implementation. This is the cheapest moment to change course.
 
+### 4.1 · Revise the plan
+
+**When:** an agent finds the plan itself wrong after grooming. The reviewer or the developer stops with a
+`GATE: plan` naming the plan line, or the tester's `INCONCLUSIVE` report points at a script that cannot run as written.
+No agent but the analyst edits a plan.
+
+**You say:** `revise <story-id>`, or just answer yes when `ship` asks whether to revise it. Without a gate, add the
+defect in your words.
+
+**The agent does:**
+1. The `analyst` changes only what the defect needs, on the `design` branch, at the same path, and rebuilds the
+   story's `## QA` checklist, keeping the ticks of the items that did not change.
+2. A change to an acceptance criterion (`AC<n>`) or to the `UI:` flag comes to you first, as
+   `AC<n>: <was> → <becomes>`, and nothing is edited until you approve.
+3. It comments the revised plan on the story. The story keeps its status; a revision is not a review round.
+4. The agent that gated re-reads the plan and carries on.
+
+A story in **in testing** has merged code: only its `## QA` section can be revised. A story in **deploying** or
+**done** cannot; file a new story.
+
+> **Your call:** whether to revise, and any acceptance-criteria change.
+
 ## 5 · Ship
 
 **You say:** 
@@ -114,7 +136,7 @@ the production code.
 | The pull request, referencing the story                                       | GitHub         |
 | The card moved to **in progress**, then **review**                            | the board      |
 
-> **Your call:** none, unless it raises a `GATE: question`, for example when the plan turns out to be wrong.
+> **Your call:** none, unless it raises a `GATE: question`, or a `GATE: plan` when the plan turns out to be wrong (4.1).
 
 ### 5.2 · Review
 
@@ -243,8 +265,8 @@ one the agents enforce (moving to done stays yours).
 - **`FAIL`:** the bug is already filed in **triaged**, with the failing scripts. `groom` it: it goes through steps 4
   and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, run
   `qa <story-id>` on the original: its items are ticked, the bug link kept as ` — #<bug> (fixed)`. Then move it to done.
-- **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Fix those scripts in the
-  plan's `## QA` section on the `design` branch, then run `qa <story-id>` again; or check the `?` rows yourself.
+- **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Run
+  `revise <story-id>` to fix those scripts in the plan's `## QA` section, then run `qa <story-id>` again; or check the `?` rows yourself.
   (`groom` refuses a story already in testing.)
 
 A story without QA scripts (`UI: no`, groomed before QA scripts existed, or QA off in the profile) gets no report:
@@ -263,7 +285,7 @@ Either way, once a story is done, prune `MEMORY.md`: promote a lesson that gener
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, tester    |
 | QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `design` branch       | tester                         |
-| Plan                                     | 4             | analyst                      | the `design` branch                                      | developer, reviewer, deployer  |
+| Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `design` branch                                      | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | QA report and evidence                   | 5 · QA        | tester                       | a comment on the story, the `qa` branch                  | you                            |

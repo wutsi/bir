@@ -1,12 +1,13 @@
 # The repository skills
 
-Six skills ship with this repository. Four of them are the workflow's commands, the words a user types:
+Six skills ship with this repository. Four of them are the workflow's commands, the words a user types (`revise` is a mode of `story`):
 
 | Say | Skill | Runs |
 | --- | --- | --- |
 | `prd <feature>` | [`prd`](prd/SKILL.md) | its *Entry* dispatches the `product-manager` |
 | `slice PRD-NNN` | [`slice`](slice/SKILL.md) | its own procedure |
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
+| `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
 
 `groom` and `ship` own no procedure: each reads the skill it names and follows it. The rest of this page is
@@ -51,7 +52,7 @@ Run the product-manager for reschedule a visit
 Run the prd-to-story skill for PRD-001   (slice's old name)
 ```
 
-`story`'s modes and the status each one ends on are in its *Agents* table ([`story/SKILL.md`](story/SKILL.md#agents)).
+`story`'s modes (`groom`, `revise`, `implement`, `review`, `merge`, `qa`, `ship`) and the status each one ends on are in its *Agents* table ([`story/SKILL.md`](story/SKILL.md#agents)).
 
 ## Required skills
 
@@ -91,6 +92,6 @@ re-run, so an interrupted sprint resumes instead of restarting.
   one without the other makes it unreachable.
 - **The `description` is the trigger,** not documentation: it says when the skill fires and, as `ship-sprint` does,
   which neighbouring skill to prefer instead. Keep it specific enough to route.
-- **Keep the skill project-agnostic.** Repository values belong in [`../project-profile.md`](../project-profile.md);
+- **Keep the skill project-agnostic.** Repository values belong in [`templates/project-profile.yaml`](../../templates/project-profile.yaml);
   the skill names the profile key, never the value.
 - **The repository wins.** `AGENTS.md`, the touched module's `AGENTS.md` and the approved prototype outrank a skill.

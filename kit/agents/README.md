@@ -9,7 +9,7 @@ Each file is the source of one agent: its prompt, and its permissions in a harne
 reads this directory: `tools/bir.py install` renders each harness's copy into its user agents directory — see
 [`../README.md`](../README.md). Models live in
 the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.claude` for Claude Code; the
-repository values in [`../project-profile.yaml`](../project-profile.yaml).
+repository values in [`templates/project-profile.yaml`](../../templates/project-profile.yaml).
 
 `designer` is the child of the `analyst` (a story) or the `product-manager` (a PRD): each dispatches it for a feature
 that changes UI, and no other agent does. Which step dispatches whom is in
@@ -54,7 +54,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`prd`, `story` and `ship-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`prd`, `slice`, `groom`, `ship`, `story` and `ship-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
 `product-manager` also loads `prd`, and through it `grill-with-docs` (`grilling` and `domain-modeling`) from
 [mattpocock/skills](https://github.com/mattpocock/skills), installed in the agent environment like the Superpowers
 skills.
@@ -76,10 +76,10 @@ the same page.
   `agent_models.claude`, which the story skills pass at dispatch. The frontmatter keys are `name`,
   `description`, `subagent_only` and `permissions`; the renderer refuses any other.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
-  in [`../project-profile.yaml`](../project-profile.yaml); the static permissions are bound to the fixed layout
+  in [`templates/project-profile.yaml`](../../templates/project-profile.yaml); the static permissions are bound to the fixed layout
   (`docs/prd/`, `docs/prototype/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).
 - **Keep the prompt harness-neutral.** A co-author trailer, a footer, a helper subagent's name or a model source
   differs per harness: it lives in [`../references/harnesses.md`](../references/harnesses.md), and the agent says
-  "the trailer and footer that file defines". `check_agents.py` fails on a hard-coded one.
+  "the trailer and footer that file defines". `check_kit.py` fails on a hard-coded one.
 - **The repository wins.** `AGENTS.md`, the touched module's `AGENTS.md` and the approved prototype outrank an agent
   prompt; a rule that has to change for a repository belongs in those files.

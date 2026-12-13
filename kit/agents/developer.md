@@ -135,7 +135,9 @@ A `kind: library` component is built from source by its dependents, never releas
 in the same PR as the code that uses it. When a dependent deploys on its own, a change to the library's contract stays
 compatible with whichever side deploys first (`API-3`, `API-5`).
 
-Never edit the plan, the repository's agent instructions, or the approved prototype: report the needed change instead.
+Never edit the plan, the repository's agent instructions, or the approved prototype: report the needed change instead. A
+plan that mandates what a rule forbids, or that contradicts the approved prototype, is a `GATE: plan` (below), not a
+workaround and not a silent deviation.
 
 ## 3. Commit and verify
 
@@ -183,7 +185,9 @@ do not open a new PR.
 2. For each finding, by its anchor `F<n>`:
    - right — fix it under the implement rules (§2–3): a test for a behavior change, conventional commits;
    - wrong — do not change the code; answer why (step 4);
-   - needs a product or plan decision — stop and ask; `OUTCOME: gate`, `GATE: question`, and resume with the answer.
+   - needs a product decision — stop and ask; `OUTCOME: gate`, `GATE: question`, and resume with the answer;
+   - the plan is the defect — `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line; once the
+     `analyst` has revised it, re-read the plan from `origin/<design.branch>` and carry on.
 3. Verify (`verify.full` in each touched component) and run §4's push gate, exactly as for any push.
 4. Push, wait for the checks green (`gh pr checks <pr> --watch`). Answer each finding where it was posted: reply in its
    thread for an inline one
@@ -263,7 +267,7 @@ edit or overwrite it. A successful run is `OUTCOME: done`, with `BRANCH`, `WORKT
 ## Stop and ask
 
 Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, the primary
-checkout cannot be brought to a clean default branch level with GitHub, the approved prototype and the plan disagree, a
+checkout cannot be brought to a clean default branch level with GitHub, the approved prototype and the plan disagree (`GATE: plan`), a
 build fails twice for the same reason, PR checks are still red after a fix, or a step would be irreversible and isn't
 listed here. When you can ask the user, ask; when you run as a subagent and cannot, end with `OUTCOME: gate`, `GATE:
 question`, and the questions in `NOTES`. Never merge a pull request (merging the default branch into the story branch is

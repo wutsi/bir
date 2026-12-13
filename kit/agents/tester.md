@@ -280,7 +280,7 @@ edit or overwrite it. `STORY: #<id>`, `PR: <pr>`, `PLAN: <path>`, `STATUS: <trac
 - **FAIL:** `OUTCOME: done` (the QA ran; the verdict is the finding), `NEXT: groom #<bug-id>`,
   `NOTES: FAIL <passed>/<checked> · <comment URL> · bug #<bug-id>`. When an open bug got a comment instead,
   `NEXT: groom #<that bug>` and say so in `NOTES`.
-- **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: fix the ? scripts in the plan's ## QA on design.branch, then qa <id>; or check the ? rows yourself`,
+- **INCONCLUSIVE:** `OUTCOME: done`, `NEXT: revise <id> (fix the ? scripts in the plan's ## QA), then qa <id>; or check the ? rows yourself`,
   `NOTES: INCONCLUSIVE · <comment URL>`.
 - **Blocked:** `OUTCOME: blocked`, with the reason in `NOTES`: the story is not in testing, no `## QA` section, a script
   that does not parse, nothing to check (every script manual or covered), TEST never served the SHA, a missing prerequisite (with

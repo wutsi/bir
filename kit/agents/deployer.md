@@ -164,14 +164,15 @@ this step and use its merge commit.
 Only for a PR whose head a review approved (the gate's check), when its merge state is `CONFLICTING`/`DIRTY` or a merge
 was refused for a conflict.
 
-Count the PR's resolution passes first — the branch is the ledger:
+Count the PR's resolution passes first — the branch is the ledger. The budget, `<max>`, is the profile's
+`deployment.conflict_passes` (2 when the profile omits it):
 
 ```bash
 git fetch origin
-git log --format=%B origin/<repository.default_branch>..<branch> | grep -c '^Conflict-Pass: [0-9]\+/2' || true
+git log --format=%B origin/<repository.default_branch>..<branch> | grep -c '^Conflict-Pass: [0-9]\+/[0-9]\+' || true
 ```
 
-Two passes already on the PR: hand off. Otherwise work in the story's worktree (`git worktree list`; `git worktree add
+`<max>` passes already on the PR (or `<max>` is 0): hand off. Otherwise work in the story's worktree (`git worktree list`; `git worktree add
 <story-worktree-path> <branch>` when it is gone, using the path that worktree had or the repository's worktree
 convention) and try a merge:
 
@@ -193,11 +194,11 @@ below — or an allowlisted file with a hunk outside its class — is a semantic
   when the edit looks small.
 
 **Resolve.** `git add` only the resolved paths, commit with this pass's number (`<n>` is 1 for the first resolution on
-the PR, 2 for the second):
+the PR, 2 for the second, …; `<max>` the budget above):
 
 ```bash
 git commit -m "chore: merge <repository.default_branch> into <branch>" \
-  -m "Conflict-Pass: <n>/2" -m "<co-author trailer>
+  -m "Conflict-Pass: <n>/<max>" -m "<co-author trailer>
 AI-Agent: deployer
 AI-Harness: <id>
 AI-Model: <provider/model>"
@@ -244,20 +245,21 @@ gh api "repos/<owner>/<repo>/actions/runs?head_sha=<sha>&per_page=100" \
   `completed`, or use `gh run watch <run-id> --exit-status`, whose non-zero exit on a red run is classified below, never an
   immediate stop.
 - A run whose conclusion is `success` is deployed. A run whose conclusion is `failure` or `timed_out` is restarted
-  while its `attempt` is below 3 — the cap is the run's own `run_attempt`, so attempt 1 is the original and the
-  deployer starts at most two restarts; a human's earlier rerun counts, it is not fresh budget:
+  while its `attempt` is at most `deployment.restarts` (2 when the profile omits it) — the cap is the run's own
+  `run_attempt`, so attempt 1 is the original, the last allowed attempt is `<cap>` = `deployment.restarts` + 1, and the
+  deployer starts at most `deployment.restarts` restarts; a human's earlier rerun counts, it is not fresh budget:
   1. Wait about 30 seconds (`sleep 30`).
   2. Rerun the whole run: `gh run rerun <run-id>`, never `--failed` — the artifact upload and the deploy belong to
      the same attempt. A non-zero exit (GitHub refuses: the run is too old, another rerun is running, the workflow is
      disabled) consumes no attempt: block with the run URL and the refusal reason.
-  3. Comment the PR once with the attribution footer and the run link, stating `attempt <n>/3`, where `<n>` is the
-     attempt the rerun starts (2 or 3) and the comment also names the previous conclusion. It carries no `NEXT:` line,
+  3. Comment the PR once with the attribution footer and the run link, stating `attempt <n>/<cap>`, where `<n>` is the
+     attempt the rerun starts (2 … `<cap>`) and the comment also names the previous conclusion. It carries no `NEXT:` line,
      so the orchestrator cannot mistake it for a handoff. If the comment cannot be posted, report `OUTCOME: blocked`
      with the reason.
   4. Poll `gh run view <run-id> --json status,conclusion,attempt` about every 30 seconds until the run's `attempt`
      is `<n>` and its `status` is `completed` — a poll still showing the old attempt is a retry, not a result — and
-     classify that attempt's conclusion, back at this list. A new `failure`/`timed_out` below 3 restarts again.
-- A run at `attempt` 3 that is still `failure` or `timed_out`, a run whose conclusion is any other value
+     classify that attempt's conclusion, back at this list. A new `failure`/`timed_out` below `<cap>` restarts again.
+- A run at `attempt` `<cap>` that is still `failure` or `timed_out`, a run whose conclusion is any other value
   (`cancelled`, `startup_failure`, `action_required`, `skipped`, `neutral`, `stale`, …), or a refused rerun is a
   block: report the run URL, the conclusion, the attempt and how many restarts were made, and leave the story in
   `tracker.statuses.deploying` and the issue open — the merge succeeded, so the card stays where the deployment left
@@ -303,7 +305,7 @@ edit or overwrite it. A successful run is `OUTCOME: done`, `GATE: -`,
 `STORY: #<id>`, `BRANCH: <branch>`, `WORKTREE: -`, `PR`, `STATUS: <tracker.statuses.in_testing>`, `APPROVAL: yes`,
 `NEXT: none`, with the deployment run links and their attempt counts (or `no deployment run`) and the removed
 worktree and branch in `NOTES`. An error — a red check, a merge refused for a reason other than a conflict, a null
-merge commit, a deployment run still red after its two restarts or a rerun GitHub refuses, a local branch that
+merge commit, a deployment run still red after its restarts or a rerun GitHub refuses, a local branch that
 survives its deletion — is `OUTCOME: blocked`, the reason and the failing run or branch in `NOTES`; a deployment run
 still red after its restarts, or a rerun GitHub refuses, keeps `STATUS: <tracker.statuses.deploying>` and
 `APPROVAL: yes`. A question is
@@ -314,7 +316,7 @@ still red after its restarts, or a rerun GitHub refuses, keeps `STATUS: <tracker
 
 Stop instead of guessing when: no approved head, or the head moved after the approval; a check is red; the PR's base is
 not `repository.default_branch`; the merge is refused for a reason other than a conflict; the merge commit is null; a
-deployment run is still red after its two restarts, or a rerun GitHub refuses; the worktree is dirty before removal; the local branch cannot be deleted or is still listed
+deployment run is still red after its restarts, or a rerun GitHub refuses; the worktree is dirty before removal; the local branch cannot be deleted or is still listed
 after `git branch -D`; the board is missing, ambiguous, or lacks the review, deploying or testing status;
 `repository.merge_method` is absent or not `merge`, `squash` or `rebase`.
 

@@ -124,7 +124,7 @@ its findings were addressed (commits after it, replies in its comment threads, a
 whether it approved the current head. An approval of the head, with its checks green, means the work is done. A
 `Round n — Changes requested (author)` on the head with nothing pushed since is the author's: end with
 `OUTCOME: handoff`, `NEXT: implement <id>`, not a new review. A head moved by a conflict-resolution merge after an
-approval — the deployer's `Conflict-Pass: <n>/2` commit or the author's `chore: merge <default> into <branch>` commit —
+approval — the deployer's `Conflict-Pass: <n>/<max>` commit or the author's `chore: merge <default> into <branch>` commit —
 is not a new round when it finds nothing: review it under the label of the pass it follows — the same `Round <n>` or
 `Final` — and do not reset the N+`Final` budget. A re-review that finds something is the next round (or ends the run,
 on a `Final`): the budget always advances.

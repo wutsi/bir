@@ -130,11 +130,11 @@ title. The touched components are the *Components* column of the run file and th
   together only when they share no lock; a story that takes no lock runs beside anything. A library change takes the
   locks of every component that depends on it, since their suites run. Two stories may share any other component:
   their merges are serial, so an overlap surfaces as a merge conflict in the second one. The deployer resolves it when
-  every conflicted file is mechanical (at most twice) and sends the PR back to review, or hands it to that story's
+  every conflicted file is mechanical (at most `deployment.conflict_passes` times, 2 by default) and sends the PR back to review, or hands it to that story's
   author — `MEMORY.md` included, where both lesson lines are kept.
 - **One merge at a time.** A staged pull request is merged by a deployer, dispatched only when no other deployer is
   running. The merge is not a lane and does not count against the lane cap; it builds nothing locally — the deployer
-  only merges, watches CI and restarts a failed run (up to twice). The lanes keep running while a merge does. Merges
+  only merges, watches CI and restarts a failed run (up to `deployment.restarts` times). The lanes keep running while a merge does. Merges
   go in approval order: a story is dispatched only once its blockers are closed, so its branch already carries them
   and approval order never inverts the queue.
 - **A lane stays busy from its first phase to its last**: a developer report routed to the reviewer, or a reviewer

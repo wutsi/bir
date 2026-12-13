@@ -6,6 +6,12 @@
   the reviewer may hand to the developer before its one `Final` review. The reviewer, `WORKFLOW.md`, `LIFECYCLE.md`,
   `story` and `ship-sprint` read it; a profile without it keeps 3. `check_kit.py` knows the new `review` root.
 
+- The deployer's two budgets are profile settings too: `deployment.conflict_passes` (default 2) is how many mechanical
+  conflict resolutions it makes on one PR before handing the conflict to the author, and `deployment.restarts`
+  (default 2) how many reruns it starts for a failed deployment run before blocking. The trailer is now
+  `Conflict-Pass: <n>/<max>`, and the deployer counts any `<n>/<m>` trailer, so changing the setting mid-PR keeps the
+  passes already spent.
+
 - The reviewer splits what it raises into blocking findings (`F<n>`) and non-blocking notes (`N<n>`), as
   `coding-principles.md` §9 already said ("Nothing else blocks"). A CONSIDER, a nit or a typo in a comment is a note: it
   goes in the approval body, or rides along with a pass that blocks anyway, and never costs a round or a `Final` block.

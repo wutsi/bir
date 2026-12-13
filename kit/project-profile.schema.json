@@ -219,6 +219,18 @@
           "items": {
             "type": "string"
           }
+        },
+        "conflict_passes": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 2,
+          "description": "Mechanical conflict resolutions the deployer may make on one PR before handing it to the author."
+        },
+        "restarts": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 2,
+          "description": "Reruns the deployer may start for a failed deployment run before blocking."
         }
       }
     },

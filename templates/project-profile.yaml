@@ -80,6 +80,11 @@ references:
 deployment:
   # Workflow paths to wait for after a merge. Empty: every run the merge commit starts.
   workflows: []
+  # Mechanical conflict resolutions (MEMORY.md lessons, conflicts.generated) the deployer may make on one PR before
+  # handing the conflict to the author (default 2; 0: every conflict goes to the author).
+  conflict_passes: 2
+  # Reruns the deployer may start for a failed deployment run before blocking (default 2; 0: block on the first failure).
+  restarts: 2
 
 qa:
   # QA by the tester agent, after the deployment, for a story whose plan has a `## QA` section: `ui` scripts in a

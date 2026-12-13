@@ -5,12 +5,13 @@
                       is a release already tagged or newer than every tag
   release.py notes    print the changelog section of kit/VERSION, the release notes
   release.py tag      the tag kit/VERSION names, `vX.Y.Z`
-  release.py bump     when `## Unreleased` has entries: the next patch version in kit/VERSION, and that heading
-                      renamed to `## vX.Y.Z`; otherwise nothing changes (prints "nothing to release")
+  release.py bump [patch|minor|major]
+                      when `## Unreleased` has entries: the next version in kit/VERSION (patch by default), and
+                      that heading renamed to `## vX.Y.Z`; otherwise nothing changes (prints "nothing to release")
 
-Every merge to main whose changelog has `## Unreleased` entries is a release: CI runs `bump`, commits it, tags it and
-publishes its notes (`.github/workflows/main.yml`). A pull request may still bump kit/VERSION and rename the heading
-itself, for a minor or major release; CI then tags that version as it stands.
+A release is a pull request that bumps kit/VERSION and renames `## Unreleased` to `## vX.Y.Z`. The `release` workflow
+(`.github/workflows/release.yml`, run by hand) opens it with `bump`; once it is on main, CI tags it and publishes its
+notes (`.github/workflows/main.yml`).
 """
 
 import re
@@ -48,16 +49,19 @@ def notes(root: Path = ROOT) -> str:
     raise SystemExit(f"CHANGELOG.md has no `## v{version(root)}` section")
 
 
-def next_version(root: Path = ROOT, released: list[str] | None = None) -> str:
-    """The patch after the newest of kit/VERSION and the release tags."""
+PARTS = ("patch", "minor", "major")
+
+
+def next_version(root: Path = ROOT, released: list[str] | None = None, part: str = "patch") -> str:
+    """The version after the newest of kit/VERSION and the release tags, one `part` up."""
     released = tags(root) if released is None else released
     newest = max([f"v{version(root)}", *released], key=_key)
     major, minor, patch = _key(newest)
-    return f"{major}.{minor}.{patch + 1}"
+    return {"major": f"{major + 1}.0.0", "minor": f"{major}.{minor + 1}.0", "patch": f"{major}.{minor}.{patch + 1}"}[part]
 
 
-def bump(root: Path = ROOT, released: list[str] | None = None) -> str | None:
-    """Release the Unreleased entries as the next patch. Returns the new version, or None with nothing to release."""
+def bump(root: Path = ROOT, released: list[str] | None = None, part: str = "patch") -> str | None:
+    """Release the Unreleased entries as the next version. Returns the new version, or None with nothing to release."""
     path = root / "CHANGELOG.md"
     text = path.read_text()
     headings = list(HEADING.finditer(text))
@@ -67,7 +71,7 @@ def bump(root: Path = ROOT, released: list[str] | None = None) -> str | None:
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         if not text[heading.end():end].strip():
             return None
-        new = next_version(root, released)
+        new = next_version(root, released, part)
         path.write_text(text[:heading.start()] + f"## v{new}" + heading.group(0)[len("## Unreleased"):] + text[heading.end():])
         (root / "kit/VERSION").write_text(new + "\n")
         return new
@@ -98,7 +102,11 @@ def main(argv: list[str]) -> int:
     elif command == "notes":
         sys.stdout.write(notes())
     elif command == "bump":
-        new = bump()
+        part = argv[1] if len(argv) > 1 else "patch"
+        if part not in PARTS:
+            print(f"bump takes one of {', '.join(PARTS)}")
+            return 2
+        new = bump(part=part)
         print(f"v{new}" if new else "nothing to release")
     elif command == "check":
         problems = check()

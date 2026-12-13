@@ -13,9 +13,8 @@ jobs:
     test:
         uses: ./.github/workflows/test.yml
 
-    # A push to main is a release. When kit/VERSION is not tagged yet (a pull request bumped it), tag it as it stands;
-    # otherwise, when `## Unreleased` has entries, bump the patch, commit the bump to main, then tag and publish it.
-    # The commit needs the repository ruleset to let GitHub Actions bypass its pull-request rule.
+    # A push to main whose kit/VERSION is not tagged yet is a release (its bump pull request was merged): tag it and
+    # publish its changelog section. No push to main is needed, so no ruleset bypass either.
     release:
         needs: test
         runs-on: ubuntu-latest
@@ -25,27 +24,20 @@ jobs:
         steps:
             - uses: actions/checkout@v7
               with:
-                  ref: main
                   fetch-depth: 0
             - name: Tag and publish
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   tag=$(python3 tools/release.py tag)
                   if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-                      python3 tools/release.py bump
-                      if git diff --quiet; then
-                          echo "nothing to release"
-                          exit 0
-                      fi
-                      tag=$(python3 tools/release.py tag)
-                      git commit -qam "chore(release): $tag [skip ci]"
-                      git push origin HEAD:main
+                      echo "$tag is already released"
+                      exit 0
                   fi
                   python3 tools/release.py check
                   python3 tools/release.py notes > "$RUNNER_TEMP/notes.md"
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git tag -a "$tag" -m "$tag"
                   git push origin "$tag"
                   gh release create "$tag" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

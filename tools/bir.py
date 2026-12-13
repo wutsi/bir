@@ -229,7 +229,7 @@ def render(agent: dict) -> str:
     OpenCode's `mode` and `permissions`. Each harness ignores the other's keys (Claude Code checked: the agent loads
     through a link and its denied tools are gone)."""
     fields = agent["fields"]
-    lines = ["---", _header(fields["name"]), f"name: {fields['name']}", f"description: {fields['description']}"]
+    lines = ["---", _header(fields["name"]), f"name: {fields['name']}", f"description: {json.dumps(fields['description'])}"]
     tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
     if tools:
         lines.append(f"disallowedTools: {', '.join(tools)}")

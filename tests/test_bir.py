@@ -719,3 +719,18 @@ class BrowserTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RenderDescriptionTest(unittest.TestCase):
+    def test_a_description_with_a_colon_is_rendered_as_a_quoted_scalar(self):
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location("bir_render", BIR / "tools/bir.py")
+        bir = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bir)
+        for path in sorted((BIR / "kit/agents").glob("*.md")):
+            if path.name == "README.md":
+                continue
+            source = bir.parse_source(path)
+            line = next(l for l in bir.render(source).splitlines() if l.startswith("description: "))
+            self.assertEqual(source["fields"]["description"], json.loads(line[len("description: "):]), path.name)

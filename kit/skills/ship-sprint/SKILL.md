@@ -92,7 +92,7 @@ Build the queue once, in this order:
 2. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
    `#<id> — <closed>/<total> children closed`. Its own status is irrelevant: a child ships while its parent is in
    `tracker.statuses.backlog`.
-3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`, unless its worktree or local branch survives its merge: the start-point table sends it to the deployer for the cleanup.
+3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`, unless its worktree or local branch survives its merge (the start-point table sends it to the deployer for the cleanup), or the run file names it in `qa:` or its QA queue and no tester has reported for it (a crash lost the QA: it goes to the QA queue, with no lane).
 4. **Check the blockers.** Every `blockedBy` node must be closed (the deployer closes a story when it ships, at
    `tracker.statuses.in_testing`; its pending QA does not gate a dependent). A blocker in the queue is ordered before
    its dependent. A blocker that is neither closed nor in the queue stops the run before the first dispatch, with the
@@ -150,7 +150,7 @@ title. The touched components are the *Components* column of the run file and th
 - **A lane's gate does not stop the other lanes**, and the merge slot does not gate the lanes.
 - **A blocked story is dropped, not the run.** A phase agent's `blocked` in a lane drops its story: record the reason
   and the command that unblocks it, free the lane and its locks, and fill the lane from the queue. Every story still
-  waiting whose `blockedBy` reaches the dropped one, directly or through another dropped story, is dropped with it and
+  waiting whose `blockedBy` reaches the dropped one while its issue is still open (a story dropped after its merge, by a deployer's `scope: story` cleanup block, is closed: its dependents stay queued), directly or through another dropped story, is dropped with it and
   recorded as `blocked by #<id> (dropped)`. The other lanes, the merge slot and the QA queue carry on; the run ends when
   the queue is empty. Only a cause every lane shares stops the run (*Reports*): the harness's nesting limit, the GitHub
   rate limit after its one wait (GHB-3), or a deployer blocked by a red default-branch deployment or a refusal every merge would meet.
@@ -203,7 +203,7 @@ it or free its locks.
 
 - **A story's first phase** comes from the `story` skill's *Ship* start-point table, read once per story when its lane
   starts. A start at the deployer (an approved head, or a merge already done) is a staged story: add it to the merge
-  queue without dispatching anyone in the lane. A start that stops (Backlog, a `Final` review, a status the pull
+  queue without dispatching anyone in the lane. A start at the `tester` puts the story in the QA queue, with no lane. A start that stops (Backlog, a `Final` review, a status the pull
   request contradicts) skips the story and records why; a skipped story is dropped for its waiting dependents (*A blocked story is dropped*), which wait for nothing that will not run.
 - **A lane's next phase** follows that skill's routing: developer `NEXT: review <pr>` → reviewer; reviewer
   `NEXT: implement <id>` → developer; reviewer `NEXT: merge <pr>` → staged, never a deployer from the lane.

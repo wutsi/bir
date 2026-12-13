@@ -139,6 +139,20 @@
         }
       }
     },
+    "docs": {
+      "type": "object",
+      "description": "How the analyst, product-manager and slice put docs on the default branch (references/publishing.md).",
+      "properties": {
+        "publish": {
+          "enum": [
+            "push",
+            "pr"
+          ],
+          "default": "push",
+          "description": "push: straight to the default branch (the identity needs a bypass when it is protected); pr: a pull request a person merges."
+        }
+      }
+    },
     "plans": {
       "type": "object",
       "required": [

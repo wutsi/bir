@@ -53,6 +53,12 @@ design:
 # The layout is fixed, not a setting: PRDs live in docs/prd/<NNN>-<slug>/ (README.md, prototype/, images/, plans/) and the
 # standing prototype of a web component in docs/prototype/<component>/, <component> being its `name`.
 
+docs:
+  # How the analyst (prototype, MEMORY.md), product-manager (PRD) and slice (PRD index) put docs on the default branch.
+  # push: straight there — the agents' GitHub identity must be allowed to (no protection, or a ruleset bypass).
+  # pr: a pull request that a person merges — for a protected default branch. See references/publishing.md.
+  publish: push
+
 plans:
   # A story whose epic cites a PRD files its plan under that PRD: docs/prd/<NNN>-<slug>/<prd_subdir>/.
   # Every other story files it under dir.

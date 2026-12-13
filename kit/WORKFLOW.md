@@ -98,6 +98,9 @@ the journey, the states and the critique are part of the gate, not a suggestion.
   credentials in the environment variables `qa.ui.accounts` names. For API QA, [Hurl](https://hurl.dev) 5+
   (`bir skills` installs it with Homebrew), the TEST API in `qa.api.base_url`, and its accounts in `qa.api.accounts`. The tester reports
   the exact install command when one is missing. With no runner's base URL set (`qa.ui`, `qa.api`), QA is off.
+- **A way onto the default branch.** Grooming a UI story, `prd` and `slice` commit docs there. Either the agents' GitHub
+  identity can push to it (no protection, or a ruleset bypass), or the profile sets `docs.publish: pr` and a person merges
+  each docs pull request ([`references/publishing.md`](references/publishing.md)).
 - **A profile with `platform: github`** — an agent stops and asks when the profile is missing or a value it needs is
   absent.
 

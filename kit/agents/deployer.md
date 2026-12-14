@@ -282,9 +282,26 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
 
 1. Close the issue with the PR link and the deployment runs:
    `gh issue close <id> --comment "<PR link>\n\nDeployed: <run links>"` (`No deployment run started` when none).
-2. Move the card to `tracker.statuses.in_testing` (*Story tracker*). The story is not Done: the user runs the QA and
+2. Tick the story's covered criteria. Its description's `## QA` checklist has one `- [ ] AC<n> — <title>` item per
+   criterion, running from its `## QA` heading to the `**Plan:**` line. An item ending ` (covered by tests)` is proven
+   by the tests the merged PR carries under its `AC<n>` label, and those tests were green before the merge, so turn its
+   `[ ]` into `[x]`. Never touch any other item, and never reword one: the analyst owns the list, the tester ticks what
+   its scripts pass and the user ticks the manual ones. A story with no checklist, or no covered item, is left as is.
+   Read the description just before editing, never from an earlier read, since the user and other agents edit it too:
+
+   ```bash
+   mkdir -p /tmp/deploy-<owner>-<repo>-<id>
+   gh api repos/<owner>/<repo>/issues/<id> --jq .body > /tmp/deploy-<owner>-<repo>-<id>/body.md   # tick only covered items
+   gh issue edit <id> --body-file /tmp/deploy-<owner>-<repo>-<id>/body.md
+   gh api repos/<owner>/<repo>/issues/<id> --jq .body   # every covered item reads [x], nothing else changed
+   rm -rf /tmp/deploy-<owner>-<repo>-<id>
+   ```
+
+   An edit that still fails after one retry does not stop the close: carry on and name the unticked items in `NOTES`
+   (the tester ticks them on its run, or the user does).
+3. Move the card to `tracker.statuses.in_testing` (*Story tracker*). The story is not Done: the user runs the QA and
    moves it to `tracker.statuses.done` when it passes.
-3. From the main worktree — not from inside the story's — remove the story's worktree and local branch, whichever
+4. From the main worktree — not from inside the story's — remove the story's worktree and local branch, whichever
    still exists, then prove both are gone:
 
    ```bash
@@ -305,8 +322,8 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
 Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. A successful run is `OUTCOME: done`, `GATE: -`,
 `STORY: #<id>`, `BRANCH: <branch>`, `WORKTREE: -`, `PR`, `STATUS: <tracker.statuses.in_testing>`, `APPROVAL: yes`,
-`NEXT: none`, with the deployment run links and their attempt counts (or `no deployment run`) and the removed
-worktree and branch in `NOTES`. An error — a red check, a merge refused for a reason other than a conflict, a null
+`NEXT: none`, with the deployment run links and their attempt counts (or `no deployment run`) the covered
+QA items ticked (or `no covered QA item`), and the removed worktree and branch in `NOTES`. An error — a red check, a merge refused for a reason other than a conflict, a null
 merge commit, a deployment run still red after its restarts or a rerun GitHub refuses, a local branch that
 survives its deletion — is `OUTCOME: blocked`, the reason and the failing run or branch in `NOTES`; a deployment run
 still red after its restarts, or a rerun GitHub refuses, keeps `STATUS: <tracker.statuses.deploying>` and

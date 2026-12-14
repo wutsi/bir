@@ -347,6 +347,11 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("kit/agents/analyst.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
                       check_kit.main(None, self.bir))
 
+    def test_the_deployer_must_name_the_item(self):
+        self.write("kit/agents/deployer.md", AGENT + "\nTick the covered items.\n")
+        self.assertIn("kit/agents/deployer.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+                      check_kit.main(None, self.bir))
+
     def test_checklist_files_naming_the_item_are_clean(self):
         self.write("kit/agents/tester.md", "**Plan:** `covered`: items read `- [ ] AC<n> — <title>`\n")
         self.assertFalse(any("checklist" in f for f in check_kit.main(None, self.bir)))

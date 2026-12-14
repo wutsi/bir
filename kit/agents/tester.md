@@ -259,7 +259,8 @@ checklist up to date. Its items read `- [ ] AC<n> — <title>`; the section runs
 | ? could not check | `[ ]`, ending ` — could not check ([report](<comment URL>))` |
 | ○ manual | untouched: the user ticks it once they have checked it |
 
-Never untick, tick or reword a `manual` item, and never add, drop or rename an item: the analyst owns the list. A story
+The deployer already ticked the `covered` items when it moved the story to testing; ticking one again changes
+nothing. Never untick, tick or reword a `manual` item, and never add, drop or rename an item: the analyst owns the list. A story
 groomed before the checklist existed gets one, built as the analyst does, just above its `**Plan:**` line.
 
 Read the description just before editing, never from an earlier read: the user and other agents edit it too. Replace

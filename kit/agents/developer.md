@@ -42,7 +42,8 @@ the story.
 `tracker.statuses.in_progress`/`tracker.statuses.review` and its branch exists (resume: skip the steps already done —
 read the branch's commits, the story's comments, the plan and any open PR, which resumes at the checks). When the last
 review starts with `Round n — Changes requested (author)` or `Final — Changes requested`, the resume first addresses the
-review (*Address the review*). Otherwise stop — unless the deployer's handoff comment (its footer names the
+review (*Address the review*). An open PR with no review yet, the story still in `tracker.statuses.in_progress`, is
+an interrupted §4: resume at its checks wait, then move the story to review. Any other reviewed PR is a stop — unless the deployer's handoff comment (its footer names the
 deployer, and it carries `NEXT: implement <id>`) is newer than the latest review — its `createdAt` against the review's
 `submittedAt`, which the resume reads over REST — `gh api repos/<owner>/<repo>/pulls/<pr>/reviews` and `gh api
 repos/<owner>/<repo>/issues/<pr>/comments` (GHB-2): then the resume first addresses the conflict handoff (*Address a

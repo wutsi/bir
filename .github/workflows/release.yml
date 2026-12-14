@@ -1,8 +1,9 @@
 name: release
 
-# Run by hand (Actions tab -> release -> Run workflow): opens the pull request that releases `## Unreleased`.
-# Merging it is the release: `main` then tags and publishes. Needs Settings -> Actions -> General -> "Allow GitHub
-# Actions to create and approve pull requests".
+# Run by hand (Actions tab -> release -> Run workflow): tests `main`, then releases `## Unreleased` right away: tags the
+# bump commit and publishes the GitHub release. `main` is protected, so the bump commit reaches it through a pull request
+# opened here; merging it only syncs `kit/VERSION` and the changelog (the `main` workflow sees the tag and does nothing).
+# Needs Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests".
 on:
     workflow_dispatch:
         inputs:
@@ -13,18 +14,25 @@ on:
                 default: patch
 
 permissions:
-    contents: write
-    pull-requests: write
+    contents: read
 
 jobs:
-    release-pr:
+    test:
+        uses: ./.github/workflows/test.yml
+
+    release:
+        needs: test
         runs-on: ubuntu-latest
+        concurrency: release
+        permissions:
+            contents: write
+            pull-requests: write
         steps:
             - uses: actions/checkout@v7
               with:
                   ref: main
                   fetch-depth: 0
-            - name: Open the release pull request
+            - name: Bump, tag and publish
               env:
                   GH_TOKEN: ${{ github.token }}
                   PART: ${{ inputs.part }}
@@ -34,12 +42,15 @@ jobs:
                       echo "::error::nothing under ## Unreleased in CHANGELOG.md: nothing to release"
                       exit 1
                   fi
+                  python3 tools/release.py check
+                  python3 tools/release.py notes > "$RUNNER_TEMP/notes.md"
                   branch="release/$out"
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git switch -c "$branch"
                   git commit -qam "chore(release): $out"
-                  git push origin "$branch"
-                  python3 tools/release.py notes > "$RUNNER_TEMP/notes.md"
+                  git tag -a "$out" -m "$out"
+                  git push origin "$branch" "$out"
+                  gh release create "$out" --title "$out" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
                   gh pr create --base main --head "$branch" --title "chore(release): $out" \
-                      --body-file "$RUNNER_TEMP/notes.md"
+                      --body "$out is released. Merge this to bring \`kit/VERSION\` and the changelog on \`main\` up to date."

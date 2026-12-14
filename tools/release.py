@@ -9,9 +9,9 @@
                       when `## Unreleased` has entries: the next version in kit/VERSION (patch by default), and
                       that heading renamed to `## vX.Y.Z`; otherwise nothing changes (prints "nothing to release")
 
-A release is a pull request that bumps kit/VERSION and renames `## Unreleased` to `## vX.Y.Z`. The `release` workflow
-(`.github/workflows/release.yml`, run by hand) opens it with `bump`; once it is on main, CI tags it and publishes its
-notes (`.github/workflows/main.yml`).
+The `release` workflow (`.github/workflows/release.yml`, run by hand) bumps, tags that commit and publishes its notes,
+then opens the pull request that brings the bump onto main. A bump pull request merged by hand is tagged and published
+by `.github/workflows/main.yml`.
 """
 
 import re

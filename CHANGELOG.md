@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The `release` workflow releases by itself: Run workflow tests `main`, bumps `kit/VERSION` (`release.py bump`), tags that commit and publishes the GitHub release, then opens a pull request that only syncs `kit/VERSION` and the changelog onto `main`. A bump pull request merged by hand is still tagged and published by `main`.
+
 ## v0.3.0
 
 - Releases are manual: Actions → `release` → Run workflow opens the pull request that bumps `kit/VERSION` (patch, minor or major) and renames `## Unreleased` (`release.py bump`); merging it tags and publishes. The CI workflow is split into `pr` (every pull request) and `main` (a merge: tests, kit checks, tag if unreleased), both calling the shared `test` workflow.

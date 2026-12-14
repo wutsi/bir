@@ -15,15 +15,16 @@ run `bir update --channel main`; `bir update` alone goes back to the newest rele
 
 ## Releasing
 
-A release is a pull request that bumps `kit/VERSION` and renames `## Unreleased` in `CHANGELOG.md` to
-`## vX.Y.Z`. Once it is merged and the tests pass on `main`, CI tags `vX.Y.Z` and publishes a GitHub release with that
-section as its notes; never tag by hand. `python3 tools/release.py check` runs on every pull request and fails when the
-two disagree or the version is not newer than the newest tag.
+A release bumps `kit/VERSION` and renames `## Unreleased` in `CHANGELOG.md` to `## vX.Y.Z`; it is published as an
+annotated tag and a GitHub release with that section as its notes. Never tag by hand. `python3 tools/release.py check`
+runs on every pull request and fails when the two disagree or the version is not newer than the newest tag.
 
-The `release` workflow opens that pull request for you: Actions tab → release → Run workflow, choosing `patch`,
-`minor` or `major` (it fails when `## Unreleased` is empty). It needs Settings → Actions → General → "Allow GitHub
-Actions to create and approve pull requests". Review the pull request and merge it. Pull requests opened by the
-workflow do not start the `pr` checks, but `main` runs the same tests on the merge before it tags.
+The `release` workflow does it: Actions tab → release → Run workflow, choosing `patch`, `minor` or `major` (it fails
+when `## Unreleased` is empty). It runs the tests, tags the bump commit and publishes the GitHub release, then opens a
+pull request with that commit so `main` gets the new version and changelog. Merge it (it needs Settings → Actions →
+General → "Allow GitHub Actions to create and approve pull requests"); skip it and the next release lists the same
+entries again. Pull requests opened by the workflow do not start the `pr` checks. A bump pull request merged by hand
+still releases: `main` tags and publishes any `kit/VERSION` that is not tagged yet.
 
 ## Layout
 

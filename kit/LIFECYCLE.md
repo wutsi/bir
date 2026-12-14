@@ -163,7 +163,8 @@ merges.
 2. If the merge conflicts, it resolves a mechanical conflict and sends the pull request back to review; it leaves a
 real conflict to the developer.
 3. It waits for the deployment workflows, restarting a failed run up to `deployment.restarts` times (2 by default).
-4. It closes the story and moves it to testing.
+4. It closes the story, ticks its `(covered by tests)` QA items (their tests passed before the merge) and moves it to
+testing.
 
 **You get:**
 
@@ -172,6 +173,7 @@ real conflict to the developer.
 | The merge commit                                                        | the default branch |
 | The deployment run                                                      | your CI            |
 | The story closed, the card moved to **deploying**, then **in testing**  | the board          |
+| The `## QA` checklist's covered items ticked                            | the story's description |
 
 > **Your call:** none.
 
@@ -202,7 +204,7 @@ carrying the failing scripts, and placed in **triaged**. The story is marked *bl
 | The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
 | The screenshots, console errors and API transcripts                      | the `qa` branch, `<id>/<run>/`            |
 | On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
-| The `## QA` checklist ticked: covered and passed items, a failure's bug  | the story's description                   |
+| The `## QA` checklist ticked: passed items, a failure's bug              | the story's description                   |
 
 The story stays in **in testing**: moving it to done is still yours.
 
@@ -250,8 +252,8 @@ unreachable `base_url` ends the run `blocked`, naming what to fix, with no repor
 ## 6 · QA
 
 **You do:** open the QA report on the story. It is built to take two minutes: the verdict on the first line, failures
-first, a screenshot per check. The story's `## QA` checklist shows the same at a glance: the tester ticks the items the
-code's tests cover and the ones its scripts pass, and links a failure's bug (`- [ ] AC3 — Sign in — #6555`). The
+first, a screenshot per check. The story's `## QA` checklist shows the same at a glance: the deployer has ticked the items the
+code's tests cover, the tester ticks the ones its scripts pass and links a failure's bug (`- [ ] AC3 — Sign in — #6555`). The
 `(manual)` items are yours: check each one on TEST and tick it.
 
 **Done when every box is ticked.** Move a story to done only once its checklist is complete: a convention you keep, not
@@ -267,7 +269,7 @@ one the agents enforce (moving to done stays yours).
   (`groom` refuses a story already in testing.)
 
 A story with no QA script a runner can check (groomed before QA scripts existed, every criterion `covered` or
-`manual`, or QA off in the profile) gets no report: test it where it was deployed, as before. `UI: yes` or `no` makes
+`manual`, or QA off in the profile) gets no report, though its covered items are still ticked: test it where it was deployed, as before. `UI: yes` or `no` makes
 no difference; what decides is the plan's `## QA`. If it fails, file the failure as a new story citing the original.
 
 ---

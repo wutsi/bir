@@ -579,14 +579,15 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
     return findings
 
 
-# The story's `## QA` checklist: the analyst writes its items, the tester ticks them by their `AC<n>`. A file naming
+# The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones and the tester the
+# ones its scripts decide, by their `AC<n>`. A file naming
 # another shape would write items the other cannot find.
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
-QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/tester.md")
+QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md", "kit/agents/tester.md")
 
 
 def check_qa_checklist(root: Path) -> list[str]:
-    """The analyst and the tester name the same checklist item; a file absent from the kit is not a finding."""
+    """The analyst, the deployer and the tester name the same checklist item; a file absent from the kit is not a finding."""
     return [
         f"{name}: never names the QA checklist item {QA_CHECKLIST_ITEM}"
         for name in QA_CHECKLIST_FILES

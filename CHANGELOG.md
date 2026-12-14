@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The deployer ticks a story's `(covered by tests)` QA checklist items when it moves the story to testing: their
+  tests passed before the merge. Until now only the tester ticked them, and the tester is not sent when QA is off or
+  the plan has nothing a runner can check, so those items stayed unticked. `check_kit.py` now also requires the
+  deployer to name the checklist item.
+
 ## v0.3.0
 
 - Releases are manual: Actions → `release` → Run workflow opens the pull request that bumps `kit/VERSION` (patch, minor or major) and renames `## Unreleased` (`release.py bump`); merging it tags and publishes. The CI workflow is split into `pr` (every pull request) and `main` (a merge: tests, kit checks, tag if unreleased), both calling the shared `test` workflow.

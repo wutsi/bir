@@ -306,8 +306,8 @@ stays where it is. `**QA:**` opens the plan at its `## QA` section, the story's 
 
 The checklist is the QA at a glance: one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in its order,
 with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one. It adds
-nothing the plan does not say: the plan stays the source. The tester ticks a `covered` item and the items its scripts
-pass, and links a failure's bug; the user ticks a `manual` item once they have checked it. On a revised plan, rebuild it
+nothing the plan does not say: the plan stays the source. The deployer ticks a `covered` item when it moves the story to
+testing, the tester ticks the items its scripts pass and links a failure's bug; the user ticks a `manual` item once they have checked it. On a revised plan, rebuild it
 from the plan, keeping the box and anything after the title of an item whose `AC<n>` and title are unchanged.
 
 Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, so its history shows when the

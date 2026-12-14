@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.1
 
 - The deployer ticks a story's `(covered by tests)` QA checklist items when it moves the story to testing: their
   tests passed before the merge. Until now only the tester ticked them, and the tester is not sent when QA is off or

@@ -234,7 +234,7 @@ And the inverse: extracting `fun process(x: Any)` because two call sites looked 
   named after its label (`AC2 - rejects an order without a total`), at the level the criterion is about: a unit test
   for logic one class or module decides; an integration test through the endpoint, with the application's own
   configuration, for what an API answers (a status, an error code, a field present or absent, a permission, tenant
-  isolation). A QA script run after the deployment is a second check, never the only one. The one exception is a
+  isolation). A manual QA check after the deployment is a second check, never the only one. The one exception is a
   criterion nothing in the repository can reach (the deployed log pipeline, a real email): the plan's `## QA` note
   says so.
 

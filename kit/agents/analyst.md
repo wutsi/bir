@@ -191,36 +191,41 @@ subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, TDD-8, YAGN
 WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focus** names where a violation would hide in
 this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
 
-Every plan ends with a `## QA` section: the checks the `tester` runs after the deployment, agreed now, before any code
-exists. It holds one fenced `yaml` list with one entry per acceptance criterion, in the shape the runner contract
-(`~/.bir/kit/references/qa/README.md`) and each runner's *Script fields* define. For each criterion, first ask whether
-the deployed environment could make it behave differently from the code's tests — configuration, a gateway or proxy,
-an integration, the logs, real data, a flow across components:
+Every plan ends with a `## QA` section: the checks agreed now, before any code exists, that a person runs on TEST after
+the deployment. QA is manual on purpose: people spend their attention on the criteria and on verifying the result. No
+agent runs these checks. The section holds one fenced `yaml` list with one entry per acceptance criterion, in the order
+of the `AC<n>` labels. For each criterion, first ask whether the deployed environment could make it behave differently
+from the code's tests — configuration, a gateway or proxy, an integration, the logs, real data, a flow across
+components:
 
 - **no**, the criterion is logic one module decides: `type: covered`, with `ac`, `title` and a one-line `note` saying
   why a check on TEST would add nothing. No `expect`: the developer proves it with tests named after its label
   (`AC2 - …`). A criterion only a unit test can trigger (a lost lock race, a deadlock, a clock edge) is `covered`, never
   `manual`;
-- **yes**: a script, as below, as well as the criterion's `AC<n>` test: the script checks only what TEST can change,
-  and a part the repository's tests reach stays with them. A criterion nothing in the repository can reach (the
-  deployed log pipeline, a real email) says so in its `note`: it is the only one without an `AC<n>` test.
+- **yes**: `type: manual`, a script a person follows on TEST, as well as the criterion's `AC<n>` test: the script checks
+  only what TEST can change, and a part the repository's tests reach stays with them. A criterion nothing in the
+  repository can reach (the deployed log pipeline, a real email) says so in its `note`: it is the only one without an
+  `AC<n>` test.
 
-For a script:
+A `manual` entry has these fields:
 
-- `type` is the file stem of a runner in `~/.bir/kit/references/qa/` (other than `README.md`) whose `qa.<type>`
-  block is on in the profile — `ui` for what a user sees, `api` for what the API answers (a backend-only criterion, a
-  permission, tenant isolation) — or `manual` with a one-line `note` saying why no runner can check it (timing, email,
-  no runner on);
-- each `expect` is observable: text visible, an element present or absent, a URL, a count, a status, a response
-  field. Never an implementation detail, never a judgement ("looks good"). An `api` script's Hurl asserts say exactly
-  what its `expect` says;
-- every script is order-independent and re-runnable: it never relies on another script's data or an earlier run's.
-  A clean precondition (an empty list, a first-time user) comes from its own account (`as`), unique names, or set-up
-  and tear-down in its own steps. Ask the user for a test account the profile lacks; never invent one;
-- `prototype`, when the criterion ends on a screen the approved prototype shows, is that page's repo-root path.
+| Field | Meaning |
+| --- | --- |
+| `ac`, `type`, `title` | the criterion's label, `manual`, and one line shown in the story's checklist |
+| `as` | which test account to use, in words (`a first-time user`, `an admin of tenant 1`); never a credential |
+| `start` | where the person starts: a path on TEST (`/orders/new`), or the API request to send |
+| `steps` | what to do, one action per line, in the product's words (`Click "Pay"`), never a selector |
+| `expect` | what the person must see, one observable result per line: text visible, an element present or absent, a URL, a count, a status, a response field. Never an implementation detail, never a judgement ("looks good") |
+| `prototype` | when the criterion ends on a screen the approved prototype shows: that page's repo-root path, to compare with |
+| `note` | optional: anything the person needs that the steps do not say |
 
-Grooming a QA bug (labelled `tracker.issue_labels.bug`, default `bug`): its body's `## QA scripts` are the scripts that caught it.
-Reuse them verbatim as its `## QA`, adding a script only for a criterion the bug adds.
+Every script is order-independent and re-runnable: it never relies on another script's data or an earlier run's. A
+clean precondition (an empty list, a first-time user) comes from its own account, unique names, or set-up and tear-down
+in its own steps. Ask the user for a test account the project lacks; never invent one. An entry of `type: ui` or
+`type: api`, in a plan groomed before QA became manual, is read as `manual`: a person follows it the same way.
+
+Grooming a bug (labelled `tracker.issue_labels.bug`, default `bug`): the person who filed it put the failing QA script
+in its body. Reuse it verbatim as its `## QA`, adding an entry only for a criterion the bug adds.
 
 Stop once the plan is written: do not offer to execute it.
 
@@ -307,7 +312,7 @@ stays where it is. `**QA:**` opens the plan at its `## QA` section, the story's 
 The checklist is the QA at a glance: one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in its order,
 with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one. It adds
 nothing the plan does not say: the plan stays the source. The deployer ticks a `covered` item when it moves the story to
-testing, the tester ticks the items its scripts pass and links a failure's bug; the user ticks a `manual` item once they have checked it. On a revised plan, rebuild it
+testing; the user ticks a `manual` item once they have checked it on TEST, and links the bug they filed when it fails. On a revised plan, rebuild it
 from the plan, keeping the box and anything after the title of an item whose `AC<n>` and title are unchanged.
 
 Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, so its history shows when the
@@ -329,8 +334,8 @@ hardcode the ids.
 ## Revise
 
 `revise <story-id>` changes the plan of a groomed story where it stands: a defect an agent could not edit (the reviewer's
-*Plan soundness*, the developer's plan that contradicts a rule or the prototype) or a QA script the tester could not
-run. The dispatch prompt carries the defect: the gating agent's `NOTES`, or the user's words. With neither, stop and
+*Plan soundness*, the developer's plan that contradicts a rule or the prototype) or a `manual` QA script the user could
+not follow as written. The dispatch prompt carries the defect: the gating agent's `NOTES`, or the user's words. With neither, stop and
 ask what to revise. The story's status never changes, and a revision is not a review round.
 
 1. Read the story, its plan (the `**Plan:**` line) and the defect. Revise only what the defect needs: the steps, the
@@ -355,8 +360,8 @@ ask what to revise. The story's status never changes, and a revision is not a re
 6. Remove the worktree and its branches as §4 says.
 
 Report `OUTCOME: done`, `PLAN: <URL>`, `STATUS: <the story's unchanged status>`, `WORKTREE: -`, and `NEXT:` the step
-that was waiting: `re-read the plan, then resume` for the gated agent, or `qa <id>` for a story in
-`tracker.statuses.in_testing`. A stop that groom would make (an ambiguous requirement, a dirty worktree, a rejected
+that was waiting: `re-read the plan, then resume` for the gated agent, or `your QA: the revised ## QA checklist` for a
+story in `tracker.statuses.in_testing`. A stop that groom would make (an ambiguous requirement, a dirty worktree, a rejected
 push) is a stop here too.
 
 ## Report
@@ -380,7 +385,7 @@ without the prototype approved and committed.
 
 - every open question is answered, or recorded as an assumption in the story;
 - for `UI: yes`, the approved prototype is committed and linked from the story;
-- the plan has a `## QA` section with one entry per `AC<n>` of the story: a script, or `covered`;
+- the plan has a `## QA` section with one entry per `AC<n>` of the story: `manual` or `covered`;
 - the plan is on `<design.branch>` at `<plan-dir>/<id>-<title>.md` (verify with
   `git fetch origin <design.branch> && git cat-file -e origin/<design.branch>:<plan-dir>/<id>-<title>.md`);
 - every open story-level prerequisite named by the plan has a `blockedBy` link, and no parent or closed story is

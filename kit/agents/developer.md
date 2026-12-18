@@ -116,7 +116,7 @@ Dispatch each implementation agent in the foreground — independent steps in on
 - Every acceptance criterion has at least one unit or integration test whose name starts with its label
   (`AC2 - optimistic lock failure hides its text`, or the test framework's closest form), at the level the plan names
   (`TDD-8`): what an API answers is tested through the endpoint, so CI catches it before the merge. Automate all you
-  can there: a QA script on TEST is a second check, and for a `covered` criterion that test is the only one. Only a
+  can there: the user's manual QA on TEST is a second check, and for a `covered` criterion that test is the only one. Only a
   criterion the plan's `## QA` note says nothing in the repository can reach has none.
 - While iterating, run only the tests the change touches — the component's `verify.fast` with `{tests}` filled in —
   and `verify.compile` for a compile-only check. The whole suite runs in §3 before the push (`verify.full`), never

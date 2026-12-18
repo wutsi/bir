@@ -20,7 +20,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/<max>", r"[0-9]\+/[0-9]\+"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit|qa"
+    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
@@ -112,6 +112,33 @@ def check_retired_keys(root: Path) -> list[str]:
     ]
 
 
+def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
+    """A project profile still holding the `qa` block of the removed tester: QA is manual, so nothing reads it."""
+    if "qa" not in {key.split(".")[0] for key in _profile_keys(project)}:
+        return []
+    return [f"{PROFILE}: the qa block is no longer used (QA is manual): delete it"]
+
+
+# Agents the kit once had. A project copy of one still claims its old dispatch, and a harness may pick it.
+RETIRED_AGENTS = ("tester",)
+
+
+def check_retired_agents(root: Path, project: Path) -> list[str]:
+    """No project copy of a removed agent, and no profile model for one."""
+    findings = [
+        f"{_rel(path, project)}: the {agent} agent was removed (QA is manual): delete it"
+        for agent in RETIRED_AGENTS
+        for path in (project / d / f"{agent}.md" for d in (".claude/agents", ".opencode/agents", ".agents/agents"))
+        if path.exists() or path.is_symlink()
+    ]
+    findings += [
+        f"{PROFILE}: {key} names the removed {key.rsplit('.', 1)[1]} agent: delete it"
+        for key in sorted(_profile_keys(project))
+        if key.startswith("agent_models.") and key.count(".") == 2 and key.rsplit(".", 1)[1] in RETIRED_AGENTS
+    ]
+    return findings
+
+
 def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
     """A project profile still setting a retired key: delete it, the paths are fixed."""
     try:
@@ -122,20 +149,6 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
         f"{PROFILE}: `{match.group(0).strip().rstrip(':')}` is no longer a setting; the layout is fixed "
         f"(docs/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
         for match in RETIRED_PROFILE_KEY.finditer(text)
-    ]
-
-
-QA_SKIP_FILES = ("kit/LIFECYCLE.md", "kit/skills/story/SKILL.md")
-
-
-def check_qa_skip_reasons(root: Path) -> list[str]:
-    """`UI: no` is never a reason QA is skipped: the analyst writes a `## QA` for every story, and what decides is
-    whether a runner can check an entry."""
-    return [
-        f"{name}:{number}: `UI: no` named in a QA sentence; QA is due on the plan's `## QA`, not on the UI flag"
-        for name in QA_SKIP_FILES
-        for number, line in enumerate(_read(root / name), 1)
-        if "UI: no" in line and "QA" in line
     ]
 
 
@@ -215,7 +228,7 @@ def _profile_keys(root: Path) -> set[str]:
 
 # Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
 # documented default the agents apply when the profile omits them are optional too.
-OPTIONAL_ROOTS = {"qa"}
+OPTIONAL_ROOTS: set[str] = set()
 OPTIONAL_KEYS = {"tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts"}
 
 
@@ -490,26 +503,10 @@ def check_agent_frontmatter(root: Path) -> list[str]:
     return findings
 
 
-RUNNER_SECTIONS = ("## Script fields", "## Profile block", "## Prerequisites", "## How to run", "## Evidence")
-
-
-def check_qa_runners(root: Path) -> list[str]:
-    """Every QA runner (`kit/references/qa/<type>.md`) has the five sections the tester relies on."""
-    findings = []
-    for path in sorted((root / "kit/references/qa").glob("*.md")):
-        if path.name == "README.md":
-            continue
-        lines = {line.strip() for line in _read(path)}
-        findings.extend(
-            f"{_rel(path, root)}: missing runner section {heading!r}" for heading in RUNNER_SECTIONS if heading not in lines
-        )
-    return findings
-
-
 # How a story links its plan: the analyst writes these lines into the story's description, and every agent after it
-# reads the plan from there. A reader naming another way would miss the plan, as the QA steps once did.
+# reads the plan from there. A reader naming another way would miss the plan.
 PLAN_LINK_WRITER = ("kit/agents/analyst.md", ("**Plan:**", "**QA:**"))
-PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/agents/tester.md", "kit/skills/story/SKILL.md")
+PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/skills/story/SKILL.md")
 
 
 def check_plan_link(root: Path) -> list[str]:
@@ -530,14 +527,13 @@ def check_plan_link(root: Path) -> list[str]:
     return findings
 
 
-# The QA script types that need no runner. The analyst writes them, the contract defines them and the tester reports
-# them: a file that dropped one would write, or meet, a script the others no longer know.
-QA_COVERED_FILES = ("kit/agents/analyst.md", "kit/agents/tester.md", "kit/references/qa/README.md")
+# The QA entry type the code's tests prove. The analyst writes it, and the deployer ticks its checklist items: a writer
+# that dropped it would leave every criterion to a person.
+QA_COVERED_FILES = ("kit/agents/analyst.md",)
 
 
 def check_qa_covered(root: Path) -> list[str]:
-    """The analyst, the tester and the QA contract all name the `covered` type; a file absent from the kit is not a
-    finding."""
+    """The analyst names the `covered` type; a file absent from the kit is not a finding."""
     findings = []
     for name in QA_COVERED_FILES:
         path = root / name
@@ -547,7 +543,7 @@ def check_qa_covered(root: Path) -> list[str]:
 
 
 # A profile value may name an environment variable, `${NAME}` in upper case; the agents read it from the environment
-# (kit/README.md, *The profile*). Lower-case `${user}` is a runner's own placeholder, not one of these.
+# (kit/README.md, *The profile*). Lower case, `${user}`, is not one of these.
 PROFILE_VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
@@ -568,10 +564,16 @@ def check_profile_variable_readers(root: Path) -> list[str]:
 
 
 def check_profile_variables(root: Path, project: Path) -> list[str]:
-    """Every `${NAME}` the profile uses outside a comment is set in the environment this runs in."""
+    """Every `${NAME}` the profile uses outside a comment is set in the environment this runs in. The obsolete `qa`
+    block is skipped: nothing reads it, and `check_obsolete_qa_block` already asks for its removal."""
     findings = []
     seen = set()
+    in_qa = False
     for line in _read(project / PROFILE):
+        if line[:1] not in ("", " ", "#"):
+            in_qa = line.startswith("qa:")
+        if in_qa:
+            continue
         for name in PROFILE_VARIABLE.findall(line.split("#", 1)[0]):
             if name not in seen and not os.environ.get(name):
                 findings.append(f"{PROFILE}: ${{{name}}} is not set in the environment")
@@ -579,27 +581,31 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
     return findings
 
 
-# The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones and the tester the
-# ones its scripts decide, by their `AC<n>`. A file naming
-# another shape would write items the other cannot find.
+# The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones by their `AC<n>`, and
+# a person ticks the manual ones. A file naming another shape would write items the other cannot find.
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
-QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md", "kit/agents/tester.md")
+QA_COVERED_SUFFIX = "` (covered by tests)`"
+QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md")
 
 
 def check_qa_checklist(root: Path) -> list[str]:
-    """The analyst, the deployer and the tester name the same checklist item; a file absent from the kit is not a finding."""
-    return [
-        f"{name}: never names the QA checklist item {QA_CHECKLIST_ITEM}"
-        for name in QA_CHECKLIST_FILES
-        if (root / name).exists() and QA_CHECKLIST_ITEM not in (root / name).read_text()
-    ]
+    """The analyst and the deployer name the same checklist item; a file absent from the kit is not a finding."""
+    findings = []
+    for name in QA_CHECKLIST_FILES:
+        if not (root / name).exists():
+            continue
+        text = (root / name).read_text()
+        if QA_CHECKLIST_ITEM not in text:
+            findings.append(f"{name}: never names the QA checklist item {QA_CHECKLIST_ITEM}")
+        if QA_COVERED_SUFFIX not in text:
+            findings.append(f"{name}: never names the covered checklist suffix {QA_COVERED_SUFFIX}")
+    return findings
 
 
 KIT_CHECKS = (
     check_outcomes,
     check_gates,
     check_agent_dispatcher,
-    check_qa_skip_reasons,
     check_retired_keys,
     check_rounds,
     check_conflict_passes,
@@ -609,13 +615,14 @@ KIT_CHECKS = (
     check_no_force_push,
     check_harness_neutral,
     check_agent_frontmatter,
-    check_qa_runners,
     check_plan_link,
     check_qa_covered,
     check_profile_variable_readers,
     check_qa_checklist,
 )
 PROJECT_CHECKS = (
+    check_obsolete_qa_block,
+    check_retired_agents,
     check_retired_profile_keys,
     check_profile_required,
     check_profile_keys,

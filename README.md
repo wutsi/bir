@@ -16,7 +16,6 @@ You file the idea. The squad takes it to production.
 | 💻 **developer** | Takes a ready story and its prototype, implements it and opens a PR |
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |
-| 🧪 **tester** | Tests the deployed change and shows you screenshots |
 
 ```
 idea → PRD → prototype → stories → code → review → deploy → QA
@@ -50,7 +49,7 @@ Tell your coding agent:
 prd    <feature>       → PRD + prototype
 slice  PRD-001         → stories on the board
 groom  42              → a story ready to build
-ship   42 | sprint     → merged, deployed, ready for your QA
+ship   42 | sprint     → merged, deployed, ready for your manual QA
 ```
 
 Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) · Reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md)
@@ -74,11 +73,10 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 ```
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
-│   ├── agents/               the seven agents, one harness-neutral prompt each
+│   ├── agents/               the six agents, one harness-neutral prompt each
 │   ├── skills/               the skills you call: prd, slice, groom, story, ship, ship-sprint
 │   ├── references/           the rules the agents follow
-│   │   ├── engineering/      coding, API and data, security, privacy, tenancy, operations, web
-│   │   └── qa/               the QA runner contract and its runners (ui, api)
+│   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
 │   ├── scripts/              check_kit.py (kit and project checks) and gh-board.sh (board snapshot)
 │   ├── LIFECYCLE.md          the walkthrough, from idea to done
 │   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win

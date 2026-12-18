@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking: QA is manual, on purpose.** The `tester` agent, the QA runners (`kit/references/qa/`), the profile's `qa`
+  block, the `story` skill's `qa <story-id>` mode, `ship`'s QA phase and `ship-sprint`'s QA queue, and the Hurl install
+  are removed: people spend their attention on the specs and on verifying the deployed result. The analyst still ends
+  every plan with a `## QA` section, one entry per acceptance criterion: `covered` (the code's `AC<n>` tests prove it;
+  the deployer ticks it) or `manual` (a script you follow on TEST: `start`, `steps`, `expect`, `prototype`). An old
+  plan's `ui` or `api` entry reads as `manual`. When a check fails, you file the bug, with the failing script in its
+  body; grooming it reuses that script. `ship` ends at the deployment. Delete your profile's `qa` block:
+  `bir doctor <project>` reports it until you do, and a project copy of the `tester` agent or an
+  `agent_models.<harness>.tester` key. `bir update` removes the installed tester agent; delete `~/.cache/bir/qa` if you
+  installed the QA runner there. Release as a minor bump.
+
 ## v0.3.1
 
 - The deployer ticks a story's `(covered by tests)` QA checklist items when it moves the story to testing: their

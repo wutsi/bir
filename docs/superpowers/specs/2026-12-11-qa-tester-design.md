@@ -1,3 +1,5 @@
+> **Superseded** by [`2026-12-18-manual-qa-design.md`](2026-12-18-manual-qa-design.md): the tester was removed and QA is manual.
+
 # QA tester agent — design
 
 Date: 2026-12-11 · Status: draft, awaiting approval

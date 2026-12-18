@@ -54,13 +54,11 @@ project-agnostic, and a project value never goes in them. Its first line names
   ([`references/README.md`](references/README.md)).
 - **Models:** the agent sources never name a model. OpenCode reads them from the project's `opencode.jsonc`
   (`agents.<id>.model`); Claude Code from `agent_models.claude`, which the story skills pass at dispatch.
-- **Environment variables:** a value may name one as `${NAME}`, in upper case (`base_url: ${QA_UI_URL}`,
-  `base_url: https://${QA_HOST}/api`): an agent reads the profile with each `${NAME}` replaced by that variable's value,
-  so a TEST URL or a tenant id that differs per machine stays out of the repository. A variable that is not set, or is
+- **Environment variables:** a value may name one as `${NAME}`, in upper case (`full: make -C ${SERVICE_DIR} verify`): an agent reads the profile with each `${NAME}` replaced by that variable's value,
+  so a path or a value that differs per machine stays out of the repository. A variable that is not set, or is
   empty, is a missing value: the agent stops and asks, naming it, never guessing or using the text as written.
-  `bir doctor <project>` reports every one not set in its shell. Lower case (`${user}` in `qa.ui.login`) is a runner's
-  own placeholder, not a variable. Credentials still go in the `*_env` keys, which the QA runners keep out of the
-  evidence; a resolved `${NAME}` may be shown wherever the profile's value would be (a report's base URL).
+  `bir doctor <project>` reports every one not set in its shell. Lower case (`${user}`) is not a variable. Never put a
+  credential in the profile; a resolved `${NAME}` may be shown wherever the profile's value would be.
 - **Version:** `kit.min_version` is the oldest kit the project's agents may run on; on an older one they stop.
 - **Docs publishing:** `docs.publish` (`push`, the default, or `pr`) says how the analyst, product-manager and `slice`
   put docs on the default branch: directly, which needs a bypass when the branch is protected, or through a pull request

@@ -92,12 +92,6 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/story/SKILL.md", "# story\n\n`NEXT: revise <id>` → the `revise` mode\n")
         self.assertEqual([], [f for f in self.findings() if "revise" in f])
 
-    def test_ui_no_is_not_a_qa_skip_reason(self):
-        self.write("kit/LIFECYCLE.md", "A story without QA scripts (`UI: no`) gets no report.\n")
-        self.assertTrue(any("`UI: no` named in a QA sentence" in f for f in self.findings()))
-        self.write("kit/LIFECYCLE.md", "A story with nothing a runner can check gets no QA report.\n")
-        self.assertEqual([], [f for f in self.findings() if "UI: no" in f])
-
     def test_retired_key_in_the_kit(self):
         self.write("kit/agents/x.md", AGENT + "\nThe PRDs are under `<prd.dir>`.\n")
         self.assertTrue(any("retired profile key" in f for f in self.findings()))
@@ -143,32 +137,6 @@ class CheckKitTest(unittest.TestCase):
     def test_undefined_profile_key(self):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
         self.assertTrue(any("tracker.statuses.nope" in f for f in self.findings()))
-
-    def test_defined_qa_key(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n")
-        self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`.\n")
-        self.assertEqual([], self.findings())
-
-    def test_runner_missing_a_section(self):
-        self.write("kit/references/qa/ui.md", "# ui\n\n## Script fields\n## Profile block\n## Prerequisites\n## How to run\n")
-        self.assertIn("kit/references/qa/ui.md: missing runner section '## Evidence'", self.findings())
-
-    def test_runner_complete(self):
-        self.write("kit/references/qa/ui.md", "# ui\n\n" + "\n".join(check_kit.RUNNER_SECTIONS) + "\n")
-        self.assertEqual([], self.findings())
-
-    def test_qa_readme_is_not_a_runner(self):
-        self.write("kit/references/qa/README.md", "# contract\n\n`manual` and `covered` need no runner.\n")
-        self.assertEqual([], self.findings())
-
-    def test_qa_key_without_a_qa_block_is_optional(self):
-        self.write("kit/agents/x.md", AGENT + "\nPush to `qa.branch`, label `tracker.issue_labels.bug`.\n")
-        self.assertEqual([], self.findings())
-
-    def test_qa_key_missing_from_a_present_qa_block(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n")
-        self.write("kit/agents/x.md", AGENT + "\nUse `qa.version_url`.\n")
-        self.assertIn("qa.version_url is not defined", "\n".join(self.findings()))
 
     def test_model_in_agent_frontmatter(self):
         self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
@@ -298,38 +266,38 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_plan_reader_must_name_the_plan_line(self):
         self.write("kit/agents/analyst.md", "**Plan:** <url>\n**QA:** <url>#qa\n")
-        self.write("kit/agents/tester.md", "read the plan the story links\n")
-        self.assertIn("kit/agents/tester.md: reads the plan without naming the story's **Plan:** line",
+        self.write("kit/agents/developer.md", "read the plan the story links\n")
+        self.assertIn("kit/agents/developer.md: reads the plan without naming the story's **Plan:** line",
                       check_kit.main(None, self.bir))
 
     def test_plan_link_files_absent_from_the_kit_are_not_findings(self):
         self.assertFalse(any("**Plan:**" in f for f in check_kit.main(None, self.bir)))
 
     def test_a_qa_file_must_name_the_covered_type(self):
-        self.write("kit/agents/tester.md", "**Plan:** each script's type is a runner or manual\n")
-        self.assertIn("kit/agents/tester.md: never names the `covered` QA type", check_kit.main(None, self.bir))
+        self.write("kit/agents/analyst.md", "**Plan:** **QA:** each entry's type is manual\n")
+        self.assertIn("kit/agents/analyst.md: never names the `covered` QA type", check_kit.main(None, self.bir))
 
     def test_a_qa_file_naming_the_covered_type_is_clean(self):
-        self.write("kit/references/qa/README.md", "| `type` | a runner, `manual` or `covered` |\n")
-        self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
+        self.write("kit/agents/analyst.md", "**Plan:** **QA:** `manual` or `covered`\n")
+        self.assertFalse(any("`covered` QA type" in f for f in check_kit.main(None, self.bir)))
 
     def test_qa_files_absent_from_the_kit_are_not_findings(self):
         self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
 
     def test_a_profile_variable_that_is_not_set(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  ui:\n    base_url: ${BIR_TEST_UNSET}\n")
+        self.write(".agents/project-profile.yaml", PROFILE + "\nverify:\n  full: ${BIR_TEST_UNSET}\n")
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertIn(".agents/project-profile.yaml: ${BIR_TEST_UNSET} is not set in the environment",
                           self.findings())
 
     def test_a_profile_variable_that_is_set(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  ui:\n    base_url: ${BIR_TEST_URL}/app\n")
+        self.write(".agents/project-profile.yaml", PROFILE + "\nverify:\n  full: make ${BIR_TEST_URL}/app\n")
         with mock.patch.dict(os.environ, {"BIR_TEST_URL": "https://test.example.com"}):
             self.assertEqual([], self.findings())
 
     def test_lower_case_placeholders_and_comments_are_not_profile_variables(self):
         self.write(".agents/project-profile.yaml",
-                   PROFILE + "\n# e.g. ${BIR_IN_A_COMMENT}\nqa:\n  ui:\n    login:\n      steps:\n        - Type ${user} in \"Email\"\n")
+                   PROFILE + "\n# e.g. ${BIR_IN_A_COMMENT}\nverify:\n  notes: \"Type ${user} in Email\"\n")
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertEqual([], self.findings())
 
@@ -353,8 +321,62 @@ class CheckKitTest(unittest.TestCase):
                       check_kit.main(None, self.bir))
 
     def test_checklist_files_naming_the_item_are_clean(self):
-        self.write("kit/agents/tester.md", "**Plan:** `covered`: items read `- [ ] AC<n> — <title>`\n")
+        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items ending ` (covered by tests)`.\n")
         self.assertFalse(any("checklist" in f for f in check_kit.main(None, self.bir)))
+
+    def test_an_obsolete_qa_block_is_one_finding(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n  ui:\n    base_url: ${BIR_OLD_QA_URL}\n")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            found = [f for f in self.findings() if "qa" in f.lower()]
+        self.assertEqual(1, len(found), found)
+        self.assertIn(".agents/project-profile.yaml: the qa block is no longer used", found[0])
+
+    def test_no_qa_block_is_clean(self):
+        self.write(".agents/project-profile.yaml", PROFILE)
+        self.assertFalse(any("qa block" in f for f in self.findings()))
+
+    def test_qa_left_counts_every_unticked_item(self):
+        # A checklist from before manual QA has `ui`/`api` items with no suffix: they are still the user's to check.
+        for name in ("kit/skills/story/SKILL.md", "kit/skills/ship/SKILL.md", "kit/skills/ship-sprint/SKILL.md"):
+            text = (BIR / name).read_text()
+            self.assertNotIn("`(manual)` items\nleft", text, name)
+            self.assertNotIn("`(manual)` QA items left", text, name)
+            self.assertIn("unticked", text, name)
+
+    def test_story_skill_answers_the_retired_qa_mode(self):
+        text = (BIR / "kit/skills/story/SKILL.md").read_text()
+        self.assertIn("`qa <story-id>`", text)
+
+    def test_a_leftover_tester_agent_in_the_project_is_flagged(self):
+        self.write(".claude/agents/tester.md", "---\nname: tester\n---\n")
+        self.assertIn(".claude/agents/tester.md: the tester agent was removed (QA is manual): delete it", self.findings())
+
+    def test_a_tester_model_in_the_profile_is_flagged(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "    tester: sonnet\n")
+        self.assertIn(".agents/project-profile.yaml: agent_models.claude.tester names the removed tester agent: delete it",
+                      self.findings())
+
+    def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
+        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
+        self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",
+                      check_kit.main(None, self.bir))
+
+    def test_revise_keeps_the_bug_links_the_user_added(self):
+        text = (BIR / "kit/agents/analyst.md").read_text()
+        self.assertEqual(2, text.count("never remove a link to an open bug"), "both §5 and Revise must say it")
+
+    def test_a_rebuilt_checklist_item_takes_its_suffix_from_the_type(self):
+        text = (BIR / "kit/agents/analyst.md").read_text()
+        self.assertEqual(2, text.count("its suffix rebuilt from the entry's `type`"), "both §5 and Revise must say it")
+
+    def test_a_bug_reuses_the_script_under_its_own_label(self):
+        text = (BIR / "kit/agents/analyst.md").read_text()
+        self.assertIn("under the bug's own `AC<n>`", text)
+        self.assertIn("## Failing QA", (BIR / "kit/LIFECYCLE.md").read_text())
+
+    def test_the_retired_qa_mode_is_in_the_story_skill_description(self):
+        head = (BIR / "kit/skills/story/SKILL.md").read_text().split("---")[1]
+        self.assertIn("qa <story-id>", head)
 
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))

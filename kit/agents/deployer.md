@@ -283,10 +283,10 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
 1. Close the issue with the PR link and the deployment runs:
    `gh issue close <id> --comment "<PR link>\n\nDeployed: <run links>"` (`No deployment run started` when none).
 2. Tick the story's covered criteria. Its description's `## QA` checklist has one `- [ ] AC<n> — <title>` item per
-   criterion, running from its `## QA` heading to the `**Plan:**` line. An item ending ` (covered by tests)` is proven
+   criterion, running from its `## QA` heading to the `**Plan:**` line. An item whose title is followed by ` (covered by tests)` (a note may come after it) is proven
    by the tests the merged PR carries under its `AC<n>` label, and those tests were green before the merge, so turn its
-   `[ ]` into `[x]`. Never touch any other item, and never reword one: the analyst owns the list, the tester ticks what
-   its scripts pass and the user ticks the manual ones. A story with no checklist, or no covered item, is left as is.
+   `[ ]` into `[x]`. Never touch any other item, and never reword one: the analyst owns the list and the user ticks
+   the manual ones. A story with no checklist, or no covered item, is left as is.
    Read the description just before editing, never from an earlier read, since the user and other agents edit it too:
 
    ```bash
@@ -298,8 +298,8 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
    ```
 
    An edit that still fails after one retry does not stop the close: carry on and name the unticked items in `NOTES`
-   (the tester ticks them on its run, or the user does).
-3. Move the card to `tracker.statuses.in_testing` (*Story tracker*). The story is not Done: the user runs the QA and
+   (the user ticks them).
+3. Move the card to `tracker.statuses.in_testing` (*Story tracker*). The story is not Done: the user runs the manual QA and
    moves it to `tracker.statuses.done` when it passes.
 4. From the main worktree — not from inside the story's — remove the story's worktree and local branch, whichever
    still exists, then prove both are gone:

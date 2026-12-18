@@ -1,6 +1,6 @@
 ---
 name: story
-description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and tester agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `qa <story-id>`, `ship <story-id>` (`--to-review` stops at the approved pull request). Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "qa story", "ship story" - not for a generic PR review.
+description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer and deployer agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
 ---
 
 # Story workflow
@@ -11,7 +11,7 @@ git yourself.
 
 **Arguments:** `$ARGUMENTS` is `<mode> <id>`. Modes: `groom <story-id>`, `revise <story-id> [<defect>]` (the defect in the user's words, when no agent gated),
 `implement <story-id>`, `push <story-id>`
-(an alias of `implement`), `review <pr-number>`, `merge <pr-number>`, `qa <story-id>`, `ship <story-id>`, `ship <story-id> --to-review`
+(an alias of `implement`), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>`, `ship <story-id> --to-review`
 (the chain stops at the approved pull request). If the mode or the id is missing, ask for it — never guess the story or
 the pull request.
 
@@ -26,12 +26,11 @@ board, a field id, a status label or a branch.
 | Mode | Agent | The agent's done |
 |---|---|---|
 | `groom <story-id>` | `analyst` | `STATUS: <tracker.statuses.ready>`, `NEXT: implement <id>` |
-| `revise <story-id>` | `analyst` | `PLAN: <URL>`, `STATUS` unchanged, `NEXT: re-read the plan, then resume` (or `qa <id>`) |
+| `revise <story-id>` | `analyst` | `PLAN: <URL>`, `STATUS` unchanged, `NEXT: re-read the plan, then resume` (or `your QA: …` for a story in testing) |
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>` — or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none` — or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
-| `qa <story-id>` | `tester` | `NEXT: your QA: …` (PASS), `NEXT: groom #<bug>` (FAIL) or `NEXT: revise <id> …` (INCONCLUSIVE) |
-| `ship <story-id>` | `developer` → `reviewer` → `deployer` → `tester` (when QA is due) | the chain in *Ship* |
+| `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
 
 `analyst` is dispatched for `groom` and `revise` only. `designer` is a child of the analyst (a story) or the product-manager (a PRD). Never dispatch it from this skill.
@@ -43,7 +42,7 @@ board, a field id, a status label or a branch.
   step, where they still run together. Background belongs to `ship-sprint`'s root alone.
 - **A report is the completion signal.** `OUTCOME: done` while `NOTES` names a child still running is a parked
   session, not a finished phase: resume its session, never treat it as done. An idle child is not a finished child.
-- Use the harness's subagent tool with the agent ID above (`analyst`, `developer`, `reviewer`, `deployer`, `tester`), passing the
+- Use the harness's subagent tool with the agent ID above (`analyst`, `developer`, `reviewer`, `deployer`), passing the
   mode's id, the repository path, and the harness and model the agent attributes its work to
   (`~/.bir/kit/references/harnesses.md`, *What the dispatcher passes*). Never a generic agent, never `fork`. A prompt is
   enough:
@@ -93,7 +92,7 @@ Changes the plan of a story already groomed: dispatch `analyst revise <story-id>
 `tracker.statuses.ready`, `tracker.statuses.in_progress`, `tracker.statuses.review` or `tracker.statuses.in_testing`
 (its `## QA` section only) and never moves it. A change to an acceptance criterion comes back as a `GATE: question`: relay
 it, and resume with the answer. On done, report `PLAN` and what changed; the next action is the step that was waiting
-(`NEXT`), or `qa <id>` for a story in testing. Under `ship`, a revision is part of a plan gate, not a start point.
+(`NEXT`), or, for a story in testing, the user's QA against the revised checklist. Under `ship`, a revision is part of a plan gate, not a start point.
 
 ### `implement <story-id>` and `push <story-id>`
 
@@ -110,7 +109,7 @@ handoff (`OUTCOME: handoff`, `NEXT: implement <id>`) reports the findings and th
 
 Dispatch `deployer <pr-number>`. Report the deployment outcome, `STATUS`, and the story's removed worktree and local
 branch. The card moves from `tracker.statuses.review` to `tracker.statuses.deploying` at the merge and ends in
-`tracker.statuses.in_testing`, not Done: the QA and the move to Done are the user's. A deployment still red after its
+`tracker.statuses.in_testing`, not Done: the QA and the move to Done are the user's (*Your QA*). A deployment still red after its
 restarts leaves the story in `tracker.statuses.deploying` and the issue open; report the failing run and every attempt. A branch the
 deployer could not delete is a block, reported with the branch name — never a done.
 
@@ -118,40 +117,18 @@ A deployer handoff is not a deployment: report `NEXT: review <pr>` (a mechanical
 needs a review) or `NEXT: implement <id>` (a semantic conflict, nothing pushed — the author resolves it). The story
 stays in `tracker.statuses.review`; no deployment run exists to report.
 
-### `qa <story-id>`
+### Your QA
 
-Dispatch `tester <story-id>`. Report its verdict line (`NOTES`), the report comment's link, any bug it filed and its
-`NEXT`. The story stays in `tracker.statuses.in_testing`: the move to Done is the user's, after reading the report. A
-blocked run (TEST not serving the change, a missing prerequisite with its install command) is reported as it is.
-`qa` dispatches the tester even when the story was QA'd already: a re-run is the user's call. Only `ship` uses
-*QA due* to decide.
+There is no `qa <story-id>` mode any more: asked for one, say that QA is the user's, then report what this section
+names for that story.
 
-**QA due.** A story is QA due when all of these hold:
-
-- it is in `tracker.statuses.in_testing`;
-- QA is on: a runner's base URL is set (`qa.ui.base_url`, `qa.api.base_url`, not empty);
-- its plan on `design.branch` has a `## QA` section with at least one script a runner can check: an entry whose
-  `type` is a runner kit file (`ui`, `api`) with its base URL set. An all-`covered` or all-`manual` plan is not due;
-- no comment on the story, carrying the tester's footer (`ai-agent: tester`), starts with `QA — #<id>` and has
-  `Tested <sha>` on its second line, with `<sha>` the story's merge commit or a later one.
-
-The plan is the one the story links: its description's `**Plan:**` line, or, for a story groomed before that line
-existed, the URL on the latest `Plan:` comment. Read it over REST only, never with git (this skill never touches git):
-
-```bash
-gh api repos/<owner>/<repo>/issues/<id> --jq .body                       # its **Plan:** line: the plan's path
-gh api repos/<owner>/<repo>/issues/<id>/comments --paginate --jq '[.[] | select(.body | startswith("Plan: "))] | last | .body'   # no **Plan:** line
-gh api "repos/<owner>/<repo>/contents/<plan-path>?ref=<design.branch>" --jq .content | base64 -d \
-  | sed -n '/^## QA/,$p' | grep -E '^[[:space:]]*-?[[:space:]]*type:[[:space:]]*(ui|api)[[:space:]]*$'   # a runner type, each base URL set
-gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
-gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
-  --jq '[.[] | select(.body | contains("ai-agent: tester")) | select(.body | startswith("QA — #<id>"))
-        | .body | split("\n")[1] | capture("Tested (?<sha>[0-9a-f]{40})").sha]'
-gh api repos/<owner>/<repo>/compare/<merge-sha>...<tested-sha> --jq .status   # identical or ahead: covered
-```
-
-The first one that fails is the reason QA is skipped: not in testing, QA off (no runner's base URL set), no
-`## QA` section, nothing in it a runner can check, or already QA'd at `<sha>`. `ship` reports that reason.
+QA after a deployment is the user's, by hand, on purpose: no agent runs it. A story in `tracker.statuses.in_testing`
+carries its `## QA` checklist, the deployer having ticked its `(covered by tests)` items. Report the unticked items
+left — every item not ticked, whatever its suffix: one from a plan groomed before QA was manual (a `ui` or `api` entry)
+has none and is the user's too — and the description's `**QA:**` link (under its `**Plan:**` line), where each script says where to start, what to do and what to see. On a failure,
+the user files the bug (labelled `tracker.issue_labels.bug`, the failing entry under `## Failing QA` in its body, on the
+board in `tracker.statuses.triaged`, blocking the story) and grooms it; once every
+item is ticked, the user moves the story to `tracker.statuses.done`.
 
 ## Ship
 
@@ -202,8 +179,7 @@ Resolve the start point in this order; the first row that matches wins:
 
 | State | Start with |
 |---|---|
-| `tracker.statuses.in_testing`, QA due (*`qa <story-id>`*) | `tester` |
-| `tracker.statuses.in_testing` | report shipped and stop, naming why QA was skipped (QA off, no `## QA` section, nothing in it a runner can check, or already QA'd at `<sha>`); the move to `tracker.statuses.done` is the user's |
+| `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (*Your QA*); the move to `tracker.statuses.done` is the user's |
 | `tracker.statuses.done` | report done and stop |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
 | a merged pull request in any other status | stop; the status and the merge disagree |
@@ -224,17 +200,16 @@ Resolve the start point in this order; the first row that matches wins:
 
 Then follow each report's `NEXT`: developer `NEXT: review <pr>` → reviewer; reviewer `NEXT: implement <id>` →
 developer; reviewer `NEXT: merge <pr>` → deployer; deployer `NEXT: review <pr>` → reviewer; deployer
-`NEXT: implement <id>` → developer (the conflict handoff); deployer `NEXT: none` → `tester <id>` when the story is QA due, provided the deployer's report shows the story's
-worktree and local branch removed; otherwise the chain ends with the story in `tracker.statuses.in_testing`, the QA
-left to the user and the skip reason reported. A tester `OUTCOME: done` ends the chain, whatever its verdict: its
-`NEXT` (`your QA: …`, `groom #<bug>`, or `revise <id> …`) is the user's. A gate is relayed and the same session resumed; `blocked` stops the chain.
+`NEXT: implement <id>` → developer (the conflict handoff); deployer `NEXT: none` ends the chain with the story in
+`tracker.statuses.in_testing` and the QA left to the user (*Your QA*), provided the deployer's report shows the story's
+worktree and local branch removed. A gate is relayed and the same session resumed; `blocked` stops the chain.
 
 The main thread only orchestrates: no code, commit, push, review, merge or board edit.
 
 ## Report
 
-Report the mode, the phases run, the outcome, the pull request and plan links, the story status, the QA verdict and
-report link (or why QA was skipped), any QA bug, the story's
+Report the mode, the phases run, the outcome, the pull request and plan links, the story status, the unticked QA items left
+and the plan's **QA:** link, the story's
 worktree/branch cleanup, and what is left for the user. Do not repeat the agents' tool output.
 
 ## Stop and ask
@@ -246,8 +221,7 @@ needs the user's answer. Never guess a story or a pull request.
 ## Done when
 
 The mode's agent reported `done` and the report names the next action — after a `merge`, that report also shows the
-story's worktree and local branch removed; after a `ship` of a story that was QA due, the tester's report is the last
-one — or the reviewer handed a pass to the developer and the chain is at the
+story's worktree and local branch removed — or the reviewer handed a pass to the developer and the chain is at the
 developer, or with `--to-review` the reviewer approved and the report is `OUTCOME: staged`, or the chain stopped on
 `blocked` (including a branch the deployer could not delete), on a `Final` review, or on a gate, and the user knows
 why.

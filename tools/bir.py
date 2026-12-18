@@ -91,8 +91,7 @@ SKILL_SOURCES = {
     },
 }
 # Tools the agents run, beside the skills: the designer renders each viewport in a real browser (Chrome, or a Playwright
-# Chromium) for its 390/768/1440 px critique, and the tester runs API QA scripts with Hurl. `skills` installs a missing
-# one with the command given, in this order.
+# Chromium) for its 390/768/1440 px critique. `skills` installs a missing one with the command given, in this order.
 REQUIRED_TOOLS = {
     "playwright-cli": {
         "why": "the designer's screenshots (github.com/microsoft/playwright-cli)",
@@ -101,10 +100,6 @@ REQUIRED_TOOLS = {
     "browser": {
         "why": "a Chrome or Playwright Chromium for the designer's 390/768/1440 px renders",
         "install": ["playwright-cli", "install-browser", "chromium"],
-    },
-    "hurl": {
-        "why": "the tester's API QA (hurl.dev; without Homebrew, see hurl.dev/docs/installation.html)",
-        "install": ["brew", "install", "hurl"],
     },
 }
 CHROME_PATHS = ["/Applications/Google Chrome.app", "/Applications/Chromium.app"]
@@ -585,7 +580,7 @@ def playwright_browsers() -> Path:
 
 
 def _tool_present(name: str) -> bool:
-    if name in ("playwright-cli", "hurl"):
+    if name == "playwright-cli":
         return bool(shutil.which(name))
     if any(Path(p).exists() for p in CHROME_PATHS) or any(shutil.which(c) for c in CHROME_COMMANDS):
         return True

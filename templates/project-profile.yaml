@@ -30,7 +30,7 @@ tracker:
   issue_labels:                # the labels `slice` files with
     epic: enhancement
     story: enhancement
-    bug: bug                   # the label the tester files a QA bug with
+    bug: bug                   # the label you file a QA bug with
   story_title:                 # `<scope>: <capability>`, the scope = components[].title_prefix of what a slice touches
     separator: ", "
 
@@ -91,38 +91,6 @@ deployment:
   conflict_passes: 2
   # Reruns the deployer may start for a failed deployment run before blocking (default 2; 0: block on the first failure).
   restarts: 2
-
-qa:
-  # QA by the tester agent, after the deployment, for a story whose plan has a `## QA` section: `ui` scripts in a
-  # browser, `api` scripts with Hurl. A runner with an empty base_url is off; with both off, ship leaves QA to you.
-  branch: qa                         # evidence branch for the screenshots, never merged (like design.branch)
-  version_url: ""                    # optional: path returning the deployed SHA; empty → the report says "SHA not verified"
-  bug_type: ""                       # optional: GitHub issue type for a QA bug (e.g. Bug), when the org has issue types
-  ui:
-    base_url: ""                     # the TEST environment, e.g. https://test.example.com
-    viewports: [{ name: desktop, width: 1280, height: 800 }]
-    accounts:                        # the environment variables holding each test account's credentials
-      default: { user_env: QA_USER, password_env: QA_PASSWORD }
-    login:                           # run once per account; the session is reused across scripts
-      start: /login
-      steps:
-        - Type ${user} in "Email"
-        - Type ${password} in "Password"
-        - Click "Sign in"
-      expect:
-        - The header shows the account menu
-  api:
-    base_url: ""                     # the TEST API, e.g. https://api.test.example.com (no trailing slash)
-    accounts:                        # the environment variables holding each account's credentials (or token_env)
-      default: { user_env: QA_USER, password_env: QA_PASSWORD }
-    login:                           # run once per account; `token` is the dotted path of the token in the response
-      request: |
-        POST {{base_url}}/v1/auth/login
-        Content-Type: application/json
-        { "email": "{{user}}", "password": "{{password}}" }
-        HTTP 200
-      token: accessToken
-    variables: {}                    # extra values every API script gets ({{name}}), never a secret
 
 branch:
   pattern: "<type>/<story-id>-<scope>-<topic>"

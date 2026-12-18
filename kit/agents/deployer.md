@@ -283,7 +283,7 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
 1. Close the issue with the PR link and the deployment runs:
    `gh issue close <id> --comment "<PR link>\n\nDeployed: <run links>"` (`No deployment run started` when none).
 2. Tick the story's covered criteria. Its description's `## QA` checklist has one `- [ ] AC<n> — <title>` item per
-   criterion, running from its `## QA` heading to the `**Plan:**` line. An item ending ` (covered by tests)` is proven
+   criterion, running from its `## QA` heading to the `**Plan:**` line. An item whose title is followed by ` (covered by tests)` (a note may come after it) is proven
    by the tests the merged PR carries under its `AC<n>` label, and those tests were green before the merge, so turn its
    `[ ]` into `[x]`. Never touch any other item, and never reword one: the analyst owns the list and the user ticks
    the manual ones. A story with no checklist, or no covered item, is left as is.

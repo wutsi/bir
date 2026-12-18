@@ -1,6 +1,6 @@
 ---
 name: story
-description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer and deployer agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request). Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story" - not for a generic PR review.
+description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer and deployer agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
 ---
 
 # Story workflow
@@ -126,7 +126,8 @@ QA after a deployment is the user's, by hand, on purpose: no agent runs it. A st
 carries its `## QA` checklist, the deployer having ticked its `(covered by tests)` items. Report the unticked items
 left — every item not ticked, whatever its suffix: one from a plan groomed before QA was manual (a `ui` or `api` entry)
 has none and is the user's too — and the description's `**QA:**` link (under its `**Plan:**` line), where each script says where to start, what to do and what to see. On a failure,
-the user files the bug (labelled `tracker.issue_labels.bug`, the failing script in its body) and grooms it; once every
+the user files the bug (labelled `tracker.issue_labels.bug`, the failing entry under `## Failing QA` in its body, on the
+board in `tracker.statuses.triaged`, blocking the story) and grooms it; once every
 item is ticked, the user moves the story to `tracker.statuses.done`.
 
 ## Ship

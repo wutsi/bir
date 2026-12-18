@@ -50,3 +50,19 @@ report. The QA tests are still defined up front, from the acceptance criteria, a
 
 Wording across `LIFECYCLE.md`, `WORKFLOW.md`, READMEs and the skills; which `check_kit.py` checks still guard
 something (keep the `covered`/checklist ones, re-pointed at analyst and deployer).
+
+## Decisions after the process review (2026-12-18)
+
+- `revise` never removes a link to an open bug: the user added it on a failed check.
+- A rebuilt checklist item takes its suffix from the entry's type; the tick survives only an unchanged `AC<n>`, title
+  and type. On a story in testing, `manual` → `covered` is ticked at once (its tests are merged).
+- A bug's body carries `## Failing QA` (the entry, what was observed); grooming reuses its script under the bug's own
+  `AC<n>`, as `manual`.
+- A manual `start` names the component (`web: /orders/new`); the test account comes from the story or `AGENTS.md`,
+  else the analyst asks.
+- A bug link sits after the item's suffix; the deployer matches the suffix right after the title.
+- `check_kit` also flags a project copy of the tester and an `agent_models.<harness>.tester` key, skips `${NAME}`
+  values inside the obsolete `qa` block, and requires ` (covered by tests)` in both the analyst and the deployer.
+- Out of scope, for a separate change: process gaps found on `main` that predate this change (the plan-gate loop on a
+  refused criterion change, the deployer's worktree check during a sprint, its cleanup order, the "no approved head"
+  gate, re-queuing dropped sprint stories).

@@ -2,7 +2,7 @@
 # Project profile: the repository values the shared bir agents (~/.bir) read before acting.
 # Keep project values here, never in the agent instructions; how the agents use it: ~/.bir/kit/README.md.
 # Replace every value marked CHANGE ME. A value may name an environment variable as ${NAME} (upper case), read when
-# the agents run: base_url: ${QA_UI_URL}. `bir doctor` reports one that is not set.
+# the agents run: full: make -C ${SERVICE_DIR} verify. `bir doctor` reports one that is not set.
 
 platform: github
 
@@ -27,7 +27,7 @@ tracker:
     deploying: Deploying
     in_testing: In Testing
     done: Done
-  issue_labels:                # the labels `slice` files with
+  issue_labels:                # the labels `slice` files with, and the one a QA bug you file carries
     epic: enhancement
     story: enhancement
     bug: bug                   # the label you file a QA bug with

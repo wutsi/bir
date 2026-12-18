@@ -26,8 +26,9 @@ leave it in the backlog. The analyst then rewrites the body, asks its questions,
 
 **QA is yours.** No agent runs QA: you follow the plan's `manual` scripts on TEST and tick the story's checklist (the
 deployer ticks the `covered` items). When a check fails, you file one bug, labelled `tracker.issue_labels.bug`, with
-the failing script in its body, as a sub-issue of the story's epic (or of the story, with no epic), and mark the story
-*blocked by* it. The story stays in `in_testing` until its bug ships; then you check it again and move it to done.
+the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a sub-issue of the story's epic (or of the
+story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes
+that link. The story stays in `in_testing` until its bug ships; then you check it again and move it to done.
 
 ## The agents
 
@@ -38,7 +39,7 @@ the failing script in its body, as a sub-issue of the story's epic (or of the st
 | `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the product-manager, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the product-manager, the issue, the plan and a delta's PRD §9 row for the analyst |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
-| `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
+| `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and

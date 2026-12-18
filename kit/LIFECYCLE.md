@@ -193,9 +193,21 @@ one the agents enforce (moving to done stays yours).
 
 - **A check passes:** tick it. When all are ticked, move the card to **done**.
 - **A check fails:** file a bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's
-  epic (or of the story, with no epic), the failing script copied in its body, and mark the story *blocked by* it.
-  Link it on the item (`- [ ] AC3 — Sign in — #6555`). `groom` the bug: it goes through steps 4 and 5 like any other
-  story, and its own QA reuses the script that failed. When it ships and passes, check the original again, tick it,
+  epic (or of the story, with no epic), added to the board in **triaged**, and mark the story *blocked by* it. Its
+  body says what failed, so grooming can reuse the script:
+
+  ```markdown
+  ## Failing QA
+  
+  Story: #<story> · AC<n> — <title> · checked on TEST at <date>
+  
+  <the failing entry, copied from the story's plan: start, steps, expect>
+  
+  Observed: <what you saw instead, for each expect that failed; a screenshot if it helps>
+  ```
+
+  Link it on the item, after its suffix (`- [ ] AC3 — Sign in (manual) — #6555`). `groom` the bug: it goes through
+  steps 4 and 5 like any other story, and its own QA reuses the script that failed, under the bug's own label. When it ships and passes, check the original again, tick it,
   and move it to done.
 - **A script cannot be followed as written:** a script problem, not a bug. Run `revise <story-id>` to fix it in the
   plan's `## QA` section (`groom` refuses a story already in testing), then check it.

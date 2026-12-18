@@ -279,7 +279,7 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_qa_file_naming_the_covered_type_is_clean(self):
         self.write("kit/agents/analyst.md", "**Plan:** **QA:** `manual` or `covered`\n")
-        self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
+        self.assertFalse(any("`covered` QA type" in f for f in check_kit.main(None, self.bir)))
 
     def test_qa_files_absent_from_the_kit_are_not_findings(self):
         self.assertFalse(any("covered" in f for f in check_kit.main(None, self.bir)))
@@ -321,12 +321,13 @@ class CheckKitTest(unittest.TestCase):
                       check_kit.main(None, self.bir))
 
     def test_checklist_files_naming_the_item_are_clean(self):
-        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items.\n")
+        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items ending ` (covered by tests)`.\n")
         self.assertFalse(any("checklist" in f for f in check_kit.main(None, self.bir)))
 
     def test_an_obsolete_qa_block_is_one_finding(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n  ui:\n    base_url: x\n")
-        found = [f for f in self.findings() if "qa" in f]
+        self.write(".agents/project-profile.yaml", PROFILE + "\nqa:\n  branch: qa\n  ui:\n    base_url: ${BIR_OLD_QA_URL}\n")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            found = [f for f in self.findings() if "qa" in f.lower()]
         self.assertEqual(1, len(found), found)
         self.assertIn(".agents/project-profile.yaml: the qa block is no longer used", found[0])
 
@@ -345,6 +346,37 @@ class CheckKitTest(unittest.TestCase):
     def test_story_skill_answers_the_retired_qa_mode(self):
         text = (BIR / "kit/skills/story/SKILL.md").read_text()
         self.assertIn("`qa <story-id>`", text)
+
+    def test_a_leftover_tester_agent_in_the_project_is_flagged(self):
+        self.write(".claude/agents/tester.md", "---\nname: tester\n---\n")
+        self.assertIn(".claude/agents/tester.md: the tester agent was removed (QA is manual): delete it", self.findings())
+
+    def test_a_tester_model_in_the_profile_is_flagged(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "    tester: sonnet\n")
+        self.assertIn(".agents/project-profile.yaml: agent_models.claude.tester names the removed tester agent: delete it",
+                      self.findings())
+
+    def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
+        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
+        self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",
+                      check_kit.main(None, self.bir))
+
+    def test_revise_keeps_the_bug_links_the_user_added(self):
+        text = (BIR / "kit/agents/analyst.md").read_text()
+        self.assertEqual(2, text.count("never remove a link to an open bug"), "both §5 and Revise must say it")
+
+    def test_a_rebuilt_checklist_item_takes_its_suffix_from_the_type(self):
+        text = (BIR / "kit/agents/analyst.md").read_text()
+        self.assertEqual(2, text.count("its suffix rebuilt from the entry's `type`"), "both §5 and Revise must say it")
+
+    def test_a_bug_reuses_the_script_under_its_own_label(self):
+        text = (BIR / "kit/agents/analyst.md").read_text()
+        self.assertIn("under the bug's own `AC<n>`", text)
+        self.assertIn("## Failing QA", (BIR / "kit/LIFECYCLE.md").read_text())
+
+    def test_the_retired_qa_mode_is_in_the_story_skill_description(self):
+        head = (BIR / "kit/skills/story/SKILL.md").read_text().split("---")[1]
+        self.assertIn("qa <story-id>", head)
 
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))

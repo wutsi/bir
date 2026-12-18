@@ -119,6 +119,26 @@ def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
     return [f"{PROFILE}: the qa block is no longer used (QA is manual): delete it"]
 
 
+# Agents the kit once had. A project copy of one still claims its old dispatch, and a harness may pick it.
+RETIRED_AGENTS = ("tester",)
+
+
+def check_retired_agents(root: Path, project: Path) -> list[str]:
+    """No project copy of a removed agent, and no profile model for one."""
+    findings = [
+        f"{_rel(path, project)}: the {agent} agent was removed (QA is manual): delete it"
+        for agent in RETIRED_AGENTS
+        for path in (project / d / f"{agent}.md" for d in (".claude/agents", ".opencode/agents", ".agents/agents"))
+        if path.exists() or path.is_symlink()
+    ]
+    findings += [
+        f"{PROFILE}: {key} names the removed {key.rsplit('.', 1)[1]} agent: delete it"
+        for key in sorted(_profile_keys(project))
+        if key.startswith("agent_models.") and key.count(".") == 2 and key.rsplit(".", 1)[1] in RETIRED_AGENTS
+    ]
+    return findings
+
+
 def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
     """A project profile still setting a retired key: delete it, the paths are fixed."""
     try:
@@ -544,10 +564,16 @@ def check_profile_variable_readers(root: Path) -> list[str]:
 
 
 def check_profile_variables(root: Path, project: Path) -> list[str]:
-    """Every `${NAME}` the profile uses outside a comment is set in the environment this runs in."""
+    """Every `${NAME}` the profile uses outside a comment is set in the environment this runs in. The obsolete `qa`
+    block is skipped: nothing reads it, and `check_obsolete_qa_block` already asks for its removal."""
     findings = []
     seen = set()
+    in_qa = False
     for line in _read(project / PROFILE):
+        if line[:1] not in ("", " ", "#"):
+            in_qa = line.startswith("qa:")
+        if in_qa:
+            continue
         for name in PROFILE_VARIABLE.findall(line.split("#", 1)[0]):
             if name not in seen and not os.environ.get(name):
                 findings.append(f"{PROFILE}: ${{{name}}} is not set in the environment")
@@ -558,16 +584,22 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
 # The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones by their `AC<n>`, and
 # a person ticks the manual ones. A file naming another shape would write items the other cannot find.
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
+QA_COVERED_SUFFIX = "` (covered by tests)`"
 QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md")
 
 
 def check_qa_checklist(root: Path) -> list[str]:
     """The analyst and the deployer name the same checklist item; a file absent from the kit is not a finding."""
-    return [
-        f"{name}: never names the QA checklist item {QA_CHECKLIST_ITEM}"
-        for name in QA_CHECKLIST_FILES
-        if (root / name).exists() and QA_CHECKLIST_ITEM not in (root / name).read_text()
-    ]
+    findings = []
+    for name in QA_CHECKLIST_FILES:
+        if not (root / name).exists():
+            continue
+        text = (root / name).read_text()
+        if QA_CHECKLIST_ITEM not in text:
+            findings.append(f"{name}: never names the QA checklist item {QA_CHECKLIST_ITEM}")
+        if QA_COVERED_SUFFIX not in text:
+            findings.append(f"{name}: never names the covered checklist suffix {QA_COVERED_SUFFIX}")
+    return findings
 
 
 KIT_CHECKS = (
@@ -590,6 +622,7 @@ KIT_CHECKS = (
 )
 PROJECT_CHECKS = (
     check_obsolete_qa_block,
+    check_retired_agents,
     check_retired_profile_keys,
     check_profile_required,
     check_profile_keys,

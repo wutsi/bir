@@ -106,6 +106,19 @@ class BirTest(ScratchHome):
         self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
         self.assertEqual(target, os.readlink(old))
 
+    def test_an_upgrade_removes_an_agent_the_kit_no_longer_has(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        manifest = self.manifest()
+        old = [self.home / ".agents/agents/tester.md", self.home / ".claude/agents/tester.md"]
+        old[0].write_text("an agent from an older kit\n")
+        old[1].symlink_to(old[0])
+        manifest["files"][str(old[0])] = ""
+        manifest["links"][str(old[1])] = str(old[0])
+        (self.home / ".config/bir/installed.json").write_text(json.dumps(manifest))
+        self.assertEqual(0, self.bir("install").returncode)
+        self.assertFalse(old[0].exists())
+        self.assertFalse(old[1].is_symlink())
+
     def test_uninstall_removes_the_rendered_agents_and_their_links(self):
         self.bir("install")
         self.bir("uninstall")

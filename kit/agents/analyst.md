@@ -213,7 +213,7 @@ A `manual` entry has these fields:
 | --- | --- |
 | `ac`, `type`, `title` | the criterion's label, `manual`, and one line shown in the story's checklist |
 | `as` | which test account to use, in words (`a first-time user`, `an admin of tenant 1`); never a credential |
-| `start` | where the person starts: a path on TEST (`/orders/new`), or the API request to send |
+| `start` | where the person starts, naming the component whose TEST deployment it is: `web: /orders/new`, or `api: POST /v1/orders` with its body |
 | `steps` | what to do, one action per line, in the product's words (`Click "Pay"`), never a selector |
 | `expect` | what the person must see, one observable result per line: text visible, an element present or absent, a URL, a count, a status, a response field. Never an implementation detail, never a judgement ("looks good") |
 | `prototype` | when the criterion ends on a screen the approved prototype shows: that page's repo-root path, to compare with |
@@ -221,11 +221,14 @@ A `manual` entry has these fields:
 
 Every script is order-independent and re-runnable: it never relies on another script's data or an earlier run's. A
 clean precondition (an empty list, a first-time user) comes from its own account, unique names, or set-up and tear-down
-in its own steps. Ask the user for a test account the project lacks; never invent one. An entry of `type: ui` or
+in its own steps. Take the account from the story or the repository's `AGENTS.md`; when neither names one, ask the
+user which to use; never invent one or write a credential. An entry of `type: ui` or
 `type: api`, in a plan groomed before QA became manual, is read as `manual`: a person follows it the same way.
 
-Grooming a bug (labelled `tracker.issue_labels.bug`, default `bug`): the person who filed it put the failing QA script
-in its body. Reuse it verbatim as its `## QA`, adding an entry only for a criterion the bug adds.
+Grooming a bug (labelled `tracker.issue_labels.bug`, default `bug`): the person who filed it put the failing QA entry
+in its body, under `## Failing QA`, with what they observed. Reuse its `start`, `steps` and `expect` verbatim as a
+`manual` entry under the bug's own `AC<n>` (the criterion the fix restores), with `note: was #<story> AC<n>`; add an
+entry only for a criterion the bug adds. A bug with no `## Failing QA` is a question for the user, not a guess.
 
 Stop once the plan is written: do not offer to execute it.
 
@@ -292,7 +295,8 @@ Before moving the story to Ready, record its story-level prerequisites as `block
 - Never link a parent (`Part of #X`), a module prerequisite, a closed story, or a story the plan only mentions
   (“blocks nothing”).
 - On a revised plan, the plan is authoritative: remove a link it no longer requires (`--remove-blocked-by`), and report
-  every link added or removed.
+  every link added or removed. But never remove a link to an open bug (`tracker.issue_labels.bug`): the user added it
+  when a QA check failed, and it holds the story until the fix ships.
 
 Link the plan from the story's description, where every agent after you looks for it: add, or on a revised plan
 replace, a `## QA` checklist and these two lines at the end of the description; its `**PRD:**` line, when it has one,
@@ -312,7 +316,10 @@ The checklist is the QA at a glance: one `- [ ] AC<n> — <title>` item per entr
 with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one (a `ui` or `api` entry of an older plan is `manual`). It adds
 nothing the plan does not say: the plan stays the source. The deployer ticks a `covered` item when it moves the story to
 testing; the user ticks a `manual` item once they have checked it on TEST, and links the bug they filed when it fails. On a revised plan, rebuild it
-from the plan, keeping the box and anything after the title of an item whose `AC<n>` and title are unchanged.
+from the plan: every item has its suffix rebuilt from the entry's `type`; an item whose `AC<n>`, title and type are
+unchanged keeps its box and any text after the suffix (a bug link: `- [ ] AC3 — <title> (manual) — #6555`); any other
+item starts unticked. On a story in `tracker.statuses.in_testing`, a `manual` entry that becomes `covered` is ticked at
+once: its tests are already merged.
 
 Then comment the plan's URL — and, for `UI: yes`, the prototype paths — on the story, so its history shows when the
 plan was published, and set its Status to the profile's `tracker.statuses.ready` with the ids you read above:
@@ -352,9 +359,9 @@ ask what to revise. The story's status never changes, and a revision is not a re
    gates on `GATE: prototype` as there. Never change an approved prototype otherwise.
 5. Write the revised plan at the same path (§3's rules: its `## QA` stays one entry per `AC<n>`) and publish it as one
    new commit on `<design.branch>` (§4, plan commit only; the default-branch commit only when the delta added a
-   prototype). Then, as §5: rebuild the `## QA` checklist keeping the box and the text after
-   the title of every item whose `AC<n>` and title are unchanged, correct the `blockedBy` links to what the plan now
-   requires, and comment on the story: `Plan revised: <plan URL>` and one line naming what changed. Do not set a
+   prototype). Then, as §5: rebuild the `## QA` checklist as §5 says (each item with its suffix rebuilt from the entry's `type`, the box kept
+   only where the `AC<n>`, title and type are unchanged), correct the `blockedBy` links to what the plan now requires
+   — but never remove a link to an open bug, which the user added on a failed check — and comment on the story: `Plan revised: <plan URL>` and one line naming what changed. Do not set a
    status and do not run `gh project item-edit`.
 6. Remove the worktree and its branches as §4 says.
 

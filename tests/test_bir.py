@@ -429,7 +429,7 @@ class StubbedTools(ScratchHome):
         (browsers / "chromium-1/INSTALLATION_COMPLETE").touch()
         self.env = {**self.env, "PATH": f"{self.stubs}:/usr/bin:/bin", "STUB_LOG": str(self.log),
                     "PLAYWRIGHT_BROWSERS_PATH": str(browsers)}
-        self.stub("playwright-cli", "hurl")
+        self.stub("playwright-cli")
 
     def stub(self, *names):
         for name in names:
@@ -649,24 +649,11 @@ class ToolsTest(StubbedTools):
         result = self.bir("doctor")
         self.assertIn("missing tool: playwright-cli", result.stdout)
 
-    def test_a_missing_hurl_is_installed_with_brew(self):
-        (self.stubs / "hurl").unlink()
-        self.stub("claude", "npx", "git", "brew")
-        self.bir("skills", "--harness", "claude")
-        self.assertIn("brew install hurl", self.calls())
-
-    def test_no_brew_skips_hurl_and_names_brew(self):
-        (self.stubs / "hurl").unlink()
-        self.stub("claude", "npx", "git")
-        result = self.bir("skills", "--harness", "claude")
-        self.assertEqual(1, result.returncode)
-        self.assertIn("tool: hurl — skipped, needs `brew`", result.stdout)
-
-    def test_doctor_names_a_missing_hurl_and_where_to_get_it(self):
-        (self.stubs / "hurl").unlink()
-        result = self.bir("doctor")
-        self.assertIn("missing tool: hurl", result.stdout)
-        self.assertIn("hurl.dev/docs/installation.html", result.stdout)
+    def test_doctor_and_skills_never_ask_for_hurl(self):
+        (self.stubs / "hurl").unlink(missing_ok=True)
+        self.stub("claude", "npx", "git", "npm")
+        self.assertNotIn("hurl", self.bir("doctor").stdout)
+        self.assertNotIn("hurl", self.bir("skills", "--harness", "claude").stdout)
 
     def test_a_present_tool_is_not_installed_again(self):
         self.stub("claude", "npx", "git", "npm")
@@ -711,7 +698,7 @@ class BrowserTest(unittest.TestCase):
 
     def test_a_missing_browser_is_installed_through_playwright_cli(self):
         self.assertEqual(["playwright-cli", "install-browser", "chromium"], self.bir.REQUIRED_TOOLS["browser"]["install"])
-        self.assertEqual(["playwright-cli", "browser", "hurl"], list(self.bir.REQUIRED_TOOLS))
+        self.assertEqual(["playwright-cli", "browser"], list(self.bir.REQUIRED_TOOLS))
 
 if __name__ == "__main__":
     unittest.main()

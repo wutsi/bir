@@ -75,6 +75,12 @@ and your model — the `Harness:` and `Model:` lines of your dispatch prompt —
 Read the story and its plan. Assign the story to the current user and move it to the profile's
 `tracker.statuses.in_progress` (*Story tracker*).
 
+Then its epic follows: read the story's parent (`gh issue view <id> --json parent`, GHB-2) and its board status
+(`gh-board.sh item <parent>`) before the story's own move clears the snapshot. When the parent is an epic — not the
+story a QA bug is filed under — and that status is `tracker.statuses.backlog`, `tracker.statuses.triaged` or
+`tracker.statuses.ready`, move the epic to `tracker.statuses.in_progress` too. An epic in any other status, an epic not on the board, and a story with no parent
+are left as they are. On a resume, check it again: the move is idempotent.
+
 The story's branch starts at the tip of GitHub's default branch: fetch it and use
 `origin/<repository.default_branch>` as the commit to branch from — never the primary checkout's stale `HEAD` or a
 local default branch that GitHub does not have.
@@ -225,8 +231,9 @@ bash ~/.bir/kit/scripts/gh-board.sh ids                          # project id, S
 
 The script reuses a snapshot younger than ten minutes and rebuilds an older or missing one. A story still missing
 after that is one `snapshot <tracker.project> --refresh`, then a stop and ask. Keep the project id, item id, Status
-field id, and the option ids for the two statuses this agent uses — `tracker.statuses.in_progress` and
-`tracker.statuses.review`; ask when the board has no equivalent. On a rate-limit error
+field id, and the option ids for the two statuses this agent sets — `tracker.statuses.in_progress` and
+`tracker.statuses.review`; ask when the board has no equivalent. The epic's item id and status come from the same
+snapshot. On a rate-limit error
 follow GHB-3: one wait for the reset, one retry, then stop and report.
 
 - Read: `gh api repos/<owner>/<repo>/issues/<id>/comments --paginate`

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The epic follows its first story into progress.** When the developer moves a story to
+  `tracker.statuses.in_progress`, it moves the story's epic there too if the epic is still in
+  `tracker.statuses.backlog`, `tracker.statuses.triaged` or `tracker.statuses.ready`. An epic further along is left
+  as it is, and so is the story a QA bug is filed under.
+
 ## v0.3.2
 
 - **Breaking:** the `product-manager` agent is renamed `product` (`kit/agents/product.md`). `prd <feature>` dispatches it

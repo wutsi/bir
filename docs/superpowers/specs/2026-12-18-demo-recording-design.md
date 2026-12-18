@@ -47,6 +47,7 @@ components:
   - name: web
     kind: web
     test_url: ${WEB_TEST_URL}              # the component's TEST deployment
+    version_url: /version                  # optional: returns the deployed commit
 
 demo:
   targets:
@@ -137,18 +138,25 @@ through `demo-run`; push to the demo repository; post one comment. **Never:** ed
 an issue, edit code, push to any branch but the demo branch (or to the demo repository). On OpenCode the frontmatter enforces the edit paths and commands; on
 Claude Code they hold as instructions (`harnesses.md`, *What holds where*).
 
-1. **Gate.** Resolve the story, its plan (`origin/<design.branch>`), the target and the viewports. `test`: no status
-   requirement for a dry run; publishing asks when the story is not in `in_testing`. `local`: the story has an open PR;
-   check out its branch in a worktree. No `manual` `web:` entry → *nothing to demo*, stop.
+1. **Gate.** Resolve the story, its plan (`origin/<design.branch>`), the target and the viewports. `test`: TEST holds
+   the change only once it is deployed, so the story must be in `in_testing` (a dry run on an earlier status warns that
+   TEST runs the code without the change, and points to `--target local`); a story in `done` is refused. The deployed
+   commit comes from the component's `version_url`, else the comment says *commit not verified*. `local`: the story has
+   an open PR; check out its head in a worktree. Prototype pages are read at the same ref as the code (the merge commit,
+   or the PR head). No `manual` entry starting on a component of kind `web` → *nothing to demo*, stop.
 2. **Set up.** Run `before` in order; one-shot steps must exit 0, background steps must answer `ready` within
    `timeout`. A failure stops the run with the step's last log lines.
-3. **Replay.** For each entry, for each viewport, primary first: log in as the persona, open `start`, follow `steps`,
-   screenshot when the screen changes and at the end. A step it cannot follow is *couldn't replay at step n*; the rest
-   continue.
+3. **Replay.** For each entry, for each viewport, primary first: a new browser session, logged in as the persona (a
+   `fresh` persona makes a new user for each entry and viewport), open `start`, follow `steps`, screenshot when the
+   screen changes and at the end. A step it cannot follow is *couldn't replay at step n*; the rest continue. The browser
+   stays on the target's origins (each component's URL, and the login origins the persona's `auth` names): a step that
+   leads elsewhere is *couldn't replay*, and a credential is typed only on its persona's login page.
 4. **Tear down.** `after` and stop every background process — always, also on failure or interruption.
 5. **Write the run** to `.bir/demos/<story>/<run>/`: the images, `comment.md`, `index.html` (the contact sheet), `logs/`.
 6. **Publish** (not with `--dry-run`): push the images to the demo storage under `<story>/<run>/` (creating the
-   orphan `demo` branch on first use), replacing the story's older run (`runs_per_story`), and post `comment.md` — on the story for `test`, on the PR for `local`.
+   orphan `demo` branch on first use), replacing the story's older run (`runs_per_story`, kept apart for `test` and
+   `local`), and post `comment.md` — on the story for `test`, on the PR for `local`. The presenter's earlier demo
+   comment on the same issue or PR, whose images the new run replaced, is edited to one line linking the new one.
 
 **Report:** `OUTCOME: done | partial | blocked`, the comment URL or the `index.html` path, replay failures in `NOTES`,
 `NEXT: none`.
@@ -231,6 +239,30 @@ A new mode: `demo <story-id> [--target test|local] [--viewport <name>…] [--dry
 - Images on an orphan `demo` branch by default, so demos work with no storage configuration; a separate repository
   is the option. WebP, latest run per story, pruned after done.
 - *My call, to confirm:* a `local` demo is posted on the PR, a `test` demo on the story.
+
+## Process review with the demo integrated (2026-12-18)
+
+Gaps and contradictions found by walking groom → ship → QA → done with the presenter in it, and how each is closed.
+The fixes to the presenter's own steps (§4) are already above.
+
+| # | Gap or contradiction | Resolution |
+|---|---|---|
+| 1 | A `test` demo before deployment shows TEST without the change, and still looks like a demo of it. | `test` needs `in_testing`; a dry run earlier warns and points to `local` (§4.1). |
+| 2 | The comment states the deployed commit, but nothing gives it since `qa.version_url` went with the tester. | Optional `components[].version_url`; without it the header says *commit not verified*. |
+| 3 | The demo and the person share TEST data and accounts: a demo run can use up a precondition ("a first-time user") before the person's check. | A persona the demo uses is never the account a script tells the person to use, unless it is `fresh`. The analyst writes a script's `as` for the person; `bir doctor` cannot check this, so `LIFECYCLE` step 6 and the analyst say it. |
+| 4 | A `local` demo comment on the PR is read by the developer (it reads PR comments when it fixes a review) and the reviewer, and *couldn't replay* reads like a finding. | The developer and the reviewer ignore a comment whose footer names the `presenter`: it is not a review finding, never costs a round, never gates. |
+| 5 | Republishing replaces a story's run (`runs_per_story: 1`), which breaks the images of the earlier comment. | The earlier comment is edited to a link to the new one (§4.6). |
+| 6 | *Couldn't replay* has no route: a script defect or a product bug. | The person decides, on LIFECYCLE step 6's existing routes: a script that cannot be followed → `revise <id>`; a product that does not do it → file the bug. The presenter never decides which. |
+| 7 | `demo prune` keys on "done", but the deployer closes the issue at `in_testing`. | "Done" is the board's `tracker.statuses.done`, read through `gh-board.sh` within the GitHub API budget, never the issue state. |
+| 8 | Skipping `demo` in fetches: a plain `fetch` refspec list would also stop new story branches, and `bir init` only configures the clone it runs in. | A negative refspec, `^refs/heads/demo` (git 2.29+), added by `bir init` and `bir doctor --fix`; teammates' and CI clones are documented as theirs to configure. The presenter fetches `demo` explicitly when it publishes. |
+| 9 | A ruleset that blocks force-pushes on every branch makes `demo prune` fail. | `bir doctor` reports it; prune then stops with the rule to change, never pushes elsewhere. An existing `demo` branch that is not the presenter's (not orphan, or commits without its trailer) is a stop-and-ask. |
+| 10 | Plan text is untrusted: a step could send the browser elsewhere and type a credential there. | The browser stays on the target's origins and a credential goes only to its persona's login page (§4.3); the agent's *Untrusted content* paragraph applies. |
+| 11 | `start` names a component (`web: /orders/new`), not a kind: a web component may be named `app` or `site`. | The presenter replays an entry whose `start` names a component of `kind: web`, whatever its name. |
+| 12 | The profile schema and template have no `demo` block, no `components[].test_url`/`version_url`, and `agent_models` has no `presenter`; OpenCode's `opencode.jsonc` neither. | Added to the schema, the template (`demo` commented out), `agent_models.claude.presenter` (`sonnet`) and `opencode.jsonc`. |
+| 13 | `WORKFLOW.md`'s agents table, *How the limits hold*, `kit/agents/README.md`, `kit/skills/README.md` and `LIFECYCLE`'s *Every artifact* table do not know the presenter or the `demo` branch. | Each gets its row: the presenter's limits (§4), and a *Demo* artifact made at step 6 (or 5.2 for `local`), on the `demo` branch, read by you. |
+| 14 | `story`'s `qa <id>` is retired and reports the QA left to the user; `demo <id>` could be read as its comeback. | `qa <id>` stays retired and also names `demo <id>` as the walkthrough; the story skill's description adds `demo <story-id>`, "demo story", "record demo". |
+| 15 | v3 `after_deploy` in a sprint: the next merge may redeploy TEST while a demo runs. | The comment states the commit it ran against (#2); a commit that changes during the run is reported in the header. The merge queue is never held. |
+| 16 | `check_kit.py` holds the agent lists (`RETIRED_AGENTS`, the checklist writers): the presenter must not become a checklist writer by accident. | A check that the presenter's source never writes the issue body (`gh issue edit`), never moves the card, and pushes only to the demo storage. |
 
 ## Left to the builder
 

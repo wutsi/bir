@@ -183,7 +183,9 @@ do not open a new PR.
 
 1. Read the last review, its numbered checklist, its inline threads, the PR comments and the existing replies over
    REST (GHB-2): `gh api repos/<owner>/<repo>/pulls/<pr>/reviews`,
-   `gh api repos/<owner>/<repo>/issues/<pr>/comments`, `gh api repos/<owner>/<repo>/pulls/<pr>/comments`.
+   `gh api repos/<owner>/<repo>/issues/<pr>/comments`, `gh api repos/<owner>/<repo>/pulls/<pr>/comments`. A comment
+   whose footer names the `presenter` (`ai-agent: presenter`) is a demo, on a story or a pull request: never a finding,
+   a request or a plan link — skip it.
 2. For each finding, by its anchor `F<n>`:
    - right — fix it under the implement rules (§2–3): a test for a behavior change, conventional commits;
    - wrong — do not change the code; answer why (step 4);

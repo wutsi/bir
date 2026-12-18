@@ -1,6 +1,7 @@
 """Tests for check_kit: one failing fixture per rule, with a scratch bir checkout and a scratch project."""
 
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -387,6 +388,43 @@ class CheckKitTest(unittest.TestCase):
         self.write(".agents/project-profile.yaml", PROFILE + "    product-manager: opus\n")
         self.assertIn(".agents/project-profile.yaml: agent_models.claude.product-manager names the product-manager agent, "
                       "now `product`: rename the key", self.findings())
+
+    def test_a_presenter_told_to_edit_the_story_is_a_finding(self):
+        self.write("kit/agents/presenter.md", "---\nname: presenter\ndescription: Dispatched by the story skill\n"
+                   "permissions:\n  - action: shell\n    resource: \"gh issue edit*\"\n    effect: deny\n---\n"
+                   "# p\n\n```bash\ngh issue edit 1 --body-file b.md\n  git push origin demo\n```\n\nNEXT: none\n")
+        found = [f for f in self.findings() if f.startswith("kit/agents/presenter.md")]
+        self.assertEqual(2, len(found))
+        self.assertIn("gh issue edit", found[0])
+        self.assertIn("git push", found[1])
+
+    def test_a_presenter_that_routes_on_is_a_finding(self):
+        self.write("kit/agents/presenter.md", "---\nname: presenter\ndescription: Dispatched by the story skill\n---\n"
+                   "# p\n\nNEXT: merge 4\n")
+        self.assertIn("kit/agents/presenter.md: its report must end the chain with `NEXT: none`", self.findings())
+
+    def _git_project(self, *config):
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "remote", "add", "origin", "https://example.com/o/r.git"], check=True)
+        for value in config:
+            subprocess.run(["git", "-C", str(self.root), "config", "--add", "remote.origin.fetch", value], check=True)
+
+    def test_a_demo_profile_without_the_ignore_and_refspec_is_flagged(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
+        self._git_project()
+        found = self.findings()
+        self.assertIn(".gitignore: .bir/demos/ is not ignored, so a demo run could be committed; run `bir init`", found)
+        self.assertIn("git: this clone fetches the demo branch's screenshots; run `bir init` to leave it out", found)
+
+    def test_a_prepared_demo_project_is_clean(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
+        self.write(".gitignore", ".bir/demos/\n")
+        self._git_project("+refs/heads/*:refs/remotes/origin/*", "^refs/heads/demo")
+        self.assertEqual([], self.findings())
+
+    def test_no_demo_block_no_demo_check(self):
+        self._git_project()
+        self.assertEqual([], self.findings())
 
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))

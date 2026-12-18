@@ -114,6 +114,9 @@ components:
     path: "."
     kind: service
     title_prefix: app
+    # A `kind: web` component a demo replays on: its TEST deployment, and optionally a path returning the deployed commit.
+    # test_url: ${APP_TEST_URL}
+    # version_url: /version
 
 locks: {}
   # A resource two verifications cannot use at once; `ship-sprint` runs one story per lock, e.g.
@@ -122,6 +125,28 @@ locks: {}
 conflicts:
   # Files CI regenerates on the default branch: the deployer takes the default branch's copy in a merge conflict.
   generated: []
+
+# demo:
+#   # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on TEST and posts them as screenshots on the
+#   # story — a walkthrough for the person who runs QA, never a verification (kit/agents/presenter.md).
+#   origins: []                  # other origins the app loads from (API, CDN, identity provider)
+#   personas:                    # roles a plan's `as` names; each uses the demo's own account, never a person's QA one
+#     guest:
+#       description: a visitor who is not signed in
+#       auth: { type: none }
+#     admin:
+#       description: an admin of tenant 1
+#       auth: { type: form, component: app, login: /login, username: ${DEMO_ADMIN_USER}, password: ${DEMO_ADMIN_PASSWORD} }
+#     # SSO, OAuth, MFA: `auth: { type: command, run: "make demo-login OUT={state}" }` writes a Playwright storageState.
+#     # A new user per run: `fresh: "make demo-signup OUT={state}"`.
+#   viewports:
+#     mobile: { device: "iPhone 13", scale: 2 }
+#     desktop: { width: 1440, height: 900 }
+#   default_viewports: [mobile, desktop]   # the first one is the primary
+#   mask: []                     # CSS selectors blurred out of every screenshot
+#   image: { format: webp, quality: 75, max_per_run: 40 }
+#   storage: { type: branch, branch: demo }  # an orphan branch, never merged; or { type: repo, repo: <owner>/<name> }
+#   retention: { after_done_days: 30 }
 
 agent_models:
   # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in
@@ -133,3 +158,4 @@ agent_models:
     developer: sonnet
     reviewer: opus
     deployer: haiku
+    presenter: sonnet

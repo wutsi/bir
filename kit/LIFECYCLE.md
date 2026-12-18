@@ -183,6 +183,14 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 
 QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
 
+**A walkthrough first, if you want one:** `demo <story-id>` replays the story's `manual` UI scripts on TEST — mobile
+first, then desktop, as the profile's `demo.viewports` say — and posts a screenshot of each step on the story, with
+the `expect` lines and the prototype next to the last one. It is a demo, not a check: it ticks nothing, and a
+screenshot that looks right is not a pass — run the script yourself. `demo <id> --dry-run` keeps the run on your
+machine (`.bir/demos/`) to look at first, and `demo <id> --publish` posts it as it is. A *couldn't replay* in it is
+yours to read, like a failed check below: a script that cannot be followed, or a bug. The demo signs in with the
+profile's demo accounts, never the one you test with, so it uses up none of your scripts' preconditions.
+
 **You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
 tests cover, `(covered by tests)`. The `(manual)` items, and any unticked item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section
 (the story's **QA:** link) on TEST — where to start, what to do, what to see, and the prototype page to compare with —
@@ -229,6 +237,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `design` branch                                      | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
+| Demo (screenshots of the manual scripts) | 6 · QA        | presenter (`demo <id>`)      | the story's comments; images on the `demo` branch        | you                            |
 | Bug                                      | 6 · QA        | you                          | the board                                                | analyst                        |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 

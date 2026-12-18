@@ -26,7 +26,7 @@ Commands:
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
-  instructions pair, where missing.
+  instructions pair, where missing; ignores `.bir/demos/` and leaves the `demo` branch out of the clone's fetches.
 
 The checkout must live at `~/.bir`, the path the prompts name; installed elsewhere, `install` links `~/.bir` to it.
 `install.sh`, at the repository root, is the one-line install and update: it clones or updates `~/.bir` and writes a
@@ -744,8 +744,38 @@ def init(project: Path) -> int:
         created.append(claude)
     for path in created:
         print(f"created {path}")
+    for change in prepare_demos(project):
+        print(change)
     print("next: fill in every CHANGE ME in .agents/project-profile.yaml, then `bir.py doctor <project>`")
     return 0
+
+
+DEMO_IGNORE = ".bir/demos/"
+DEMO_REFSPEC = "^refs/heads/demo"
+
+
+def prepare_demos(project: Path) -> list[str]:
+    """What a demo needs in a repository, made once: its run folders ignored (they hold screenshots and, while a run
+    lasts, session files), and the orphan `demo` branch left out of this clone's fetches (git 2.29+ negative refspec),
+    so the agents' worktrees never download the screenshots."""
+    changes = []
+    ignore = project / ".gitignore"
+    text = ignore.read_text() if ignore.exists() else ""
+    if DEMO_IGNORE not in text.splitlines():
+        ignore.write_text(text + ("" if not text or text.endswith("\n") else "\n") + DEMO_IGNORE + "\n")
+        changes.append(f"added {DEMO_IGNORE} to {ignore}")
+    git = ["git", "-C", str(project)]
+    remote = subprocess.run(git + ["remote", "get-url", "origin"], capture_output=True, text=True)
+    if remote.returncode:
+        return changes
+    version = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
+    if tuple(int(n) for n in re.findall(r"\d+", version)[:2]) < (2, 29):
+        return changes + ["git is older than 2.29: the demo branch stays in this clone's fetches"]
+    fetch = subprocess.run(git + ["config", "--get-all", "remote.origin.fetch"], capture_output=True, text=True).stdout
+    if DEMO_REFSPEC not in fetch.split():
+        subprocess.run(git + ["config", "--add", "remote.origin.fetch", DEMO_REFSPEC], check=True)
+        changes.append(f"left the demo branch out of this clone's fetches ({DEMO_REFSPEC})")
+    return changes
 
 
 def main(argv: list[str]) -> int:

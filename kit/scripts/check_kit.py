@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -609,6 +610,44 @@ def check_qa_checklist(root: Path) -> list[str]:
     return findings
 
 
+def check_demo_setup(root: Path, project: Path) -> list[str]:
+    """A profile with a `demo` block: its run folders are ignored, and this clone does not fetch the demo branch."""
+    if "demo" not in {key.split(".")[0] for key in _profile_keys(project)} or not (project / ".git").exists():
+        return []
+    findings = []
+    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/demos/run"], capture_output=True)
+    if ignored.returncode:
+        findings.append(".gitignore: .bir/demos/ is not ignored, so a demo run could be committed; run `bir init`")
+    remote = subprocess.run(["git", "-C", str(project), "remote", "get-url", "origin"], capture_output=True)
+    fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
+                           capture_output=True, text=True).stdout.split()
+    if not remote.returncode and "^refs/heads/demo" not in fetch:
+        findings.append("git: this clone fetches the demo branch's screenshots; run `bir init` to leave it out")
+    return findings
+
+
+# The presenter shows, never verifies: its source names no command that writes the story's description or the board,
+# and it pushes only through demo.py.
+PRESENTER = "kit/agents/presenter.md"
+PRESENTER_FORBIDDEN = re.compile(r"^\s*(?:gh issue (?:edit|close|create)|gh project item-edit|git push)\b")
+
+
+def check_presenter_only_shows(root: Path) -> list[str]:
+    lines = _read(root / PRESENTER)
+    if not lines:
+        return []
+    # The frontmatter's denied commands are the point; the body is what the presenter is told to run.
+    start = next((n for n, line in enumerate(lines[1:], 2) if line.strip() == "---"), 0) if lines[0] == "---" else 0
+    findings = [
+        f"{PRESENTER}:{number}: the presenter never runs {line.strip()!r}: a demo ticks, moves and files nothing"
+        for number, line in enumerate(lines, 1)
+        if number > start and PRESENTER_FORBIDDEN.match(line)
+    ]
+    if not any("NEXT: none" in line for line in lines):
+        findings.append(f"{PRESENTER}: its report must end the chain with `NEXT: none`")
+    return findings
+
+
 KIT_CHECKS = (
     check_outcomes,
     check_gates,
@@ -626,6 +665,7 @@ KIT_CHECKS = (
     check_qa_covered,
     check_profile_variable_readers,
     check_qa_checklist,
+    check_presenter_only_shows,
 )
 PROJECT_CHECKS = (
     check_obsolete_qa_block,
@@ -637,6 +677,7 @@ PROJECT_CHECKS = (
     check_min_version,
     check_no_shadow,
     check_profile_variables,
+    check_demo_setup,
 )
 BIR = Path(__file__).resolve().parents[2]
 

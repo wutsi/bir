@@ -24,6 +24,9 @@ ready. To file a story: create an issue with a title and a paragraph, add it to 
 leave it in the backlog. The analyst then rewrites the body, asks its questions, adds the acceptance criteria and the
 `UI: yes|no` flag, and has the prototype built when the story changes UI.
 
+An epic moves once on its own: when the developer moves its first story to `in_progress`, an epic still in
+`backlog`, `triaged` or `ready` moves to `in_progress` with it. Every later status of the epic stays yours.
+
 **QA is yours.** No agent runs QA: you follow the plan's `manual` scripts on TEST and tick the story's checklist (the
 deployer ticks the `covered` items). When a check fails, you file one bug, labelled `tracker.issue_labels.bug`, with
 the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a sub-issue of the story's epic (or of the

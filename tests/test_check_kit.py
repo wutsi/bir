@@ -334,6 +334,18 @@ class CheckKitTest(unittest.TestCase):
         self.write(".agents/project-profile.yaml", PROFILE)
         self.assertFalse(any("qa block" in f for f in self.findings()))
 
+    def test_qa_left_counts_every_unticked_item(self):
+        # A checklist from before manual QA has `ui`/`api` items with no suffix: they are still the user's to check.
+        for name in ("kit/skills/story/SKILL.md", "kit/skills/ship/SKILL.md", "kit/skills/ship-sprint/SKILL.md"):
+            text = (BIR / name).read_text()
+            self.assertNotIn("`(manual)` items\nleft", text, name)
+            self.assertNotIn("`(manual)` QA items left", text, name)
+            self.assertIn("unticked", text, name)
+
+    def test_story_skill_answers_the_retired_qa_mode(self):
+        text = (BIR / "kit/skills/story/SKILL.md").read_text()
+        self.assertIn("`qa <story-id>`", text)
+
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))
 

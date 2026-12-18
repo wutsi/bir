@@ -177,7 +177,7 @@ Lanes: <n> of <cap> — merges: 1 at a time
 
 ## Progress
 
-| # | Status | PR | Phase | Outcome | Manual QA left | Notes |
+| # | Status | PR | Phase | Outcome | QA left | Notes |
 |---|---|---|---|---|---|---|
 ```
 
@@ -210,7 +210,7 @@ it or free its locks.
 - **QA is the user's**, by hand, after the run or while it goes on (the `story` skill's *Your QA*): no agent is
   dispatched for it. A story the deployer moved to `tracker.statuses.in_testing` is shipped for the run; its dependents
   keep shipping, and a QA failure is a bug the user files. A run file written before QA became manual may still carry a
-  `qa:` resume clause or a QA queue: ignore them.
+  `qa:` resume clause, a QA queue or a `QA` column: ignore them.
 
 ## Wake-up
 
@@ -245,7 +245,7 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round, dispatch the developer for the story in the same lane |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings and drop the story (*A blocked story is dropped*): the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>`; the other lanes carry on |
-| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, record the `(manual)` QA items left in its checklist, then the next merge or story |
+| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, record the unticked QA items left in its checklist (the `story` skill's *Your QA*), then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
@@ -264,7 +264,7 @@ new — not even the next phase of its story, nor the merge of a pull request it
 
 ## Report
 
-One table — story, lane, title, PR, status, last phase, outcome, the manual QA items left (with the plan's **QA:**
+One table — story, lane, title, PR, status, last phase, outcome, the unticked QA items left (with the plan's **QA:**
 link) — then the merge queue left over, the epics with their
 child progress, the stories skipped, deferred or dropped and why (a dependent naming the story it was dropped with),
 the leftover work, the run file path and the command to resume. Do not repeat the agents' tool output.

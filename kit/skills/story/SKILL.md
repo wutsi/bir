@@ -119,9 +119,13 @@ stays in `tracker.statuses.review`; no deployment run exists to report.
 
 ### Your QA
 
+There is no `qa <story-id>` mode any more: asked for one, say that QA is the user's, then report what this section
+names for that story.
+
 QA after a deployment is the user's, by hand, on purpose: no agent runs it. A story in `tracker.statuses.in_testing`
-carries its `## QA` checklist, the deployer having ticked its `(covered by tests)` items. Report the `(manual)` items
-left and the description's `**QA:**` link (under its `**Plan:**` line), where each script says where to start, what to do and what to see. On a failure,
+carries its `## QA` checklist, the deployer having ticked its `(covered by tests)` items. Report the unticked items
+left — every item not ticked, whatever its suffix: one from a plan groomed before QA was manual (a `ui` or `api` entry)
+has none and is the user's too — and the description's `**QA:**` link (under its `**Plan:**` line), where each script says where to start, what to do and what to see. On a failure,
 the user files the bug (labelled `tracker.issue_labels.bug`, the failing script in its body) and grooms it; once every
 item is ticked, the user moves the story to `tracker.statuses.done`.
 
@@ -203,7 +207,7 @@ The main thread only orchestrates: no code, commit, push, review, merge or board
 
 ## Report
 
-Report the mode, the phases run, the outcome, the pull request and plan links, the story status, the manual QA items left
+Report the mode, the phases run, the outcome, the pull request and plan links, the story status, the unticked QA items left
 and the plan's **QA:** link, the story's
 worktree/branch cleanup, and what is left for the user. Do not repeat the agents' tool output.
 

@@ -301,16 +301,15 @@ stays where it is. `**QA:**` opens the plan at its `## QA` section, the story's 
 ```text
 ## QA
 
-- [ ] AC1 — <title>
+- [ ] AC1 — <title> (manual)
 - [ ] AC2 — <title> (covered by tests)
-- [ ] AC3 — <title> (manual)
 
 **Plan:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md
 **QA:** https://github.com/<owner>/<repo>/blob/<design.branch>/<plan-dir>/<id>-<title>.md#qa
 ```
 
 The checklist is the QA at a glance: one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in its order,
-with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one. It adds
+with the entry's `title` verbatim, and ` (covered by tests)` or ` (manual)` after a `covered` or `manual` one (a `ui` or `api` entry of an older plan is `manual`). It adds
 nothing the plan does not say: the plan stays the source. The deployer ticks a `covered` item when it moves the story to
 testing; the user ticks a `manual` item once they have checked it on TEST, and links the bug they filed when it fails. On a revised plan, rebuild it
 from the plan, keeping the box and anything after the title of an item whose `AC<n>` and title are unchanged.

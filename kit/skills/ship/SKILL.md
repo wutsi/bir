@@ -24,6 +24,6 @@ for the sprint). That skill owns the dispatch, the routing, the gates and the re
 
 ## Report
 
-What the skill reports, then what is left for the user, for each story in Testing: the manual QA items left in its
-`## QA` checklist, the plan's **QA:** link, and where the story is deployed. Then the user's QA (a failure is a bug
+What the skill reports, then what is left for the user, for each story in Testing: the unticked QA items left in its
+`## QA` checklist (the story skill's *Your QA*), the plan's **QA:** link, and where the story is deployed. Then the user's QA (a failure is a bug
 they file and groom) and the move to Done.

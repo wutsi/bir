@@ -184,7 +184,7 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
 
 **You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
-tests cover, `(covered by tests)`. The `(manual)` items are yours: follow each script from the plan's `## QA` section
+tests cover, `(covered by tests)`. The `(manual)` items, and any unticked item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section
 (the story's **QA:** link) on TEST — where to start, what to do, what to see, and the prototype page to compare with —
 and tick it when every `expect` holds.
 

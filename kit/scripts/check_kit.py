@@ -119,23 +119,30 @@ def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
     return [f"{PROFILE}: the qa block is no longer used (QA is manual): delete it"]
 
 
-# Agents the kit once had. A project copy of one still claims its old dispatch, and a harness may pick it.
-RETIRED_AGENTS = ("tester",)
+# Agents the kit once had, and what became of each. A project copy of one still claims its old dispatch, and a harness
+# may pick it; a profile model for one sets nothing.
+RETIRED_AGENTS = {"tester": "was removed (QA is manual)"}
+RENAMED_AGENTS = {"product-manager": "product"}
 
 
 def check_retired_agents(root: Path, project: Path) -> list[str]:
-    """No project copy of a removed agent, and no profile model for one."""
+    """No project copy of a removed or renamed agent, and no profile model for one."""
+    fates = dict(RETIRED_AGENTS)
+    fates.update({old: f"is now `{new}`" for old, new in RENAMED_AGENTS.items()})
     findings = [
-        f"{_rel(path, project)}: the {agent} agent was removed (QA is manual): delete it"
-        for agent in RETIRED_AGENTS
+        f"{_rel(path, project)}: the {agent} agent {fate}: delete it"
+        for agent, fate in fates.items()
         for path in (project / d / f"{agent}.md" for d in (".claude/agents", ".opencode/agents", ".agents/agents"))
         if path.exists() or path.is_symlink()
     ]
-    findings += [
-        f"{PROFILE}: {key} names the removed {key.rsplit('.', 1)[1]} agent: delete it"
-        for key in sorted(_profile_keys(project))
-        if key.startswith("agent_models.") and key.count(".") == 2 and key.rsplit(".", 1)[1] in RETIRED_AGENTS
-    ]
+    for key in sorted(_profile_keys(project)):
+        if not key.startswith("agent_models.") or key.count(".") != 2:
+            continue
+        agent = key.rsplit(".", 1)[1]
+        if agent in RETIRED_AGENTS:
+            findings.append(f"{PROFILE}: {key} names the removed {agent} agent: delete it")
+        elif agent in RENAMED_AGENTS:
+            findings.append(f"{PROFILE}: {key} names the {agent} agent, now `{RENAMED_AGENTS[agent]}`: rename the key")
     return findings
 
 
@@ -218,7 +225,7 @@ def _profile_keys(root: Path) -> set[str]:
         if not stripped or stripped.startswith("#") or stripped.startswith("-") or ":" not in stripped:
             continue
         key = stripped.split(":", 1)[0].strip()
-        if not re.fullmatch(r"[a-z_]+", key):
+        if not re.fullmatch(r"[a-z_][a-z_-]*", key):
             continue
         depth = (len(line) - len(line.lstrip())) // 2
         stack = stack[:depth] + [key]

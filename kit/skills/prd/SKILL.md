@@ -11,8 +11,8 @@ A PRD is the product truth a designer and a planner build from. It is written **
 
 Step 1 of the workflow: **`prd`** → `slice` → `groom` → `ship`.
 
-When you are **not** the `product-manager` agent, you are the entry point: do not write the PRD yourself. Dispatch the
-`product-manager` agent in the foreground with the feature in the user's words, as the `story` skill's *Dispatch* says
+When you are **not** the `product` agent, you are the entry point: do not write the PRD yourself. Dispatch the
+`product` agent in the foreground with the feature in the user's words, as the `story` skill's *Dispatch* says
 (`~/.bir/kit/skills/story/SKILL.md`): the agent ID, the repository path, the harness and the model. Relay each of its
 gates to the user, a question, the PRD's approval or the prototype's paths, and resume the same session with the answer. A missing
 feature is a question for the user; a missing agent is a block, never a reason to do it yourself. When it is done,
@@ -22,7 +22,7 @@ report the PRD's path and its summary, then the next command:
 Next: slice PRD-NNN
 ```
 
-When you **are** the `product-manager`, the rest of this skill is your procedure.
+When you **are** the `product`, the rest of this skill is your procedure.
 
 ## Inputs
 
@@ -48,7 +48,7 @@ Create `docs/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md`
 
 - `NNN` is the next free three-digit number in `docs/prd/README.md`; never reuse one. The folder is `NNN-<slug>`.
 - The folder is the PRD's home: `README.md` (the PRD), `prototype/` (the HTML the designer builds), `images/` (screenshots and diagrams the PRD embeds), `plans/` (the plans of the epic's stories). Add the artifact folders as their content arrives.
-- Add or update the PRD's row in `docs/prd/README.md`: number, slug, status, story link, prototype path. Status is `draft` until the owner approves, then `ready`; the product-manager fills the prototype column after approving the prototype. When the index does not exist, create it with those columns.
+- Add or update the PRD's row in `docs/prd/README.md`: number, slug, status, story link, prototype path. Status is `draft` until the owner approves, then `ready`; the `product` agent fills the prototype column after approving the prototype. When the index does not exist, create it with those columns.
 - Set the header's `UI: yes|no` during the interview; a `yes` makes §6 and §11 required.
 - Cite the PRD as `PRD-NNN` in the story body; the id survives a folder rename.
 
@@ -60,7 +60,7 @@ Create `docs/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md`
 ## 4. Gate
 
 Show the path and a five-line summary, then ask for approval. Approved: set the index row to `ready` and cite
-`PRD-NNN` in the story. Publishing is the product-manager's: it commits after the prototype. Stop: never
+`PRD-NNN` in the story. Publishing is the `product` agent's: it commits after the prototype. Stop: never
 write the plan, a prototype, or code. Not approved: back to §2.
 
 ## Red flags

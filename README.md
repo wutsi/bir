@@ -10,7 +10,7 @@ You file the idea. The squad takes it to production.
 
 | Agent | Mission |
 | --- | --- |
-| 🧭 **product-manager** | Brainstorms the feature with you and writes it up as a PRD |
+| 🧭 **product** | Brainstorms the feature with you and writes it up as a PRD |
 | 🎨 **designer** | Builds an HTML prototype from the PRD |
 | 🔍 **analyst** | Slices the PRD into stories on GitHub Projects and gets each one ready for development |
 | 💻 **developer** | Takes a ready story and its prototype, implements it and opens a PR |

@@ -34,16 +34,16 @@ that link. The story stays in `in_testing` until its bug ships; then you check i
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
-| `product-manager` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
+| `product` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
 | `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
-| `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the product-manager, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the product-manager, the issue, the plan and a delta's PRD §9 row for the analyst |
+| `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the `product` agent, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the `product` agent, the issue, the plan and a delta's PRD §9 row for the analyst |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
-relay the agent's gates. `prd` dispatches the `product-manager`. Every agent's `description` says so, because a harness
+relay the agent's gates. `prd` dispatches the `product`. Every agent's `description` says so, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
 own. Starting one by hand (not the `designer`, which is subagent-only) is possible and degraded: its work is attributed to `unknown`, it runs on the harness's
 default model, and nothing relays its gates.
@@ -56,11 +56,11 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Limit | OpenCode | Claude Code |
 | --- | --- | --- |
 | `designer` and `deployer` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
-| `product-manager` edits only `docs/prd/`; `designer` only `docs/prototype/` and a PRD's `prototype/` | enforced | instruction only |
-| Which subagents may launch: the analyst and the product-manager the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
+| `product` edits only `docs/prd/`; `designer` only `docs/prototype/` and a PRD's `prototype/` | enforced | instruction only |
+| Which subagents may launch: the analyst and the `product` agent the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
-| The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the product-manager's `docs/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
+| The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `docs/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
 Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules

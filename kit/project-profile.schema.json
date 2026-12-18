@@ -152,7 +152,7 @@
     },
     "docs": {
       "type": "object",
-      "description": "How the analyst, product-manager and slice put docs on the default branch (references/publishing.md).",
+      "description": "How the analyst, `product` agent and slice put docs on the default branch (references/publishing.md).",
       "properties": {
         "publish": {
           "enum": [

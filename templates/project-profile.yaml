@@ -59,7 +59,7 @@ design:
 # standing prototype of a web component in docs/prototype/<component>/, <component> being its `name`.
 
 docs:
-  # How the analyst (prototype), product-manager (PRD) and slice (PRD index) put docs on the default branch.
+  # How the analyst (prototype), `product` agent (PRD) and slice (PRD index) put docs on the default branch.
   # push: straight there — the agents' GitHub identity must be allowed to (no protection, or a ruleset bypass).
   # pr: a pull request that a person merges — for a protected default branch. See references/publishing.md.
   publish: push
@@ -127,7 +127,7 @@ agent_models:
   # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in
   # opencode.jsonc.
   claude:                      # Claude Code aliases: opus | sonnet | haiku | inherit
-    product-manager: opus
+    product: opus
     analyst: sonnet
     designer: sonnet
     developer: sonnet

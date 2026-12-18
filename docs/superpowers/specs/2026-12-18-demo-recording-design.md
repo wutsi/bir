@@ -66,6 +66,7 @@ demo:
       after:
         - run: "make mock-backend-reset"
   default_target: test
+  origins: [https://api.example.com]       # other origins the app loads from: the browser reaches no others
   personas:
     guest:
       description: a visitor who is not signed in
@@ -99,16 +100,15 @@ demo:
     # type: repo
     # repo: <owner>/<repo>-demos           # a separate repository, same access as this one
   retention:
-    runs_per_story: 1
-    after_done_days: 30
+    after_done_days: 30                    # one run per story and target is kept, always
 ```
 
 - Placeholders, as in `verify`: `{story}`, `{branch}`, `{run}`, `{viewport}`, `{state}` (the browser session file a
   `command` writes and the script loads).
 - Credentials only ever come from `${NAME}` variables. They are never printed, commented or committed; a session file
   stays in the scratch run folder and is never published.
-- `bir doctor` reports an unset `demo.*` variable, a persona without `auth`, and with `type: repo` a missing or
-  unreachable demo repository.
+- `bir doctor` reports an unset `demo.*` variable, and run folders not ignored or a clone still fetching the `demo`
+  branch (`bir init` fixes both). The presenter stops and asks on a persona without `auth` or a missing `test_url`.
 
 ### 2. Authentication
 
@@ -138,7 +138,7 @@ Nothing else in grooming changes.
 The house shape (permissions, *Attribution*, numbered sections, *Report*, *Stop and ask*, *Done when*).
 
 **May:** read the story, plan and profile; run the profile's `before`/`after` and persona commands; drive the browser
-through `demo-run`; push to the demo storage; post one comment. **Never:** edit the issue body, move the card, file
+through `playwright-cli` and `demo.py`; push to the demo storage; post one comment. **Never:** edit the issue body, move the card, file
 an issue, edit code, push anywhere but the demo storage. On OpenCode the frontmatter enforces the edit paths and
 commands; on Claude Code they hold as instructions (`harnesses.md`, *What holds where*).
 
@@ -159,8 +159,7 @@ commands; on Claude Code they hold as instructions (`harnesses.md`, *What holds 
 4. **Tear down.** `after` and stop every background process — always, also on failure or interruption.
 5. **Write the run** to `.bir/demos/<story>/<run>/`: the images, `comment.md`, `index.html` (the contact sheet), `logs/`.
 6. **Publish** (not with `--dry-run`): push the images to the demo storage under `<story>/<run>/` (creating the
-   orphan `demo` branch on first use), replacing the story's older run (`runs_per_story`, kept apart for `test` and
-   `local`), and post `comment.md` — on the story for `test`, on the PR for `local`. The presenter's earlier demo
+   orphan `demo` branch on first use), replacing the story's older run (one run per story and target), and post `comment.md` — on the story for `test`, on the PR for `local`. The presenter's earlier demo
    comment on the same issue or PR, whose images the new run replaced, is edited to one line linking the new one.
 
 **Report:** `OUTCOME: done | partial | blocked`, the comment URL or the `index.html` path, replay failures in `NOTES`,
@@ -187,11 +186,23 @@ test · https://test.example.com @ `abc1234` · mobile, desktop
 The primary viewport is the first column, is compared with the prototype, and leads any replay failure. The target, the
 deployed commit (TEST) or branch and head (local), and whether the backend is mocked are always in the header.
 
-### 6. The `demo-run` script (`kit/scripts/`)
+### 6. The browser and `kit/scripts/demo.py`
 
-Harness-neutral plumbing the agent calls: the `before`/`after` lifecycle and readiness polling, one Playwright session
-per viewport with device presets, `storageState` loading, masking, WebP or JPEG encoding, logs. The agent decides what to
-click; the script does the rest. No dependency on a harness's browser MCP.
+The browser is [`playwright-cli`](https://github.com/microsoft/playwright-cli), which `bir skills` already installs
+for the designer: harness-neutral, one named session per entry and viewport. The presenter drives it (snapshot, click,
+fill); `demo.py` does the mechanical rest:
+
+- `open`: the session's config — isolated, a device preset or a size, **an allowlist of origins** (the components'
+  URLs, `demo.origins`, the login origin: the browser reaches no other, which also blocks a step sending it elsewhere),
+  a `storageState`, cookies or headers read from the environment — and a secrets file: a field filled with a
+  variable's *name* gets its value, hidden in every output, so the agent never sees a credential.
+- `shot`: a Playwright screenshot with the masks, re-encoded to WebP or JPEG and resized to the viewport's `scale` by
+  the browser's own canvas: no image library.
+- `prototype`: the approved prototype page at the story's commit, served on localhost for the same viewport
+  (Playwright refuses `file:` URLs).
+- `close` (sessions closed, secrets and session files deleted), `render` (`comment.md`, `index.html`), `publish`,
+  `list` and `prune` (the storage, built in a scratch repository: never a checkout, never the user's clone).
+- v2's `before`/`after` lifecycle and readiness polling land here too.
 
 ### 7. Storage and retention
 
@@ -224,8 +235,8 @@ Two new modes, both dispatching the `presenter` like the other modes:
 
 ### 9. Install, docs, checks
 
-- `bir install --with-demo`, or a profile with a `demo` block: Playwright and Chromium. Not in the default install.
-- `bir init` adds `.bir/demos/` to the repository's `.gitignore`.
+- No new install: `playwright-cli` and its Chromium come with `bir skills`, for the designer.
+- `bir init` adds `.bir/demos/` to the repository's `.gitignore` and the negative fetch refspec.
 - `WORKFLOW.md`: a `presenter` row in the agents table, with its limits. `LIFECYCLE.md` step 6: ask for a demo first if
   you want a walkthrough. `harnesses.md`: the browser dependency. Profile schema and template.
 - `check_kit.py`: the presenter never edits an issue body or the board, its `NEXT` is `none`, it pushes only to the
@@ -234,7 +245,7 @@ Two new modes, both dispatching the `presenter` like the other modes:
 
 ## Rollout
 
-- **v1 — on demand, TEST.** `demo <id>` with `--dry-run`/`--publish`, personas and auth, viewports, the `demo` branch and
+- **v1 — on demand, TEST (built).** `--target local` reports *not built yet*. `demo <id>` with `--dry-run`/`--publish`, personas and auth, viewports, the `demo` branch and
   the demo repository option, `demo prune`. `ship` and `ship-sprint` unchanged.
 - **v2 — the `local` target.** `before`/`after`, the mocked backend, the comment on the PR.
 - **v3 — opt-in automatic runs**, `demo.auto: [after_review, after_deploy]`. After deploy in a sprint, the next merge
@@ -262,12 +273,12 @@ The fixes to the presenter's own steps (§4) are already above.
 | 2 | The comment states the deployed commit, but nothing gives it since `qa.version_url` went with the tester. | Optional `components[].version_url`; without it the header says *commit not verified*. |
 | 3 | The demo and the person share TEST data and accounts: a demo run can use up a precondition ("a first-time user") before the person's check. | A persona is a role: its profile credentials are demo-only accounts, and the person uses their own account of that role (§3); a new-user precondition needs `fresh`. `bir doctor` cannot check this, so `LIFECYCLE` step 6 and the profile template say it. |
 | 4 | A `local` demo comment on the PR is read by the developer (it reads PR comments when it fixes a review) and the reviewer, and *couldn't replay* reads like a finding. | The developer and the reviewer ignore a comment whose footer names the `presenter`: it is not a review finding, never costs a round, never gates. |
-| 5 | Republishing replaces a story's run (`runs_per_story: 1`), which breaks the images of the earlier comment. | The earlier comment is edited to a link to the new one (§4.6). |
+| 5 | Republishing replaces a story's run (one per story and target), which breaks the images of the earlier comment. | The earlier comment is edited to a link to the new one (§4.6). |
 | 6 | *Couldn't replay* has no route: a script defect or a product bug. | The person decides, on LIFECYCLE step 6's existing routes: a script that cannot be followed → `revise <id>`; a product that does not do it → file the bug. The presenter never decides which. |
 | 7 | `demo prune` keys on "done", but the deployer closes the issue at `in_testing`. | "Done" is the board's `tracker.statuses.done`, read through `gh-board.sh` within the GitHub API budget, never the issue state. |
-| 8 | Skipping `demo` in fetches: a plain `fetch` refspec list would also stop new story branches, and `bir init` only configures the clone it runs in. | A negative refspec, `^refs/heads/demo` (git 2.29+), added by `bir init` and `bir doctor --fix`; teammates' and CI clones are documented as theirs to configure. The presenter fetches `demo` explicitly when it publishes. |
-| 9 | A ruleset that blocks force-pushes on every branch makes `demo prune` fail. | `bir doctor` reports it; prune then stops with the rule to change, never pushes elsewhere. An existing `demo` branch that is not the presenter's (not orphan, or commits without its trailer) is a stop-and-ask. |
-| 10 | Plan text is untrusted: a step could send the browser elsewhere and type a credential there. | The browser stays on the target's origins and a credential goes only to its persona's login page (§4.3); the agent's *Untrusted content* paragraph applies. |
+| 8 | Skipping `demo` in fetches: a plain `fetch` refspec list would also stop new story branches, and `bir init` only configures the clone it runs in. | A negative refspec, `^refs/heads/demo` (git 2.29+), added by `bir init` (run it again on an existing clone; `bir doctor` reports a clone without it); teammates' and CI clones are theirs to configure. `demo.py` fetches the branch into a scratch repository when it publishes. |
+| 9 | A ruleset that blocks force-pushes on every branch makes `demo prune` fail. | Prune stops on the refused push and reports the rule to change, never pushes elsewhere (`bir doctor` does not read rulesets: it works offline). An existing `demo` branch whose tip lacks the presenter's `AI-Agent: presenter` trailer is someone else's: `demo.py` refuses to publish to or prune it. |
+| 10 | Plan text is untrusted: a step could send the browser elsewhere and type a credential there. | The browser's origin allowlist (§6) holds it to the target's origins, enforced by Playwright; the agent types a credential only as a variable name, which `playwright-cli` fills, so it never sees one to leak; the *Untrusted content* paragraph applies. |
 | 11 | `start` names a component (`web: /orders/new`), not a kind: a web component may be named `app` or `site`. | The presenter replays an entry whose `start` names a component of `kind: web`, whatever its name. |
 | 12 | The profile schema and template have no `demo` block, no `components[].test_url`/`version_url`, and `agent_models` has no `presenter`; OpenCode's `opencode.jsonc` neither. | Added to the schema, the template (`demo` commented out), `agent_models.claude.presenter` (`sonnet`) and the OpenCode agent config `bir install` writes. |
 | 13 | `WORKFLOW.md`'s agents table, *How the limits hold*, `kit/agents/README.md`, `kit/skills/README.md` and `LIFECYCLE`'s *Every artifact* table do not know the presenter or the `demo` branch. | Each gets its row: the presenter's limits (§4), and a *Demo* artifact made at step 6 (or 5.2 for `local`), on the `demo` branch, read by you. |
@@ -280,5 +291,5 @@ The fixes to the presenter's own steps (§4) are already above.
 
 ## Left to the builder
 
-The agent's wording, `demo-run`'s language (Node, to share Playwright, is the likely pick), the contact sheet's layout,
+The agent's wording, the contact sheet's layout,
 the image-per-comment split when a run exceeds what one comment can hold.

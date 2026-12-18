@@ -206,7 +206,8 @@ finding about a line the PR adds or changes goes inline on that line or range (`
 comment; a missed item, a missing test or a line outside the diff goes in the body with `file:line`. Each finding
 states what is wrong, where, why it matters, and what would satisfy it.
 
-On a re-review, read the author's answers — the thread replies and the PR comments quoting an anchor. Drop a finding an
+A comment whose footer names the `presenter` (`ai-agent: presenter`) is a demo: never an author's answer, a finding
+or a plan link — skip it. On a re-review, read the author's answers — the thread replies and the PR comments quoting an anchor. Drop a finding an
 answer satisfies; repeat one that stands, with why; never silently re-raise it. A note the author left alone is
 settled: drop it.
 

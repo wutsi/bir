@@ -1,7 +1,8 @@
 # The agents
 
-The six agent definitions that run the workflow — `product`, `analyst`, `designer`, `developer`, `reviewer`,
-`deployer`. QA after a deployment is the user's, by hand, from the plan's `## QA` entries. Their roles, models and permissions are in
+The seven agent definitions that run the workflow — `product`, `analyst`, `designer`, `developer`, `reviewer`,
+`deployer`, `presenter`. QA after a deployment is the user's, by hand, from the plan's `## QA` entries; the
+`presenter` only shows those scripts working, as screenshots (`demo <story-id>`), and never verifies anything. Their roles, models and permissions are in
 [`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one needs in order
 to run.
 
@@ -33,6 +34,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | none — it reads, runs the repository's checks and posts its review |
 | `deployer` | none — it merges, waits, restarts a failed run and reports |
+| `presenter` | none — it drives [`playwright-cli`](https://github.com/microsoft/playwright-cli) (the browser the designer's critique uses, installed by `bir skills`) through `kit/scripts/demo.py` |
 
 ### The design skills
 

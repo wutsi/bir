@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+- **Demos of the manual QA scripts.** `demo <story-id>` has the new `presenter` agent replay a story's `manual` UI QA
+  scripts on TEST and post a screenshot of each step on the story — mobile first, then desktop — with the `expect`
+  lines and the approved prototype beside the last one. It is a walkthrough for the person who runs the QA, never a
+  verification: it ticks nothing, moves nothing, files nothing, and its `NEXT` is always `none`. `--dry-run` keeps the
+  run on your machine (`.bir/demos/`, a contact sheet to open), `--publish` posts it as it is, and `demo prune` removes
+  the demos of stories done more than 30 days ago. Opt in with the profile's `demo` block (personas and how each signs
+  in — `none`, `form`, `token` or a `command` writing a Playwright session for SSO — viewports, extra origins) and
+  each web component's `test_url` (optionally `version_url`); see the commented block in the template. Credentials stay
+  in environment variables: the browser types them, the agent never sees them. Screenshots are WebP on an orphan `demo`
+  branch by default (or another repository, `demo.storage`). The browser is the `playwright-cli` the designer already
+  uses, driven through the new `kit/scripts/demo.py`. `bir init` now ignores `.bir/demos/` and leaves the `demo` branch
+  out of the clone's fetches; `bir doctor` reports a demo profile without them. A plan's `as` names a
+  `demo.personas` key when the profile has one, and an entry may carry `viewports:`. Add
+  `agent_models.claude.presenter` to your profile (the template uses `sonnet`). Spec:
+  `docs/superpowers/specs/2026-12-18-demo-recording-design.md`.
+
 ## v0.3.2
 
 - **Breaking:** the `product-manager` agent is renamed `product` (`kit/agents/product.md`). `prd <feature>` dispatches it

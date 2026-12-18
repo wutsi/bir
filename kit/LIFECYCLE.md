@@ -66,11 +66,12 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 (or has the designer build or extend one)
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.
-5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a script — where to start,
-what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's tests
-prove. Either way, the developer automates each criterion in the unit or integration tests, named after it (`AC2 - …`),
-an API criterion through its endpoint: the script on TEST is a second check. The `tester` runs exactly these scripts after the deployment, so what
-"passing" means is agreed now. Grooming a QA bug reuses the scripts that caught it.
+5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a `manual` script — where to
+start, what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's
+tests prove. Either way, the developer automates each criterion in the unit or integration tests, named after it
+(`AC2 - …`), an API criterion through its endpoint: your manual check on TEST is a second check. You run exactly these
+scripts after the deployment (step 6), so what "passing" means is agreed now. Grooming a bug reuses the script that
+caught it.
 
 **You get:**
 
@@ -88,7 +89,7 @@ an API criterion through its endpoint: the script on TEST is a second check. The
 ### 4.1 · Revise the plan
 
 **When:** an agent finds the plan itself wrong after grooming. The reviewer or the developer stops with a
-`GATE: plan` naming the plan line, or the tester's `INCONCLUSIVE` report points at a script that cannot run as written.
+`GATE: plan` naming the plan line, or you find a `manual` script that cannot be followed as written.
 No agent but the analyst edits a plan.
 
 **You say:** `revise <story-id>`, or just answer yes when `ship` asks whether to revise it. Without a gate, add the
@@ -111,11 +112,9 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 
 **You say:** 
 - `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed in three phases 
-(implement, review, deploy), each in a fresh agent session, and stops only when it needs you. A story whose plan has
-a `## QA` section gets a fourth phase, QA, once a QA runner is on (*Turn on QA*, in 5.4).
-- or `ship sprint`, it does the same for every story in **ready**. A QA failure never stops the sprint, nor does one
-blocked story: it is set aside with the stories that depend on it, and the rest carry on.
-- `qa <story-id>` runs the QA phase alone, for example again after a fix to the TEST environment.
+(implement, review, deploy), each in a fresh agent session, and stops only when it needs you. QA is yours (step 6).
+- or `ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
+aside with the stories that depend on it, and the rest carry on.
 
 ### 5.1 · Implement
 
@@ -178,99 +177,31 @@ testing.
 > **Your call:** none.
 
 To rerun a single phase, for example after fixing something by hand, say `Run the story skill for implement
-<story-id>`, `review <pr-number>`, `merge <pr-number>` or `qa <story-id>`.
-
-### 5.4 · QA
-
-For a story whose plan has a `## QA` section, once a QA runner is on: `ui` when the profile's `qa.ui.base_url` names
-the TEST web app, `api` when `qa.api.base_url` names the TEST API.
-
-**The agent does:**
-1. The `tester` waits until TEST serves the merged change (the profile's `qa.version_url`, when set).
-2. It runs each QA script through its runner. A `ui` script runs in a browser (Playwright), with a screenshot at every
-check, and a screen the approved prototype shows is screenshotted next to the prototype. An `api` script runs with
-[Hurl](https://hurl.dev), keeping its transcript.
-3. It gives every script a verdict: ✓ passed, ✗ failed, ? could not check (a script problem, not a bug), ○ manual
-(no agent can check it), ◇ covered (the code's tests check it).
-4. It pushes the evidence (screenshots, API transcripts) to the `qa` branch and posts one report on the story,
-failures first.
-5. On a failure, it files one bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's epic (or of the story, with no epic),
-carrying the failing scripts, and placed in **triaged**. The story is marked *blocked by* the bug.
-
-**You get:**
-
-| Artifact                                                                 | Where                                     |
-|--------------------------------------------------------------------------|-------------------------------------------|
-| The QA report: verdict, one row per criterion, screenshots, prototype vs live | a comment on the story                |
-| The screenshots, console errors and API transcripts                      | the `qa` branch, `<id>/<run>/`            |
-| On a failure: the bug, blocking the story                                | the board, in **triaged**                 |
-| The `## QA` checklist ticked: passed items, a failure's bug              | the story's description                   |
-
-The story stays in **in testing**: moving it to done is still yours.
-
-> **Your call:** none. The report waits for you.
-
-#### Turn on QA
-
-QA is off until a runner is: with no `qa` block in `.agents/project-profile.yaml`, or every `base_url` empty, every
-script is left to you and `ship` stops at the deployment. To turn it on:
-
-1. **Fill in the `qa` block.** `qa.branch` is required, plus one block per runner you want. Each key is described in
-   the runner's *Profile block* ([`ui.md`](references/qa/ui.md), [`api.md`](references/qa/api.md)) and commented in
-   `templates/project-profile.yaml`. The smallest API setup, for scripts on public endpoints only:
-
-   ```yaml
-   qa:
-     branch: qa                      # the evidence branch, never merged
-     version_url: /version           # optional: a path on TEST returning the deployed commit SHA
-     api:
-       base_url: https://api.test.example.com
-       accounts: {}                  # no script signs in
-       variables:
-         tenant_id: "1"              # values every script gets as {{tenant_id}}, never a secret
-   ```
-
-   A value that differs per machine, or that you would rather not commit, can name an environment variable instead:
-   `base_url: ${QA_API_URL}`, `tenant_id: ${QA_TENANT_ID}` (upper case; *The profile* in
-   [`README.md`](README.md)). The agents read it when they run, and `bir doctor <project>` reports one that is not set.
-
-   A signed-in script needs a test account: `{ user_env, password_env }` with a `login`, or `{ token_env }` for a token
-   issued ahead (an API key). The profile names environment variables, never the values. Sign-in the tester cannot
-   complete on its own — a code sent by email or SMS — needs a TEST account that skips it, or a `token_env`.
-2. **Install the runners' tools.** `bir skills` installs Hurl (`api`); the `ui` runner prints its Playwright install
-   command the first time it is missing.
-3. **Set the variables** in the shell the agents run in: every account's a script names, and every `${NAME}` the
-   profile uses.
-4. **Make sure the tester tests the new version.** The deployer waits for the workflow runs the merge starts (only
-   `deployment.workflows` when it lists some); the tester starts once they are green. When TEST is deployed some other
-   way, or later than those runs, set `qa.version_url`: the tester waits until TEST serves the merged commit. Without
-   it, the report says *SHA not verified*.
-
-Then `qa <story-id>` on a story in testing whose plan has a `## QA` section runs it once. A missing tool, variable or
-unreachable `base_url` ends the run `blocked`, naming what to fix, with no report and no bug.
+<story-id>`, `review <pr-number>` or `merge <pr-number>`.
 
 ## 6 · QA
 
-**You do:** open the QA report on the story. It is built to take two minutes: the verdict on the first line, failures
-first, a screenshot per check. The story's `## QA` checklist shows the same at a glance: the deployer has ticked the items the
-code's tests cover, the tester ticks the ones its scripts pass and links a failure's bug (`- [ ] AC3 — Sign in — #6555`). The
-`(manual)` items are yours: check each one on TEST and tick it.
+QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
+
+**You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
+tests cover, `(covered by tests)`. The `(manual)` items are yours: follow each script from the plan's `## QA` section
+(the story's **QA:** link) on TEST — where to start, what to do, what to see, and the prototype page to compare with —
+and tick it when every `expect` holds.
 
 **Done when every box is ticked.** Move a story to done only once its checklist is complete: a convention you keep, not
 one the agents enforce (moving to done stays yours).
 
-- **`PASS`:** skim the screenshots and the prototype-vs-live pairs, tick the manual items once checked, then move the
-  card to **done**.
-- **`FAIL`:** the bug is already filed in **triaged**, with the failing scripts. `groom` it: it goes through steps 4
-  and 5 like any other story, and its own QA reruns the scripts that caught it. When it ships and passes, run
-  `qa <story-id>` on the original: its items are ticked, the bug link kept as ` — #<bug> (fixed)`. Then move it to done.
-- **`INCONCLUSIVE`:** some checks could not be run as written: a script problem, not a bug. Run
-  `revise <story-id>` to fix those scripts in the plan's `## QA` section, then run `qa <story-id>` again; or check the `?` rows yourself.
-  (`groom` refuses a story already in testing.)
+- **A check passes:** tick it. When all are ticked, move the card to **done**.
+- **A check fails:** file a bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's
+  epic (or of the story, with no epic), the failing script copied in its body, and mark the story *blocked by* it.
+  Link it on the item (`- [ ] AC3 — Sign in — #6555`). `groom` the bug: it goes through steps 4 and 5 like any other
+  story, and its own QA reuses the script that failed. When it ships and passes, check the original again, tick it,
+  and move it to done.
+- **A script cannot be followed as written:** a script problem, not a bug. Run `revise <story-id>` to fix it in the
+  plan's `## QA` section (`groom` refuses a story already in testing), then check it.
 
-A story with no QA script a runner can check (groomed before QA scripts existed, every criterion `covered` or
-`manual`, or QA off in the profile) gets no report, though its covered items are still ticked: test it where it was deployed, as before. `UI: yes` or `no` makes
-no difference; what decides is the plan's `## QA`. If it fails, file the failure as a new story citing the original.
+`UI: yes` or `no` makes no difference; what decides is the plan's `## QA`. A story groomed before QA scripts existed
+has no checklist: test it where it was deployed, and file a failure as a new story citing the original.
 
 ---
 
@@ -281,13 +212,12 @@ no difference; what decides is the plan's `## QA`. If it fails, file the failure
 | PRD                                      | 1             | product-manager              | `docs/prd/<NNN>-<slug>/README.md`                        | slice, analyst                 |
 | Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
-| Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, tester    |
-| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `design` branch       | tester                         |
+| Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |
+| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `design` branch       | you                            |
 | Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `design` branch                                      | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
-| QA report and evidence                   | 5 · QA        | tester                       | a comment on the story, the `qa` branch                  | you                            |
-| Bug                                      | 5 · QA        | tester                       | the board, in triaged                                    | analyst                        |
+| Bug                                      | 6 · QA        | you                          | the board                                                | analyst                        |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

@@ -1,0 +1,238 @@
+# Demo recording: screenshots of the manual QA scripts
+
+**Status:** approved 2026-12-18 · **Builds on:** [`2026-12-18-manual-qa-design.md`](2026-12-18-manual-qa-design.md)
+
+## Intent
+
+A `presenter` agent replays a story's `manual` UI scripts in a browser and posts them as captioned screenshots: a
+walkthrough that shows a person how to run each script and what the result looks like, before they run it themselves on
+TEST. It is a **demo, not evidence**. The person still runs every manual check and ticks the checklist; QA stays manual,
+as the manual-QA design decided.
+
+## Goals
+
+- `demo <story-id>` replays every `manual` entry of the plan's `## QA` whose `start` is a `web:` component, in one or
+  more viewports, and posts one comment with a screenshot per step, the entry's `expect` lines next to the last one and
+  the approved `prototype` page beside it.
+- Generic: nothing in the agent names a repository, a URL, an account or an identity provider. Targets, personas,
+  authentication, viewports and storage come from the profile.
+- Mobile first: the first viewport of `default_viewports` is the primary one (WEB-3), `[mobile, desktop]` by default.
+- A run can be checked locally (`--dry-run`) before it is posted (`--publish`).
+- Works with no storage configuration: images go to an orphan `demo` branch of the repository by default, small
+  (WebP) and pruned; a separate demo repository is the option for a repository that outgrows it.
+
+## Non-goals and anti-goals
+
+- **Never evidence.** The presenter never ticks a checklist item, never edits the issue body, never moves the card,
+  never files a bug, never says "passed". Its comment says it is not a verification.
+- **Never decides what a script means.** It may change *how* it reaches an element (open a menu on mobile, wait); it
+  never changes a step or an `expect`. A step it cannot follow as written is reported as *couldn't replay at step n*,
+  with the last screenshot, never improvised.
+- **Never blocks.** A failed demo never stops a merge, a deployment or a sprint.
+- **Never runs a command the profile does not name**, and never fixes a failed setup.
+- No `api:` entries (v1), no video, no regression suite.
+
+## Differences with the removed tester
+
+The [`tester`](2026-12-11-qa-tester-design.md) verified and reported verdicts; the presenter only shows. No verdicts,
+no bug filing, no `qa` profile block, no QA phase in `ship`; the `demo` branch holds walkthroughs, not evidence. The
+manual-QA design rejected a `qa` block because no agent read it; the `demo` block is read by the presenter.
+
+## The design
+
+### 1. Profile: the `demo` block
+
+```yaml
+components:
+  - name: web
+    kind: web
+    test_url: ${WEB_TEST_URL}              # the component's TEST deployment
+
+demo:
+  targets:
+    test: {}                               # url: each component's test_url
+    local:                                 # v2: the story's branch, run on this machine
+      url: http://localhost:5173
+      before:
+        - run: "make mock-backend"
+          background: true
+          ready: http://localhost:4000/health   # or tcp:4000; polled until 2xx
+          timeout: 60
+        - run: "make web-dev"
+          background: true
+          ready: http://localhost:5173
+        - run: "make seed-demo RUN={run}"   # one-shot: must exit 0
+      after:
+        - run: "make mock-backend-reset"
+  default_target: test
+  personas:
+    guest:
+      description: a visitor who is not signed in
+      auth: { type: none }
+    admin:
+      description: an admin of tenant 1
+      auth:
+        type: form
+        component: web
+        login: /login
+        username: ${DEMO_ADMIN_USER}
+        password: ${DEMO_ADMIN_PASSWORD}
+      targets:                             # optional: a per-target auth override
+        local: { type: none }
+    employee:
+      description: an employee signed in through SSO
+      auth:
+        type: command
+        run: "make demo-login PERSONA=employee OUT={state}"
+      fresh: "make demo-signup OUT={state}"   # optional: a new user per run
+  viewports:
+    mobile:  { device: "iPhone 13", scale: 2 }
+    desktop: { width: 1440, height: 900 }
+    tablet:  { device: "iPad (gen 7)", scale: 2 }
+  default_viewports: [mobile, desktop]     # the first one is the primary
+  mask: ["[data-sensitive]"]
+  image: { format: webp, quality: 75, max_per_run: 40 }   # format: webp | jpeg
+  storage:                                 # optional; the default is { type: branch, branch: demo }
+    type: branch                           # branch | repo
+    branch: demo                           # an orphan branch of this repository, never merged
+    # type: repo
+    # repo: <owner>/<repo>-demos           # a separate repository, same access as this one
+  retention:
+    runs_per_story: 1
+    after_done_days: 30
+```
+
+- Placeholders, as in `verify`: `{story}`, `{branch}`, `{run}`, `{viewport}`, `{state}` (the browser session file a
+  `command` writes and the script loads).
+- Credentials only ever come from `${NAME}` variables. They are never printed, commented or committed; a session file
+  stays in the scratch run folder and is never published.
+- `bir doctor` reports an unset `demo.*` variable, a persona without `auth`, and with `type: repo` a missing or
+  unreachable demo repository.
+
+### 2. Authentication
+
+| `type` | How | For |
+|---|---|---|
+| `none` | nothing | public pages, mocked auth |
+| `form` | the agent fills the login page from the variables | a plain login page (not MFA or captcha) |
+| `token` | a cookie or header from a variable | apps with a test-token endpoint |
+| `command` | a repository script writes a Playwright `storageState` to `{state}` | SSO, OAuth, MFA, anything else |
+
+Each viewport is its own browser session: a fresh login, and a `fresh` persona when it has one.
+
+### 3. Analyst
+
+- When the profile has `demo.personas`, a `manual` entry's `as` is a persona key; the analyst picks from the list.
+  Older plans keep free text: the presenter matches it against each persona's `description`, and asks on no match.
+- A `manual` entry may carry `viewports:` when the criterion is about one device ("on mobile the filters collapse").
+
+Nothing else in grooming changes.
+
+### 4. The `presenter` agent (`kit/agents/presenter.md`)
+
+The house shape (permissions, *Attribution*, numbered sections, *Report*, *Stop and ask*, *Done when*).
+
+**May:** read the story, plan and profile; run the profile's `before`/`after` and persona commands; drive the browser
+through `demo-run`; push to the demo repository; post one comment. **Never:** edit the issue body, move the card, file
+an issue, edit code, push to any branch but the demo branch (or to the demo repository). On OpenCode the frontmatter enforces the edit paths and commands; on
+Claude Code they hold as instructions (`harnesses.md`, *What holds where*).
+
+1. **Gate.** Resolve the story, its plan (`origin/<design.branch>`), the target and the viewports. `test`: no status
+   requirement for a dry run; publishing asks when the story is not in `in_testing`. `local`: the story has an open PR;
+   check out its branch in a worktree. No `manual` `web:` entry → *nothing to demo*, stop.
+2. **Set up.** Run `before` in order; one-shot steps must exit 0, background steps must answer `ready` within
+   `timeout`. A failure stops the run with the step's last log lines.
+3. **Replay.** For each entry, for each viewport, primary first: log in as the persona, open `start`, follow `steps`,
+   screenshot when the screen changes and at the end. A step it cannot follow is *couldn't replay at step n*; the rest
+   continue.
+4. **Tear down.** `after` and stop every background process — always, also on failure or interruption.
+5. **Write the run** to `.bir/demos/<story>/<run>/`: the images, `comment.md`, `index.html` (the contact sheet), `logs/`.
+6. **Publish** (not with `--dry-run`): push the images to the demo storage under `<story>/<run>/` (creating the
+   orphan `demo` branch on first use), replacing the story's older run (`runs_per_story`), and post `comment.md` — on the story for `test`, on the PR for `local`.
+
+**Report:** `OUTCOME: done | partial | blocked`, the comment URL or the `index.html` path, replay failures in `NOTES`,
+`NEXT: none`.
+
+### 5. The comment
+
+```markdown
+## Demo — #123 Saved searches
+test · https://test.example.com @ `abc1234` · mobile, desktop
+> A walkthrough, not a verification: run each script yourself and tick the checklist.
+> Images are kept 30 days after the story is done.
+
+### AC2 — Save button appears on results · as admin
+| Step | mobile | desktop |
+|---|---|---|
+| 1. Click "Save search" | <img src="…/AC2-1-mobile.webp" width="220"> | <img src="…/AC2-1-desktop.webp" width="360"> |
+| **Expect:** toast "Search saved" | … | … |
+| Prototype | <img src="…/AC2-prototype-mobile.webp" width="220"> | |
+
+### AC4 — Couldn't replay on mobile at step 2 ("hover the card"): see the last screenshot
+```
+
+The primary viewport is the first column, is compared with the prototype, and leads any replay failure. The target, the
+deployed commit (TEST) or branch and head (local), and whether the backend is mocked are always in the header.
+
+### 6. The `demo-run` script (`kit/scripts/`)
+
+Harness-neutral plumbing the agent calls: the `before`/`after` lifecycle and readiness polling, one Playwright session
+per viewport with device presets, `storageState` loading, masking, WebP or JPEG encoding, logs. The agent decides what to
+click; the script does the rest. No dependency on a harness's browser MCP.
+
+### 7. Storage and retention
+
+- **Default, no configuration: an orphan `demo` branch** of the repository, never merged, created on first publish.
+  Images render inline for anyone with access to the repository (`blob/demo/<path>?raw=true`).
+- **The cost of the default:** a plain `git clone` fetches every branch, so the `demo` branch's history reaches every
+  clone. Kept small by the limits below and by pruning, which rewrites the branch: `demo prune` replaces it with one
+  commit holding what is kept and force-pushes **the `demo` branch only** (a ruleset must allow it; GitHub frees the
+  dropped objects at its own pace). `bir init` sets the repository's fetch refspec to skip `demo`, so the agents'
+  worktrees never fetch it.
+- **Option: a separate repository** (`type: repo`), created by the user with the same access as the code repository,
+  for a repository whose demos outgrow a branch: their growth never reaches the code repository at all.
+- Images: WebP, quality 75, mobile at scale 2, a screenshot only when the screen changes, at most `max_per_run`: about
+  2 MB a run.
+- `demo prune`: keeps the latest run per story, removes the runs of stories done more than `after_done_days` ago. A
+  broken image on an old demo is expected; the checklist and the bugs are the record.
+- Later, not v1: `type: command` (a script uploads a file and prints its URL: an object store) and release assets once
+  their inline rendering in a private repository is checked. A URL behind a login renders as a link.
+
+### 8. The `story` skill
+
+A new mode: `demo <story-id> [--target test|local] [--viewport <name>…] [--dry-run | --publish]`. It dispatches the
+`presenter` like the other modes. `--publish` posts the last dry run as it is, without replaying.
+
+### 9. Install, docs, checks
+
+- `bir install --with-demo`, or a profile with a `demo` block: Playwright and Chromium. Not in the default install.
+- `bir init` adds `.bir/demos/` to the repository's `.gitignore`.
+- `WORKFLOW.md`: a `presenter` row in the agents table, with its limits. `LIFECYCLE.md` step 6: ask for a demo first if
+  you want a walkthrough. `harnesses.md`: the browser dependency. Profile schema and template.
+- `check_kit.py`: the presenter never edits an issue body or the board, its `NEXT` is `none`, it pushes only to the
+  demo storage, and force-pushes only the `demo` branch.
+- Changelog: a minor, non-breaking entry.
+
+## Rollout
+
+- **v1 — on demand, TEST.** `demo <id>` with `--dry-run`/`--publish`, personas and auth, viewports, the `demo` branch and
+  the demo repository option, `demo prune`. `ship` and `ship-sprint` unchanged.
+- **v2 — the `local` target.** `before`/`after`, the mocked backend, the comment on the PR.
+- **v3 — opt-in automatic runs**, `demo.auto: [after_review, after_deploy]`. After deploy in a sprint, the next merge
+  redeploys TEST: the comment states the commit it ran against rather than holding the merge queue. After review, local
+  demos share ports: `ship-sprint` holds a `demo.local` lock (`locks`). A failed demo goes in `NOTES`, never in a gate.
+
+## Decisions (2026-12-18)
+
+- A demo, not evidence; QA stays manual and the checklist is the person's.
+- Screenshots per step, not video.
+- Mobile is the primary viewport by default; a repository reorders `default_viewports`.
+- Credentials from environment variables only; `command` is the generic authentication.
+- Images on an orphan `demo` branch by default, so demos work with no storage configuration; a separate repository
+  is the option. WebP, latest run per story, pruned after done.
+- *My call, to confirm:* a `local` demo is posted on the PR, a `test` demo on the story.
+
+## Left to the builder
+
+The agent's wording, `demo-run`'s language (Node, to share Playwright, is the likely pick), the contact sheet's layout,
+the image-per-comment split when a run exceeds what one comment can hold.

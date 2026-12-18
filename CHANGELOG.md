@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.2
 
 - **Breaking:** the `product-manager` agent is renamed `product` (`kit/agents/product.md`). `prd <feature>` dispatches it
   as before. `bir update` removes the old installed agent; rename `agent_models.<harness>.product-manager` to `product`

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Breaking:** the `product-manager` agent is renamed `product` (`kit/agents/product.md`). `prd <feature>` dispatches it
+  as before. `bir update` removes the old installed agent; rename `agent_models.<harness>.product-manager` to `product`
+  in your profile (and `agents.product-manager` in `opencode.jsonc`, if you set a model there). `bir doctor <project>`
+  reports an old key or a project copy of `product-manager.md`.
+
 - **Breaking: QA is manual, on purpose.** The `tester` agent, the QA runners (`kit/references/qa/`), the profile's `qa`
   block, the `story` skill's `qa <story-id>` mode, `ship`'s QA phase and `ship-sprint`'s QA queue, and the Hurl install
   are removed: people spend their attention on the specs and on verifying the deployed result. The analyst still ends

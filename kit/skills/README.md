@@ -4,7 +4,7 @@ Six skills ship with this repository. Four of them are the workflow's commands, 
 
 | Say | Skill | Runs |
 | --- | --- | --- |
-| `prd <feature>` | [`prd`](prd/SKILL.md) | its *Entry* dispatches the `product-manager` |
+| `prd <feature>` | [`prd`](prd/SKILL.md) | its *Entry* dispatches the `product` |
 | `slice PRD-NNN` | [`slice`](slice/SKILL.md) | its own procedure |
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
@@ -12,7 +12,7 @@ Six skills ship with this repository. Four of them are the workflow's commands, 
 
 `groom` and `ship` own no procedure: each reads the skill it names and follows it. The rest of this page is
 about the skills that do the work. `story` and `ship-sprint` are the entry points that drive the
-[story agents](../agents/README.md); `prd` is the procedure the `product-manager` agent runs to write the product
+[story agents](../agents/README.md); `prd` is the procedure the `product` agent runs to write the product
 requirements document a UI feature is designed and planned from, and `slice` cuts that document into an epic
 and its vertical-slice stories. Unlike the agents they dispatch, they need no rendering: `tools/bir.py install` links each one
 into the harness's user skills directory, so an edit here is live at once.
@@ -21,13 +21,13 @@ into the harness's user skills directory, so an edit here is live at once.
 | --- | --- | --- | --- |
 | [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer` — and the analyst's `designer` |
 | [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer` |
-| [`prd`](prd/SKILL.md) | writing a **UI feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product-manager` runs it; the `designer` builds the prototype |
+| [`prd`](prd/SKILL.md) | writing a **UI feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | reads the PRD as a slicing brief, cuts it into vertical slices (one `writing-plans` session each), files the epic and its sub-issues, links the PRD, stops at the user's approval | no agent |
 
 The two story skills are orchestrators: the main thread never writes code, commits, pushes, reviews, merges or edits
 the board. The agents own the work, and each ends with a report in the shape of
 [`../agent-report.md`](../agent-report.md) — that file is a template and is never edited. `prd` is the
-`product-manager`'s procedure: the agent asks the user its questions, runs the skill, writes the document, and has
+`product` agent's procedure: the agent asks the user its questions, runs the skill, writes the document, and has
 the designer build the prototype for a UI feature. `slice` is not an orchestrator either: it runs where it is
 invoked, asks for the split's approval, and dispatches no agent.
 
@@ -48,7 +48,7 @@ The longer prompts still work:
 ```text
 Run the story skill for ship 123
 Run the ship-sprint skill for 123 127
-Run the product-manager for reschedule a visit
+Run the product agent for reschedule a visit
 Run the prd-to-story skill for PRD-001   (slice's old name)
 ```
 
@@ -61,7 +61,7 @@ Run the prd-to-story skill for PRD-001   (slice's old name)
 and, for a `UI: yes` story, the three design skills; a missing agent, skill or profile value is a stop, never a
 fallback.
 
-`prd` is the exception: the `product-manager` runs it directly, so it can ask the user, and it loads `brainstorming`
+`prd` is the exception: the `product` runs it directly, so it can ask the user, and it loads `brainstorming`
 and `grill-with-docs` (which loads `grilling` and `domain-modeling`). It reads the profile's `references.product_doc`;
 a missing skill or value is a stop, not a fallback. `slice` loads no skill: it reads the
 profile's board values and `plans.dir`, and needs a user to approve the split.

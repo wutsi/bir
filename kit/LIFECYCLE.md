@@ -11,7 +11,7 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 **You say:** `prd <feature>`
 
 **The agent does:** 
-1. The `product-manager` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
+1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
 its users and the problems it solves. It never asks what that file already answers. 
 2. Then it interviews you, first to explore the idea and then to pressure-test it against `PRODUCT.md`, and writes the PRD. 
 3. For a feature with UI, it has the `designer` build a clickable prototype from [DESIGN.md](https://stitch.google.com/docs/design-md/specification), 
@@ -20,7 +20,7 @@ not a generic one. The prototype goes through a user journey, a visual language 
 
 > NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` does not create them.
 > 
-> The `product-manager` never edits`PRODUCT.md`: a feature that contradicts it is put to you as a question.
+> The `product` never edits`PRODUCT.md`: a feature that contradicts it is put to you as a question.
 
 **You get:**
 
@@ -221,7 +221,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 
 | Artifact                                 | Made at       | By                           | Lives in                                                 | Read later by                  |
 |------------------------------------------|---------------|------------------------------|----------------------------------------------------------|--------------------------------|
-| PRD                                      | 1             | product-manager              | `docs/prd/<NNN>-<slug>/README.md`                        | slice, analyst                 |
+| PRD                                      | 1             | `product` agent              | `docs/prd/<NNN>-<slug>/README.md`                        | slice, analyst                 |
 | Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |

@@ -31,7 +31,7 @@ You dispatch no agent.
 
 ## Worktree
 
-Work in a throwaway worktree cut from GitHub's default branch, like the product-manager, so the primary checkout's
+Work in a throwaway worktree cut from GitHub's default branch, like the `product` agent, so the primary checkout's
 branch, dirtiness and lag are never touched. Run every command inside it, and remove it and its branch after the push in
 §4.
 

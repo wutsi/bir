@@ -158,7 +158,7 @@ After approval, add the prototype paths and a short "Prototype approved" note to
 criteria match the approved prototype — for a PRD story, the delta's paths on top of the mapping already recorded.
 For a PRD story whose delta added or changed a screen, also add one row to the Decisions table of the PRD's `## 9`
 (`Prototype delta, #<id>` · what the delta adds · the story's `AC<n>` · `-`), so the PRD still names every screen the
-prototype holds. Change nothing else in the PRD's `README.md`, and never its index: the product-manager owns those.
+prototype holds. Change nothing else in the PRD's `README.md`, and never its index: the `product` agent owns those.
 For `UI: no`, skip this step.
 
 ## 3. Plan

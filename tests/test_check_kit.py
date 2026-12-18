@@ -378,6 +378,16 @@ class CheckKitTest(unittest.TestCase):
         head = (BIR / "kit/skills/story/SKILL.md").read_text().split("---")[1]
         self.assertIn("qa <story-id>", head)
 
+    def test_a_leftover_product_manager_agent_is_flagged_as_renamed(self):
+        self.write(".opencode/agents/product-manager.md", "---\nname: product-manager\n---\n")
+        self.assertIn(".opencode/agents/product-manager.md: the product-manager agent is now `product`: delete it",
+                      self.findings())
+
+    def test_a_product_manager_model_in_the_profile_is_flagged_as_renamed(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "    product-manager: opus\n")
+        self.assertIn(".agents/project-profile.yaml: agent_models.claude.product-manager names the product-manager agent, "
+                      "now `product`: rename the key", self.findings())
+
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))
 

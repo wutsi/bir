@@ -1,6 +1,6 @@
 # The agents
 
-The six agent definitions that run the workflow — `product-manager`, `analyst`, `designer`, `developer`, `reviewer`,
+The six agent definitions that run the workflow — `product`, `analyst`, `designer`, `developer`, `reviewer`,
 `deployer`. QA after a deployment is the user's, by hand, from the plan's `## QA` entries. Their roles, models and permissions are in
 [`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one needs in order
 to run.
@@ -11,7 +11,7 @@ reads this directory: `tools/bir.py install` renders each harness's copy into it
 the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.claude` for Claude Code; the
 repository values in [`templates/project-profile.yaml`](../../templates/project-profile.yaml).
 
-`designer` is the child of the `analyst` (a story) or the `product-manager` (a PRD): each dispatches it for a feature
+`designer` is the child of the `analyst` (a story) or the `product` (a PRD): each dispatches it for a feature
 that changes UI, and no other agent does. Which step dispatches whom is in
 [`../LIFECYCLE.md`](../LIFECYCLE.md). Every
 agent's final message is its report, in the shape of [`../agent-report.md`](../agent-report.md) — that file is a
@@ -28,7 +28,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 
 | Agent | Skills it must be able to load |
 | --- | --- |
-| `product-manager` | `superpowers:brainstorming`, and the `prd` skill (which loads the rest) |
+| `product` | `superpowers:brainstorming`, and the `prd` skill (which loads the rest) |
 | `analyst` | `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | none — it reads, runs the repository's checks and posts its review |
@@ -54,7 +54,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 ### Skills in this repository
 
 `prd`, `slice`, `groom`, `ship`, `story` and `ship-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
-`product-manager` also loads `prd`, and through it `grill-with-docs` (`grilling` and `domain-modeling`) from
+`product` also loads `prd`, and through it `grill-with-docs` (`grilling` and `domain-modeling`) from
 [mattpocock/skills](https://github.com/mattpocock/skills), installed in the agent environment like the Superpowers
 skills.
 

@@ -33,7 +33,7 @@ board, a field id, a status label or a branch.
 | `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
 
-`analyst` is dispatched for `groom` and `revise` only. `designer` is a child of the analyst (a story) or the product-manager (a PRD). Never dispatch it from this skill.
+`analyst` is dispatched for `groom` and `revise` only. `designer` is a child of the analyst (a story) or the `product` agent (a PRD). Never dispatch it from this skill.
 
 ## Dispatch
 

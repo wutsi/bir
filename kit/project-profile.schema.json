@@ -252,6 +252,240 @@
       "type": "object",
       "description": "Obsolete: QA is manual and nothing reads this block. Delete it."
     },
+    "demo": {
+      "type": "object",
+      "description": "Opt-in: what `demo <story-id>` needs to replay a story's manual UI QA scripts and post them as screenshots (the presenter agent). A walkthrough, never a verification.",
+      "properties": {
+        "default_target": {
+          "enum": [
+            "test"
+          ],
+          "default": "test"
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other origins the app loads from (API, CDN, identity provider): the browser reaches only these and the components' URLs."
+        },
+        "personas": {
+          "type": "object",
+          "description": "Roles a plan's `as` names, each with the demo's own account: never the account a person uses for QA.",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "auth"
+            ],
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "auth": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "none",
+                      "form",
+                      "token",
+                      "command"
+                    ]
+                  },
+                  "component": {
+                    "type": "string",
+                    "description": "form: the component whose login page it is."
+                  },
+                  "login": {
+                    "type": "string",
+                    "description": "form: the login page's path."
+                  },
+                  "username": {
+                    "type": "string",
+                    "description": "form: ${NAME} of the variable holding the user name."
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "form: ${NAME} of the variable holding the password."
+                  },
+                  "cookie": {
+                    "type": "string",
+                    "description": "token: <cookie name>=${NAME}."
+                  },
+                  "header": {
+                    "type": "string",
+                    "description": "token: <header name>=${NAME}."
+                  },
+                  "run": {
+                    "type": "string",
+                    "description": "command: writes a Playwright storageState to {state}."
+                  },
+                  "origin": {
+                    "type": "string",
+                    "description": "The login page's origin when it is not a component's (an identity provider)."
+                  }
+                }
+              },
+              "fresh": {
+                "type": "string",
+                "description": "Optional: makes a new user per entry and viewport, writing its storageState to {state}."
+              },
+              "targets": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "none",
+                        "form",
+                        "token",
+                        "command"
+                      ]
+                    },
+                    "component": {
+                      "type": "string",
+                      "description": "form: the component whose login page it is."
+                    },
+                    "login": {
+                      "type": "string",
+                      "description": "form: the login page's path."
+                    },
+                    "username": {
+                      "type": "string",
+                      "description": "form: ${NAME} of the variable holding the user name."
+                    },
+                    "password": {
+                      "type": "string",
+                      "description": "form: ${NAME} of the variable holding the password."
+                    },
+                    "cookie": {
+                      "type": "string",
+                      "description": "token: <cookie name>=${NAME}."
+                    },
+                    "header": {
+                      "type": "string",
+                      "description": "token: <header name>=${NAME}."
+                    },
+                    "run": {
+                      "type": "string",
+                      "description": "command: writes a Playwright storageState to {state}."
+                    },
+                    "origin": {
+                      "type": "string",
+                      "description": "The login page's origin when it is not a component's (an identity provider)."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "viewports": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "device": {
+                "type": "string",
+                "description": "A Playwright device name (\"iPhone 13\"): size, touch, user agent and pixel ratio."
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 1,
+                "default": 2,
+                "description": "The screenshot's pixel ratio, at most the device's."
+              }
+            }
+          }
+        },
+        "default_viewports": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "mobile",
+            "desktop"
+          ],
+          "description": "The first one is the primary."
+        },
+        "mask": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CSS selectors blurred out of every screenshot."
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "enum": [
+                "webp",
+                "jpeg"
+              ],
+              "default": "webp"
+            },
+            "quality": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 75
+            },
+            "max_per_run": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 40
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "branch",
+                "repo"
+              ],
+              "default": "branch"
+            },
+            "branch": {
+              "type": "string",
+              "default": "demo"
+            },
+            "repo": {
+              "type": "string",
+              "description": "type repo: <owner>/<name>, with this repository's access."
+            }
+          }
+        },
+        "retention": {
+          "type": "object",
+          "properties": {
+            "after_done_days": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30
+            }
+          }
+        }
+      }
+    },
     "branch": {
       "type": "object",
       "required": [
@@ -318,6 +552,14 @@
           },
           "verify": {
             "$ref": "#/$defs/verify"
+          },
+          "test_url": {
+            "type": "string",
+            "description": "A web component's TEST deployment (absolute URL): where a demo replays its manual QA scripts."
+          },
+          "version_url": {
+            "type": "string",
+            "description": "Optional: a path on test_url that returns the deployed commit; without it a demo says 'commit not verified'."
           }
         }
       }

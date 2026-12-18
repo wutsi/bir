@@ -19,7 +19,7 @@ into the harness's user skills directory, so an edit here is live at once.
 
 | Skill | When to invoke it | What it does | Dispatches |
 | --- | --- | --- | --- |
-| [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer` — and the analyst's `designer` |
+| [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`) — and the analyst's `designer` |
 | [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer` |
 | [`prd`](prd/SKILL.md) | writing a **UI feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | reads the PRD as a slicing brief, cuts it into vertical slices (one `writing-plans` session each), files the epic and its sub-issues, links the PRD, stops at the user's approval | no agent |
@@ -57,7 +57,7 @@ Run the prd-to-story skill for PRD-001   (slice's old name)
 ## Required skills
 
 `story` and `ship-sprint` load no skill themselves: what they dispatch does. The list is the agents' —
-[`../agents/README.md#required-skills`](../agents/README.md#required-skills). A run needs the four phase agents (`analyst`, `developer`, `reviewer`, `deployer`) registered
+[`../agents/README.md#required-skills`](../agents/README.md#required-skills). A run needs the four phase agents (`analyst`, `developer`, `reviewer`, `deployer`) registered — and the `presenter` for `demo`
 and, for a `UI: yes` story, the three design skills; a missing agent, skill or profile value is a stop, never a
 fallback.
 

@@ -73,11 +73,11 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 ```
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
-│   ├── agents/               the six agents, one harness-neutral prompt each
+│   ├── agents/               the seven agents, one harness-neutral prompt each
 │   ├── skills/               the skills you call: prd, slice, groom, story, ship, ship-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
-│   ├── scripts/              check_kit.py (kit and project checks) and gh-board.sh (board snapshot)
+│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), demo.py (demos)
 │   ├── LIFECYCLE.md          the walkthrough, from idea to done
 │   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win
 │   ├── agent-report.md       the report every agent ends with

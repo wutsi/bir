@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.3
 
 - **Demos of the manual QA scripts.** `demo <story-id>` has the new `presenter` agent replay a story's `manual` UI QA
   scripts on TEST and post a screenshot of each step on the story — mobile first, then desktop — with the `expect`

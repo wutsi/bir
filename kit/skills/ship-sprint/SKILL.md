@@ -32,7 +32,7 @@ stop and ask.
 - The harness must allow a subagent to dispatch its own: the phase agents' helpers are one level below them, as under
   the `story` skill (`~/.bir/kit/references/harnesses.md`, *Nesting*). A phase agent that reports the nesting limit is a
   blocked run: report the harness setting it names and stop.
-- The harness must run subagents in the background: up to `sprint.lanes` phase agents, one deployer, one tester and an
+- The harness must run subagents in the background: up to `sprint.lanes` phase agents, one deployer and an
   `analyst revise`. They are the run's only background dispatches (besides the wake-up alarm): each phase agent dispatches its own helpers in the foreground, so it cannot end
   its turn with a helper still running. When the harness cannot run them in the background, run one lane and say so
   in the report; when it can run fewer at once, run as many as it can and say so.
@@ -94,7 +94,7 @@ Build the queue once, in this order:
    `tracker.statuses.backlog`.
 3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`.
 4. **Check the blockers.** Every `blockedBy` node must be closed (the deployer closes a story when it ships, at
-   `tracker.statuses.in_testing`; its pending QA does not gate a dependent). A blocker in the queue is ordered before
+   `tracker.statuses.in_testing`; its pending manual QA does not gate a dependent). A blocker in the queue is ordered before
    its dependent. A blocker that is neither closed nor in the queue drops the story, with its waiting dependents (*A blocked
    story is dropped*, below), before the first dispatch; the run file records `blocked by #<blocker>` and the
    `ship <blocker>` command to run first.
@@ -151,7 +151,7 @@ title. The touched components are the *Components* column of the run file and th
 - **A blocked story is dropped, not the run.** A phase agent's `blocked` in a lane drops its story: record the reason
   and the command that unblocks it, free the lane and its locks, and fill the lane from the queue. Every story still
   waiting whose `blockedBy` reaches the dropped one, directly or through another dropped story, is dropped with it and
-  recorded as `blocked by #<id> (dropped)`. The other lanes, the merge slot and the QA queue carry on; the run ends when
+  recorded as `blocked by #<id> (dropped)`. The other lanes and the merge slot carry on; the run ends when
   the queue is empty. Only a cause every lane shares stops the run (*Reports*): the harness's nesting limit, the GitHub
   rate limit after its one wait (GHB-3), or a blocked deployer.
 
@@ -163,7 +163,7 @@ and never leave it untracked in the repository.
 ```markdown
 # Sprint <date>
 
-Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; qa: #<id> (session <id>); dropped: #<id> (<reason>), #<id> (blocked by #<id>)
+Resume: lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>); merges: <pr>, <pr>; dropped: #<id> (<reason>), #<id> (blocked by #<id>)
 Lanes: <n> of <cap> — merges: 1 at a time
 
 | # | Lane | Title | Parent | Components | Reason in the queue |
@@ -177,7 +177,7 @@ Lanes: <n> of <cap> — merges: 1 at a time
 
 ## Progress
 
-| # | Status | PR | Phase | Outcome | QA | Notes |
+| # | Status | PR | Phase | Outcome | Manual QA left | Notes |
 |---|---|---|---|---|---|---|
 ```
 
@@ -207,11 +207,10 @@ it or free its locks.
 - **A lane's next phase** follows that skill's routing: developer `NEXT: review <pr>` → reviewer; reviewer
   `NEXT: implement <id>` → developer; reviewer `NEXT: merge <pr>` → staged, never a deployer from the lane.
 - **A merge** is `deployer <pr-number>`, only when no other deployer is running.
-- **A QA run** is `tester <id>`, dispatched in the background as soon as a deployer reports the story in
-  `tracker.statuses.in_testing` and the story is QA due (the `story` skill's *QA due*). It is not a lane, not the merge
-  slot and holds no lock, but it pushes to `qa.branch` and writes the board for its bug (GHB-6): **one tester at a
-  time**, next to the lanes. A story whose QA is due while a tester runs waits in a QA queue, in deployment order. A QA failure never
-  stops or holds the sprint: the dependents of a story that fails QA keep shipping, and its bug goes to the user.
+- **QA is the user's**, by hand, after the run or while it goes on (the `story` skill's *Your QA*): no agent is
+  dispatched for it. A story the deployer moved to `tracker.statuses.in_testing` is shipped for the run; its dependents
+  keep shipping, and a QA failure is a bug the user files. A run file written before QA became manual may still carry a
+  `qa:` resume clause or a QA queue: ignore them.
 
 ## Wake-up
 
@@ -246,12 +245,10 @@ Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is 
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round, dispatch the developer for the story in the same lane |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings and drop the story (*A blocked story is dropped*): the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>`; the other lanes carry on |
-| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, dispatch the tester when the story is QA due (or record why QA was skipped), then the next merge or story |
-| tester `OUTCOME: done` | record the verdict, the report link and any bug from `NOTES`, then dispatch the next tester of the QA queue; nothing else changes: the queue, the lanes and the merge slot carry on |
-| tester `OUTCOME: blocked` | record the reason (TEST not serving the change, a missing prerequisite and its install command); dispatch the next tester of the QA queue; the run carries on, and the story's QA is left to the user |
+| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, record the `(manual)` QA items left in its checklist, then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved, new head | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
-| developer, reviewer or tester `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused; a tester's story is in `tracker.statuses.in_testing`, so only its `## QA` section is revised, and the tester is not a lane); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
+| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its lane and locks, paused); on its `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |
@@ -267,8 +264,8 @@ new — not even the next phase of its story, nor the merge of a pull request it
 
 ## Report
 
-One table — story, lane, title, PR, status, last phase, outcome, QA (the verdict and the report link, the bug filed,
-or why QA was skipped) — then the merge queue left over, the epics with their
+One table — story, lane, title, PR, status, last phase, outcome, the manual QA items left (with the plan's **QA:**
+link) — then the merge queue left over, the epics with their
 child progress, the stories skipped, deferred or dropped and why (a dependent naming the story it was dropped with),
 the leftover work, the run file path and the command to resume. Do not repeat the agents' tool output.
 
@@ -285,6 +282,6 @@ the leftover work, the run file path and the command to resume. Do not repeat th
 
 ## Done when
 
-Every queued story is `tracker.statuses.in_testing` or dropped with its reason in the run file, the merge queue and
-the QA queue are empty and every tester dispatched has reported, or the run stopped on a gate or a
+Every queued story is `tracker.statuses.in_testing` or dropped with its reason in the run file, the merge queue is
+empty, or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

@@ -32,15 +32,15 @@ workflow do not start the `pr` checks, but `main` runs the same tests on the mer
 | [`kit/`](kit) | what every repository on the machine shares: agents, skills, rule sets, scripts, the profile schema |
 | [`templates/`](templates) | the starter profile |
 | [`install.sh`](install.sh) | the one-line install and update |
-| [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init` — the `bir` command |
+| [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init`, `skills` — the `bir` command |
 | [`tools/release.py`](tools/release.py) | the release checks and notes CI runs |
 | [`tests/`](tests) | the checks and the installer, end to end |
 
 ## CI
 
-In CI, check a repository against the kit it requires:
+In CI, check a repository against the kit it requires — the tag of its profile's `kit.min_version`, or newer:
 
 ```bash
-git clone --depth 1 --branch v0.2.0 https://github.com/wutsi/bir.git ~/.bir
+git clone --depth 1 --branch v<kit.min_version> https://github.com/wutsi/bir.git ~/.bir
 python3 ~/.bir/kit/scripts/check_kit.py .
 ```

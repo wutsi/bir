@@ -518,7 +518,8 @@ class SkillsTest(StubbedTools):
         (clone / "SKILL.md").write_text("x")
         (self.home / ".claude/skills").mkdir(parents=True, exist_ok=True)
         (self.home / ".claude/skills/power-design").symlink_to(clone)
-        self.install_plugin("superpowers", "brainstorming", "writing-plans", "test-driven-development",
+        self.install_plugin("superpowers", "brainstorming", "writing-plans", "using-git-worktrees",
+                            "subagent-driven-development", "executing-plans", "test-driven-development",
                             "verification-before-completion")
         result = self.bir("skills", "--harness", "claude")
         calls = self.calls()

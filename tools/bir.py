@@ -60,7 +60,8 @@ CLAUDE_TOOLS = {
 # non-interactive install for that harness, the manual step it prints instead.
 SKILL_SOURCES = {
     "obra/superpowers": {
-        "skills": ["brainstorming", "writing-plans", "test-driven-development", "verification-before-completion"],
+        "skills": ["brainstorming", "writing-plans", "using-git-worktrees", "subagent-driven-development",
+                   "executing-plans", "test-driven-development", "verification-before-completion"],
         "claude": ["claude", "plugin", "install", "superpowers@claude-plugins-official"],
         "opencode": {"opencode_plugin": "superpowers@git+https://github.com/obra/superpowers.git"},
         "opencode_config": "obra/superpowers",

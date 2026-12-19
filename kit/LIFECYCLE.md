@@ -78,7 +78,7 @@ caught it.
 | Artifact                                                    | Where                                                                      |
 |-------------------------------------------------------------|----------------------------------------------------------------------------|
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
-| The implementation plan, `<id>-<title>.md`                  | the `design` branch, under the PRD's `plans/` or `docs/superpowers/plans/` |
+| The implementation plan, `<id>-<title>.md`                  | `design.branch`, under the PRD's `plans.prd_subdir` or `plans.dir`             |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
 | The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch                              |
 | The card moved to **ready**                                 | the board                                                                  |
@@ -114,7 +114,8 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 - `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed in three phases 
 (implement, review, deploy), each in a fresh agent session, and stops only when it needs you. QA is yours (step 6).
 - or `ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
-aside with the stories that depend on it, and the rest carry on.
+aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
+stops the run, since every later merge would land on the same default branch.
 
 ### 5.1 · Implement
 

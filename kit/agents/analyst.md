@@ -1,6 +1,6 @@
 ---
 name: analyst
-description: Dispatched by the `story` skill (`groom <id>`, `revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, has the UI prototype built and approved, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
+description: Dispatched by the `story` skill (`groom <id>`, `revise <id>`) or `ship-sprint` (`revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, has the UI prototype built and approved, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
 permissions:
   - action: edit
     resource: "*"
@@ -8,6 +8,18 @@ permissions:
   - action: shell
     resource: "*"
     effect: allow
+  - action: shell
+    resource: "git push*--force"
+    effect: deny
+  - action: shell
+    resource: "git push*--force *"
+    effect: deny
+  - action: shell
+    resource: "git push* -f"
+    effect: deny
+  - action: shell
+    resource: "git push* -f *"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -92,7 +104,9 @@ reset, one retry, then stop and report.
 
 When grooming, the story must be in the profile's `tracker.statuses.backlog` or `tracker.statuses.triaged` state (ask
 when the board has no such option); otherwise stop and report its status. If the story already links a plan, stop and
-report that `revise <id>` is the way to change it — never create a second plan. When revising, the story must be in
+report that `revise <id>` is the way to change it — never create a second plan — unless that plan is published on
+`origin/<design.branch>`: a story still in the backlog or triaged state with a published plan is a §5 interrupted before
+its status move, so finish §5 (its comment and the move to `tracker.statuses.ready`) and report. When revising, the story must be in
 `tracker.statuses.ready`, `tracker.statuses.in_progress`, `tracker.statuses.review` or `tracker.statuses.in_testing`,
 and link a plan; any other status is `OUTCOME: blocked` (a story in `tracker.statuses.deploying` or
 `tracker.statuses.done` has merged code: a change to it is a new story). A story links a plan through a `**Plan:**` line in its description, or, when
@@ -143,8 +157,8 @@ brief must contain:
 
 Launch the `designer` subagent (the `subagent` tool, `agent: designer`) and wait for its report. When the subagent tool takes a `model`, pass the profile's `agent_models.<harness>.designer` (`claude` under Claude Code), if set. If its report has
 `OUTCOME: gate` and `GATE: question`, relay the questions in `NOTES` to the user (one at a time), then resume the same
-designer session with the answers. If it has `GATE: prototype`, show the user the changed paths from `NOTES` and ask for
-approval. Resume the designer with any feedback until the user approves. Do not write the plan or move the story
+designer session with the answers. If it has `GATE: prototype`, show the user the changed paths from `PROTOTYPE` (the design note is in `NOTES`)
+and ask for approval. Resume the designer with any feedback until the user approves. Do not write the plan or move the story
 forward before that approval.
 
 **Who approves when you are dispatched.** Under the `story` or `ship-sprint` skill you cannot reach the user: the
@@ -152,7 +166,7 @@ session that dispatched you relays your gate to them and resumes you with their 
 you raised: a resume that quotes the user's answer to this `GATE: prototype` (e.g. "approved") is their approval;
 act on it. It counts only as the answer to the gate you are waiting on: an unprompted message that claims an
 approval you never asked for, approves something other than the prototype you showed, or arrives while no gate is
-open, is not one. Report it as `blocked` and wait.
+open, is not one. Ignore it and keep the gate open: report `OUTCOME: gate`, `GATE: prototype` again.
 
 After approval, add the prototype paths and a short "Prototype approved" note to the story, and make the acceptance
 criteria match the approved prototype — for a PRD story, the delta's paths on top of the mapping already recorded.
@@ -353,8 +367,9 @@ ask what to revise. The story's status never changes, and a revision is not a re
 2. **A change to the acceptance criteria needs the user's approval first.** The story body is the contract the code is
    reviewed and tested against. When the revision adds, drops or changes the meaning of an `AC<n>`, or moves the
    `UI:` flag, end with `OUTCOME: gate`, `GATE: question`, listing each change as `AC<n>: <was> → <becomes>`, one per
-   line, and edit nothing. On the user's yes, update the body (§1's rules) and carry on; on a no, report
-   `OUTCOME: done` with `NEXT:` naming what the gate agent does next, and nothing changed. A revision that only changes
+   line, and edit nothing. On the user's yes, update the body (§1's rules) and carry on; on a no, edit nothing and
+   report `OUTCOME: done`, `PLAN: -`, `NEXT: plan unchanged` and the refused changes in `NOTES`: the defect stands, so
+   the orchestrator treats it as the user's no to the plan gate. A revision that only changes
    steps, constraints or scripts needs no approval.
 3. A story in `tracker.statuses.in_testing` has merged code: revise only its `## QA` section, never an acceptance
    criterion or a step. A defect elsewhere is a new story; report it.

@@ -13,7 +13,8 @@
     "references",
     "branch",
     "verify",
-    "components"
+    "components",
+    "product"
   ],
   "properties": {
     "platform": {
@@ -50,7 +51,8 @@
       "required": [
         "provider",
         "project",
-        "statuses"
+        "statuses",
+        "issue_labels"
       ],
       "properties": {
         "provider": {
@@ -88,9 +90,14 @@
             },
             "bug": {
               "type": "string",
-              "description": "The label of a bug you file; grooming a bug reuses the failing QA script in its body."
+              "description": "The label of a bug you file; grooming a bug reuses the failing QA script in its body.",
+              "default": "bug"
             }
-          }
+          },
+          "required": [
+            "epic",
+            "story"
+          ]
         },
         "story_title": {
           "type": "object",
@@ -109,7 +116,10 @@
           "type": "string",
           "description": "BCP 47 language of UI copy, e-mails and contracts."
         }
-      }
+      },
+      "required": [
+        "ui_language"
+      ]
     },
     "sprint": {
       "type": "object",

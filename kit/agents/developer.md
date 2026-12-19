@@ -17,6 +17,18 @@ permissions:
   - action: shell
     resource: "gh pr close*"
     effect: deny
+  - action: shell
+    resource: "git push*--force"
+    effect: deny
+  - action: shell
+    resource: "git push*--force *"
+    effect: deny
+  - action: shell
+    resource: "git push* -f"
+    effect: deny
+  - action: shell
+    resource: "git push* -f *"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -39,11 +51,13 @@ the story.
 
 **Precondition:** every `blockedBy` of the story is closed (`gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by
 --jq '[.[] | select(.state=="open") | .number]'` prints `[]`); an open blocker is `OUTCOME: blocked`, naming it. The story is `tracker.statuses.ready` (or its board's equivalent) and links a plan, or it is in
+`tracker.statuses.in_progress` with no branch and no PR (a §1 interrupted before its worktree: start again at §1, whose
+moves are idempotent), or it is in
 `tracker.statuses.in_progress`/`tracker.statuses.review` and its branch exists (resume: skip the steps already done —
 read the branch's commits, the story's comments, the plan and any open PR, which resumes at the checks). When the last
 review starts with `Round n — Changes requested (author)` or `Final — Changes requested`, the resume first addresses the
 review (*Address the review*). An open PR with no review yet, the story still in `tracker.statuses.in_progress`, is
-an interrupted §4: resume at its checks wait, then move the story to review. Any other reviewed PR is a stop — unless the deployer's handoff comment (its footer names the
+an interrupted §4: resume at its checks wait, then move the story to review. Any other reviewed PR is `OUTCOME: blocked`, the review state in `NOTES` — unless the deployer's handoff comment (its footer names the
 deployer, and it carries `NEXT: implement <id>`) is newer than the latest review — its `createdAt` against the review's
 `submittedAt`, which the resume reads over REST — `gh api repos/<owner>/<repo>/pulls/<pr>/reviews` and `gh api
 repos/<owner>/<repo>/issues/<pr>/comments` (GHB-2): then the resume first addresses the conflict handoff (*Address a
@@ -118,7 +132,8 @@ Dispatch each implementation agent in the foreground — independent steps in on
   helpers and assertion library. Document a feature in its doc comments, tests and plan, not in the module's
   instructions file: that file changes only with a convention or a cross-cutting rule, within its size budget
   (`DOC-3`, `DOC-7`).
-- Every behavior change has a test; where the component sets `verify.coverage_gate`, its coverage must not drop.
+- Every behavior change has a test; where `verify.coverage_gate` is true (the component's, else the profile's), its
+  coverage must not drop.
 - Every acceptance criterion has at least one unit or integration test whose name starts with its label
   (`AC2 - optimistic lock failure hides its text`, or the test framework's closest form), at the level the plan names
   (`TDD-8`): what an API answers is tested through the endpoint, so CI catches it before the merge. Automate all you
@@ -145,8 +160,9 @@ workaround and not a silent deviation.
 
 Conventional commits (`feat(<scope>): …`, `test(…)`, `fix(…)`), nothing unrelated: `git status` is clean.
 
-Use `superpowers:verification-before-completion`: `verify.full` is green in each touched component (with its coverage
-gate where `verify.coverage_gate` is set).
+When `verify.format` is set, run it in each touched component first: it applies the formatter's fixes, which
+`verify.full` would otherwise fail on. Then use `superpowers:verification-before-completion`: `verify.full` is green in
+each touched component (with its coverage gate where `verify.coverage_gate` is true).
 
 ## 4. Push and open the PR
 

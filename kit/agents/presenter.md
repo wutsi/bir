@@ -224,19 +224,20 @@ this run as it is.
 ## 5. Publish
 
 The storage is `demo.storage`: by default `type: branch`, `branch: demo` — an orphan branch of this repository, never
-merged; `type: repo` names another repository (`repo: <owner>/<name>`, its branch `demo.storage.branch`, default
-`main`) that the user created with this repository's access.
+merged; `type: repo` names another repository (`repo: <owner>/<name>`) that the user created with this repository's
+access. Below, `<storage-repo>` is `demo.storage.repo` for `type: repo`, else this repository, and `<storage-branch>`
+is `demo.storage.branch` (default `demo`, for either type).
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py publish --run <run> --repo <owner>/<repo> --branch demo --trailer "<trailer>"
-# prints the base URL, e.g. https://github.com/<owner>/<repo>/blob/demo
+python3 ~/.bir/kit/scripts/demo.py publish --run <run> --repo <storage-repo> --branch <storage-branch> --trailer "<trailer>"
+# prints the base URL, e.g. https://github.com/<storage-repo>/blob/<storage-branch>
 python3 ~/.bir/kit/scripts/demo.py render --run <run> --base <base URL>
 gh issue comment <id> --body-file <run>/comment.md
 touch <run>/published
 ```
 
 `publish` replaces the story's older run for that target and refuses a branch whose tip it did not write (someone
-else's `demo` branch): a stop and ask, never a push elsewhere. Then the presenter's earlier demo comment on the story
+else's branch of that name): a stop and ask, never a push elsewhere. Then the presenter's earlier demo comment on the story
 for that target — its body holds `<!-- bir-demo story=<id> target=<target>` and the `ai-agent: presenter` marker — has
 lost its images: replace its body with one line, `Superseded by <link to the new comment>.`, and your footer:
 
@@ -252,7 +253,7 @@ gh api -X PATCH repos/<owner>/<repo>/issues/comments/<comment-id> -f body="<one 
 status from the board snapshot and its `closed_at` from the issue:
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py list --repo <owner>/<repo> --branch demo
+python3 ~/.bir/kit/scripts/demo.py list --repo <storage-repo> --branch <storage-branch>
 ```
 
 Drop a story whose status is `tracker.statuses.done` and whose issue closed more than
@@ -260,7 +261,7 @@ Drop a story whose status is `tracker.statuses.done` and whose issue closed more
 judge "done" from the issue's state: the deployer closes it at `tracker.statuses.in_testing`.
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py prune --repo <owner>/<repo> --branch demo --drop <story> <story>… --trailer "<trailer>"
+python3 ~/.bir/kit/scripts/demo.py prune --repo <storage-repo> --branch <storage-branch> --drop <story> <story>… --trailer "<trailer>"
 ```
 
 `prune` rewrites the demo branch as one commit holding what is kept — the only rewrite in the workflow, and only of

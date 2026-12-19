@@ -118,9 +118,10 @@ components:
     # test_url: ${APP_TEST_URL}
     # version_url: /version
 
-locks: {}
+locks: {}   # replace {} with one entry per lock
   # A resource two verifications cannot use at once; `ship-sprint` runs one story per lock, e.g.
-  # db: "the endpoint tests share one database schema"
+  # locks:
+  #   db: "the endpoint tests share one database schema"
 
 conflicts:
   # Files CI regenerates on the default branch: the deployer takes the default branch's copy in a merge conflict.

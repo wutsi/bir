@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Consistency fixes across the agents, skills and docs.**
+  - Interrupted runs now resume:
+    - a deployer re-run removes a worktree or branch a close left behind;
+    - a developer restarts a story left in progress with no branch;
+    - `groom` finishes a story whose plan was published but whose move to Ready never happened;
+    - a `ship-sprint` re-run queues its running, gated, staged and dropped stories again whatever their status.
+  - A deployer that finds no approved head hands the PR back to review (`OUTCOME: handoff`, `NEXT: review <pr>`)
+    instead of gating.
+  - A gated deployer keeps the merge slot. A plan-gated story gives up its lane like any other gated phase.
+  - An acceptance-criteria change the user refuses (`NEXT: plan unchanged`) ends the plan gate as a no, instead of
+    resuming the gated agent with "the plan is revised".
+  - `story` refuses an epic in `groom` and `ship`, and checks the story is in review before acting on an open
+    pull request's reviews.
+  - The developer, analyst and product agents now carry the force-push deny rules.
+  - The schema requires `product.ui_language` and `tracker.issue_labels.epic`/`story`, which the agents already
+    needed, and gives `tracker.issue_labels.bug` its `bug` default. `bir doctor` no longer flags an absent
+    `sprint.lanes` or `sprint.watchdog`, and checks for the developer's Superpowers skills.
+  - The presenter publishes to the configured `demo.storage` repository and branch.
+  - The developer runs `verify.format` before `verify.full`.
+  - Indexes and step references are corrected.
+
 - **The sprint events log.** `ship-sprint` now keeps `docs/superpowers/sprints/YYYY-MM-DD-<slug>.events.log` beside
   its run file: one line per event, `<time UTC> event="…" story="…" key="value" …`, every value quoted with `"` and `\` escaped,
   only ever appended. The events are a

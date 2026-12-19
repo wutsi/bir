@@ -171,8 +171,8 @@ Check, in this order:
 - **Plan alignment** — is every planned behavior present, are deviations justified improvements?
 - **Code quality** — separation of concerns, error handling, edge cases, no duplication that should be shared.
 - **Architecture** — integration with the surrounding code, security, tenancy/authorization, performance.
-- **Testing** — tests verify real behavior, not mocks; the edge cases and failure paths; the coverage gate where the
-  component sets `verify.coverage_gate`.
+- **Testing** — tests verify real behavior, not mocks; the edge cases and failure paths; the coverage gate where
+  `verify.coverage_gate` is true (the component's, else the profile's).
   Every acceptance criterion has a unit or integration test named after its label (`AC2 - …`) that proves it through
   real behavior, an API criterion's through the endpoint (`TDD-8`): a missing or weak one is an Important finding —
   for a `covered` criterion it is the only check — unless the plan's `## QA` note says nothing in the repository can

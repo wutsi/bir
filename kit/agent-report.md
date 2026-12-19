@@ -28,8 +28,8 @@ NOTES: <one or two lines; for GATE: question, one question per line>
 - `OUTCOME: handoff` — the phase ended as expected and another agent continues; `NEXT` names it (a reviewer handing a
   pass to the author; the deployer handing a resolved conflict to review, or a semantic one to the author). It is not
   `blocked`: the chain continues.
-- `OUTCOME: gate` — a human decision is needed; `GATE` names it and `NOTES` carries the question(s) or the prototype
-  paths.
+- `OUTCOME: gate` — a human decision is needed; `GATE` names it and `NOTES` carries the question(s); for
+  `GATE: prototype`, `PROTOTYPE` carries the paths and `NOTES` the design note.
 - `GATE: plan` — the plan itself is wrong or out of date (a step the rules forbid, an acceptance criterion it does not
   deliver, a prototype it contradicts): `NOTES` names the plan line and the defect, one per line, and `NEXT` is
   `revise <id>`. Only a plan defect is a `plan` gate; any other question is `GATE: question`. The orchestrator asks the

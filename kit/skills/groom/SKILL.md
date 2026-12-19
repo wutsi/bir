@@ -5,7 +5,7 @@ description: Use when the user says `groom <story-id>` — get a backlog story r
 
 # Groom
 
-Step 3 of the workflow: `prd` → `slice` → **`groom`** → `ship`.
+A step of the workflow: `prd` → `slice` → **`groom`** → `ship`.
 
 **Argument:** `$ARGUMENTS` is one story id (`42` or `#42`). If it is missing, ask for it; never guess the story.
 

@@ -237,7 +237,10 @@ def _profile_keys(root: Path) -> set[str]:
 # Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
 # documented default the agents apply when the profile omits them are optional too.
 OPTIONAL_ROOTS: set[str] = set()
-OPTIONAL_KEYS = {"tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts"}
+OPTIONAL_KEYS = {
+    "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts",
+    "sprint.lanes", "sprint.watchdog",
+}
 
 
 def check_profile_keys(root: Path, project: Path) -> list[str]:

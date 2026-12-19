@@ -60,14 +60,15 @@ board, a field id, a status label or a branch.
   way, the `Model:` line names the model the agent runs on.
 
 - Keep the child session id. The agent's final message is its report, in the format of `~/.bir/kit/agent-report.md` —
-  `OUTCOME`, `GATE`, `STORY`, `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `PROTOTYPE`, `STATUS`, `APPROVAL`,
+  `OUTCOME`, `GATE`, `STORY`, `PRD`, `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `PROTOTYPE`, `STATUS`, `APPROVAL`,
   `NEXT`, `NOTES`. Read that, never its tool transcript.
 - `OUTCOME: done` — in `ship`, follow `NEXT`; in an explicit mode, report the result and stop.
 - `OUTCOME: staged` — only under `--to-review`: report the pull request and the status, and stop; the merge is a later
   `merge <pr>`. `ship-sprint` stages its stories the same way, on its own routing.
 - `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` → the `revise` mode: a phase agent found a defect in the plan,
-  which it may not edit. Show the user the defect in `NOTES` and ask whether to revise it. On yes, run the `revise` mode with that defect, then send the gated
-  session `The plan is revised: re-read it from origin/<design.branch>, then carry on`; a harness that cannot resume
+  which it may not edit. Show the user the defect in `NOTES` and ask whether to revise it. On yes, run the `revise` mode with that defect. When the analyst reports
+  `NEXT: plan unchanged` (the user refused its acceptance-criteria change), the defect stands: treat it as a no.
+  Otherwise send the gated session `The plan is revised: re-read it from origin/<design.branch>, then carry on`; a harness that cannot resume
   it re-dispatches the same agent for the same phase, which rebuilds its state from git. On no, stop and report. A
   revision never counts as a review round, and the story keeps its status.
 - `OUTCOME: gate` — show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`), then send their
@@ -84,7 +85,9 @@ board, a field id, a status label or a branch.
 
 ### `groom <story-id>`
 
-Grooming starts from `tracker.statuses.backlog` or `tracker.statuses.triaged`: dispatch `analyst <story-id>`. Relay its
+Grooming starts from `tracker.statuses.backlog` or `tracker.statuses.triaged`: dispatch `analyst <story-id>`. An
+issue with an open sub-issue is an epic, not a story: stop and say so (the issue's `sub_issues_summary` over REST,
+`completed` below `total`). Relay its
 question and prototype gates. On done, report `PLAN`, `PROTOTYPE` and `STATUS`; the next action is `implement <id>`.
 
 ### `revise <story-id> [<defect>]`
@@ -149,7 +152,8 @@ item is ticked, the user moves the story to `tracker.statuses.done`.
 `--to-review` ends the chain at the reviewer's approval: where the routing below would dispatch the `deployer`, stop
 instead and report `OUTCOME: staged` with `PR` and `STATUS: <tracker.statuses.review>`. Nothing else changes — the
 routing, the review rounds and the gates are the same. A pull request already merged under `--to-review` is reported
-the same way, staged, without dispatching anyone.
+staged too, without dispatching anyone, but with the story's actual `STATUS`: one in `tracker.statuses.deploying` has a
+deployment left, so its `NEXT` is `merge <pr>`, which resumes it.
 
 Read the story's status once, through the shared board snapshot (GHB-1), and the issue and pull request over REST
 (GHB-2):
@@ -191,6 +195,7 @@ Resolve the start point in this order; the first row that matches wins:
 
 | State | Start with |
 |---|---|
+| an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories |
 | `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (*Your QA*); the move to `tracker.statuses.done` is the user's |
 | `tracker.statuses.done` | report done and stop |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
@@ -198,11 +203,11 @@ Resolve the start point in this order; the first row that matches wins:
 | `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `groom <id>` |
 | a closed pull request that is not merged | stop and ask |
 | an open pull request whose latest review is `Final — Changes requested` | stop; the `review.rounds` rounds are spent, the user fixes and reruns `review <pr>` |
-| an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
-| an open pull request whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
-| an open pull request whose latest review is `Round n — Changes requested (author)` on its head, answered by the author since (every finding rebutted, nothing pushed) | `reviewer` (the next round) |
-| an open pull request whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
-| an open pull request whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head, answered by the author since (every finding rebutted, nothing pushed) | `reviewer` (the next round) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |

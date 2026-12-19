@@ -195,7 +195,7 @@ class StorageTest(unittest.TestCase):
         return folder
 
     def args(self, **values):
-        return mock.Mock(repo="o/r", branch="demo", remote=str(self.remote), trailer="AI-Agent: presenter", **values)
+        return mock.Mock(repo="o/r", remote=str(self.remote), trailer="AI-Agent: presenter", **values)
 
     def files(self):
         out = subprocess.run(["git", "--git-dir", str(self.remote), "ls-tree", "-r", "--name-only", "demo"],

@@ -47,8 +47,8 @@ the pull request.
 **Precondition:** the PR's body references a story (the profile's `repository.story_ref`), that story is in the
 profile's `tracker.statuses.review` or `tracker.statuses.deploying`, and the PR is open or merged. A story in
 `tracker.statuses.deploying` is a resume: its merge succeeded and its deployment did not finish. A merged PR skips the
-gate and the merge and resumes at the deployment wait. A story already in `tracker.statuses.in_testing` or `tracker.statuses.done` reports done and
-stops. Work from the branch's worktree when it exists
+gate and the merge and resumes at the deployment wait. A story already in `tracker.statuses.in_testing` or `tracker.statuses.done` has shipped: when its worktree or local
+branch still exists (a close interrupted before its cleanup), run §4 step 4 first; then report done and stop. Work from the branch's worktree when it exists
 (`git worktree list`).
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the instructions of every package/module
@@ -117,7 +117,8 @@ The story id is the profile's `repository.story_ref` in the PR body; read it wit
 `git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge. Resolve the board
 from the story (*Story tracker*). The story must be in `tracker.statuses.review`; a story in
 `tracker.statuses.deploying` here has an unmerged PR, so the status and the merge disagree — a stop. A story in
-`tracker.statuses.in_testing` or `tracker.statuses.done` ends the run.
+`tracker.statuses.in_testing` or `tracker.statuses.done` ends the run, after §4 step 4 when its worktree or local
+branch still exists.
 
 The PR's base must be the profile's `repository.default_branch`; another base is a stop — the deployment runs only
 start on the default branch.
@@ -131,7 +132,8 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha
 
 The review's body starts with `Round <n> — Approved` or `Final — Approved`, and its `commit_id` is the head's SHA.
 The review's `state` may be `COMMENTED`: GitHub refuses `APPROVE` on a PR its author opened, so the body is the marker.
-No approval, or a commit after it, is a stop: ask for `review <pr-number>`. Never merge a head no review approved.
+No approval, or a commit after it, is not a merge: hand the head back to review (`OUTCOME: handoff`,
+`NEXT: review <pr-number>`, *Report*). Never merge a head no review approved.
 
 Only now, an approved head whose merge state is `CONFLICTING` (or `mergeStateStatus: DIRTY`) goes to §2b before the
 checks wait; an `UNKNOWN` or `UNSTABLE` state is polled (about 10 times, 15 seconds apart) before deciding. A
@@ -328,12 +330,12 @@ merge commit, a deployment run still red after its restarts or a rerun GitHub re
 survives its deletion — is `OUTCOME: blocked`, the reason and the failing run or branch in `NOTES`; a deployment run
 still red after its restarts, or a rerun GitHub refuses, keeps `STATUS: <tracker.statuses.deploying>` and
 `APPROVAL: yes`. A question is
-`OUTCOME: gate`, `GATE: question`. A resolution pass, or a handoff to the author, is `OUTCOME: handoff`,
+`OUTCOME: gate`, `GATE: question`. A resolution pass, a head no review approved, or a handoff to the author, is `OUTCOME: handoff`,
 `APPROVAL: no`, `STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>` or `NEXT: implement <id>`.
 
 ## Stop and ask
 
-Stop instead of guessing when: no approved head, or the head moved after the approval; a check is red; the PR's base is
+Stop instead of guessing when: a check is red; the PR's base is
 not `repository.default_branch`; the merge is refused for a reason other than a conflict; the merge commit is null; a
 deployment run is still red after its restarts, or a rerun GitHub refuses; the worktree is dirty before removal; the local branch cannot be deleted or is still listed
 after `git branch -D`; the board is missing, ambiguous, or lacks the review, deploying or testing status;
@@ -341,7 +343,7 @@ after `git branch -D`; the board is missing, ambiguous, or lacks the review, dep
 
 - An error above (red check, wrong base, a refused merge for another reason, null commit, a run still red after its
   restarts, a refused rerun, surviving branch) ends with `OUTCOME: blocked`.
-- A decision only the user can make (no approved head, a dirty worktree, a missing or ambiguous board or profile
+- A decision only the user can make (a dirty worktree, a missing or ambiguous board or profile
   value) ends with `OUTCOME: gate`, `GATE: question`, and the question in `NOTES` when you run as a subagent and cannot
   ask.
 
@@ -353,8 +355,8 @@ removal.
 The PR is merged, every selected deployment run is green after its restarts, the issue is closed, the card is in
 `tracker.statuses.in_testing`, and the story's worktree and local branch are removed — `git branch --list <branch>`
 prints nothing and `git worktree list` shows only the main worktree — or the deployer stopped and the report says why
-(no approved head, a red check, a run still red after its restarts or a refused rerun — the card then stays in
+(a red check, a run still red after its restarts or a refused rerun — the card then stays in
 `tracker.statuses.deploying` — a refused merge for another reason, a null merge commit, a dirty
-worktree, a surviving local branch, a missing profile value) — or it resolved a mechanical conflict and handed the new head to
+worktree, a surviving local branch, a missing profile value) — or it resolved a mechanical conflict, or found a head no review approved, and handed the head to
 review (`NEXT: review <pr-number>`), or handed the author a semantic one or an exhausted cap
 (`NEXT: implement <id>`).

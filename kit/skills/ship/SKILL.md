@@ -5,7 +5,7 @@ description: Use when the user says `ship <story-id>` or `ship sprint` — take 
 
 # Ship
 
-Step 4 of the workflow: `prd` → `slice` → `groom` → **`ship`**.
+A step of the workflow: `prd` → `slice` → `groom` → **`ship`**.
 
 **Arguments:** `$ARGUMENTS` is one of:
 

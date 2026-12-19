@@ -2,12 +2,35 @@
 
 ## Unreleased
 
+- **Consistency fixes across the agents, skills and docs.**
+  - Interrupted runs now resume:
+    - a deployer re-run removes a worktree or branch a close left behind;
+    - a developer restarts a story left in progress with no branch;
+    - `groom` finishes a story whose plan was published but whose move to Ready never happened;
+    - a `ship-sprint` re-run queues its running, gated, staged and dropped stories again whatever their status.
+  - A deployer that finds no approved head hands the PR back to review (`OUTCOME: handoff`, `NEXT: review <pr>`)
+    instead of gating.
+  - A gated deployer keeps the merge slot. A plan-gated story gives up its lane like any other gated phase.
+  - An acceptance-criteria change the user refuses (`NEXT: plan unchanged`) ends the plan gate as a no, instead of
+    resuming the gated agent with "the plan is revised".
+  - `story` refuses an epic in `groom` and `ship`, and checks the story is in review before acting on an open
+    pull request's reviews.
+  - The developer, analyst and product agents now carry the force-push deny rules.
+  - The schema requires `product.ui_language` and `tracker.issue_labels.epic`/`story`, which the agents already
+    needed, and gives `tracker.issue_labels.bug` its `bug` default. `bir doctor` no longer flags an absent
+    `sprint.lanes` or `sprint.watchdog`, and checks for the developer's Superpowers skills.
+  - **Demo screenshots always live on this repository's `demo` branch.** The `demo.storage` profile block is gone:
+    no other branch, no other repository. `demo.py publish`, `list` and `prune` no longer take `--branch`. A profile
+    that still sets `demo.storage` should drop it.
+  - The developer runs `verify.format` before `verify.full`.
+  - Indexes and step references are corrected.
+
 - **The sprint events log.** `ship-sprint` now keeps `docs/superpowers/sprints/YYYY-MM-DD-<slug>.events.log` beside
-  its run file: one line per event, `<time UTC> event="…" story="…" key="value" …`, every value quoted with `"` and `\` escaped,
-  only ever appended. The events are a
-  closed set — the run's start, resume, wake-up, stop and end; a story queued, skipped, waiting on a lock or blocker,
-  given or freeing a lane; each phase's start and end; a gate opened and answered; a merge staged or handed back on a
-  conflict; a story shipped or dropped — so a retro can tell how long each story took and how much of it was agent
+  its run file: one line per event, `<time UTC> event="…" story="…" key="value" …`, every value quoted with `"` and
+  `\` escaped, only ever appended. The events are a closed set — the run's start, resume, wake-up, stop and end; a
+  story queued, skipped, waiting on a lock or blocker, taking or giving back a lane (staged, dropped or gated); each
+  phase's start and end; a gate opened and answered; a merge staged or handed back (a conflict, or a head no review
+  approved); a story shipped or dropped — so a retro can tell how long each story took and how much of it was agent
   work, waiting on you, a held lock or the merge queue. Every line is written by the new `kit/scripts/sprint-log.sh`,
   which stamps the time itself and rejects an unknown event.
 

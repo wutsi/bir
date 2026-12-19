@@ -13,15 +13,15 @@ private file `playwright-cli` substitutes (a field filled with a secret's NAME g
         [--device NAME | --size WxH] [--format webp|jpeg] [--quality 75] [--scale 2]
     python3 ~/.bir/kit/scripts/demo.py close --run DIR
     python3 ~/.bir/kit/scripts/demo.py render --run DIR [--base URL]
-    python3 ~/.bir/kit/scripts/demo.py publish --run DIR --repo OWNER/NAME --branch B [--remote URL]
-    python3 ~/.bir/kit/scripts/demo.py list --repo OWNER/NAME --branch B [--remote URL]
-    python3 ~/.bir/kit/scripts/demo.py prune --repo OWNER/NAME --branch B --drop STORY... [--remote URL]
+    python3 ~/.bir/kit/scripts/demo.py publish --run DIR --repo OWNER/NAME [--remote URL]
+    python3 ~/.bir/kit/scripts/demo.py list --repo OWNER/NAME [--remote URL]
+    python3 ~/.bir/kit/scripts/demo.py prune --repo OWNER/NAME --drop STORY... [--remote URL]
 
-A run folder holds `manifest.json` (the presenter writes it), `images/`, `comment.md` and `index.html` (`render`
-writes them) and `.private/` (sessions, secrets, logs: never published). The storage is a branch of a GitHub
-repository, the code repository's orphan `demo` branch by default: `<story>/<target>/<run>/<file>`. `publish` adds a
-commit and replaces the story's older run for that target; `prune` rewrites the branch as one commit without the
-stories it drops, and is the only command that force-pushes, and only that branch. Standard library only.
+A run folder holds `manifest.json` (the presenter writes it), `images/`, `comment.md` and `index.html` (`render` writes
+them) and `.private/` (sessions, secrets, logs: never published). The storage is the code repository's orphan `demo`
+branch (BRANCH), never merged and not configurable: `<story>/<target>/<run>/<file>`. `publish` adds a commit and
+replaces the story's older run for that target; `prune` rewrites the branch as one commit without the stories it drops,
+and is the only command that force-pushes, and only that branch. Standard library only.
 """
 
 from __future__ import annotations
@@ -43,6 +43,7 @@ from urllib.parse import urlsplit
 
 CLI = "playwright-cli"
 FOOTER_MARKER = "bir-demo"
+BRANCH = "demo"  # the demo storage: an orphan branch of the code repository, never merged
 
 
 class DemoError(Exception):
@@ -432,7 +433,7 @@ def _owned(work: Path, tip: str | None, branch: str) -> None:
     """The branch is the presenter's: its tip was written by it. Anything else is someone's branch, never rewritten."""
     if tip and OWNER_TRAILER not in _git(work, "log", "-1", "--format=%B", tip).stdout:
         raise DemoError(f"{branch} exists and was not written by the presenter (no {OWNER_TRAILER!r} trailer on its "
-                        "tip): name another branch in demo.storage.branch, or move that one")
+                        "tip): move or rename that branch, then publish again")
 
 
 def _identity(work: Path) -> dict:
@@ -492,20 +493,20 @@ def publish(args) -> int:
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
         for attempt in (1, 2):  # a publish racing another one is retried once, on the new tip
-            tip = _fetch(work, remote, args.branch)
-            _owned(work, tip, args.branch)
+            tip = _fetch(work, remote, BRANCH)
+            _owned(work, tip, BRANCH)
             entries = [e for e in _entries(work, tip) if not e[2].startswith(prefix + "/")]
             for file in files:
                 blob = _git(work, "hash-object", "-w", str(file)).stdout.strip()
                 entries.append(("100644", blob, f"{prefix}/{manifest['run']}/{file.name}"))
             message = f"demo: #{manifest['story']} {manifest['target']} {manifest['run']}\n\n{args.trailer or ''}".strip()
             commit = _commit(work, entries, tip, message)
-            pushed = _git(work, "push", "--quiet", remote, f"{commit}:refs/heads/{args.branch}", check=False)
+            pushed = _git(work, "push", "--quiet", remote, f"{commit}:refs/heads/{BRANCH}", check=False)
             if not pushed.returncode:
                 break
             if attempt == 2:
-                raise DemoError(f"push to {args.branch} refused: {pushed.stderr.strip()}")
-    base = f"https://github.com/{args.repo}/blob/{args.branch}"
+                raise DemoError(f"push to {BRANCH} refused: {pushed.stderr.strip()}")
+    base = f"https://github.com/{args.repo}/blob/{BRANCH}"
     print(base)
     return 0
 
@@ -513,7 +514,7 @@ def publish(args) -> int:
 def list_runs(args) -> int:
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
-        stories = _stories(work, _fetch(work, _remote(args), args.branch))
+        stories = _stories(work, _fetch(work, _remote(args), BRANCH))
     print(json.dumps(stories))
     return 0
 
@@ -524,18 +525,18 @@ def prune(args) -> int:
     remote = _remote(args)
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
-        tip = _fetch(work, remote, args.branch)
+        tip = _fetch(work, remote, BRANCH)
         if not tip:
-            print(f"{args.branch} does not exist: nothing to prune")
+            print(f"{BRANCH} does not exist: nothing to prune")
             return 0
-        _owned(work, tip, args.branch)
+        _owned(work, tip, BRANCH)
         stories = _stories(work, tip)
         kept = [story for story in stories if story not in drop]
         entries = [e for e in _entries(work, tip) if e[2].split("/", 1)[0] in kept]
         message = f"demo: pruned {', '.join(sorted(drop & set(stories))) or 'nothing'}\n\n{args.trailer or ''}".strip()
         commit = _commit(work, entries, None, message)
         # Only this branch is ever rewritten: the refspec names it, and nothing else is pushed.
-        _git(work, "push", "--quiet", remote, f"+{commit}:refs/heads/{args.branch}")
+        _git(work, "push", "--quiet", remote, f"+{commit}:refs/heads/{BRANCH}")
     print(json.dumps({"kept": kept, "dropped": sorted(drop & set(stories))}))
     return 0
 
@@ -583,7 +584,6 @@ def main(argv: list[str]) -> int:
     for name in ("publish", "list", "prune"):
         command = sub.add_parser(name)
         command.add_argument("--repo", required=True)
-        command.add_argument("--branch", required=True)
         command.add_argument("--remote")
         if name == "publish":
             command.add_argument("--run", required=True)

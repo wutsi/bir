@@ -223,12 +223,11 @@ this run as it is.
 
 ## 5. Publish
 
-The storage is `demo.storage`: by default `type: branch`, `branch: demo` — an orphan branch of this repository, never
-merged; `type: repo` names another repository (`repo: <owner>/<name>`, its branch `demo.storage.branch`, default
-`main`) that the user created with this repository's access.
+The storage is this repository's `demo` branch: an orphan branch, never merged, beside the default and design
+branches. It is fixed: `demo.py` always writes there, and no profile key moves it.
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py publish --run <run> --repo <owner>/<repo> --branch demo --trailer "<trailer>"
+python3 ~/.bir/kit/scripts/demo.py publish --run <run> --repo <owner>/<repo> --trailer "<trailer>"
 # prints the base URL, e.g. https://github.com/<owner>/<repo>/blob/demo
 python3 ~/.bir/kit/scripts/demo.py render --run <run> --base <base URL>
 gh issue comment <id> --body-file <run>/comment.md
@@ -252,7 +251,7 @@ gh api -X PATCH repos/<owner>/<repo>/issues/comments/<comment-id> -f body="<one 
 status from the board snapshot and its `closed_at` from the issue:
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py list --repo <owner>/<repo> --branch demo
+python3 ~/.bir/kit/scripts/demo.py list --repo <owner>/<repo>
 ```
 
 Drop a story whose status is `tracker.statuses.done` and whose issue closed more than
@@ -260,7 +259,7 @@ Drop a story whose status is `tracker.statuses.done` and whose issue closed more
 judge "done" from the issue's state: the deployer closes it at `tracker.statuses.in_testing`.
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py prune --repo <owner>/<repo> --branch demo --drop <story> <story>… --trailer "<trailer>"
+python3 ~/.bir/kit/scripts/demo.py prune --repo <owner>/<repo> --drop <story> <story>… --trailer "<trailer>"
 ```
 
 `prune` rewrites the demo branch as one commit holding what is kept — the only rewrite in the workflow, and only of

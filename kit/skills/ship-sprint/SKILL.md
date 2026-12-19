@@ -34,8 +34,8 @@ stop and ask.
 - The harness must allow a subagent to dispatch its own: the phase agents' helpers are one level below them, as under
   the `story` skill (`~/.bir/kit/references/harnesses.md`, *Nesting*). A phase agent that reports the nesting limit is a
   blocked run: report the harness setting it names and stop.
-- The harness must run subagents in the background: up to `sprint.lanes` phase agents, one deployer, an
-  `analyst revise` per plan-gated story and the gated phases resumed while every lane is full. They are the run's only background dispatches (besides the wake-up alarm): each phase agent dispatches its own helpers in the foreground, so it cannot end
+- The harness must run subagents in the background: up to `sprint.lanes` phase agents, one agent in the merge slot (the deployer, or with `demo.auto` the presenter
+  before it), an `analyst revise` per plan-gated story and the gated phases resumed while every lane is full. They are the run's only background dispatches (besides the wake-up alarm): each phase agent dispatches its own helpers in the foreground, so it cannot end
   its turn with a helper still running. When the harness cannot run them in the background, run one lane and say so
   in the report; when it can run fewer at once, run as many as it can and say so.
 - Never guess a story, a blocker or a pull request. When a value is ambiguous, stop and ask.

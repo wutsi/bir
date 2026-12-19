@@ -9,21 +9,21 @@ Seven skills ship with this repository. Five of them are the workflow's commands
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
-| `demo <story-id>` | [`story`](story/SKILL.md#agents) | its `demo` mode: the presenter replays the manual QA scripts on this machine, from the PR head, as screenshots |
+| `demo <story-id>` | [`story`](story/SKILL.md#demo-story-id) | its `demo` mode: the presenter replays the manual QA scripts on this machine, from the PR head, as screenshots |
 | `retro-sprint [<sprint-id>]` | [`retro-sprint`](retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
 `groom` and `ship` own no procedure: each reads the skill it names and follows it. The rest of this page is
 about the skills that do the work. `story` and `ship-sprint` are the entry points that drive the
 [story agents](../agents/README.md); `prd` is the procedure the `product` agent runs to write the product
-requirements document a UI feature is designed and planned from, and `slice` cuts that document into an epic
+requirements document a feature is designed and planned from, and `slice` cuts that document into an epic
 and its vertical-slice stories; `retro-sprint` reads a finished sprint's events log and writes its retro. Unlike the agents they dispatch, they need no rendering: `tools/bir.py install` links each one
 into the harness's user skills directory, so an edit here is live at once.
 
 | Skill | When to invoke it | What it does | Dispatches |
 | --- | --- | --- | --- |
 | [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`) — and the analyst's `designer` |
-| [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate) |
-| [`prd`](prd/SKILL.md) | writing a **UI feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
+| [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate), `presenter` (with `demo.auto`, before each merge) |
+| [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | counts where the time went from the events log (`sprint-retro.py`), follows the outliers into the PRs, plans and gates, writes `retro.md` with proposals for the process, the work and the kit, publishes it beside the sprint; changes nothing else | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | reads the PRD as a slicing brief, cuts it into vertical slices (one `writing-plans` session each), files the epic and its sub-issues, links the PRD, stops at the user's approval | no agent |
 
@@ -64,7 +64,7 @@ and `demo`) and the status each one ends on are in its *Agents* table ([`story/S
 
 `story` and `ship-sprint` load no skill themselves: what they dispatch does. The list is the agents' —
 [`../agents/README.md#required-skills`](../agents/README.md#required-skills). A run needs the four phase agents (`analyst`, `developer`, `reviewer`, `deployer`) registered — and the `presenter` for `demo`
-and, for a `UI: yes` story, the three design skills; a missing agent, skill or profile value is a stop, never a
+and `demo.auto`, and, for a `UI: yes` story, the three design skills; a missing agent, skill or profile value is a stop, never a
 fallback.
 
 `prd` is the exception: the `product` runs it directly, so it can ask the user, and it loads `brainstorming`
@@ -83,7 +83,7 @@ for a UI feature; `slice` a `gh` login with board write access and a user to app
   designer, for `story` and `ship-sprint` alike. OpenCode sets it in the project's `opencode.jsonc`
   (`experimental.subagent_depth`); see [`../references/harnesses.md`](../references/harnesses.md#nesting).
 - **Background subagents at the root** for `ship-sprint`: up to the profile's `sprint.lanes` phase agents (four when
-  absent), one deployer and an `analyst revise`; each phase agent dispatches its helpers in the foreground, so it cannot park with one
+  absent), one deployer (or, with `demo.auto`, the presenter before it) and an `analyst revise`; each phase agent dispatches its helpers in the foreground, so it cannot park with one
   still running. Without background, `ship-sprint` runs one lane and says so.
 - **A `gh` login with board access and a `platform: github` profile** — the board read, the PR search and every status
   move go through `gh`, and the profile supplies the labels; see

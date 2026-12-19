@@ -31,7 +31,7 @@ board, a field id, a status label or a branch.
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>` — or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none` — or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
-| `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
+| `ship <story-id>` | `developer` → `reviewer` → (`presenter`, with `demo.auto`) → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
 | `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES` — also dispatched by `ship` before the deployer, with `demo.auto` (*The demo before testing*) |
 

@@ -2,7 +2,7 @@
 
 # bir
 
-The **BIR** BIR is a commando of AI agents, and its mission is to deliver software.
+**BIR** is a commando of AI agents, and its mission is to deliver software.
 
 You file the idea. The squad takes it to production.
 
@@ -16,9 +16,10 @@ You file the idea. The squad takes it to production.
 | 💻 **developer** | Takes a ready story and its prototype, implements it and opens a PR |
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |
+| 🎬 **presenter** | Replays a story's manual QA scripts on TEST and posts screenshots of each step on the story |
 
 ```
-idea → PRD → prototype → stories → code → review → deploy → QA
+idea → PRD → prototype → stories → code → review → deploy → demo → QA
 ```
 
 ## Install
@@ -31,10 +32,11 @@ curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash
 Setup your project:
 ```bash
 bir init path/to/your-project
-````
+```
 
 Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, and describe your product in `PRODUCT.md` and your
-design system in `DESIGN.md`: the agents read both. 
+design system in `DESIGN.md`: the agents read both. To use `demo`, fill in the profile's commented `demo` block and
+each web component's `test_url`.
 
 Update with
 ```bash
@@ -50,6 +52,7 @@ prd    <feature>       → PRD + prototype
 slice  PRD-001         → stories on the board
 groom  42              → a story ready to build
 ship   42 | sprint     → merged, deployed, ready for your manual QA
+demo   42              → screenshots of its manual QA scripts on the story (optional)
 ```
 
 Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) · Reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md)

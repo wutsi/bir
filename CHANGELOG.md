@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.4
 
 - The repository ignores `.worktrees/`, where the git worktrees of in-progress branches live, so they are never
   committed.

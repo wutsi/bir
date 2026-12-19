@@ -1,11 +1,10 @@
-"""Tests for demo.py: sessions, the comment and contact sheet, and the storage on a scratch remote."""
+"""Tests for demo.py: sessions, the comment and the contact sheet."""
 
 import base64
 import importlib.util
 import json
 import os
 import stat
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,17 +15,10 @@ _spec = importlib.util.spec_from_file_location("demo", BIR / "kit/scripts/demo.p
 demo = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(demo)
 
-GIT_ENV = {
-    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
-    "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com",
-    "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
-}
-
-
 def manifest(**overrides):
     value = {
         "story": 123, "title": "Saved searches", "target": "test", "run": "20261218T101500Z",
-        "url": "https://test.example.com", "commit": "abc1234def", "kept_days": 30,
+        "url": "https://test.example.com", "commit": "abc1234def",
         "viewports": [{"name": "mobile", "width": 390}, {"name": "desktop", "width": 1440}],
         "entries": [{
             "ac": "AC2", "title": "Save button appears on results", "as": "admin",
@@ -119,7 +111,7 @@ class RenderTest(unittest.TestCase):
         self.assertIn("## Demo — #123 Saved searches", text)
         self.assertIn("test · https://test.example.com @ `abc1234` · mobile, desktop", text)
         self.assertIn("A walkthrough, not a verification", text)
-        self.assertIn("kept 30 days after the story is done", text)
+        self.assertNotIn("kept", text)
         self.assertIn("<!-- bir-demo story=123 target=test run=20261218T101500Z -->", text)
         self.assertTrue(text.rstrip().endswith("<sub>presenter · model · harness</sub>"))
 
@@ -132,9 +124,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn('<img src="images/AC2-1-mobile.webp" width="220"> | <img src="images/AC2-1-desktop.webp" '
                       'width="360">', text)
 
-    def test_published_images_use_raw_links(self):
-        text = demo.render_comment(manifest(), "https://github.com/o/r/blob/demo")
-        self.assertIn("https://github.com/o/r/blob/demo/123/test/20261218T101500Z/AC2-1-mobile.webp?raw=true", text)
+    def test_published_images_use_raw_links_to_the_run_on_the_bir_branch(self):
+        text = demo.render_comment(manifest(), demo.published_base("o/r"))
+        self.assertIn("https://github.com/o/r/blob/bir/.bir/demos/123/test/20261218T101500Z/images/AC2-1-mobile.webp"
+                      "?raw=true", text)
 
     def test_a_replay_failure_and_a_missing_shot(self):
         entry = manifest()["entries"][0]
@@ -166,100 +159,7 @@ class RenderTest(unittest.TestCase):
             (run / "images").mkdir()
             (run / "images/AC2-1-mobile.webp").write_bytes(b"x")
             with self.assertRaisesRegex(demo.DemoError, "AC2-1-desktop.webp"):
-                demo.render(mock.Mock(run=str(run), base=None))
-
-
-class StorageTest(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.tmp = Path(self._tmp.name)
-        self.remote = self.tmp / "remote.git"
-        subprocess.run(["git", "init", "--quiet", "--bare", str(self.remote)], check=True)
-        self._env = mock.patch.dict(os.environ, GIT_ENV)
-        self._env.start()
-
-    def tearDown(self):
-        self._env.stop()
-        self._tmp.cleanup()
-
-    def run_dir(self, story, run, target="test"):
-        folder = self.tmp / f"runs/{story}-{target}-{run}"
-        images = folder / "images"
-        images.mkdir(parents=True)
-        value = manifest(story=story, run=run, target=target)
-        for entry in value["entries"]:
-            for name in demo._referenced(value):
-                (images / name).write_bytes(f"{story}{run}{name}".encode())
-        (folder / "manifest.json").write_text(json.dumps(value))
-        demo.render(mock.Mock(run=str(folder), base=None))
-        return folder
-
-    def args(self, **values):
-        return mock.Mock(repo="o/r", remote=str(self.remote), trailer="AI-Agent: presenter", **values)
-
-    def files(self):
-        out = subprocess.run(["git", "--git-dir", str(self.remote), "ls-tree", "-r", "--name-only", "demo"],
-                             capture_output=True, text=True, check=True).stdout
-        return set(out.split())
-
-    def commits(self):
-        out = subprocess.run(["git", "--git-dir", str(self.remote), "rev-list", "demo"],
-                             capture_output=True, text=True, check=True).stdout
-        return out.split()
-
-    def test_first_publish_creates_the_orphan_branch(self):
-        self.assertEqual(0, demo.publish(self.args(run=str(self.run_dir(123, "r1")))))
-        self.assertIn("123/test/r1/AC2-1-mobile.webp", self.files())
-        self.assertIn("123/test/r1/index.html", self.files())
-        self.assertEqual(1, len(self.commits()))
-
-    def test_publish_replaces_the_older_run_of_the_same_target_only(self):
-        demo.publish(self.args(run=str(self.run_dir(123, "r1"))))
-        demo.publish(self.args(run=str(self.run_dir(123, "l1", target="local"))))
-        demo.publish(self.args(run=str(self.run_dir(124, "r1"))))
-        demo.publish(self.args(run=str(self.run_dir(123, "r2"))))
-        names = self.files()
-        self.assertFalse(any(n.startswith("123/test/r1/") for n in names))
-        self.assertIn("123/test/r2/index.html", names)
-        self.assertIn("123/local/l1/index.html", names)
-        self.assertIn("124/test/r1/index.html", names)
-        self.assertEqual(4, len(self.commits()))
-
-    def test_private_files_are_never_published(self):
-        folder = self.run_dir(123, "r1")
-        (folder / ".private/s").mkdir(parents=True)
-        (folder / ".private/s/secrets.env").write_text("DEMO_PASSWORD=p\n")
-        demo.publish(self.args(run=str(folder)))
-        self.assertFalse(any(".private" in n or n.endswith("comment.md") for n in self.files()))
-
-    def test_prune_rewrites_the_branch_as_one_commit(self):
-        demo.publish(self.args(run=str(self.run_dir(123, "r1"))))
-        demo.publish(self.args(run=str(self.run_dir(124, "r1"))))
-        self.assertEqual(0, demo.prune(self.args(drop=["#123"])))
-        self.assertEqual(1, len(self.commits()))
-        self.assertTrue(all(n.startswith("124/") for n in self.files()))
-
-    def test_list_names_each_story_and_its_runs(self):
-        demo.publish(self.args(run=str(self.run_dir(123, "r1"))))
-        with mock.patch("builtins.print") as printed:
-            demo.list_runs(self.args())
-        self.assertEqual({"123": ["test/r1"]}, json.loads(printed.call_args[0][0]))
-
-    def test_a_branch_the_presenter_did_not_write_is_never_touched(self):
-        work = self.tmp / "someone"
-        subprocess.run(["git", "init", "--quiet", str(work)], check=True)
-        (work / "x.txt").write_text("theirs\n")
-        subprocess.run(["git", "-C", str(work), "add", "x.txt"], check=True)
-        subprocess.run(["git", "-C", str(work), "commit", "--quiet", "-m", "theirs"], check=True)
-        subprocess.run(["git", "-C", str(work), "push", "--quiet", str(self.remote), "HEAD:refs/heads/demo"], check=True)
-        with self.assertRaisesRegex(demo.DemoError, "not written by the presenter"):
-            demo.publish(self.args(run=str(self.run_dir(123, "r1"))))
-        with self.assertRaisesRegex(demo.DemoError, "not written by the presenter"):
-            demo.prune(self.args(drop=["123"]))
-        self.assertEqual({"x.txt"}, self.files())
-
-    def test_prune_without_a_branch_does_nothing(self):
-        self.assertEqual(0, demo.prune(self.args(drop=["1"])))
+                demo.render(mock.Mock(run=str(run), repo=None))
 
 
 if __name__ == "__main__":

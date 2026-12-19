@@ -26,8 +26,8 @@ Commands:
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
-  instructions pair, where missing; ignores `.bir/` (bir's records and demo runs), and leaves the `demo` branch out of
-  the clone's fetches.
+  instructions pair, where missing; ignores `.bir/` (bir's records and demo runs), and leaves the `bir` branch and the
+  retired `demo` branch out of the clone's fetches.
 
 The checkout must live at `~/.bir`, the path the prompts name; installed elsewhere, `install` links `~/.bir` to it.
 `install.sh`, at the repository root, is the one-line install and update: it clones or updates `~/.bir` and writes a
@@ -752,7 +752,9 @@ def init(project: Path) -> int:
     return 0
 
 
-DEMO_REFSPEC = "^refs/heads/demo"
+# Left out of a clone's fetches: the `bir` branch, for its demo screenshots (`git fetch origin bir` still fetches it),
+# and the retired `demo` branch, kept for the screenshots its older demo comments link to.
+FETCH_EXCLUDES = ("^refs/heads/bir", "^refs/heads/demo")
 RECORDS_IGNORE = ".bir/"
 
 
@@ -766,15 +768,16 @@ def _ignore(project: Path, entry: str) -> list[str]:
 
 
 def prepare_records(project: Path) -> list[str]:
-    """`.bir/` is ignored on every branch of the code: its records (sprints, plans, PRDs) reach the repository only on
-    the `bir` branch, through `kit/scripts/record.py`, and its demo runs only on the `demo` branch, through demo.py."""
+    """`.bir/` is ignored on every branch of the code: its records (sprints, plans, PRDs, demo runs) reach the
+    repository only on the `bir` branch, through `kit/scripts/record.py`."""
     return _ignore(project, RECORDS_IGNORE)
 
 
 def prepare_demos(project: Path) -> list[str]:
     """What a demo needs in a repository, made once — its run folders are under the ignored `.bir/` (prepare_records):
-    the orphan `demo` branch left out of this clone's fetches (git 2.29+ negative refspec), so the agents' worktrees
-    never download the screenshots."""
+    the `bir` branch, which holds the published runs, and the retired `demo` branch left out of this clone's fetches
+    (git 2.29+ negative refspec), so a plain `git fetch` never downloads the screenshots. A record reader names the
+    branch (`git fetch origin bir`), which a negative refspec does not stop."""
     changes = []
     git = ["git", "-C", str(project)]
     remote = subprocess.run(git + ["remote", "get-url", "origin"], capture_output=True, text=True)
@@ -782,11 +785,12 @@ def prepare_demos(project: Path) -> list[str]:
         return changes
     version = subprocess.run(["git", "--version"], capture_output=True, text=True).stdout
     if tuple(int(n) for n in re.findall(r"\d+", version)[:2]) < (2, 29):
-        return changes + ["git is older than 2.29: the demo branch stays in this clone's fetches"]
+        return changes + ["git is older than 2.29: the bir and demo branches stay in this clone's fetches"]
     fetch = subprocess.run(git + ["config", "--get-all", "remote.origin.fetch"], capture_output=True, text=True).stdout
-    if DEMO_REFSPEC not in fetch.split():
-        subprocess.run(git + ["config", "--add", "remote.origin.fetch", DEMO_REFSPEC], check=True)
-        changes.append(f"left the demo branch out of this clone's fetches ({DEMO_REFSPEC})")
+    for refspec in FETCH_EXCLUDES:
+        if refspec not in fetch.split():
+            subprocess.run(git + ["config", "--add", "remote.origin.fetch", refspec], check=True)
+            changes.append(f"left {refspec[len('^refs/heads/'):]} out of this clone's fetches ({refspec})")
     return changes
 
 

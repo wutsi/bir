@@ -139,7 +139,6 @@ conflicts:
 #   default_viewports: [mobile, desktop]   # the first one is the primary
 #   mask: []                     # CSS selectors blurred out of every screenshot
 #   image: { format: webp, quality: 75, max_per_run: 40 }
-#   retention: { after_done_days: 30 }
 
 agent_models:
   # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in

@@ -131,6 +131,13 @@ def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
     ]
 
 
+def check_retired_demo_retention(root: Path, project: Path) -> list[str]:
+    """A project profile still setting how long demos are kept: they are records on the `bir` branch, never pruned."""
+    if "demo.retention" not in _profile_keys(project):
+        return []
+    return [f"{PROFILE}: `demo.retention` is no longer a setting: demos are not pruned; delete it"]
+
+
 def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
     """A project profile still holding the `qa` block of the removed tester: QA is manual, so nothing reads it."""
     if "qa" not in {key.split(".")[0] for key in _profile_keys(project)}:
@@ -643,7 +650,8 @@ def check_records_setup(root: Path, project: Path) -> list[str]:
 
 
 def check_demo_setup(root: Path, project: Path) -> list[str]:
-    """A profile with a `demo` block: its run folders are ignored, and this clone does not fetch the demo branch."""
+    """A profile with a `demo` block: its run folders are ignored, and a plain fetch of this clone leaves out the `bir`
+    branch, where the published runs' screenshots live."""
     if "demo" not in {key.split(".")[0] for key in _profile_keys(project)} or not (project / ".git").exists():
         return []
     findings = []
@@ -653,13 +661,13 @@ def check_demo_setup(root: Path, project: Path) -> list[str]:
     remote = subprocess.run(["git", "-C", str(project), "remote", "get-url", "origin"], capture_output=True)
     fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                            capture_output=True, text=True).stdout.split()
-    if not remote.returncode and "^refs/heads/demo" not in fetch:
-        findings.append("git: this clone fetches the demo branch's screenshots; run `bir init` to leave it out")
+    if not remote.returncode and "^refs/heads/bir" not in fetch:
+        findings.append("git: this clone fetches the bir branch's demo screenshots; run `bir init` to leave it out")
     return findings
 
 
 # The presenter shows, never verifies: its source names no command that writes the story's description or the board,
-# and it pushes only through demo.py.
+# and it pushes only through record.py.
 PRESENTER = "kit/agents/presenter.md"
 PRESENTER_FORBIDDEN = re.compile(r"^\s*(?:gh issue (?:edit|close|create)|gh project item-edit|git push)\b")
 
@@ -704,6 +712,7 @@ PROJECT_CHECKS = (
     check_retired_agents,
     check_retired_profile_keys,
     check_retired_plan_keys,
+    check_retired_demo_retention,
     check_profile_required,
     check_profile_keys,
     check_rule_ids,

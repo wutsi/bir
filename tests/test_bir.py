@@ -270,11 +270,13 @@ class BirTest(ScratchHome):
         self.assertEqual("node_modules/\n.bir/\n", (project / ".gitignore").read_text())
         fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                                capture_output=True, text=True).stdout.split()
+        self.assertIn("^refs/heads/bir", fetch)
         self.assertIn("^refs/heads/demo", fetch)
         self.bir("init", str(project))  # twice changes nothing
         self.assertEqual("node_modules/\n.bir/\n", (project / ".gitignore").read_text())
         fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                                capture_output=True, text=True).stdout.split()
+        self.assertEqual(1, fetch.count("^refs/heads/bir"))
         self.assertEqual(1, fetch.count("^refs/heads/demo"))
 
     def test_doctor_flags_a_shadowing_project_copy(self):

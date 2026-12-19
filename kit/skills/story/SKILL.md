@@ -1,6 +1,6 @@
 ---
 name: story
-description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and presenter agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request), `demo <story-id>` (screenshots of its manual QA scripts, a walkthrough, never a verification) and `demo prune`; `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "demo story", "record a demo", "qa story" - not for a generic PR review.
+description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and presenter agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request), `demo <story-id>` (screenshots of its manual QA scripts, a walkthrough, never a verification); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "demo story", "record a demo", "qa story" - not for a generic PR review.
 ---
 
 # Story workflow
@@ -12,8 +12,8 @@ git yourself.
 **Arguments:** `$ARGUMENTS` is `<mode> <id>`. Modes: `groom <story-id>`, `revise <story-id> [<defect>]` (the defect in the user's words, when no agent gated),
 `implement <story-id>`, `push <story-id>`
 (an alias of `implement`), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>`, `ship <story-id> --to-review`
-(the chain stops at the approved pull request), `demo <story-id> [--target test] [--viewport <name>…] [--dry-run | --publish]`,
-`demo prune`. If the mode or the id is missing, ask for it — never guess the story or
+(the chain stops at the approved pull request), `demo <story-id> [--target test] [--viewport <name>…] [--dry-run | --publish]`.
+If the mode or the id is missing, ask for it — never guess the story or
 the pull request.
 
 **Read first:** the repository's agent instructions (`AGENTS.md`) and the project profile
@@ -33,7 +33,7 @@ board, a field id, a status label or a branch.
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none` — or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
 | `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
-| `demo <story-id>`, `demo prune` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES` |
+| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES` |
 
 `analyst` is dispatched for `groom` and `revise` only. `designer` is a child of the analyst (a story) or the `product` agent (a PRD). Never dispatch it from this skill.
 
@@ -122,15 +122,17 @@ A deployer handoff is not a deployment: report `NEXT: review <pr>` (a mechanical
 needs a review) or `NEXT: implement <id>` (a semantic conflict, nothing pushed — the author resolves it). The story
 stays in `tracker.statuses.review`; no deployment run exists to report.
 
-### `demo <story-id>` and `demo prune`
+### `demo <story-id>`
 
 Dispatch `presenter demo <story-id>` with the flags the user gave (`--target`, `--viewport`, `--dry-run`,
-`--publish`), or `presenter demo prune`. It replays the story's `manual` UI scripts on TEST and posts the screenshots on
+`--publish`). It replays the story's `manual` UI scripts on TEST and posts the screenshots on
 the story: a walkthrough for the person who runs the QA, **never a verification** — it ticks nothing, moves nothing and
 files nothing, and its `NEXT` is always `none`. Report the comment URL, or for `--dry-run` the contact sheet's path
 and that `demo <id> --publish` posts it; then the QA left to the user (*Your QA*). A *couldn't replay* in `NOTES` is
 the user's to read: a script that cannot be followed is `revise <id>`, a product that does not do it is a bug they
-file. A demo never blocks anything, and no other mode dispatches the presenter.
+file. A demo never blocks anything, and no other mode dispatches the presenter. A published demo is a record on the
+`bir` branch (`.bir/demos/<story>/<target>/<run>/`), and a story keeps one run per target there. There is no
+`demo prune` any more: asked for one, say that demos are not pruned for now, and dispatch nothing.
 
 ### Your QA
 

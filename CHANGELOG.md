@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The repository ignores `.worktrees/`, where the git worktrees of in-progress branches live, so they are never
+  committed.
+
 ## v0.3.3
 
 - **Demos of the manual QA scripts.** `demo <story-id>` has the new `presenter` agent replay a story's `manual` UI QA

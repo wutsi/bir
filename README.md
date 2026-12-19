@@ -1,6 +1,5 @@
 <p align="center"><img src="assets/banner.jpeg" alt="bir" width="100%"></p>
 
-
 # bir
 
 **BIR** is a commando of AI agents, and its mission is to deliver software.

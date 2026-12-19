@@ -68,7 +68,7 @@ board, a field id, a status label or a branch.
 - `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` → the `revise` mode: a phase agent found a defect in the plan,
   which it may not edit. Show the user the defect in `NOTES` and ask whether to revise it. On yes, run the `revise` mode with that defect. When the analyst reports
   `NEXT: plan unchanged` (the user refused its acceptance-criteria change), the defect stands: treat it as a no.
-  Otherwise send the gated session `The plan is revised: re-read it from origin/<design.branch>, then carry on`; a harness that cannot resume
+  Otherwise send the gated session `The plan is revised: re-read it where the story's Plan line points, then carry on`; a harness that cannot resume
   it re-dispatches the same agent for the same phase, which rebuilds its state from git. On no, stop and report. A
   revision never counts as a review round, and the story keeps its status.
 - `OUTCOME: gate` — show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`), then send their

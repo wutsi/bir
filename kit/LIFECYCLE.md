@@ -78,7 +78,7 @@ caught it.
 | Artifact                                                    | Where                                                                      |
 |-------------------------------------------------------------|----------------------------------------------------------------------------|
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
-| The implementation plan, `<id>-<title>.md`                  | `design.branch`, under the PRD's `plans.prd_subdir` or `plans.dir`             |
+| The implementation plan, `<id>-<title>.md`                  | the `bir` branch, under `.bir/prd/<NNN>-<slug>/plans/` or `.bir/plans/`        |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
 | The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch                              |
 | The card moved to **ready**                                 | the board                                                                  |
@@ -96,7 +96,7 @@ No agent but the analyst edits a plan.
 defect in your words.
 
 **The agent does:**
-1. The `analyst` changes only what the defect needs, on the `design` branch, at the same path, and rebuilds the
+1. The `analyst` changes only what the defect needs, on the `bir` branch, at the plan's path, and rebuilds the
    story's `## QA` checklist, keeping the ticks of the items that did not change.
 2. A change to an acceptance criterion (`AC<n>`) or to the `UI:` flag comes to you first, as
    `AC<n>: <was> → <becomes>`, and nothing is edited until you approve.
@@ -235,8 +235,8 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |
-| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `design` branch       | you                            |
-| Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `design` branch                                      | developer, reviewer, deployer  |
+| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `bir` branch          | you                            |
+| Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `bir` branch                                         | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Demo (screenshots of the manual scripts) | 6 · QA        | presenter (`demo <id>`)      | the story's comments; images on the `demo` branch        | you                            |

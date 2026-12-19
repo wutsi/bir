@@ -12,7 +12,7 @@ skill hardcodes a board, a field id or a status label.
 | --- | --- | --- |
 | `backlog` | you | the story is filed |
 | `triaged` | you | the story is worth grooming |
-| `ready` | `analyst` | enriched, prototype approved for a UI story, plan on the `design.branch` branch |
+| `ready` | `analyst` | enriched, prototype approved for a UI story, plan on the `bir` branch |
 | `in_progress` | `developer` | the story branch is being worked |
 | `review` | `developer` | the pull request is open and references the story |
 | `deploying` | `deployer` | merged; waiting for the deployment workflow to finish |
@@ -39,21 +39,21 @@ walkthrough of what to do and where to look. It changes nothing on the board or 
 still yours. It needs the profile's `demo` block (personas, viewports) and each web component's `test_url`;
 the screenshots live on the orphan `demo` branch, which `demo prune` keeps to the work in progress.
 
-**The repository's branches.** bir writes to four, and only through its agents and scripts:
+**The repository's branches.** bir writes to three, and only through its agents and scripts. A plan groomed before
+the `bir` branch stays on the retired design branch its link names, read there and never written again:
 
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the PRDs, the PRD index and the prototypes | the deployer's merges; the `product` agent, `slice` and the analyst for the documents (pushed, or a pull request with `docs.publish: pr`) |
-| `design.branch` | the plans and their QA scripts | the analyst |
 | `demo` | the demo screenshots, an orphan branch pruned to the work in progress | `demo.py`, for the presenter |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout — each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for `ship-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout — the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the analyst and `ship-sprint` |
 
 ## The agents
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
 | `product` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
-| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
+| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
 | `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the `product` agent, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the `product` agent, the issue, the plan and a delta's PRD §9 row for the analyst |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
@@ -148,7 +148,7 @@ one it can resolve goes straight back to review.
 
 Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan wrong ends its run with
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator asks the user, dispatches `analyst revise <id>`,
-and resumes the gated session, which re-reads the plan from the `design` branch. `revise` works on a story in `ready`,
+and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
 criterion needs the user's approval before the story body is edited. A revision is not a review round and does not
 reset the count.

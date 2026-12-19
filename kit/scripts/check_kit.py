@@ -98,7 +98,12 @@ def check_gates(root: Path) -> list[str]:
     return findings
 
 
-RETIRED_KEYS = re.compile(r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b")
+RETIRED_KEYS = re.compile(
+    r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b"
+    r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish)\b"
+)
+# Keys a profile once set for the plans: they live on the `bir` branch now, at fixed `.bir/` paths.
+RETIRED_PLAN_KEYS = ("design.branch", "plans.dir", "plans.prd_subdir", "plans.publish")
 RETIRED_PROFILE_KEY = re.compile(r"^(?:prd|prototype):|^\s+prototype:", re.MULTILINE)
 
 
@@ -112,6 +117,17 @@ def check_retired_keys(root: Path) -> list[str]:
         for number, line in enumerate(_read(path), 1)
         for match in [RETIRED_KEYS.search(line)]
         if match
+    ]
+
+
+def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
+    """A project profile still setting where the plans go: they live on the `bir` branch, under `.bir/`."""
+    defined = _profile_keys(project)
+    return [
+        f"{PROFILE}: `{key}` is no longer a setting: plans live on the bir branch, under .bir/plans/ and "
+        f".bir/prd/<NNN>-<slug>/plans/; delete it"
+        for key in RETIRED_PLAN_KEYS
+        if key in defined
     ]
 
 
@@ -687,6 +703,7 @@ PROJECT_CHECKS = (
     check_obsolete_qa_block,
     check_retired_agents,
     check_retired_profile_keys,
+    check_retired_plan_keys,
     check_profile_required,
     check_profile_keys,
     check_rule_ids,

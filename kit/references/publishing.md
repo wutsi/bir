@@ -2,8 +2,8 @@
 
 Three steps put a commit on `repository.default_branch` without a story pull request: the `analyst`'s prototype files and
 PRD §9 delta row (*Publish*), the `product` agent's PRD folder and index (*Publish*), and
-`slice`'s PRD index and §11 line (*File*). Plans are not among them: they go to `design.branch`, which is never merged
-and never protected.
+`slice`'s PRD index and §11 line (*File*). Plans are not among them: they are records on the `bir` branch, published by
+`kit/scripts/record.py`, which is never merged and never protected.
 
 The profile's `docs.publish` says how, `push` when absent:
 

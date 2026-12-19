@@ -21,8 +21,8 @@ You dispatch no agent.
 - Read the PRD's `README.md` in full, the PRD index, and `references.product_doc` / `references.design_system` when a
   slice touches a screen. Do not re-ask what they answer.
 - Read what already cites it: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`, and, after
-  `git fetch origin <design.branch>`, `git grep -l "PRD-NNN" origin/<design.branch> -- <plans.dir>
-  <prd path>/<plans.prd_subdir>` — then the plans and open stories on the same domain, by the PRD's feature word and
+  `git fetch origin bir`, `git grep -l "PRD-NNN" origin/bir -- .bir/plans .bir/prd/<NNN>-<slug>/plans` (the same on
+  the retired design branch, when the repository still has one, for the plans groomed before) — then the plans and open stories on the same domain, by the PRD's feature word and
   glossary terms. A story or plan that contradicts the PRD is reported to the user, never followed and never forked.
 - Preconditions — stop and say which one fails: the profile's `platform` is `github`; the PRD folder is committed on
   the default branch (`git ls-files <prd path>` is not empty — a story that cites an uncommitted PRD sends the

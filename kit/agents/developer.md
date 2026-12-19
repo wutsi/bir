@@ -113,10 +113,12 @@ Create one worktree with `superpowers:using-git-worktrees` on one branch, using 
 GitHub's commit, not the local default branch: `git worktree add <dir> -b <branch> origin/<repository.default_branch>`.
 A native worktree tool that branches from the current `HEAD` is not safe here: use git, or stop and ask. Name the worktree after the branch so both carry the story id; step 4 opens the PR from this branch.
 
-Resolve the plan (and any spec it links) from the design branch, not the worktree: `git fetch origin <design.branch>`,
-then read the plan the story links (its description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:` comment) with `git show origin/<design.branch>:<path>`, and the path the plan's `Spec:` line
-names the same way. The records are not in your worktree and are never edited or committed. The PR body links the plan
-as `blob/<design.branch>/<path>`.
+Resolve the plan (and any spec it links) where its link points, not from the worktree: the plan the story links (its
+description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:`
+comment) is `…/blob/<branch>/<path>` — the `bir` branch, or the retired design branch for an older plan. Run
+`git fetch origin <branch>`, then `git show origin/<branch>:<path>`, and read the path the plan's `Spec:` line names the
+same way, on the same branch. The records are not in your worktree and are never edited or committed. The PR body
+links the plan by that same URL.
 
 ## 2. Implement
 
@@ -207,7 +209,7 @@ do not open a new PR.
    - wrong — do not change the code; answer why (step 4);
    - needs a product decision — stop and ask; `OUTCOME: gate`, `GATE: question`, and resume with the answer;
    - the plan is the defect — `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line; once the
-     `analyst` has revised it, re-read the plan from `origin/<design.branch>` and carry on.
+     `analyst` has revised it, re-read the plan where the story's `**Plan:**` line now points and carry on.
 3. Verify (`verify.full` in each touched component) and run §4's push gate, exactly as for any push.
 4. Push, wait for the checks green (`gh pr checks <pr> --watch`). Answer each finding where it was posted: reply in its
    thread for an inline one

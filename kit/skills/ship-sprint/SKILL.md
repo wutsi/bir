@@ -25,7 +25,7 @@ stories its run file names as running, gated, staged or dropped, each resumed fr
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, its *Ship*
 start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
-`plans.dir`, `plans.prd_subdir`, `design.branch`, `components` and, optionally, `locks` (none when absent),
+`components` and, optionally, `locks` (none when absent),
 `agent_models` (no model passed when absent), `sprint.lanes` (four when absent) and `sprint.watchdog` (40 when absent). If the profile is missing or its `platform` is not `github`,
 stop and ask.
 
@@ -111,10 +111,9 @@ prose such as "Part of #294" or "after #297" is ignored.
 
 ### Plan components
 
-Fetch `origin <design.branch>` once, then read each queued story's plan from the design branch, not the checkout:
-under `origin/<design.branch>:<plans.dir>/<id>-*.md`, or, when the story's epic cites a PRD, under
-`origin/<design.branch>:docs/prd/<NNN>-<slug>/<plans.prd_subdir>/<id>-*.md` (`git ls-tree --name-only
-origin/<design.branch> -- <dir>`, then `git show origin/<design.branch>:<path>`). Collect every path it names in
+Read each queued story's plan where its `**Plan:**` line points, not from the checkout: the link is
+`…/blob/<branch>/<path>` — the `bir` branch, or the retired design branch for an older plan. Fetch each branch once
+(`git fetch origin <branch>`), then `git show origin/<branch>:<path>`. Collect every path it names in
 *Global Constraints* and *File Structure* and map it to the profile's `components` by `path`. Its **touched
 components** are the developer's (§2): the components those paths fall in — every component when a path is outside
 all of them, such as a root build file or `.github/workflows/` — plus every component that depends on one
@@ -327,7 +326,7 @@ or `merge.handoff`, a drop's `story.dropped`, a stop's `run.stop`.
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, record the unticked QA items left in its checklist (the `story` skill's *Your QA*), then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved (a new head), or a head no review approved | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
-| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its locks and gives up its lane, as any gated phase); on its `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change), drop the story as on a no; on any other `done`, resume the gated session with `The plan is revised: re-read it from origin/<design.branch>, then carry on`; on a no, record it and drop the story, as a blocked phase |
+| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its locks and gives up its lane, as any gated phase); on its `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change), drop the story as on a no; on any other `done`, resume the gated session with `The plan is revised: re-read it where the story's Plan line points, then carry on`; on a no, record it and drop the story, as a blocked phase |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |

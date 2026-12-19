@@ -113,8 +113,9 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate
 ```
 
 The story id is the profile's `repository.story_ref` in the PR body; read it with
-`gh api repos/<owner>/<repo>/issues/<id>/comments --paginate` and resolve the plan it links. Fetch `origin <design.branch>` and read the plan (and any spec it links) by path with
-`git show origin/<design.branch>:<path>`; a plan absent from the branch is a stop before the merge. Resolve the board
+`gh api repos/<owner>/<repo>/issues/<id>/comments --paginate` and resolve the plan it links, where its link points (`…/blob/<branch>/<path>`: the `bir` branch, or the retired
+design branch for an older plan). Fetch `origin <branch>` and read the plan (and any spec it links, on the same branch)
+by path with `git show origin/<branch>:<path>`; a plan absent from the branch is a stop before the merge. Resolve the board
 from the story (*Story tracker*). The story must be in `tracker.statuses.review`; a story in
 `tracker.statuses.deploying` here has an unmerged PR, so the status and the merge disagree — a stop. A story in
 `tracker.statuses.in_testing` or `tracker.statuses.done` ends the run, after §4 step 4 when its worktree or local

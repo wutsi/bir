@@ -14,6 +14,14 @@
   machine without the folder fetches it, so a sprint stopped on one machine resumes on another. `sprint-log.sh` now
   takes the sprint folder instead of the run file. WORKFLOW lists the four branches bir writes to.
 
+- **Plans move to the `bir` branch.** The analyst now publishes a plan with `record.py`, to `.bir/plans/` (a story with
+  no PRD) or `.bir/prd/<NNN>-<slug>/plans/` (a PRD's story), and links it at `blob/bir/…`. No more `plan-publish-<id>`
+  branch. Every reader (developer, reviewer, deployer, presenter, `slice`, `story`, `ship-sprint`) reads a plan where
+  its story's `**Plan:**` link points, so a plan already on the design branch keeps working; `revise` moves it to the
+  `bir` branch and updates the link. Breaking: the profile keys `design.branch`, `plans.dir`, `plans.prd_subdir` and
+  `plans.publish` are gone (`bir doctor` flags them; delete them), and `plans` keeps only `naming`. The design branch
+  is retired: bir no longer writes to it.
+
 - **Consistency fixes across the agents, skills and docs.**
   - Interrupted runs now resume:
     - a deployer re-run removes a worktree or branch a close left behind;

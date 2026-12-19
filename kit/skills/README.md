@@ -66,7 +66,7 @@ fallback.
 `prd` is the exception: the `product` runs it directly, so it can ask the user, and it loads `brainstorming`
 and `grill-with-docs` (which loads `grilling` and `domain-modeling`). It reads the profile's `references.product_doc`;
 a missing skill or value is a stop, not a fallback. `slice` loads no skill: it reads the
-profile's board values and `plans.dir`, and needs a user to approve the split.
+profile's board values and the plans on the `bir` branch, and needs a user to approve the split.
 
 ## Harness requirements
 

@@ -91,9 +91,10 @@ gh pr diff <pr>
 ```
 
 The story id is the profile's `repository.story_ref` in the PR body; read it with
-`gh api repos/<owner>/<repo>/issues/<id>/comments --paginate` and resolve the plan it links. Fetch
-`origin <design.branch>` and read the plan — and any spec its `Spec:` line names — by path with
-`git show origin/<design.branch>:<path>`. Resolve the board once, through the shared snapshot (GHB-1). `gh-board.sh`
+`gh api repos/<owner>/<repo>/issues/<id>/comments --paginate` and resolve the plan it links, where its link points
+(`…/blob/<branch>/<path>`: the `bir` branch, or the retired design branch for an older plan). Fetch `origin <branch>`
+and read the plan — and any spec its `Spec:` line names, on the same branch — by path with
+`git show origin/<branch>:<path>`. Resolve the board once, through the shared snapshot (GHB-1). `gh-board.sh`
 is the only board reader — never run `gh project list`, `item-list` or `field-list` yourself:
 
 ```bash
@@ -151,7 +152,7 @@ before round 1: report it (`gh run view <run-id> --log-failed`) and end with `OU
 ## 2. Review
 
 Review the PR read-only: do not edit, commit or push in this step. The plan and its spec are the ones fetched from
-`origin/<design.branch>` in *Resolve*; a plan — or a spec the plan links — absent from the branch is `OUTCOME:
+the branch their link names in *Resolve*; a plan — or a spec the plan links — absent from the branch is `OUTCOME:
 blocked`, the missing path in `NOTES`. Review the diff itself, not the description, against:
 
 - the story's acceptance criteria, given/when/then by given/when/then;

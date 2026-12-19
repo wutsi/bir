@@ -435,6 +435,16 @@ class CheckKitTest(unittest.TestCase):
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))
 
+    def test_a_profile_still_placing_the_plans_is_told_to_drop_it(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndesign:\n  branch: design\n")
+        found = self.findings()
+        self.assertIn(".agents/project-profile.yaml: `design.branch` is no longer a setting: plans live on the bir branch, "
+                      "under .bir/plans/ and .bir/prd/<NNN>-<slug>/plans/; delete it", found)
+
+    def test_the_kit_never_names_a_retired_plan_key(self):
+        self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRead `plans.dir` on `design.branch`.\n")
+        self.assertTrue(any("retired profile key (plans.dir)" in f for f in self.findings()))
+
     def test_a_file_named_after_a_profile_root_is_not_a_key(self):
         self.write(".agents/project-profile.yaml", PROFILE)
         self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRun `kit/scripts/sprint.py` and sprint.py.\n")

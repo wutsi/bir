@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **`bir doctor` checks the commands you install yourself.** It reports a missing `gh` or `git` with where to get it,
+  and a `gh` that `gh auth status` does not accept (`run gh auth login`); each counts as a problem, so doctor exits 1.
+  Until now a machine without `gh`, or signed out of it, looked clean and failed on the first story.
+
 ## v0.4.1
 
 - **Depth: deep modules in the coding rules.** `coding-principles.md` gains §7 *Depth* (`DEEP-1`…`DEEP-7`): the

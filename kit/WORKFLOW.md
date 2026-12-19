@@ -115,7 +115,7 @@ the journey, the states and the critique are part of the gate, not a suggestion.
   or Playwright's Chromium when there is no Chrome. The 390/768/1440 px critique screenshots real renders, never the
   CSS alone. `bir install` and `bir skills` install both when missing (`npm` needed); `bir doctor` reports them.
 - **A `gh` login** that can read the repository and edit the board (`gh auth login`): the agents create branches, pull
-  requests and board updates through `gh`.
+  requests and board updates through `gh`. `bir doctor` reports a missing `gh` or `git`, and a `gh` with no login.
 - **The model provider keys** of the models the project configures.
 - **A way onto the default branch.** Grooming a UI story with no PRD commits its standing prototype there. Either the agents' GitHub
   identity can push to it (no protection, or a ruleset bypass), or the profile sets `docs.publish: pr` and a person merges

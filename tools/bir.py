@@ -104,6 +104,11 @@ REQUIRED_TOOLS = {
         "install": ["playwright-cli", "install-browser", "chromium"],
     },
 }
+# Commands bir never installs, that you install yourself: `doctor` reports a missing one, and `gh` without a login.
+PREREQUISITES = {
+    "git": {"why": "branches, worktrees and the `bir` records branch", "get": "https://git-scm.com/downloads"},
+    "gh": {"why": "every agent's issues, board, pull requests and reviews", "get": "https://cli.github.com"},
+}
 CHROME_PATHS = ["/Applications/Google Chrome.app", "/Applications/Chromium.app"]
 CHROME_COMMANDS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
 REQUIRED_SKILLS = {skill: source for source, spec in SKILL_SOURCES.items() for skill in spec["skills"]}
@@ -590,6 +595,19 @@ def _tool_present(name: str) -> bool:
     return cache.exists() and any(cache.glob("chromium*/INSTALLATION_COMPLETE"))
 
 
+def missing_prerequisites() -> list[str]:
+    return [name for name in PREREQUISITES if not shutil.which(name)]
+
+
+def gh_signed_in() -> bool | None:
+    """Whether `gh auth status` accepts a login (or `GH_TOKEN`); None when it does not answer in time."""
+    try:
+        return subprocess.run(["gh", "auth", "status"], capture_output=True, stdin=subprocess.DEVNULL,
+                              timeout=30).returncode == 0
+    except subprocess.TimeoutExpired:
+        return None
+
+
 def missing_tools() -> list[str]:
     return [name for name in REQUIRED_TOOLS if not _tool_present(name)]
 
@@ -716,6 +734,17 @@ def doctor(project: Path | None) -> int:
     for name in missing_tools():
         print(f"missing tool: {name} — {REQUIRED_TOOLS[name]['why']}; run `bir skills`")
         problems += 1
+    missing = missing_prerequisites()
+    for name in missing:
+        print(f"missing tool: {name} — {PREREQUISITES[name]['why']}; install it: {PREREQUISITES[name]['get']}")
+        problems += 1
+    if "gh" not in missing:
+        signed_in = gh_signed_in()
+        if signed_in is None:
+            print("gh: `gh auth status` did not answer in 30 s; check your login with it")
+        elif not signed_in:
+            print("gh: not signed in — run `gh auth login`")
+            problems += 1
     if project is not None:
         spec = __import__("importlib.util").util.spec_from_file_location("check_kit", KIT / "scripts/check_kit.py")
         check_kit = __import__("importlib.util").util.module_from_spec(spec)

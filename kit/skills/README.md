@@ -84,7 +84,9 @@ for a UI feature; `slice` a `gh` login with board write access and a user to app
   [`../agents/README.md#what-a-run-also-needs`](../agents/README.md#what-a-run-also-needs).
 
 `ship-sprint` writes its queue to `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` (gitignored) and reads it first on a
-re-run, so an interrupted sprint resumes instead of restarting.
+re-run, so an interrupted sprint resumes instead of restarting. Beside it, `<slug>.events.log` keeps one line per
+event (a phase's start and end, a gate opened and answered, a lock wait, a merge, a ship or a drop): the time, then
+`key="value"` fields with `"` escaped, written by `kit/scripts/sprint-log.sh` for a retro to read.
 
 ## When editing a skill
 

@@ -10,7 +10,8 @@ such value). A lane is one story going from `ready` to an approved pull request:
 `ship <id> --to-review` chain for it yourself, dispatching its developer and reviewer one phase at a time (and, on a plan gate, the analyst's `revise`). You merge
 the approved pull requests one at a time, each through a deployer. You compute the queue, fill the lanes under the
 resource locks, dispatch the phase agents, route their reports, relay gates and record progress. You never code,
-review, merge, push or edit the board yourself.
+review, merge, push or edit the board yourself — the one push that is yours is the sprint record, and only through
+`sprint.py` (*Run file*).
 
 There is one level of orchestration: you dispatch every phase agent directly, and each may dispatch its own helpers
 (the developer's implementation agents, the analyst's designer). The nesting is the same as the `story` skill's.
@@ -160,9 +161,23 @@ title. The touched components are the *Components* column of the run file and th
 
 ## Run file
 
-Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch, and its events log beside it (*Events
-log*). The directory is gitignored: never commit the run file or its log and never leave them untracked in the
-repository.
+A sprint has one folder, `.bir/sprints/YYYY-MM-DD-<slug>/` (its id: the date the run starts and a short lower-case
+slug), holding the run file `run.md`, written before the first dispatch, and the events log `events.log` (*Events
+log*). A retro adds its own files beside them later. The folder is the working copy: `bir init` ignores `.bir/sprints/`
+on the code's branches, so it is never committed with the code and never left untracked.
+
+The sprint record lives on the repository's `bir` branch — an orphan branch, never merged and never rewritten, that
+holds bir's records — under `sprints/<id>/`. Publish the folder there, never with `git push`:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint.py publish --dir .bir/sprints/<id> --repo <owner>/<repo> --trailer "<trailer>"
+```
+
+`<trailer>` is the trailer paragraph `~/.bir/kit/references/harnesses.md` defines for a commit, with
+`AI-Agent: ship-sprint`. Each publish adds one commit: the folder as it stands, the other sprints untouched. Publish
+after `run.start`, before every stop — waiting on a gate, a block, a stop and ask — and after `run.end`. A publish that
+fails (no access, a `bir` branch bir did not write) is a line in the report, never a stop: the local folder still
+holds everything, and the next checkpoint publishes it again.
 
 ```markdown
 # Sprint <date>
@@ -187,21 +202,23 @@ Lanes: <n> of <cap> — merges: 1 at a time
 
 Update it after each report **and before stopping on a gate or a block**, including the `Resume:` line: every running
 or gated phase — its story, agent and session id, one clause each — the merge queue in order, and every dropped story
-with its reason. A re-run reads it first and logs `run.resume`: skip the stories already shipped, queue the dropped ones again like any
+with its reason. A re-run reads it first and logs `run.resume`. When the folder is missing on this machine — a sprint stopped
+elsewhere — fetch it from the `bir` branch first (`sprint.py list --repo <owner>/<repo>` names the published sprints,
+`sprint.py fetch --id <id> --repo <owner>/<repo>` restores one; it never overwrites a local folder). Then: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull
 request and the board — the session ids only serve to resume a gate. A queue head left blocked — a deployment still
-red after its restarts, a refused merge — is merged again by a deployer once its cause is fixed. Without a file, start
-from a fresh snapshot.
+red after its restarts, a refused merge — is merged again by a deployer once its cause is fixed. Without a folder, local or
+published, start from a fresh snapshot.
 
 ## Events log
 
-Next to the run file, keep its events log, `docs/superpowers/sprints/YYYY-MM-DD-<slug>.events.log`: one line per
+In the sprint folder, beside the run file, keep the events log, `.bir/sprints/<id>/events.log`: one line per
 event, so that a retro can tell how long each story took and where the time went (the agents' work, your gates, a
 held lock, the merge queue). Write every line with the script, never by hand or with an editor:
 
 ```bash
-bash ~/.bir/kit/scripts/sprint-log.sh <run-file> <event> <#id|-> [key=value ...]
+bash ~/.bir/kit/scripts/sprint-log.sh .bir/sprints/<id> <event> <#id|-> [key=value ...]
 ```
 
 It appends one line per event: the UTC time, which it stamps itself, then every field as `key="value"` — the event,
@@ -327,7 +344,8 @@ new — not even the next phase of its story, nor the merge of a pull request it
 One table — story, lane, title, PR, status, last phase, outcome, the unticked QA items left (with the plan's **QA:**
 link) — then the merge queue left over, the epics with their
 child progress, the stories skipped, deferred or dropped and why (a dependent naming the story it was dropped with),
-the leftover work, the run file and events log paths and the command to resume. Do not repeat the agents' tool output.
+the leftover work, the sprint folder and its published URL on the `bir` branch (or why the publish failed), and the
+command to resume. Do not repeat the agents' tool output.
 
 ## Stop and ask
 
@@ -343,5 +361,5 @@ the leftover work, the run file and events log paths and the command to resume. 
 ## Done when
 
 Every queued story is `tracker.statuses.in_testing` or dropped with its reason in the run file, the merge queue is
-empty and `run.end` is logged, or the run stopped on a gate or a
+empty, `run.end` is logged and the sprint folder published (or the report says why its publish failed), or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

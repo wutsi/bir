@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# The sprint events log: one line per event, appended next to the ship-sprint run file, read by a retro.
+# The sprint events log: one line per event, appended to the sprint folder's events.log, read by a retro.
 #
 # Usage:
-#   sprint-log.sh <run-file> <event> <#id|-> [key=value ...]   # stamp the time, append one line
-#   sprint-log.sh path <run-file>                              # print the log's path
+#   sprint-log.sh <sprint-dir> <event> <#id|-> [key=value ...]   # stamp the time, append one line
+#   sprint-log.sh path <sprint-dir>                              # print the log's path
 #
-# The log is <run-file without .md>.events.log. Each line is the UTC time, then every field as key="value":
+# The sprint folder is .bir/sprints/<YYYY-MM-DD-slug>/ and the log is its events.log. Each line is the UTC time, then every field as key="value":
 #   2026-12-19T10:58:21Z event="phase.start" story="42" agent="reviewer" next="implement 42"
 # Every value is quoted; a \ or " inside it is escaped with a backslash (\\, \"), a line break or tab as \n, \r, \t,
 # so a line is always one line. A run-level event (story -) has no story key. The time comes from this script, never
@@ -24,11 +24,9 @@ die() {
 }
 
 log_path() {
-  local run="$1"
-  case "$run" in
-    *.md) printf '%s.events.log\n' "${run%.md}" ;;
-    *) die "the run file must end in .md: $run" ;;
-  esac
+  local dir="${1%/}"
+  [ -d "$dir" ] || die "no such sprint folder: $dir"
+  printf '%s/events.log\n' "$dir"
 }
 
 # Quote a value: \ first, then ", then the control characters that would break the line.
@@ -43,8 +41,8 @@ format_value() {
 }
 
 append() {
-  [ "$#" -ge 3 ] || die "usage: sprint-log.sh <run-file> <event> <#id|-> [key=value ...]"
-  local run="$1" event="$2" story="$3"
+  [ "$#" -ge 3 ] || die "usage: sprint-log.sh <sprint-dir> <event> <#id|-> [key=value ...]"
+  local dir="$1" event="$2" story="$3"
   shift 3
   [[ "$EVENTS" == *[[:space:]]"$event"[[:space:]]* ]] || die "unknown event: $event"
   [[ "$story" == "-" || "$story" =~ ^#[0-9]+$ ]] || die "the story is #<id> or -: $story"
@@ -60,14 +58,13 @@ append() {
   done
 
   local log
-  log="$(log_path "$run")"
-  [ -d "$(dirname "$log")" ] || die "no such directory: $(dirname "$log")"
+  log="$(log_path "$dir")"
   printf '%s\n' "$line" >>"$log"
 }
 
 case "${1:-}" in
   path)
-    [ "$#" -eq 2 ] || die "usage: sprint-log.sh path <run-file>"
+    [ "$#" -eq 2 ] || die "usage: sprint-log.sh path <sprint-dir>"
     log_path "$2"
     ;;
   "" | -h | --help)

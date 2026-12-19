@@ -24,6 +24,8 @@ PROFILE_ROOTS = (
     "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
+# A file name whose stem is a profile root (`sprint.py`, `verify.sh`) is not a key: its last part is an extension.
+FILE_EXTENSIONS = {"py", "sh", "md", "json", "yaml", "yml", "log", "txt", "html"}
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
 ROUND_ASCII = re.compile(r"Round\s+[^—\n]+\s+-\s+(?:Approved|Changes requested)")
 FIXER = re.compile(r"\s*\(author\)")
@@ -250,7 +252,7 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
     for path, number, line in _scan(root):
         for match in PROFILE_KEY.finditer(line):
             key = match.group(1)
-            if key.startswith("agent_models"):
+            if key.startswith("agent_models") or key.rsplit(".", 1)[-1] in FILE_EXTENSIONS:
                 continue
             if key in OPTIONAL_KEYS or (key.split(".")[0] in OPTIONAL_ROOTS - roots):
                 continue
@@ -613,6 +615,16 @@ def check_qa_checklist(root: Path) -> list[str]:
     return findings
 
 
+def check_sprint_setup(root: Path, project: Path) -> list[str]:
+    """`ship-sprint`'s sprint folders are ignored: they reach the repository only on the `bir` branch, through sprint.py."""
+    if not (project / ".git").exists():
+        return []
+    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/sprints/x"], capture_output=True)
+    if ignored.returncode:
+        return [".gitignore: .bir/sprints/ is not ignored, so a sprint's run file could be committed; run `bir init`"]
+    return []
+
+
 def check_demo_setup(root: Path, project: Path) -> list[str]:
     """A profile with a `demo` block: its run folders are ignored, and this clone does not fetch the demo branch."""
     if "demo" not in {key.split(".")[0] for key in _profile_keys(project)} or not (project / ".git").exists():
@@ -680,6 +692,7 @@ PROJECT_CHECKS = (
     check_min_version,
     check_no_shadow,
     check_profile_variables,
+    check_sprint_setup,
     check_demo_setup,
 )
 BIR = Path(__file__).resolve().parents[2]

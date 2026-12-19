@@ -26,7 +26,8 @@ Commands:
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
-  instructions pair, where missing; ignores `.bir/demos/` and leaves the `demo` branch out of the clone's fetches.
+  instructions pair, where missing; ignores `.bir/sprints/` and `.bir/demos/`, and leaves the `demo` branch out of
+  the clone's fetches.
 
 The checkout must live at `~/.bir`, the path the prompts name; installed elsewhere, `install` links `~/.bir` to it.
 `install.sh`, at the repository root, is the one-line install and update: it clones or updates `~/.bir` and writes a
@@ -745,7 +746,7 @@ def init(project: Path) -> int:
         created.append(claude)
     for path in created:
         print(f"created {path}")
-    for change in prepare_demos(project):
+    for change in prepare_sprints(project) + prepare_demos(project):
         print(change)
     print("next: fill in every CHANGE ME in .agents/project-profile.yaml, then `bir.py doctor <project>`")
     return 0
@@ -753,18 +754,29 @@ def init(project: Path) -> int:
 
 DEMO_IGNORE = ".bir/demos/"
 DEMO_REFSPEC = "^refs/heads/demo"
+SPRINT_IGNORE = ".bir/sprints/"
+
+
+def _ignore(project: Path, entry: str) -> list[str]:
+    ignore = project / ".gitignore"
+    text = ignore.read_text() if ignore.exists() else ""
+    if entry in text.splitlines():
+        return []
+    ignore.write_text(text + ("" if not text or text.endswith("\n") else "\n") + entry + "\n")
+    return [f"added {entry} to {ignore}"]
+
+
+def prepare_sprints(project: Path) -> list[str]:
+    """`ship-sprint`'s working copy of a sprint is ignored on every branch of the code: it is published to the `bir`
+    branch by `kit/scripts/sprint.py`, never committed with the code."""
+    return _ignore(project, SPRINT_IGNORE)
 
 
 def prepare_demos(project: Path) -> list[str]:
     """What a demo needs in a repository, made once: its run folders ignored (they hold screenshots and, while a run
     lasts, session files), and the orphan `demo` branch left out of this clone's fetches (git 2.29+ negative refspec),
     so the agents' worktrees never download the screenshots."""
-    changes = []
-    ignore = project / ".gitignore"
-    text = ignore.read_text() if ignore.exists() else ""
-    if DEMO_IGNORE not in text.splitlines():
-        ignore.write_text(text + ("" if not text or text.endswith("\n") else "\n") + DEMO_IGNORE + "\n")
-        changes.append(f"added {DEMO_IGNORE} to {ignore}")
+    changes = _ignore(project, DEMO_IGNORE)
     git = ["git", "-C", str(project)]
     remote = subprocess.run(git + ["remote", "get-url", "origin"], capture_output=True, text=True)
     if remote.returncode:

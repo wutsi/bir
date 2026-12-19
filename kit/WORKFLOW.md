@@ -36,8 +36,17 @@ that link. The story stays in `in_testing` until its bug ships; then you check i
 **A demo, if you want one first.** `demo <story-id>` has the `presenter` replay the story's `manual` UI scripts on
 TEST and post a screenshot of each step on the story, the `expect` lines and the prototype beside the last one: a
 walkthrough of what to do and where to look. It changes nothing on the board or in the checklist — the checks are
-still yours. It needs the profile's `demo` block (personas, viewports, storage) and each web component's `test_url`;
-the screenshots live on an orphan `demo` branch, which `demo prune` keeps to the work in progress.
+still yours. It needs the profile's `demo` block (personas, viewports) and each web component's `test_url`;
+the screenshots live on the orphan `demo` branch, which `demo prune` keeps to the work in progress.
+
+**The repository's branches.** bir writes to four, and only through its agents and scripts:
+
+| Branch | Holds | Written by |
+| --- | --- | --- |
+| the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the PRDs, the PRD index and the prototypes | the deployer's merges; the `product` agent, `slice` and the analyst for the documents (pushed, or a pull request with `docs.publish: pr`) |
+| `design.branch` | the plans and their QA scripts | the analyst |
+| `demo` | the demo screenshots, an orphan branch pruned to the work in progress | `demo.py`, for the presenter |
+| `bir` | bir's records — each sprint's run file, events log and retro under `sprints/<id>/` — an orphan branch, never merged and never rewritten | `sprint.py`, for `ship-sprint` |
 
 ## The agents
 
@@ -49,7 +58,7 @@ the screenshots live on an orphan `demo` branch, which `demo prune` keeps to the
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
-| `presenter` | Replays a story's `manual` UI QA scripts on TEST and posts them as screenshots on the story (`demo <story-id>`): a walkthrough for your QA, never a verification; prunes old demos (`demo prune`) | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/demo.py`, to the demo storage (an orphan `demo` branch by default), the one branch it rewrites when it prunes; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
+| `presenter` | Replays a story's `manual` UI QA scripts on TEST and posts them as screenshots on the story (`demo <story-id>`): a walkthrough for your QA, never a verification; prunes old demos (`demo prune`) | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/demo.py`, to the orphan `demo` branch, the one branch it rewrites when it prunes; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and

@@ -14,8 +14,9 @@ STAMP = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"
 class SprintLogTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.run_file = Path(self.tmp.name) / "2026-12-19-sprint.md"
-        self.log = Path(self.tmp.name) / "2026-12-19-sprint.events.log"
+        self.sprint = Path(self.tmp.name) / "2026-12-19-sprint"
+        self.sprint.mkdir()
+        self.log = self.sprint / "events.log"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -27,21 +28,21 @@ class SprintLogTest(unittest.TestCase):
         return self.log.read_text().splitlines()
 
     def test_appends_one_stamped_line(self):
-        result = self.call(str(self.run_file), "phase.start", "#42", "agent=reviewer", "round=1")
+        result = self.call(str(self.sprint), "phase.start", "#42", "agent=reviewer", "round=1")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertRegex(self.lines()[0], rf'^{STAMP} event="phase\.start" story="42" agent="reviewer" round="1"$')
 
     def test_run_level_event_takes_a_dash(self):
-        self.assertEqual(self.call(str(self.run_file), "run.start", "-", "lanes=4").returncode, 0)
+        self.assertEqual(self.call(str(self.sprint), "run.start", "-", "lanes=4").returncode, 0)
         self.assertRegex(self.lines()[0], rf'^{STAMP} event="run\.start" lanes="4"$')
 
     def test_appends_never_rewrites(self):
-        self.call(str(self.run_file), "run.start", "-")
-        self.call(str(self.run_file), "run.end", "-")
+        self.call(str(self.sprint), "run.start", "-")
+        self.call(str(self.sprint), "run.end", "-")
         self.assertEqual([line.split()[1] for line in self.lines()], ['event="run.start"', 'event="run.end"'])
 
     def test_escapes_quotes_backslashes_and_line_breaks(self):
-        self.call(str(self.run_file), "phase.end", "#7", "next=implement 7", 'reason=say "hi"\nnow\tC:\\x',
+        self.call(str(self.sprint), "phase.end", "#7", "next=implement 7", 'reason=say "hi"\nnow\tC:\\x',
                   "empty=", "eq=a=b")
         self.assertEqual(len(self.lines()), 1)
         line = self.lines()[0]
@@ -49,7 +50,7 @@ class SprintLogTest(unittest.TestCase):
 
     def test_a_line_parses_back_to_its_values(self):
         value = 'a "b" \\ c\nd'
-        self.call(str(self.run_file), "gate.open", "#3", f"note={value}")
+        self.call(str(self.sprint), "gate.open", "#3", f"note={value}")
         fields = dict(re.findall(r'([a-z_]+)="((?:[^"\\]|\\.)*)"', self.lines()[0]))
         unescape = {"n": "\n", "r": "\r", "t": "\t", '"': '"', "\\": "\\"}
         decoded = re.sub(r"\\(.)", lambda m: unescape[m.group(1)], fields["note"])
@@ -59,27 +60,29 @@ class SprintLogTest(unittest.TestCase):
     def test_rejects_the_reserved_keys(self):
         for pair in ("event=x", "story=1"):
             with self.subTest(pair=pair):
-                self.assertNotEqual(self.call(str(self.run_file), "run.start", "-", pair).returncode, 0)
+                self.assertNotEqual(self.call(str(self.sprint), "run.start", "-", pair).returncode, 0)
 
     def test_rejects_an_unknown_event(self):
-        result = self.call(str(self.run_file), "phase.begin", "#7")
+        result = self.call(str(self.sprint), "phase.begin", "#7")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unknown event", result.stderr)
         self.assertFalse(self.log.exists())
 
     def test_rejects_a_bare_story_number(self):
-        self.assertNotEqual(self.call(str(self.run_file), "story.shipped", "42").returncode, 0)
+        self.assertNotEqual(self.call(str(self.sprint), "story.shipped", "42").returncode, 0)
 
     def test_rejects_a_malformed_pair(self):
         for pair in ("Agent=x", "agent", "=x"):
             with self.subTest(pair=pair):
-                self.assertNotEqual(self.call(str(self.run_file), "story.shipped", "#1", pair).returncode, 0)
+                self.assertNotEqual(self.call(str(self.sprint), "story.shipped", "#1", pair).returncode, 0)
 
-    def test_rejects_a_run_file_that_is_not_markdown(self):
-        self.assertNotEqual(self.call(str(Path(self.tmp.name) / "run.txt"), "run.start", "-").returncode, 0)
+    def test_rejects_a_missing_sprint_folder(self):
+        result = self.call(str(Path(self.tmp.name) / "2026-12-20-other"), "run.start", "-")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no such sprint folder", result.stderr)
 
     def test_path(self):
-        result = self.call("path", str(self.run_file))
+        result = self.call("path", str(self.sprint))
         self.assertEqual(result.stdout.strip(), str(self.log))
 
     def test_every_event_in_the_skill_is_known(self):

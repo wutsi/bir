@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A folder per sprint, recorded on the `bir` branch.** `ship-sprint` now keeps each sprint in
+  `.bir/sprints/YYYY-MM-DD-<slug>/`, holding its run file `run.md` and its events log `events.log`; a retro will add
+  its files beside them. The folder replaces `docs/superpowers/sprints/<id>.md` and `<id>.events.log`: finish a sprint
+  started on the old layout before you update. It is ignored on the code's branches (`bir init` adds `.bir/sprints/`
+  to `.gitignore`, `bir doctor` flags a project that does not ignore it) and is published by the new
+  `kit/scripts/sprint.py` to `sprints/<id>/` on the repository's `bir` branch: an orphan branch, never merged and
+  never rewritten, for bir's records. `ship-sprint` publishes after `run.start`, before every stop and after
+  `run.end`, and a re-run on a machine without the folder fetches it from there, so a sprint stopped on one machine
+  resumes on another. `sprint-log.sh` now takes the sprint folder instead of the run file. WORKFLOW lists the four
+  branches bir writes to.
+
 - **Consistency fixes across the agents, skills and docs.**
   - Interrupted runs now resume:
     - a deployer re-run removes a worktree or branch a close left behind;

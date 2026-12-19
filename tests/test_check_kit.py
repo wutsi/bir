@@ -418,16 +418,27 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_prepared_demo_project_is_clean(self):
         self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
-        self.write(".gitignore", ".bir/demos/\n")
+        self.write(".gitignore", ".bir/sprints/\n.bir/demos/\n")
         self._git_project("+refs/heads/*:refs/remotes/origin/*", "^refs/heads/demo")
         self.assertEqual([], self.findings())
 
     def test_no_demo_block_no_demo_check(self):
+        self.write(".gitignore", ".bir/sprints/\n")
         self._git_project()
         self.assertEqual([], self.findings())
 
+    def test_a_project_that_does_not_ignore_its_sprint_folders_is_flagged(self):
+        self._git_project()
+        self.assertIn(".gitignore: .bir/sprints/ is not ignored, so a sprint's run file could be committed; run "
+                      "`bir init`", self.findings())
+
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))
+
+    def test_a_file_named_after_a_profile_root_is_not_a_key(self):
+        self.write(".agents/project-profile.yaml", PROFILE)
+        self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRun `kit/scripts/sprint.py` and sprint.py.\n")
+        self.assertFalse(any("sprint.py" in f for f in self.findings()))
 
     def test_real_kit_with_the_template_profile_is_clean(self):
         self.write(".agents/project-profile.yaml", (BIR / "templates/project-profile.yaml").read_text())

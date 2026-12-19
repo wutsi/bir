@@ -33,7 +33,8 @@ request:
 
 1. Create a GitHub App with the *Contents: read and write* repository permission (no webhook) and install it on
    `wutsi/bir`.
-2. Store its app ID as the repository variable `RELEASE_APP_ID` and a private key as the secret `RELEASE_APP_KEY`.
+2. Store its client ID (on the app's settings page) as the repository variable `RELEASE_APP_CLIENT_ID` and a private
+   key as the secret `RELEASE_APP_KEY`.
 3. In Settings → Rules → `main-protection`, add the app as a bypass actor.
 
 ## Layout

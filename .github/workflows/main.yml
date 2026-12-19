@@ -15,16 +15,25 @@ jobs:
 
     # A merge whose `## Unreleased` has entries is a release: bump kit/VERSION (`release.py part` picks patch, minor
     # or major from the entries), commit it to main, tag it and publish its changelog section. The push needs the
-    # release GitHub App, a bypass actor on the main ruleset: vars.RELEASE_APP_ID and secrets.RELEASE_APP_KEY.
+    # release GitHub App, a bypass actor on the main ruleset: vars.RELEASE_APP_CLIENT_ID and secrets.RELEASE_APP_KEY.
     release:
         needs: test
         runs-on: ubuntu-latest
         concurrency: release
         steps:
+            - name: Check the release app is set up
+              env:
+                  CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
+                  KEY: ${{ secrets.RELEASE_APP_KEY }}
+              run: |
+                  if [ -z "$CLIENT_ID" ] || [ -z "$KEY" ]; then
+                      echo "::error::the release GitHub App is not set up: set the RELEASE_APP_CLIENT_ID variable and the RELEASE_APP_KEY secret (CONTRIBUTING.md, Releasing)"
+                      exit 1
+                  fi
             - uses: actions/create-github-app-token@v3
               id: app
               with:
-                  app-id: ${{ vars.RELEASE_APP_ID }}
+                  client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
                   private-key: ${{ secrets.RELEASE_APP_KEY }}
             - uses: actions/checkout@v7
               with:

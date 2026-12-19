@@ -61,8 +61,8 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual("0.2.2", release.bump(self.root, released=["v0.2.1", "v0.2.0"]))
         self.assertEqual("0.2.2\n", (self.root / "kit/VERSION").read_text())
         changelog = (self.root / "CHANGELOG.md").read_text()
-        self.assertIn("## v0.2.2\n\n- next", changelog)
-        self.assertNotIn("Unreleased", changelog)
+        self.assertIn("## Unreleased\n\n## v0.2.2\n\n- next", changelog)
+        self.assertIsNone(release.bump(self.root, released=["v0.2.2", "v0.2.1", "v0.2.0"]))
         self.assertEqual([], release.check(self.root, released=["v0.2.1", "v0.2.0"]))
 
     def test_bump_goes_past_a_tag_newer_than_the_version(self):
@@ -79,6 +79,25 @@ class ReleaseTest(unittest.TestCase):
         self.assertIsNone(release.bump(self.root, released=["v0.2.1"]))
         self.assertEqual(empty, (self.root / "CHANGELOG.md").read_text())
         self.assertEqual("0.2.1\n", (self.root / "kit/VERSION").read_text())
+
+    def test_the_part_is_a_patch_without_a_breaking_entry(self):
+        self.assertEqual("patch", release.next_part(self.root, released=["v0.2.1"]))
+
+    def test_a_breaking_entry_is_a_minor_before_1_0_0(self):
+        self.write("0.2.1", CHANGELOG.replace("- next", "- **Breaking:** next"))
+        self.assertEqual("minor", release.next_part(self.root, released=["v0.2.1"]))
+
+    def test_a_breaking_entry_is_a_major_from_1_0_0(self):
+        self.write("1.2.0", CHANGELOG.replace("- next", "- **Breaking: next.** more"))
+        self.assertEqual("major", release.next_part(self.root, released=["v1.2.0"]))
+
+    def test_breaking_outside_unreleased_is_not_counted(self):
+        self.write("0.2.1", CHANGELOG.replace("- one", "- **Breaking:** one"))
+        self.assertEqual("patch", release.next_part(self.root, released=["v0.2.1"]))
+
+    def test_bump_raises_the_part_the_entries_name_by_default(self):
+        self.write("0.2.1", CHANGELOG.replace("- next", "- **Breaking:** next"))
+        self.assertEqual("0.3.0", release.bump(self.root, released=["v0.2.1"]))
 
     def test_bump_without_an_unreleased_section_does_nothing(self):
         self.write("0.2.1", CHANGELOG.replace("## Unreleased", "## v0.2.2"))

@@ -13,31 +13,46 @@ jobs:
     test:
         uses: ./.github/workflows/test.yml
 
-    # A push to main whose kit/VERSION is not tagged yet is a release (its bump pull request was merged): tag it and
-    # publish its changelog section. No push to main is needed, so no ruleset bypass either.
+    # A merge whose `## Unreleased` has entries is a release: bump kit/VERSION (`release.py part` picks patch, minor
+    # or major from the entries), commit it to main, tag it and publish its changelog section. The push needs the
+    # release GitHub App, a bypass actor on the main ruleset: vars.RELEASE_APP_ID and secrets.RELEASE_APP_KEY.
     release:
         needs: test
         runs-on: ubuntu-latest
         concurrency: release
-        permissions:
-            contents: write
         steps:
+            - uses: actions/create-github-app-token@v2
+              id: app
+              with:
+                  app-id: ${{ vars.RELEASE_APP_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_KEY }}
             - uses: actions/checkout@v7
               with:
                   fetch-depth: 0
-            - name: Tag and publish
+                  token: ${{ steps.app.outputs.token }}
+            - name: Bump, tag and publish
               env:
-                  GH_TOKEN: ${{ github.token }}
+                  GH_TOKEN: ${{ steps.app.outputs.token }}
+                  APP_SLUG: ${{ steps.app.outputs.app-slug }}
               run: |
-                  tag=$(python3 tools/release.py tag)
-                  if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-                      echo "$tag is already released"
+                  out=$(python3 tools/release.py bump)
+                  if [ "$out" = "nothing to release" ]; then
+                      echo "nothing under ## Unreleased: no release"
                       exit 0
                   fi
+                  tag="$out"
                   python3 tools/release.py check
                   python3 tools/release.py notes > "$RUNNER_TEMP/notes.md"
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  user_id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
+                  git config user.name "${APP_SLUG}[bot]"
+                  git config user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+                  # [skip ci]: the bump commit has nothing left under ## Unreleased, so its own run would do nothing.
+                  git commit -qam "chore(release): $tag [skip ci]"
                   git tag -a "$tag" -m "$tag"
-                  git push origin "$tag"
+                  # Commit and tag together or not at all. A rejected push means main moved on after this merge:
+                  # the newer merge's run releases these entries with its own.
+                  if ! git push --atomic origin "HEAD:main" "$tag"; then
+                      echo "::notice::main moved on since ${GITHUB_SHA::7}: the newer merge's run releases its entries"
+                      exit 0
+                  fi
                   gh release create "$tag" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

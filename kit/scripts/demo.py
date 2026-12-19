@@ -12,7 +12,16 @@ private file `playwright-cli` substitutes (a field filled with a secret's NAME g
     python3 ~/.bir/kit/scripts/demo.py prototype --run DIR --session S --ref REF --page PATH --out NAME
         [--device NAME | --size WxH] [--format webp|jpeg] [--quality 75] [--scale 2]
     python3 ~/.bir/kit/scripts/demo.py close --run DIR
+    python3 ~/.bir/kit/scripts/demo.py up --run DIR --name N --cwd DIR [--ready URL|tcp:PORT] [--timeout S] -- COMMAND
+    python3 ~/.bir/kit/scripts/demo.py exec --run DIR --name N --cwd DIR [--timeout S] -- COMMAND
+    python3 ~/.bir/kit/scripts/demo.py down --run DIR
     python3 ~/.bir/kit/scripts/demo.py render --run DIR [--repo OWNER/NAME]
+
+The app runs on this machine, from the pull request head's worktree, behind the profile's set-up steps: `up` starts a
+background step (its own process group, its output in `.private/logs/<name>.log`) and waits until `--ready` answers
+(an HTTP response below 500, or a TCP connection); `exec` runs a one-shot step that must exit 0; `down` stops every
+background step of the run and its children. A step that fails names its last log lines. The commands are the
+profile's, passed as they are: this script runs what it is given and decides nothing.
 
 A run folder, `.bir/demos/<story>/<target>/<run>/`, holds `manifest.json` (the presenter writes it), `images/`,
 `comment.md` and `index.html` (`render` writes them) and `.private/` (sessions, secrets, logs: never published). A run
@@ -24,6 +33,11 @@ that branch (PUBLISHED); without it they are relative, for the local contact she
 from __future__ import annotations
 
 import argparse
+import signal
+import socket
+import time
+import urllib.error
+import urllib.request
 import base64
 import html
 import json
@@ -250,6 +264,136 @@ def close(args) -> int:
     return 0
 
 
+# --- the local set-up and tear-down -----------------------------------------------------------------------------------
+
+TAIL = 20  # the log lines a failed step names
+
+
+def _steps_file(run: Path) -> Path:
+    return run / ".private" / "steps.json"
+
+
+def _steps(run: Path) -> list[dict]:
+    path = _steps_file(run)
+    return json.loads(path.read_text()) if path.exists() else []
+
+
+def _save_steps(run: Path, steps: list[dict]) -> None:
+    _write_private(_steps_file(run), json.dumps(steps, indent=2))
+
+
+def _log(run: Path, name: str) -> Path:
+    if not name or "/" in name or name.startswith("."):
+        raise DemoError(f"not a step name: {name!r}")
+    path = run / ".private" / "logs" / f"{name}.log"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _tail(path: Path) -> str:
+    lines = path.read_text(errors="replace").splitlines() if path.exists() else []
+    return "\n".join(lines[-TAIL:]) or "(no output)"
+
+
+def _command(parts: list[str]) -> str:
+    command = " ".join(parts[1:] if parts and parts[0] == "--" else parts).strip()
+    if not command:
+        raise DemoError("no command given after --")
+    return command
+
+
+def _answers(ready: str) -> bool:
+    if ready.startswith("tcp:"):
+        try:
+            with socket.create_connection(("127.0.0.1", int(ready[4:])), timeout=1):
+                return True
+        except OSError:
+            return False
+    try:
+        with urllib.request.urlopen(ready, timeout=2):
+            return True
+    except urllib.error.HTTPError as error:
+        return error.code < 500
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
+
+
+def _stop(pid: int, grace: float = 5) -> None:
+    """SIGTERM to the step's process group, then SIGKILL once the grace is over."""
+    for sig, wait in ((signal.SIGTERM, grace), (signal.SIGKILL, 1)):
+        try:
+            os.killpg(pid, sig)
+        except (ProcessLookupError, PermissionError):
+            return
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline:
+            try:
+                os.killpg(pid, 0)
+            except (ProcessLookupError, PermissionError):
+                return
+            try:
+                os.waitpid(pid, os.WNOHANG)
+            except ChildProcessError:
+                pass
+            time.sleep(0.1)
+
+
+def up(args) -> int:
+    run = Path(args.run).resolve()
+    cwd = Path(args.cwd).resolve()
+    if not cwd.is_dir():
+        raise DemoError(f"no such worktree: {cwd}")
+    command = _command(args.step)
+    log = _log(run, args.name)
+    with open(log, "ab") as out:
+        process = subprocess.Popen(["bash", "-c", command], cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
+                                   stdin=subprocess.DEVNULL, start_new_session=True)
+    _save_steps(run, _steps(run) + [{"name": args.name, "pid": process.pid, "command": command}])
+    if not args.ready:
+        print(f"{args.name} started (pid {process.pid}); log {log}")
+        return 0
+    deadline = time.monotonic() + float(args.timeout)
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise DemoError(f"{args.name} exited ({process.returncode}) before it was ready:\n{_tail(log)}")
+        if _answers(args.ready):
+            print(f"{args.name} ready on {args.ready} (pid {process.pid}); log {log}")
+            return 0
+        time.sleep(0.5)
+    _stop(process.pid)
+    raise DemoError(f"{args.name} was not ready on {args.ready} after {args.timeout}s:\n{_tail(log)}")
+
+
+def exec_step(args) -> int:
+    run = Path(args.run).resolve()
+    cwd = Path(args.cwd).resolve()
+    if not cwd.is_dir():
+        raise DemoError(f"no such worktree: {cwd}")
+    command = _command(args.step)
+    log = _log(run, args.name)
+    with open(log, "ab") as out:
+        try:
+            result = subprocess.run(["bash", "-c", command], cwd=cwd, stdout=out, stderr=subprocess.STDOUT,
+                                    stdin=subprocess.DEVNULL, timeout=float(args.timeout), start_new_session=True)
+        except subprocess.TimeoutExpired:
+            raise DemoError(f"{args.name} did not finish in {args.timeout}s:\n{_tail(log)}") from None
+    if result.returncode:
+        raise DemoError(f"{args.name} exited ({result.returncode}):\n{_tail(log)}")
+    print(f"{args.name} done; log {log}")
+    return 0
+
+
+def down(args) -> int:
+    run = Path(args.run).resolve()
+    steps = _steps(run)
+    for step in reversed(steps):
+        _stop(step["pid"])
+    if steps or _steps_file(run).exists():
+        _save_steps(run, [])
+    print(f"stopped {len(steps)} step(s)")
+    return 0
+
+
 # --- the comment and the contact sheet -------------------------------------------------------------------------------
 
 
@@ -277,12 +421,15 @@ def _cell(manifest: dict, base: str | None, name: str | None, viewport: dict) ->
 
 
 def header_lines(manifest: dict) -> list[str]:
-    where = manifest["target"] + (", mocked backend" if manifest.get("mocked") else "")
-    at = f"`{manifest['commit'][:7]}`" if manifest.get("commit") else "commit not verified"
-    viewports = ", ".join(v["name"] for v in manifest["viewports"])
+    parts = [manifest["target"], manifest["url"]]
+    head = f"`{manifest['commit'][:7]}`" if manifest.get("commit") else "head unknown"
+    parts.append(f"PR #{manifest['pr']} @ {head}" if manifest.get("pr") else head)
+    if manifest.get("mocked"):
+        parts.append("mock backend")
+    parts.append(", ".join(v["name"] for v in manifest["viewports"]))
     lines = [
         f"## Demo — #{manifest['story']} {manifest['title']}",
-        f"{where} · {manifest['url']} @ {at} · {viewports}",
+        " · ".join(parts),
         "",
         "> A walkthrough, not a verification: run each script yourself and tick the checklist.",
     ]
@@ -316,7 +463,8 @@ def render_comment(manifest: dict, base: str | None) -> str:
     skipped = manifest.get("skipped") or []
     if skipped:
         lines += ["", "Not replayed: " + "; ".join(_md(s) for s in skipped) + "."]
-    lines += ["", f"<!-- {FOOTER_MARKER} story={manifest['story']} target={manifest['target']} run={manifest['run']} -->"]
+    head = f" head={manifest['commit']}" if manifest.get("commit") else ""
+    lines += ["", f"<!-- {FOOTER_MARKER} story={manifest['story']} target={manifest['target']} run={manifest['run']}{head} -->"]
     if manifest.get("footer"):
         lines += ["", manifest["footer"]]
     return "\n".join(lines) + "\n"
@@ -435,11 +583,23 @@ def main(argv: list[str]) -> int:
     pr.add_argument("--scale", type=float, default=2)
     c = sub.add_parser("close")
     c.add_argument("--run", required=True)
+    for name in ("up", "exec"):
+        step = sub.add_parser(name)
+        step.add_argument("--run", required=True)
+        step.add_argument("--name", required=True)
+        step.add_argument("--cwd", required=True, help="the pull request head's worktree")
+        if name == "up":
+            step.add_argument("--ready", help="an http(s) URL, or tcp:PORT on this machine")
+        step.add_argument("--timeout", type=float, default=120 if name == "up" else 600)
+        step.add_argument("step", nargs=argparse.REMAINDER, help="-- then the profile's command")
+    d = sub.add_parser("down")
+    d.add_argument("--run", required=True)
     r = sub.add_parser("render")
     r.add_argument("--run", required=True)
     r.add_argument("--repo", help="OWNER/NAME: link the images to the run published on the bir branch")
     args = parser.parse_args(argv)
-    handlers = {"open": open_session, "shot": shot, "prototype": prototype, "close": close, "render": render}
+    handlers = {"open": open_session, "shot": shot, "prototype": prototype, "close": close, "up": up, "exec": exec_step,
+                "down": down, "render": render}
     try:
         return handlers[args.command](args)
     except DemoError as error:

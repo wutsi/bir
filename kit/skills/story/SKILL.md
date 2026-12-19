@@ -12,7 +12,7 @@ git yourself.
 **Arguments:** `$ARGUMENTS` is `<mode> <id>`. Modes: `groom <story-id>`, `revise <story-id> [<defect>]` (the defect in the user's words, when no agent gated),
 `implement <story-id>`, `push <story-id>`
 (an alias of `implement`), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>`, `ship <story-id> --to-review`
-(the chain stops at the approved pull request), `demo <story-id> [--target test] [--viewport <name>…] [--dry-run | --publish]`.
+(the chain stops at the approved pull request), `demo <story-id> [--viewport <name>…] [--dry-run | --publish]`.
 If the mode or the id is missing, ask for it — never guess the story or
 the pull request.
 
@@ -33,7 +33,7 @@ board, a field id, a status label or a branch.
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none` — or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
 | `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
-| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES` |
+| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES` — also dispatched by `ship` before the deployer, with `demo.auto` (*The demo before testing*) |
 
 `analyst` is dispatched for `groom` and `revise` only. `designer` is a child of the analyst (a story) or the `product` agent (a PRD). Never dispatch it from this skill.
 
@@ -124,14 +124,16 @@ stays in `tracker.statuses.review`; no deployment run exists to report.
 
 ### `demo <story-id>`
 
-Dispatch `presenter demo <story-id>` with the flags the user gave (`--target`, `--viewport`, `--dry-run`,
-`--publish`). It replays the story's `manual` UI scripts on TEST and posts the screenshots on
-the story: a walkthrough for the person who runs the QA, **never a verification** — it ticks nothing, moves nothing and
-files nothing, and its `NEXT` is always `none`. Report the comment URL, or for `--dry-run` the contact sheet's path
+Dispatch `presenter demo <story-id>` with the flags the user gave (`--viewport`, `--dry-run`, `--publish`). It runs
+the app on this machine from the story's open pull request head, behind the profile's `demo.before` steps, replays the
+plan's `manual` UI scripts (never an entry covered by tests) and posts the screenshots on the story: what its tester
+reads to decide whether each criterion passes, **never a verification** — it ticks nothing, moves nothing and files
+nothing, and its `NEXT` is always `none`. Report the comment URL, or for `--dry-run` the contact sheet's path
 and that `demo <id> --publish` posts it; then the QA left to the user (*Your QA*). A *couldn't replay* in `NOTES` is
 the user's to read: a script that cannot be followed is `revise <id>`, a product that does not do it is a bug they
-file. A demo never blocks anything, and no other mode dispatches the presenter. A published demo is a record on the
-`bir` branch (`.bir/demos/<story>/<target>/<run>/`), and a story keeps one run per target there. There is no
+file. A demo never blocks anything; besides this mode, only `ship` (and `ship-sprint`) dispatch the presenter, with
+`demo.auto`. A published demo is a record on the `bir` branch (`.bir/demos/<story>/local/<run>/`), and a story keeps
+one run there. There is no
 `demo prune` any more: asked for one, say that demos are not pruned for now, and dispatch nothing.
 
 ### Your QA
@@ -209,7 +211,7 @@ Resolve the start point in this order; the first row that matches wins:
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head, answered by the author since (every finding rebutted, nothing pushed) | `reviewer` (the next round) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` (with `demo.auto`, the `presenter` first: *The demo before testing*) |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
@@ -218,17 +220,34 @@ Resolve the start point in this order; the first row that matches wins:
 | anything else | stop and ask |
 
 Then follow each report's `NEXT`: developer `NEXT: review <pr>` → reviewer; reviewer `NEXT: implement <id>` →
-developer; reviewer `NEXT: merge <pr>` → deployer; deployer `NEXT: review <pr>` → reviewer; deployer
+developer; reviewer `NEXT: merge <pr>` → deployer (the demo first, below); deployer `NEXT: review <pr>` → reviewer; deployer
 `NEXT: implement <id>` → developer (the conflict handoff); deployer `NEXT: none` ends the chain with the story in
 `tracker.statuses.in_testing` and the QA left to the user (*Your QA*), provided the deployer's report shows the story's
 worktree and local branch removed. A gate is relayed and the same session resumed; `blocked` stops the chain.
+
+### The demo before testing
+
+With `demo.auto: true` in the profile, the chain runs the demo on the approved head right before the merge, so the
+story reaches testing with its screenshots: wherever the routing dispatches the `deployer` (a reviewer's `NEXT: merge
+<pr>`, or the start-point table's approved head), dispatch `presenter demo <id>` first — unless the story already has
+a presenter comment for this head:
+
+```bash
+gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
+  --jq '[.[] | select(.body | contains("ai-agent: presenter")) | select(.body | contains(" head=<head> -->"))] | length'
+```
+
+Then dispatch the deployer, **whatever the presenter reported**: a demo never blocks the merge. Its comment URL, or
+its `blocked` reason, goes in the report beside the QA left to the user. A new head (a conflict resolved, a new
+round) approved again gets a new demo the same way: its comment supersedes the earlier one. `--to-review` stops before
+the deployer, so it runs no demo. Without `demo.auto`, nothing here applies.
 
 The main thread only orchestrates: no code, commit, push, review, merge or board edit.
 
 ## Report
 
 Report the mode, the phases run, the outcome, the pull request and plan links, the story status, the unticked QA items left
-and the plan's **QA:** link, the story's
+and the plan's **QA:** link, the demo's comment (or why it failed) when the chain ran one, the story's
 worktree/branch cleanup, and what is left for the user. Do not repeat the agents' tool output.
 
 ## Stop and ask

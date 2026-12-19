@@ -427,6 +427,17 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn(".agents/project-profile.yaml: `demo.retention` is no longer a setting: demos are not pruned; "
                       "delete it", self.findings())
 
+    def test_the_test_target_s_keys_are_told_to_go(self):
+        self.write(".agents/project-profile.yaml", PROFILE.replace("components:\n", "components:\n", 1)
+                   + "\ndemo:\n  default_target: test\n  personas:\n    admin:\n      auth: { type: none }\n"
+                     "      targets:\n        local: { type: none }\n"
+                     "\nextra:\n  - name: web\n    test_url: https://test.example.com\n    version_url: /version\n")
+        found = self.findings()
+        for key in ("demo.default_target", "demo.personas.admin.targets", "test_url", "version_url"):
+            with self.subTest(key=key):
+                self.assertIn(f".agents/project-profile.yaml: `{key}` is no longer a setting: demos run on this "
+                              "machine only (demo.urls, demo.before); delete it", found)
+
     def test_no_demo_block_no_demo_check(self):
         self.write(".gitignore", ".bir/\n")
         self._git_project()

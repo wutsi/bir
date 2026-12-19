@@ -33,11 +33,14 @@ the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a su
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes
 that link. The story stays in `in_testing` until its bug ships; then you check it again and move it to done.
 
-**A demo, if you want one first.** `demo <story-id>` has the `presenter` replay the story's `manual` UI scripts on
-TEST and post a screenshot of each step on the story, the `expect` lines and the prototype beside the last one: a
-walkthrough of what to do and where to look. It changes nothing on the board or in the checklist — the checks are
-still yours. It needs the profile's `demo` block (personas, viewports) and each web component's `test_url`;
-each published run is a record on the `bir` branch, `.bir/demos/<story>/<target>/<run>/`, one per story and target.
+**A demo, before testing.** `demo <story-id>` has the `presenter` run the app on this machine from the story's pull
+request head, behind the profile's `demo.before` steps (typically a demo or mock backend), replay the story's `manual`
+UI scripts and post a screenshot of each step on the story, the `expect` lines and the prototype beside the last one:
+what you read to decide whether each criterion passes. Entries covered by tests are never replayed. With `demo.auto`,
+`ship` and `ship-sprint` run it on the approved head right before the merge, so the story reaches testing with its
+screenshots; it never blocks the merge. It changes nothing on the board or in the checklist — the checks are still
+yours. It needs the profile's `demo` block (`urls`, `before`, personas, viewports); each published run is a record on
+the `bir` branch, `.bir/demos/<story>/local/<run>/`, one per story.
 
 **The repository's branches.** bir writes to two, and only through its agents and scripts. A plan groomed before
 the `bir` branch stays on the retired design branch its link names, read there and never written again; a PRD written
@@ -59,7 +62,7 @@ its screenshots on the retired `demo` branch, which bir no longer writes:
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
-| `presenter` | Replays a story's `manual` UI QA scripts on TEST and posts them as screenshots on the story (`demo <story-id>`): a walkthrough for your QA, never a verification | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/record.py`, a run to the `bir` branch; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
+| `presenter` | Runs the app on this machine from the story's pull request head, replays its `manual` UI QA scripts and posts them as screenshots on the story (`demo <story-id>`, or before the merge with `demo.auto`): for your QA, never a verification | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/record.py`, a run to the `bir` branch; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
@@ -81,7 +84,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
-| The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `demo.py`) | enforced on the edit path and on the command text; `gh api` writes and `demo.py`'s own pushes: instruction only | instruction only |
+| The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `record.py`) | enforced on the edit path and on the command text; `gh api` writes and `demo.py`'s own pushes: instruction only | instruction only |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
 Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.2
 
 - **`bir doctor` checks the commands you install yourself.** It reports a missing `gh` or `git` with where to get it,
   and a `gh` that `gh auth status` does not accept (`run gh auth login`); each counts as a problem, so doctor exits 1.

@@ -50,7 +50,7 @@ its screenshots on the retired `demo` branch, which bir no longer writes:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges; the analyst for a standing prototype (pushed, or a pull request with `docs.publish: pr`) |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/`, the published demos under `.bir/demos/<story>/<target>/<run>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint`, `retro-sprint` and the presenter |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/`, the published demos under `.bir/demos/<story>/local/<run>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint`, `retro-sprint` and the presenter |
 
 ## The agents
 
@@ -172,7 +172,7 @@ These win over this page:
 
 - the repository's `AGENTS.md` — its instructions (`CLAUDE.md` only imports it, for Claude Code);
 - each touched module's `AGENTS.md` — its structure, tests and conventions;
-- the repository's `.agents/project-profile.yaml` — the board labels, the plan location, the components with their
+- the repository's `.agents/project-profile.yaml` — the board labels, the plan naming, the components with their
   `verify` commands, dependencies and locks, the branch pattern and the registered reference documents;
 - [`references/engineering/`](references/engineering) — the rule sets reviews cite by ID;
 - [`agents/`](agents) — the agents' sources, rendered per harness ([`README.md`](README.md));

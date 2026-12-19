@@ -13,15 +13,15 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |
-| A demo run                     | `.bir/demos/<story>/<target>/<run>/`           | the presenter                                      |
+| A demo run                     | `.bir/demos/<story>/local/<run>/`              | the presenter                                      |
 
 A component's standing prototype, `docs/prototype/<component>/`, is not a record: it lives with the code on the default
 branch, which the developer updates in the story's pull request and the analyst publishes to
 ([`publishing.md`](publishing.md)).
 
-A demo run is published whole and alone (`--path .bir/demos/<story>/<target>/<run>`, never a folder above it), from
-the checkout it was made in, `.private/` left out. It replaces its story's older run for that target, so the branch's
-tip keeps one run per story and target; its history keeps every run, and demos are never pruned. `bir init` leaves the
+A demo run is published whole and alone (`--path .bir/demos/<story>/local/<run>`, never a folder above it), from
+the checkout it was made in, `.private/` left out. It replaces its story's older run, so the branch's
+tip keeps one run per story; its history keeps every run, and demos are never pruned. `bir init` leaves the
 `bir` branch out of a clone's plain fetches, for those screenshots: name it (`git fetch origin bir`) to read it. A demo
 posted before the move keeps its links to the retired `demo` branch, which bir no longer writes.
 

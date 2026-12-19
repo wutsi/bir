@@ -313,7 +313,7 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref
    git worktree prune                # when git records it but the directory is gone
    git branch -D <branch>            # fails while a worktree still uses the branch
    git branch --list <branch>        # must print nothing
-   git worktree list                 # the main worktree only
+   git worktree list                 # no worktree holds <branch> any more (other stories' may remain)
    ```
 
    A dirty worktree is a stop; never remove it with `--force`. A `git branch -D` refusal, or a branch still listed
@@ -355,7 +355,7 @@ removal.
 
 The PR is merged, every selected deployment run is green after its restarts, the issue is closed, the card is in
 `tracker.statuses.in_testing`, and the story's worktree and local branch are removed — `git branch --list <branch>`
-prints nothing and `git worktree list` shows only the main worktree — or the deployer stopped and the report says why
+prints nothing and no worktree in `git worktree list` holds it — or the deployer stopped and the report says why
 (a red check, a run still red after its restarts or a refused rerun — the card then stays in
 `tracker.statuses.deploying` — a refused merge for another reason, a null merge commit, a dirty
 worktree, a surviving local branch, a missing profile value) — or it resolved a mechanical conflict, or found a head no review approved, and handed the head to

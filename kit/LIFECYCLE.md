@@ -114,7 +114,7 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 
 **You say:** 
 - `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed in three phases 
-(implement, review, deploy), each in a fresh agent session, and stops only when it needs you. QA is yours (step 6).
+(implement, review, deploy; with `demo.auto`, a demo runs between review and deploy), each in a fresh agent session, and stops only when it needs you. QA is yours (step 6).
 - or `ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.

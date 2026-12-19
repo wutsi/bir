@@ -16,10 +16,10 @@ You file the idea. The squad takes it to production.
 | 💻 **developer** | Takes a ready story and its prototype, implements it and opens a PR |
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |
-| 🎬 **presenter** | Replays a story's manual QA scripts on TEST and posts screenshots of each step on the story |
+| 🎬 **presenter** | Replays a story's manual QA scripts on this machine, from its pull request, and posts screenshots of each step on the story |
 
 ```
-idea → PRD → prototype → stories → code → review → deploy → demo → QA
+idea → PRD → prototype → stories → code → review → demo → deploy → QA
 ```
 
 ## Install

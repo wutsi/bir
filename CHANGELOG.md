@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The docs agree with local demos again.** The README's presenter row and flow say the demo runs on this machine,
+  before the merge, not on TEST after it; `records.md` and WORKFLOW give a demo run's path as
+  `.bir/demos/<story>/local/<run>/`, its one target. `ship-sprint`'s merge slot, the skills README and the `story`
+  skill's *Agents* table name the presenter that `demo.auto` adds before each merge, and LIFECYCLE's three `ship`
+  phases mention it. The presenter screenshots a PRD's prototype page from the `bir` branch, where it lives, instead
+  of the pull request's head, which does not hold it. The deployer's cleanup check no longer expects the main
+  worktree alone: in a sprint, the other lanes' worktrees are still there. Smaller fixes: `sprint-retro.py` in the
+  kit's layout, `retro-sprint` in the agents README's repository skills, demos in the references' list of records,
+  `prd` described as any feature's PRD (not only a UI feature's), and WORKFLOW no longer says the profile holds the
+  plan location.
+
 - **Demos run on this machine, before testing.** The presenter now runs the app from the story's open pull request
   head, in a worktree, behind the profile's new `demo.before` steps (typically a demo or mock backend; `demo.after`
   tears it down), replays the plan's `manual` UI entries (never one covered by tests) and posts the screenshots on the

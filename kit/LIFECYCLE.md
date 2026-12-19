@@ -119,6 +119,10 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.
 
+When the sprint is over, `retro-sprint` reads its events log and writes `.bir/sprints/<id>/retro.md`: where the time
+went (the agents, your gates, waits for a lane, the merge queue), why, and what to change in the process, the work or
+the kit. It only proposes: the changes are yours to make.
+
 ### 5.1 · Implement
 
 **The agent does:**
@@ -243,7 +247,8 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Demo (screenshots of the manual scripts) | 6 · QA        | presenter (`demo <id>`)      | the story's comments; the run on the `bir` branch        | you                            |
 | Bug                                      | 6 · QA        | you                          | the board                                                | analyst                        |
-| Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, a retro                   |
+| Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `retro-sprint`            |
+| Sprint retro (`retro.md`, metrics)       | after 5       | `retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

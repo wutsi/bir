@@ -12,6 +12,7 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher          |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
+| A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |
 | A demo run                     | `.bir/demos/<story>/<target>/<run>/`           | the presenter                                      |
 
 A component's standing prototype, `docs/prototype/<component>/`, is not a record: it lives with the code on the default

@@ -53,6 +53,7 @@ slice  PRD-001         → stories on the board
 groom  42              → a story ready to build
 ship   42 | sprint     → merged, deployed, ready for your manual QA
 demo   42              → screenshots of its manual QA scripts on the story (optional)
+retro-sprint           → after a sprint: where the time went, and what to change
 ```
 
 Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) · Reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md)
@@ -77,10 +78,10 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the seven agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: prd, slice, groom, story, ship, ship-sprint
+│   ├── skills/               the skills you call: prd, slice, groom, story, ship, ship-sprint, retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
-│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), demo.py (demos), sprint-log.sh (sprint events), record.py (records on the bir branch)
+│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), demo.py (demos), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)
 │   ├── LIFECYCLE.md          the walkthrough, from idea to done
 │   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win
 │   ├── agent-report.md       the report every agent ends with

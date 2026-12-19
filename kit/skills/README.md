@@ -1,6 +1,6 @@
 # The repository skills
 
-Six skills ship with this repository. Four of them are the workflow's commands, the words a user types (`revise` and `demo` are modes of `story`):
+Seven skills ship with this repository. Five of them are the workflow's commands, the words a user types (`revise` and `demo` are modes of `story`):
 
 | Say | Skill | Runs |
 | --- | --- | --- |
@@ -10,12 +10,13 @@ Six skills ship with this repository. Four of them are the workflow's commands, 
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
 | `demo <story-id>` | [`story`](story/SKILL.md#agents) | its `demo` mode: the presenter replays the manual QA scripts as screenshots |
+| `retro-sprint [<sprint-id>]` | [`retro-sprint`](retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
 `groom` and `ship` own no procedure: each reads the skill it names and follows it. The rest of this page is
 about the skills that do the work. `story` and `ship-sprint` are the entry points that drive the
 [story agents](../agents/README.md); `prd` is the procedure the `product` agent runs to write the product
 requirements document a UI feature is designed and planned from, and `slice` cuts that document into an epic
-and its vertical-slice stories. Unlike the agents they dispatch, they need no rendering: `tools/bir.py install` links each one
+and its vertical-slice stories; `retro-sprint` reads a finished sprint's events log and writes its retro. Unlike the agents they dispatch, they need no rendering: `tools/bir.py install` links each one
 into the harness's user skills directory, so an edit here is live at once.
 
 | Skill | When to invoke it | What it does | Dispatches |
@@ -23,6 +24,7 @@ into the harness's user skills directory, so an edit here is live at once.
 | [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`) — and the analyst's `designer` |
 | [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate) |
 | [`prd`](prd/SKILL.md) | writing a **UI feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
+| [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | counts where the time went from the events log (`sprint-retro.py`), follows the outliers into the PRs, plans and gates, writes `retro.md` with proposals for the process, the work and the kit, publishes it beside the sprint; changes nothing else | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | reads the PRD as a slicing brief, cuts it into vertical slices (one `writing-plans` session each), files the epic and its sub-issues, links the PRD, stops at the user's approval | no agent |
 
 The two story skills are orchestrators: the main thread never writes code, commits, pushes, reviews, merges or edits
@@ -30,7 +32,8 @@ the board. The agents own the work, and each ends with a report in the shape of
 [`../agent-report.md`](../agent-report.md) — that file is a template and is never edited. `prd` is the
 `product` agent's procedure: the agent asks the user its questions, runs the skill, writes the document, and has
 the designer build the prototype for a UI feature. `slice` is not an orchestrator either: it runs where it is
-invoked, asks for the split's approval, and dispatches no agent.
+invoked, asks for the split's approval, and dispatches no agent. Nor is `retro-sprint`: it reads and proposes, and
+writes only the retro.
 
 ## Running them
 
@@ -42,6 +45,7 @@ slice PRD-001
 groom 123
 ship 123
 ship sprint
+retro-sprint
 ```
 
 The longer prompts still work:

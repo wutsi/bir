@@ -12,7 +12,7 @@ skill hardcodes a board, a field id or a status label.
 | --- | --- | --- |
 | `backlog` | you | the story is filed |
 | `triaged` | you | the story is worth grooming |
-| `ready` | `analyst` | enriched, prototype approved for a UI story, plan on the `design.branch` branch |
+| `ready` | `analyst` | enriched, prototype approved for a UI story, plan on the `bir` branch |
 | `in_progress` | `developer` | the story branch is being worked |
 | `review` | `developer` | the pull request is open and references the story |
 | `deploying` | `deployer` | merged; waiting for the deployment workflow to finish |
@@ -39,22 +39,23 @@ walkthrough of what to do and where to look. It changes nothing on the board or 
 still yours. It needs the profile's `demo` block (personas, viewports) and each web component's `test_url`;
 the screenshots live on the orphan `demo` branch, which `demo prune` keeps to the work in progress.
 
-**The repository's branches.** bir writes to four, and only through its agents and scripts:
+**The repository's branches.** bir writes to three, and only through its agents and scripts. A plan groomed before
+the `bir` branch stays on the retired design branch its link names, read there and never written again; a PRD written
+before it stays under `docs/prd/` on the default branch until its first change moves it:
 
 | Branch | Holds | Written by |
 | --- | --- | --- |
-| the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the PRDs, the PRD index and the prototypes | the deployer's merges; the `product` agent, `slice` and the analyst for the documents (pushed, or a pull request with `docs.publish: pr`) |
-| `design.branch` | the plans and their QA scripts | the analyst |
+| the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges; the analyst for a standing prototype (pushed, or a pull request with `docs.publish: pr`) |
 | `demo` | the demo screenshots, an orphan branch pruned to the work in progress | `demo.py`, for the presenter |
-| `bir` | bir's records — each sprint's run file, events log and retro under `sprints/<id>/` — an orphan branch, never merged and never rewritten | `sprint.py`, for `ship-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst and `ship-sprint` |
 
 ## The agents
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
 | `product` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
-| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the design branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
-| `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `prototype/`; no production code, no git, no issue edits; launched by the analyst or the `product` agent, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the `product` agent, the issue, the plan and a delta's PRD §9 row for the analyst |
+| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
+| `designer` | Builds or updates the static prototype | writes only under `docs/prototype/` or a PRD's `.bir/prd/<NNN>-<slug>/prototype/`; no production code, no git, no issue edits; launched by the analyst or the `product` agent, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the `product` agent, the issue, the plan and a delta's PRD §9 row for the analyst |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
@@ -75,11 +76,11 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Limit | OpenCode | Claude Code |
 | --- | --- | --- |
 | `designer`, `deployer` and `presenter` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
-| `product` edits only `docs/prd/`; `designer` only `docs/prototype/` and a PRD's `prototype/` | enforced | instruction only |
+| `product` edits only `.bir/prd/`; `designer` only `docs/prototype/` and a PRD's `prototype/` | enforced | instruction only |
 | Which subagents may launch: the analyst and the `product` agent the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
-| The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `docs/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
+| The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
 | The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `demo.py`) | enforced on the edit path and on the command text; `gh api` writes and `demo.py`'s own pushes: instruction only | instruction only |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
@@ -113,9 +114,10 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 - **A `gh` login** that can read the repository and edit the board (`gh auth login`): the agents create branches, pull
   requests and board updates through `gh`.
 - **The model provider keys** of the models the project configures.
-- **A way onto the default branch.** Grooming a UI story, `prd` and `slice` commit docs there. Either the agents' GitHub
+- **A way onto the default branch.** Grooming a UI story with no PRD commits its standing prototype there. Either the agents' GitHub
   identity can push to it (no protection, or a ruleset bypass), or the profile sets `docs.publish: pr` and a person merges
-  each docs pull request ([`references/publishing.md`](references/publishing.md)).
+  each docs pull request ([`references/publishing.md`](references/publishing.md)). PRDs and plans go to the `bir`
+  branch, which needs only push access.
 - **A profile with `platform: github`** — an agent stops and asks when the profile is missing or a value it needs is
   absent.
 
@@ -148,7 +150,7 @@ one it can resolve goes straight back to review.
 
 Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan wrong ends its run with
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator asks the user, dispatches `analyst revise <id>`,
-and resumes the gated session, which re-reads the plan from the `design` branch. `revise` works on a story in `ready`,
+and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
 criterion needs the user's approval before the story body is edited. A revision is not a review round and does not
 reset the count.

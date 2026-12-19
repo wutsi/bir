@@ -2,16 +2,34 @@
 
 ## Unreleased
 
-- **A folder per sprint, recorded on the `bir` branch.** `ship-sprint` now keeps each sprint in
+- **bir's records on the `bir` branch, starting with a folder per sprint.** `ship-sprint` now keeps each sprint in
   `.bir/sprints/YYYY-MM-DD-<slug>/`, holding its run file `run.md` and its events log `events.log`; a retro will add
   its files beside them. The folder replaces `docs/superpowers/sprints/<id>.md` and `<id>.events.log`: finish a sprint
-  started on the old layout before you update. It is ignored on the code's branches (`bir init` adds `.bir/sprints/`
-  to `.gitignore`, `bir doctor` flags a project that does not ignore it) and is published by the new
-  `kit/scripts/sprint.py` to `sprints/<id>/` on the repository's `bir` branch: an orphan branch, never merged and
-  never rewritten, for bir's records. `ship-sprint` publishes after `run.start`, before every stop and after
-  `run.end`, and a re-run on a machine without the folder fetches it from there, so a sprint stopped on one machine
-  resumes on another. `sprint-log.sh` now takes the sprint folder instead of the run file. WORKFLOW lists the four
-  branches bir writes to.
+  started on the old layout before you update. `.bir/` is ignored on the code's branches (`bir init` adds `.bir/` to
+  `.gitignore`, and `bir doctor` flags a project that does not ignore it). The new `kit/scripts/record.py` publishes a
+  `.bir/` file or folder to the same path on the repository's `bir` branch: an orphan branch, never merged and never
+  rewritten, for bir's records. Each publish is one commit carrying a `Bir-Record:` trailer, and a `bir` branch
+  without it is refused. `record.py` also fetches a record missing on this machine and lists a published folder.
+  `ship-sprint` publishes its folder after `run.start`, before every stop and after `run.end`, and a re-run on a
+  machine without the folder fetches it, so a sprint stopped on one machine resumes on another. `sprint-log.sh` now
+  takes the sprint folder instead of the run file. WORKFLOW lists the four branches bir writes to.
+
+- **Plans move to the `bir` branch.** The analyst now publishes a plan with `record.py`, to `.bir/plans/` (a story with
+  no PRD) or `.bir/prd/<NNN>-<slug>/plans/` (a PRD's story), and links it at `blob/bir/…`. No more `plan-publish-<id>`
+  branch. Every reader (developer, reviewer, deployer, presenter, `slice`, `story`, `ship-sprint`) reads a plan where
+  its story's `**Plan:**` link points, so a plan already on the design branch keeps working; `revise` moves it to the
+  `bir` branch and updates the link. Breaking: the profile keys `design.branch`, `plans.dir`, `plans.prd_subdir` and
+  `plans.publish` are gone (`bir doctor` flags them; delete them), and `plans` keeps only `naming`. The design branch
+  is retired: bir no longer writes to it.
+
+- **PRDs move to the `bir` branch.** A PRD, its prototype and images now live in `.bir/prd/<NNN>-<slug>/`, and the PRD
+  index in `.bir/prd/README.md`, on the `bir` branch beside the plans. The `product` agent, `slice` and the analyst
+  publish them with `record.py`, with no commit on the default branch, and epics link them at `blob/bir/…`. The new
+  `kit/references/records.md` says where each record lives and how it is read and written. A PRD written before stays
+  under `docs/prd/` on the default branch and is read there, until its first change copies it (and, the first time,
+  the index) to `.bir/prd/`, so the numbering carries on. Standing prototypes stay in `docs/prototype/<component>/` on
+  the default branch, and `docs.publish` now covers only the analyst's publish of one of them. The `product` agent's
+  edit permission is bound to `.bir/prd/`, and the designer's to `docs/prototype/` and `.bir/prd/*/prototype/`.
 
 - **Consistency fixes across the agents, skills and docs.**
   - Interrupted runs now resume:

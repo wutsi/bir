@@ -50,30 +50,23 @@ review:
   # finding costs a round; a Final that still finds one stops the story for you to fix.
   rounds: 3
 
-design:
-  # Long-lived branch holding the process records: story plans and design specs. Never merged into
-  # repository.default_branch.
-  branch: design
-
-# The layout is fixed, not a setting: PRDs live in docs/prd/<NNN>-<slug>/ (README.md, prototype/, images/, plans/) and the
-# standing prototype of a web component in docs/prototype/<component>/, <component> being its `name`.
+# The layout is fixed, not a setting: PRDs are records on the repository's `bir` branch, in .bir/prd/<NNN>-<slug>/
+# (README.md, prototype/, images/, plans/), and the standing prototype of a web component lives on the default branch
+# in docs/prototype/<component>/, <component> being its `name`.
 
 docs:
-  # How the analyst (prototype), `product` agent (PRD) and slice (PRD index) put docs on the default branch.
+  # How the analyst puts a component's standing prototype on the default branch (PRDs and plans go to `bir`).
   # push: straight there — the agents' GitHub identity must be allowed to (no protection, or a ruleset bypass).
   # pr: a pull request that a person merges — for a protected default branch. See references/publishing.md.
   publish: push
 
 plans:
-  # A story whose epic cites a PRD files its plan under that PRD: docs/prd/<NNN>-<slug>/<prd_subdir>/.
-  # Every other story files it under dir.
-  dir: docs/superpowers/plans
-  prd_subdir: plans
+  # Plans are records on the repository's `bir` branch, at fixed paths: a story whose epic cites a PRD files its plan
+  # in .bir/prd/<NNN>-<slug>/plans/, every other story in .bir/plans/.
   naming:
     pattern: "<id>-<title>.md"
     title: "lowercase; accents removed; non-alphanumeric runs collapsed to '-'"
     max_title_length: 60
-  publish: push        # push the plan to design.branch — never the default branch
 
 references:
   # The kit rule sets this project is held to, by ID (~/.bir/kit/references/README.md); unlisted, a rule set is read

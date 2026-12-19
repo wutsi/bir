@@ -10,7 +10,7 @@ permissions:
     resource: "*docs/prototype/*"
     effect: allow
   - action: edit
-    resource: "*docs/prd/*/prototype/*"
+    resource: "*.bir/prd/*/prototype/*"
     effect: allow
   - action: shell
     resource: "*"

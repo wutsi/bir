@@ -8,7 +8,6 @@
     "platform",
     "repository",
     "tracker",
-    "design",
     "plans",
     "references",
     "branch",
@@ -148,21 +147,9 @@
         }
       }
     },
-    "design": {
-      "type": "object",
-      "required": [
-        "branch"
-      ],
-      "properties": {
-        "branch": {
-          "type": "string",
-          "description": "Long-lived branch holding plans and specs; never merged."
-        }
-      }
-    },
     "docs": {
       "type": "object",
-      "description": "How the analyst, `product` agent and slice put docs on the default branch (references/publishing.md).",
+      "description": "How the analyst puts a component's standing prototype on the default branch (references/publishing.md); PRDs and plans are records on the `bir` branch (references/records.md).",
       "properties": {
         "publish": {
           "enum": [
@@ -177,18 +164,9 @@
     "plans": {
       "type": "object",
       "required": [
-        "dir",
-        "prd_subdir",
-        "naming",
-        "publish"
+        "naming"
       ],
       "properties": {
-        "dir": {
-          "type": "string"
-        },
-        "prd_subdir": {
-          "type": "string"
-        },
         "naming": {
           "type": "object",
           "properties": {
@@ -202,9 +180,6 @@
               "type": "integer"
             }
           }
-        },
-        "publish": {
-          "const": "push"
         }
       }
     },

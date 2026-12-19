@@ -66,7 +66,7 @@ fallback.
 `prd` is the exception: the `product` runs it directly, so it can ask the user, and it loads `brainstorming`
 and `grill-with-docs` (which loads `grilling` and `domain-modeling`). It reads the profile's `references.product_doc`;
 a missing skill or value is a stop, not a fallback. `slice` loads no skill: it reads the
-profile's board values and `plans.dir`, and needs a user to approve the split.
+profile's board values and the plans on the `bir` branch, and needs a user to approve the split.
 
 ## Harness requirements
 
@@ -88,8 +88,8 @@ for a UI feature; `slice` a `gh` login with board write access and a user to app
 `ship-sprint` keeps each sprint in one folder, `.bir/sprints/YYYY-MM-DD-<slug>/` (ignored on the code's branches):
 `run.md`, its queue and progress, which a re-run reads first so an interrupted sprint resumes instead of restarting,
 and `events.log`, one line per event (a phase's start and end, a gate opened and answered, a lock wait, a merge, a ship
-or a drop) written by `kit/scripts/sprint-log.sh` for a retro to read. `kit/scripts/sprint.py` publishes the folder to
-the repository's `bir` branch at each checkpoint, and fetches it back on a machine that lacks it.
+or a drop) written by `kit/scripts/sprint-log.sh` for a retro to read. `kit/scripts/record.py` publishes the folder to
+the same path on the repository's `bir` branch at each checkpoint, and fetches it back on a machine that lacks it.
 
 ## When editing a skill
 

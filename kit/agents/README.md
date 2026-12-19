@@ -78,7 +78,7 @@ the same page.
   `description`, `subagent_only` and `permissions`; the renderer refuses any other.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
   in [`templates/project-profile.yaml`](../../templates/project-profile.yaml); the static permissions are bound to the fixed layout
-  (`docs/prd/`, `docs/prototype/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).
+  (`.bir/prd/`, `docs/prototype/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).
 - **Keep the prompt harness-neutral.** A co-author trailer, a footer, a helper subagent's name or a model source
   differs per harness: it lives in [`../references/harnesses.md`](../references/harnesses.md), and the agent says
   "the trailer and footer that file defines". `check_kit.py` fails on a hard-coded one.

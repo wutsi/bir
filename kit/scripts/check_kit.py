@@ -24,7 +24,7 @@ PROFILE_ROOTS = (
     "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
-# A file name whose stem is a profile root (`sprint.py`, `verify.sh`) is not a key: its last part is an extension.
+# A file name whose stem is a profile root (`sprint.log`, `verify.sh`) is not a key: its last part is an extension.
 FILE_EXTENSIONS = {"py", "sh", "md", "json", "yaml", "yml", "log", "txt", "html"}
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
 ROUND_ASCII = re.compile(r"Round\s+[^—\n]+\s+-\s+(?:Approved|Changes requested)")
@@ -98,12 +98,17 @@ def check_gates(root: Path) -> list[str]:
     return findings
 
 
-RETIRED_KEYS = re.compile(r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b")
+RETIRED_KEYS = re.compile(
+    r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b"
+    r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish)\b"
+)
+# Keys a profile once set for the plans: they live on the `bir` branch now, at fixed `.bir/` paths.
+RETIRED_PLAN_KEYS = ("design.branch", "plans.dir", "plans.prd_subdir", "plans.publish")
 RETIRED_PROFILE_KEY = re.compile(r"^(?:prd|prototype):|^\s+prototype:", re.MULTILINE)
 
 
 def check_retired_keys(root: Path) -> list[str]:
-    """The PRD and prototype folders are fixed (docs/prd, docs/prototype/<component>): no agent, skill or doc may send a
+    """The PRD and prototype folders are fixed (.bir/prd, docs/prototype/<component>): no agent, skill or doc may send a
     reader to a profile key for them."""
     files = sorted(root.glob("kit/**/*.md")) + [root / "templates/project-profile.yaml"]
     return [
@@ -112,6 +117,17 @@ def check_retired_keys(root: Path) -> list[str]:
         for number, line in enumerate(_read(path), 1)
         for match in [RETIRED_KEYS.search(line)]
         if match
+    ]
+
+
+def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
+    """A project profile still setting where the plans go: they live on the `bir` branch, under `.bir/`."""
+    defined = _profile_keys(project)
+    return [
+        f"{PROFILE}: `{key}` is no longer a setting: plans live on the bir branch, under .bir/plans/ and "
+        f".bir/prd/<NNN>-<slug>/plans/; delete it"
+        for key in RETIRED_PLAN_KEYS
+        if key in defined
     ]
 
 
@@ -157,7 +173,7 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
         return []
     return [
         f"{PROFILE}: `{match.group(0).strip().rstrip(':')}` is no longer a setting; the layout is fixed "
-        f"(docs/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
+        f"(.bir/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
         for match in RETIRED_PROFILE_KEY.finditer(text)
     ]
 
@@ -615,13 +631,14 @@ def check_qa_checklist(root: Path) -> list[str]:
     return findings
 
 
-def check_sprint_setup(root: Path, project: Path) -> list[str]:
-    """`ship-sprint`'s sprint folders are ignored: they reach the repository only on the `bir` branch, through sprint.py."""
+def check_records_setup(root: Path, project: Path) -> list[str]:
+    """`.bir/` is ignored: its records reach the repository only on the `bir` branch, through record.py."""
     if not (project / ".git").exists():
         return []
-    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/sprints/x"], capture_output=True)
+    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/plans/x.md"], capture_output=True)
     if ignored.returncode:
-        return [".gitignore: .bir/sprints/ is not ignored, so a sprint's run file could be committed; run `bir init`"]
+        return [".gitignore: .bir/ is not ignored, so a record (a sprint, a plan, a PRD) could be committed with the "
+                "code; run `bir init`"]
     return []
 
 
@@ -632,7 +649,7 @@ def check_demo_setup(root: Path, project: Path) -> list[str]:
     findings = []
     ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/demos/run"], capture_output=True)
     if ignored.returncode:
-        findings.append(".gitignore: .bir/demos/ is not ignored, so a demo run could be committed; run `bir init`")
+        findings.append(".gitignore: .bir/ is not ignored, so a demo run could be committed; run `bir init`")
     remote = subprocess.run(["git", "-C", str(project), "remote", "get-url", "origin"], capture_output=True)
     fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                            capture_output=True, text=True).stdout.split()
@@ -686,13 +703,14 @@ PROJECT_CHECKS = (
     check_obsolete_qa_block,
     check_retired_agents,
     check_retired_profile_keys,
+    check_retired_plan_keys,
     check_profile_required,
     check_profile_keys,
     check_rule_ids,
     check_min_version,
     check_no_shadow,
     check_profile_variables,
-    check_sprint_setup,
+    check_records_setup,
     check_demo_setup,
 )
 BIR = Path(__file__).resolve().parents[2]

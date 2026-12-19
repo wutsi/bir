@@ -17,23 +17,26 @@ You dispatch no agent.
 
 - Read the repository's agent instructions (`AGENTS.md`) and the project profile. Their rules win; the
   profile supplies every board value.
-- The argument is `PRD-NNN` or a path. Resolve it to `docs/prd/<NNN>-<slug>/`; missing or ambiguous → ask.
+- The argument is `PRD-NNN` or a path. Resolve it as `~/.bir/kit/references/records.md` says: the folder
+  `.bir/prd/<NNN>-<slug>/` on the `bir` branch, or a PRD written before the move under `docs/prd/` on the default
+  branch; missing or ambiguous → ask. Read it there (`git show origin/bir:<path>`), never from a local copy.
 - Read the PRD's `README.md` in full, the PRD index, and `references.product_doc` / `references.design_system` when a
   slice touches a screen. Do not re-ask what they answer.
 - Read what already cites it: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`, and, after
-  `git fetch origin <design.branch>`, `git grep -l "PRD-NNN" origin/<design.branch> -- <plans.dir>
-  <prd path>/<plans.prd_subdir>` — then the plans and open stories on the same domain, by the PRD's feature word and
+  `git fetch origin bir`, `git grep -l "PRD-NNN" origin/bir -- .bir/plans .bir/prd/<NNN>-<slug>/plans` (the same on
+  the retired design branch, when the repository still has one, for the plans groomed before) — then the plans and open stories on the same domain, by the PRD's feature word and
   glossary terms. A story or plan that contradicts the PRD is reported to the user, never followed and never forked.
 - Preconditions — stop and say which one fails: the profile's `platform` is `github`; the PRD folder is committed on
-  the default branch (`git ls-files <prd path>` is not empty — a story that cites an uncommitted PRD sends the
-  developer to a file its checkout lacks); the PRD has its index row; §9 has no blocking open question. A PRD still
+  the `bir` branch (`git cat-file -e origin/bir:.bir/prd/<NNN>-<slug>/README.md`), or, written before the move,
+  committed on the default branch — a story that cites an unpublished PRD sends the analyst to a file nobody can read;
+  the PRD has its index row; §9 has no blocking open question. A PRD still
   marked `draft` is fileable: the split's approval is the gate.
 
 ## Worktree
 
 Work in a throwaway worktree cut from GitHub's default branch, like the `product` agent, so the primary checkout's
-branch, dirtiness and lag are never touched. Run every command inside it, and remove it and its branch after the push in
-§4.
+branch, dirtiness and lag are never touched. Run every command inside it, and remove it and its branch after the publish
+in §4. Its `.bir/` starts empty: §4 fetches the two records it changes.
 
 ```bash
 git fetch origin
@@ -88,8 +91,8 @@ appears.
 tree). Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef` and the resolved paths:
 
 ```markdown
-**PRD:** [PRD-NNN — <name>](https://github.com/<owner>/<repo>/blob/<default-branch>/docs/prd/<NNN>-<slug>/README.md)
-**Prototype:** [docs/prd/<NNN>-<slug>/prototype/](https://github.com/<owner>/<repo>/tree/<default-branch>/docs/prd/<NNN>-<slug>/prototype)
+**PRD:** [PRD-NNN — <name>](https://github.com/<owner>/<repo>/blob/bir/.bir/prd/<NNN>-<slug>/README.md)
+**Prototype:** [.bir/prd/<NNN>-<slug>/prototype/](https://github.com/<owner>/<repo>/tree/bir/.bir/prd/<NNN>-<slug>/prototype)
 
 ## Problem
 
@@ -147,7 +150,7 @@ English; UI copy examples in `product.ui_language`.
 ## 3. Gate
 
 Show the epic title and one table — *Story | Modules | Ends when | Depends on* — then how many issues will be
-created, and that the PRD index and §11 will be updated and pushed. Ask for approval. Nothing is created before it,
+created, and that the PRD index and §11 will be updated and published. Ask for approval. Nothing is created before it,
 and a revised split revises the table.
 
 ## 4. File
@@ -166,13 +169,15 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 2. Create the slices in dependency order, each `gh issue create --parent <epic>` and `--blocked-by` its existing
    blockers, labelled `<tracker.issue_labels.story>`; add each to the board; Backlog.
 3. Edit the epic body once, with the numbers.
-4. Update the PRD index's *Story* column and the PRD's §11 *Story* line with the epic, then commit them in the worktree
-   (push gate: `git diff --cached --name-only` touches only those two files) and push
-   `HEAD:<repository.default_branch>` — with `docs.publish: pr`, push `stories/<NNN>` and open a pull request instead,
-   and ask the user to merge it before step 5 (`~/.bir/kit/references/publishing.md`; the same page says what to do
-   when the default branch refuses the push) — with the attribution trailers of `~/.bir/kit/references/harnesses.md`, naming the
-   session's agent (never the skill's name), harness and model. Remove the worktree and its branch afterwards; a
-   worktree that will not remove cleanly is a stop.
+4. Fetch the index and the PRD into the worktree (`python3 ~/.bir/kit/scripts/record.py fetch --root <worktree>
+   --path .bir/prd/README.md --repo <owner>/<repo>`, the same for `.bir/prd/<NNN>-<slug>/README.md`; a PRD still
+   under `docs/prd/` is moved first, as `records.md` says). Update the index's *Story* column and the PRD's §11
+   *Story* line with the epic, then publish those two files alone, in one call:
+   `record.py publish --root <worktree> --path .bir/prd/README.md --path .bir/prd/<NNN>-<slug>/README.md --repo
+   <owner>/<repo> --message "docs(prd): PRD-NNN epic #<epic>" --trailer <trailers>`, with the attribution trailers of
+   `~/.bir/kit/references/harnesses.md`, naming the session's agent (never the skill's name), harness and model. A
+   publish `record.py` refuses is a stop. Remove the worktree and its branch afterwards; a worktree that will not
+   remove cleanly is a stop.
 5. Verify over REST (GHB-2): `gh api repos/<owner>/<repo>/issues/<epic>/sub_issues --jq 'length'` counts the slices,
    `gh api repos/<owner>/<repo>/issues/<slice>/dependencies/blocked_by --jq '[.[].number]'` matches the plan, and every
    item reads Backlog in a refreshed snapshot (`bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project> --refresh`).
@@ -191,7 +196,7 @@ renumber. A filed slice no longer in the split is reported to the user, who deci
 ## Stop and ask
 
 - the argument resolves to no PRD, or several;
-- the PRD is not committed on the default branch, or §9 has a blocking open question;
+- the PRD is not published, or §9 has a blocking open question;
 - a §5 capability has no slice, a §6 screen has no slice, or the graph cycles;
 - a slice fails the size or vertical test and cannot be split;
 - an existing story or plan contradicts the PRD;
@@ -208,7 +213,7 @@ renumber. A filed slice no longer in the split is reported to the user, who deci
 | "The prefix is `server`, so this is a server story" | The prefix is derived from the slice's modules; a slice is shaped by its persona outcome. |
 | "I'll number the siblings now" | Forward numbers rewrite every body; name capabilities. |
 | "These board ids worked last run" | Ids change; read them. |
-| "The PRD is untracked but I'll file anyway" | The plan cites a file main does not have; the developer cannot open it. |
+| "The PRD is only local but I'll file anyway" | The story cites a PRD the `bir` branch does not have; nobody else can open it. |
 | "The old plans say otherwise" | The PRD wins; report the contradiction. |
 | "One more story won't hurt" | Every slice fits one plan; small is the point. |
 

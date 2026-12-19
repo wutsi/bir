@@ -101,7 +101,8 @@ You never write to the board, and the only write you make to an issue is your ow
 
 ## 1. Gate
 
-1. **The plan.** Read it from the story's `**Plan:**` line, `git show origin/<design.branch>:<path>`, and parse its
+1. **The plan.** Read it where the story's `**Plan:**` line points (`…/blob/<branch>/<path>`: `git fetch origin <branch>`, then
+   `git show origin/<branch>:<path>`), and parse its
    `## QA` list. Keep the `manual` entries (an older plan's `ui` entry counts) whose `start` names a component of
    `kind: web` in the profile's `components`, whatever its name (`app: /orders/new`). The rest are listed as *not
    replayed* in the comment (`AC5 starts on api`, `AC3 is covered by tests`). None left: report `nothing to demo` and

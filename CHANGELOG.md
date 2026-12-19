@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.1
 
 - **Depth: deep modules in the coding rules.** `coding-principles.md` gains §7 *Depth* (`DEEP-1`…`DEEP-7`): the
   deletion test for pass-through modules, small parts kept behind the interface, no interface widened for a test,

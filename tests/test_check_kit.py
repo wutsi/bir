@@ -413,24 +413,24 @@ class CheckKitTest(unittest.TestCase):
         self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
         self._git_project()
         found = self.findings()
-        self.assertIn(".gitignore: .bir/demos/ is not ignored, so a demo run could be committed; run `bir init`", found)
+        self.assertIn(".gitignore: .bir/ is not ignored, so a demo run could be committed; run `bir init`", found)
         self.assertIn("git: this clone fetches the demo branch's screenshots; run `bir init` to leave it out", found)
 
     def test_a_prepared_demo_project_is_clean(self):
         self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
-        self.write(".gitignore", ".bir/sprints/\n.bir/demos/\n")
+        self.write(".gitignore", ".bir/\n")
         self._git_project("+refs/heads/*:refs/remotes/origin/*", "^refs/heads/demo")
         self.assertEqual([], self.findings())
 
     def test_no_demo_block_no_demo_check(self):
-        self.write(".gitignore", ".bir/sprints/\n")
+        self.write(".gitignore", ".bir/\n")
         self._git_project()
         self.assertEqual([], self.findings())
 
     def test_a_project_that_does_not_ignore_its_sprint_folders_is_flagged(self):
         self._git_project()
-        self.assertIn(".gitignore: .bir/sprints/ is not ignored, so a sprint's run file could be committed; run "
-                      "`bir init`", self.findings())
+        self.assertIn(".gitignore: .bir/ is not ignored, so a record (a sprint, a plan, a PRD) could be committed "
+                      "with the code; run `bir init`", self.findings())
 
     def test_real_kit_is_clean(self):
         self.assertEqual([], check_kit.main(None, BIR))

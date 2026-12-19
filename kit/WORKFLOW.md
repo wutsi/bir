@@ -46,7 +46,7 @@ the screenshots live on the orphan `demo` branch, which `demo prune` keeps to th
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the PRDs, the PRD index and the prototypes | the deployer's merges; the `product` agent, `slice` and the analyst for the documents (pushed, or a pull request with `docs.publish: pr`) |
 | `design.branch` | the plans and their QA scripts | the analyst |
 | `demo` | the demo screenshots, an orphan branch pruned to the work in progress | `demo.py`, for the presenter |
-| `bir` | bir's records — each sprint's run file, events log and retro under `sprints/<id>/` — an orphan branch, never merged and never rewritten | `sprint.py`, for `ship-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout — each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for `ship-sprint` |
 
 ## The agents
 

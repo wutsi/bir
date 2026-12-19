@@ -241,7 +241,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Demo (screenshots of the manual scripts) | 6 · QA        | presenter (`demo <id>`)      | the story's comments; images on the `demo` branch        | you                            |
 | Bug                                      | 6 · QA        | you                          | the board                                                | analyst                        |
-| Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, published to the `bir` branch       | you, a retro                   |
+| Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, a retro                   |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

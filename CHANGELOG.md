@@ -2,16 +2,17 @@
 
 ## Unreleased
 
-- **A folder per sprint, recorded on the `bir` branch.** `ship-sprint` now keeps each sprint in
+- **bir's records on the `bir` branch, starting with a folder per sprint.** `ship-sprint` now keeps each sprint in
   `.bir/sprints/YYYY-MM-DD-<slug>/`, holding its run file `run.md` and its events log `events.log`; a retro will add
   its files beside them. The folder replaces `docs/superpowers/sprints/<id>.md` and `<id>.events.log`: finish a sprint
-  started on the old layout before you update. It is ignored on the code's branches (`bir init` adds `.bir/sprints/`
-  to `.gitignore`, `bir doctor` flags a project that does not ignore it) and is published by the new
-  `kit/scripts/sprint.py` to `sprints/<id>/` on the repository's `bir` branch: an orphan branch, never merged and
-  never rewritten, for bir's records. `ship-sprint` publishes after `run.start`, before every stop and after
-  `run.end`, and a re-run on a machine without the folder fetches it from there, so a sprint stopped on one machine
-  resumes on another. `sprint-log.sh` now takes the sprint folder instead of the run file. WORKFLOW lists the four
-  branches bir writes to.
+  started on the old layout before you update. `.bir/` is ignored on the code's branches (`bir init` adds `.bir/` to
+  `.gitignore`, and `bir doctor` flags a project that does not ignore it). The new `kit/scripts/record.py` publishes a
+  `.bir/` file or folder to the same path on the repository's `bir` branch: an orphan branch, never merged and never
+  rewritten, for bir's records. Each publish is one commit carrying a `Bir-Record:` trailer, and a `bir` branch
+  without it is refused. `record.py` also fetches a record missing on this machine and lists a published folder.
+  `ship-sprint` publishes its folder after `run.start`, before every stop and after `run.end`, and a re-run on a
+  machine without the folder fetches it, so a sprint stopped on one machine resumes on another. `sprint-log.sh` now
+  takes the sprint folder instead of the run file. WORKFLOW lists the four branches bir writes to.
 
 - **Consistency fixes across the agents, skills and docs.**
   - Interrupted runs now resume:

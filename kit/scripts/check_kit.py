@@ -24,7 +24,7 @@ PROFILE_ROOTS = (
     "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
-# A file name whose stem is a profile root (`sprint.py`, `verify.sh`) is not a key: its last part is an extension.
+# A file name whose stem is a profile root (`sprint.log`, `verify.sh`) is not a key: its last part is an extension.
 FILE_EXTENSIONS = {"py", "sh", "md", "json", "yaml", "yml", "log", "txt", "html"}
 ROUND = re.compile(r"Round\s+([^—\n]+?)\s+—\s+(Approved|Changes requested)")
 ROUND_ASCII = re.compile(r"Round\s+[^—\n]+\s+-\s+(?:Approved|Changes requested)")
@@ -615,13 +615,14 @@ def check_qa_checklist(root: Path) -> list[str]:
     return findings
 
 
-def check_sprint_setup(root: Path, project: Path) -> list[str]:
-    """`ship-sprint`'s sprint folders are ignored: they reach the repository only on the `bir` branch, through sprint.py."""
+def check_records_setup(root: Path, project: Path) -> list[str]:
+    """`.bir/` is ignored: its records reach the repository only on the `bir` branch, through record.py."""
     if not (project / ".git").exists():
         return []
-    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/sprints/x"], capture_output=True)
+    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/plans/x.md"], capture_output=True)
     if ignored.returncode:
-        return [".gitignore: .bir/sprints/ is not ignored, so a sprint's run file could be committed; run `bir init`"]
+        return [".gitignore: .bir/ is not ignored, so a record (a sprint, a plan, a PRD) could be committed with the "
+                "code; run `bir init`"]
     return []
 
 
@@ -632,7 +633,7 @@ def check_demo_setup(root: Path, project: Path) -> list[str]:
     findings = []
     ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/demos/run"], capture_output=True)
     if ignored.returncode:
-        findings.append(".gitignore: .bir/demos/ is not ignored, so a demo run could be committed; run `bir init`")
+        findings.append(".gitignore: .bir/ is not ignored, so a demo run could be committed; run `bir init`")
     remote = subprocess.run(["git", "-C", str(project), "remote", "get-url", "origin"], capture_output=True)
     fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                            capture_output=True, text=True).stdout.split()
@@ -692,7 +693,7 @@ PROJECT_CHECKS = (
     check_min_version,
     check_no_shadow,
     check_profile_variables,
-    check_sprint_setup,
+    check_records_setup,
     check_demo_setup,
 )
 BIR = Path(__file__).resolve().parents[2]

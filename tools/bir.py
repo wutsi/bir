@@ -26,7 +26,7 @@ Commands:
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
   given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
-  instructions pair, where missing; ignores `.bir/sprints/` and `.bir/demos/`, and leaves the `demo` branch out of
+  instructions pair, where missing; ignores `.bir/` (bir's records and demo runs), and leaves the `demo` branch out of
   the clone's fetches.
 
 The checkout must live at `~/.bir`, the path the prompts name; installed elsewhere, `install` links `~/.bir` to it.
@@ -746,15 +746,14 @@ def init(project: Path) -> int:
         created.append(claude)
     for path in created:
         print(f"created {path}")
-    for change in prepare_sprints(project) + prepare_demos(project):
+    for change in prepare_records(project) + prepare_demos(project):
         print(change)
     print("next: fill in every CHANGE ME in .agents/project-profile.yaml, then `bir.py doctor <project>`")
     return 0
 
 
-DEMO_IGNORE = ".bir/demos/"
 DEMO_REFSPEC = "^refs/heads/demo"
-SPRINT_IGNORE = ".bir/sprints/"
+RECORDS_IGNORE = ".bir/"
 
 
 def _ignore(project: Path, entry: str) -> list[str]:
@@ -766,17 +765,17 @@ def _ignore(project: Path, entry: str) -> list[str]:
     return [f"added {entry} to {ignore}"]
 
 
-def prepare_sprints(project: Path) -> list[str]:
-    """`ship-sprint`'s working copy of a sprint is ignored on every branch of the code: it is published to the `bir`
-    branch by `kit/scripts/sprint.py`, never committed with the code."""
-    return _ignore(project, SPRINT_IGNORE)
+def prepare_records(project: Path) -> list[str]:
+    """`.bir/` is ignored on every branch of the code: its records (sprints, plans, PRDs) reach the repository only on
+    the `bir` branch, through `kit/scripts/record.py`, and its demo runs only on the `demo` branch, through demo.py."""
+    return _ignore(project, RECORDS_IGNORE)
 
 
 def prepare_demos(project: Path) -> list[str]:
-    """What a demo needs in a repository, made once: its run folders ignored (they hold screenshots and, while a run
-    lasts, session files), and the orphan `demo` branch left out of this clone's fetches (git 2.29+ negative refspec),
-    so the agents' worktrees never download the screenshots."""
-    changes = _ignore(project, DEMO_IGNORE)
+    """What a demo needs in a repository, made once — its run folders are under the ignored `.bir/` (prepare_records):
+    the orphan `demo` branch left out of this clone's fetches (git 2.29+ negative refspec), so the agents' worktrees
+    never download the screenshots."""
+    changes = []
     git = ["git", "-C", str(project)]
     remote = subprocess.run(git + ["remote", "get-url", "origin"], capture_output=True, text=True)
     if remote.returncode:

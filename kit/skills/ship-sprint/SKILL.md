@@ -11,7 +11,7 @@ such value). A lane is one story going from `ready` to an approved pull request:
 the approved pull requests one at a time, each through a deployer. You compute the queue, fill the lanes under the
 resource locks, dispatch the phase agents, route their reports, relay gates and record progress. You never code,
 review, merge, push or edit the board yourself — the one push that is yours is the sprint record, and only through
-`sprint.py` (*Run file*).
+`record.py` (*Run file*).
 
 There is one level of orchestration: you dispatch every phase agent directly, and each may dispatch its own helpers
 (the developer's implementation agents, the analyst's designer). The nesting is the same as the `story` skill's.
@@ -163,14 +163,15 @@ title. The touched components are the *Components* column of the run file and th
 
 A sprint has one folder, `.bir/sprints/YYYY-MM-DD-<slug>/` (its id: the date the run starts and a short lower-case
 slug), holding the run file `run.md`, written before the first dispatch, and the events log `events.log` (*Events
-log*). A retro adds its own files beside them later. The folder is the working copy: `bir init` ignores `.bir/sprints/`
-on the code's branches, so it is never committed with the code and never left untracked.
+log*). A retro adds its own files beside them later. The folder is the working copy: `bir init` ignores `.bir/` on the
+code's branches, so it is never committed with the code and never left untracked.
 
 The sprint record lives on the repository's `bir` branch — an orphan branch, never merged and never rewritten, that
-holds bir's records — under `sprints/<id>/`. Publish the folder there, never with `git push`:
+holds bir's records — at the same path, `.bir/sprints/<id>/`. Publish the folder there, never with `git push`:
 
 ```bash
-python3 ~/.bir/kit/scripts/sprint.py publish --dir .bir/sprints/<id> --repo <owner>/<repo> --trailer "<trailer>"
+python3 ~/.bir/kit/scripts/record.py publish --path .bir/sprints/<id> --repo <owner>/<repo> \
+  --message "sprint: <id>" --trailer "<trailer>"
 ```
 
 `<trailer>` is the trailer paragraph `~/.bir/kit/references/harnesses.md` defines for a commit, with
@@ -203,8 +204,9 @@ Lanes: <n> of <cap> — merges: 1 at a time
 Update it after each report **and before stopping on a gate or a block**, including the `Resume:` line: every running
 or gated phase — its story, agent and session id, one clause each — the merge queue in order, and every dropped story
 with its reason. A re-run reads it first and logs `run.resume`. When the folder is missing on this machine — a sprint stopped
-elsewhere — fetch it from the `bir` branch first (`sprint.py list --repo <owner>/<repo>` names the published sprints,
-`sprint.py fetch --id <id> --repo <owner>/<repo>` restores one; it never overwrites a local folder). Then: skip the stories already shipped, queue the dropped ones again like any
+elsewhere — fetch it from the `bir` branch first (`record.py list --path .bir/sprints --repo <owner>/<repo>` names the
+published sprints, `record.py fetch --path .bir/sprints/<id> --repo <owner>/<repo>` restores one; it never overwrites
+a local folder). Then: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull
 request and the board — the session ids only serve to resume a gate. A queue head left blocked — a deployment still

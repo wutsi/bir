@@ -12,6 +12,8 @@
 # from the caller. Lines are only appended, never edited. The events are a closed set (EVENTS below), so a script can
 # read the log without guessing.
 set -euo pipefail
+# Bash 5.2+ treats a \ in a ${var//pattern/replacement} replacement as an escape: keep the older, literal behaviour.
+shopt -u patsub_replacement 2>/dev/null || true
 
 EVENTS=" run.start run.resume run.wakeup run.stop run.end story.queued story.skipped story.wait lane.assign lane.free
 phase.start phase.end gate.open gate.answer merge.staged merge.conflict story.shipped story.dropped "

@@ -15,26 +15,15 @@ run `bir update --channel main`; `bir update` alone goes back to the newest rele
 
 ## Releasing
 
-Every merge to `main` with entries under `## Unreleased` in `CHANGELOG.md` is a release; never bump `kit/VERSION` or
-tag by hand. Once the tests pass on `main`, CI runs `python3 tools/release.py bump`: it raises `kit/VERSION` and
-renames `## Unreleased` to `## vX.Y.Z`, then CI commits that to `main` with `[skip ci]`, tags `vX.Y.Z` and publishes a
-GitHub release with that section as its notes. A merge with nothing under `## Unreleased`, such as a README fix, is
-not released.
+A release is a pull request that bumps `kit/VERSION` and renames `## Unreleased` in `CHANGELOG.md` to
+`## vX.Y.Z`. Once it is merged and the tests pass on `main`, CI tags `vX.Y.Z` and publishes a GitHub release with that
+section as its notes; never tag by hand. `python3 tools/release.py check` runs on every pull request and fails when the
+two disagree or the version is not newer than the newest tag.
 
-The version raises the part `python3 tools/release.py part` prints: `minor` when an entry starts with `**Breaking`
-(`major` from 1.0.0), `patch` otherwise. So write a breaking change's entry as `- **Breaking:** …`.
-
-When two merges land close together, the older merge's run finds `main` moved on and leaves the release to the newer
-one, which releases both sets of entries. `python3 tools/release.py check` runs on every pull request and fails when
-`kit/VERSION` and the changelog's first version heading disagree, or the version is not newer than the newest tag.
-
-The push to `main` goes through a GitHub App, because the `main-protection` ruleset takes changes only by pull
-request:
-
-1. Create a GitHub App with the *Contents: read and write* repository permission (no webhook) and install it on
-   `wutsi/bir`.
-2. Store its app ID as the repository variable `RELEASE_APP_ID` and a private key as the secret `RELEASE_APP_KEY`.
-3. In Settings → Rules → `main-protection`, add the app as a bypass actor.
+The `release` workflow opens that pull request for you: Actions tab → release → Run workflow, choosing `patch`,
+`minor` or `major` (it fails when `## Unreleased` is empty). It needs Settings → Actions → General → "Allow GitHub
+Actions to create and approve pull requests". Review the pull request and merge it. Pull requests opened by the
+workflow do not start the `pr` checks, but `main` runs the same tests on the merge before it tags.
 
 ## Layout
 

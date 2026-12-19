@@ -146,7 +146,6 @@ conflicts:
 #   default_viewports: [mobile, desktop]   # the first one is the primary
 #   mask: []                     # CSS selectors blurred out of every screenshot
 #   image: { format: webp, quality: 75, max_per_run: 40 }
-#   storage: { type: branch, branch: demo }  # an orphan branch, never merged; or { type: repo, repo: <owner>/<name> }
 #   retention: { after_done_days: 30 }
 
 agent_models:

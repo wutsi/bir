@@ -464,26 +464,6 @@
             }
           }
         },
-        "storage": {
-          "type": "object",
-          "properties": {
-            "type": {
-              "enum": [
-                "branch",
-                "repo"
-              ],
-              "default": "branch"
-            },
-            "branch": {
-              "type": "string",
-              "default": "demo"
-            },
-            "repo": {
-              "type": "string",
-              "description": "type repo: <owner>/<name>, with this repository's access."
-            }
-          }
-        },
         "retention": {
           "type": "object",
           "properties": {

@@ -19,7 +19,9 @@
   - The schema requires `product.ui_language` and `tracker.issue_labels.epic`/`story`, which the agents already
     needed, and gives `tracker.issue_labels.bug` its `bug` default. `bir doctor` no longer flags an absent
     `sprint.lanes` or `sprint.watchdog`, and checks for the developer's Superpowers skills.
-  - The presenter publishes to the configured `demo.storage` repository and branch.
+  - **Demo screenshots always live on this repository's `demo` branch.** The `demo.storage` profile block is gone:
+    no other branch, no other repository. `demo.py publish`, `list` and `prune` no longer take `--branch`. A profile
+    that still sets `demo.storage` should drop it.
   - The developer runs `verify.format` before `verify.full`.
   - Indexes and step references are corrected.
 

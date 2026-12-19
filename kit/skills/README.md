@@ -9,7 +9,7 @@ Seven skills ship with this repository. Five of them are the workflow's commands
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
-| `demo <story-id>` | [`story`](story/SKILL.md#agents) | its `demo` mode: the presenter replays the manual QA scripts as screenshots |
+| `demo <story-id>` | [`story`](story/SKILL.md#agents) | its `demo` mode: the presenter replays the manual QA scripts on this machine, from the PR head, as screenshots |
 | `retro-sprint [<sprint-id>]` | [`retro-sprint`](retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
 `groom` and `ship` own no procedure: each reads the skill it names and follows it. The rest of this page is

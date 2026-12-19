@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Demos run on this machine, before testing.** The presenter now runs the app from the story's open pull request
+  head, in a worktree, behind the profile's new `demo.before` steps (typically a demo or mock backend; `demo.after`
+  tears it down), replays the plan's `manual` UI entries (never one covered by tests) and posts the screenshots on the
+  story. The new `demo.auto: true` has `ship` and `ship-sprint` run it on the approved head right before the merge, so
+  a story reaches testing with its screenshots; it never blocks the merge, and a new approved head gets a new demo
+  (the comment's marker names the head). `demo.py` gains `up`, `exec` and `down` for the set-up steps, and the new
+  persona `auth: { type: link }` opens a demo backend's sign-in link. Breaking: the `test` target is gone — no
+  `--target`, no `demo.default_target`, no persona `targets` override, no `test_url` or `version_url` on a component
+  (`bir doctor` flags each; delete them); `demo.urls` gives each web component's local URL.
+
 - **`retro-sprint`: a retro of a finished sprint.** The new skill reads a sprint's `events.log` and `run.md`, counts
   where the time went with the new `kit/scripts/sprint-retro.py` (the run's wall, stopped and active time and lane
   use; per story its lead time, agent time, your gate time, its wait for a lane, the merge queue, review rounds, plan

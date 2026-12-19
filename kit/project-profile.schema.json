@@ -239,13 +239,75 @@
     },
     "demo": {
       "type": "object",
-      "description": "Opt-in: what `demo <story-id>` needs to replay a story's manual UI QA scripts and post them as screenshots (the presenter agent). A walkthrough, never a verification.",
+      "description": "Opt-in: what `demo <story-id>` needs to replay a story's manual UI QA scripts on this machine, from its pull request head, and post them as screenshots on the story (the presenter agent). A walkthrough for the person who runs QA, never a verification.",
       "properties": {
-        "default_target": {
-          "enum": [
-            "test"
-          ],
-          "default": "test"
+        "auto": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: `ship` and `ship-sprint` run the demo on the approved pull request head, right before the merge, so the story reaches testing with its screenshots."
+        },
+        "mocked": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: the backend the demo runs against is a mock; the comment's header says so."
+        },
+        "urls": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Each `kind: web` component's URL on this machine, by component name."
+        },
+        "before": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "run"
+            ],
+            "properties": {
+              "run": {
+                "type": "string",
+                "description": "A shell command, run in the pull request head's worktree. Placeholders: {story}, {run}, {worktree}."
+              },
+              "background": {
+                "type": "boolean",
+                "default": false,
+                "description": "Keeps running until the demo ends (a server); otherwise it must exit 0."
+              },
+              "ready": {
+                "type": "string",
+                "description": "background: an http(s) URL that answers, or tcp:PORT, once the step is up."
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Seconds: until `ready` answers (default 120), or until a one-shot step exits (default 600)."
+              }
+            }
+          },
+          "description": "The set-up steps, in order: start the app (and its demo backend) from the pull request head."
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "run"
+            ],
+            "properties": {
+              "run": {
+                "type": "string",
+                "description": "A shell command, run in the pull request head's worktree. Placeholders: {story}, {run}, {worktree}."
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Seconds: until `ready` answers (default 120), or until a one-shot step exits (default 600)."
+              }
+            }
+          },
+          "description": "One-shot steps after the replay, always run, after the background steps are stopped."
         },
         "origins": {
           "type": "array",
@@ -275,6 +337,7 @@
                   "type": {
                     "enum": [
                       "none",
+                      "link",
                       "form",
                       "token",
                       "command"
@@ -311,63 +374,16 @@
                   "origin": {
                     "type": "string",
                     "description": "The login page's origin when it is not a component's (an identity provider)."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "link: a sign-in URL that holds no secret, opened before the entry's start."
                   }
                 }
               },
               "fresh": {
                 "type": "string",
                 "description": "Optional: makes a new user per entry and viewport, writing its storageState to {state}."
-              },
-              "targets": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "object",
-                  "required": [
-                    "type"
-                  ],
-                  "properties": {
-                    "type": {
-                      "enum": [
-                        "none",
-                        "form",
-                        "token",
-                        "command"
-                      ]
-                    },
-                    "component": {
-                      "type": "string",
-                      "description": "form: the component whose login page it is."
-                    },
-                    "login": {
-                      "type": "string",
-                      "description": "form: the login page's path."
-                    },
-                    "username": {
-                      "type": "string",
-                      "description": "form: ${NAME} of the variable holding the user name."
-                    },
-                    "password": {
-                      "type": "string",
-                      "description": "form: ${NAME} of the variable holding the password."
-                    },
-                    "cookie": {
-                      "type": "string",
-                      "description": "token: <cookie name>=${NAME}."
-                    },
-                    "header": {
-                      "type": "string",
-                      "description": "token: <header name>=${NAME}."
-                    },
-                    "run": {
-                      "type": "string",
-                      "description": "command: writes a Playwright storageState to {state}."
-                    },
-                    "origin": {
-                      "type": "string",
-                      "description": "The login page's origin when it is not a component's (an identity provider)."
-                    }
-                  }
-                }
               }
             }
           }
@@ -507,14 +523,6 @@
           },
           "verify": {
             "$ref": "#/$defs/verify"
-          },
-          "test_url": {
-            "type": "string",
-            "description": "A web component's TEST deployment (absolute URL): where a demo replays its manual QA scripts."
-          },
-          "version_url": {
-            "type": "string",
-            "description": "Optional: a path on test_url that returns the deployed commit; without it a demo says 'commit not verified'."
           }
         }
       }

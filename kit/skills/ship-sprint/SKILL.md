@@ -147,6 +147,12 @@ title. The touched components are the *Components* column of the run file and th
   paused, occupies no lane, and keeps its story's locks while it waits; when its answer comes back, resume it even
   when every lane is full — it is short, and its questions live only in its session — and its story takes the next
   free lane for the phases after it.
+- **The demo before the merge**, with `demo.auto` in the profile: the merge slot first dispatches `presenter demo
+  <id>` on the queue head's pull request — unless the story already has a presenter comment for that head (the `story`
+  skill's *The demo before testing*) — then its deployer, **whatever the presenter reported**. The presenter runs the
+  app on this machine, and the slot runs one agent at a time, so two demos never share the app's ports. A
+  presenter's `blocked` or `gate` is recorded in the run file and the report, never relayed and never waited on: the
+  deployer is dispatched next.
 - **The merge slot is free when its deployer reports** `done`, `handoff` or `blocked`. A gated deployer keeps the slot
   until it is resumed and reports again: no other deployer starts meanwhile; the reports table says
   what to dispatch next.
@@ -261,7 +267,7 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `story.dropped` | `#id` | the story is dropped: blocked itself, or waiting on a dropped story | `reason`, `blocked_by`, `unblock` (the command) |
 
 A `phase.start` that resumes a session — after a gate's answer, a plan revision or a wake-up — carries `resume=yes`.
-The deployer's phase is `merge`; the analyst's is `revise`.
+The deployer's phase is `merge`; the analyst's is `revise`; the presenter's is `demo`.
 
 ## Dispatch
 
@@ -280,7 +286,8 @@ it or free its locks.
   request contradicts) skips the story and records why.
 - **A lane's next phase** follows that skill's routing: developer `NEXT: review <pr>` → reviewer; reviewer
   `NEXT: implement <id>` → developer; reviewer `NEXT: merge <pr>` → staged, never a deployer from the lane.
-- **A merge** is `deployer <pr-number>`, only when no other deployer is running.
+- **A merge** is `deployer <pr-number>` — with `demo.auto`, after `presenter demo <id>` (*The demo before the
+  merge*) — only when no other agent holds the merge slot.
 - **QA is the user's**, by hand, after the run or while it goes on (the `story` skill's *Your QA*): no agent is
   dispatched for it. A story the deployer moved to `tracker.statuses.in_testing` is shipped for the run; its dependents
   keep shipping, and a QA failure is a bug the user files. A run file written before QA became manual may still carry a
@@ -323,6 +330,7 @@ or `merge.handoff`, a drop's `story.dropped`, a stop's `run.stop`.
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round, dispatch the developer for the story in the same lane |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | the story is staged: record it, add the PR to the merge queue, free the lane and its locks, dispatch the next story — and the merge when the slot is free |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | record the findings and drop the story (*A blocked story is dropped*): the `review.rounds` rounds are spent and the user fixes them, then reruns `review <pr>`; the other lanes carry on |
+| presenter, any report, in the merge slot | record its comment URL, or its reason or questions, in the run file; dispatch the deployer for the same pull request |
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, record the unticked QA items left in its checklist (the `story` skill's *Your QA*), then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved (a new head), or a head no review approved | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |

@@ -35,8 +35,8 @@ bir init path/to/your-project
 ```
 
 Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, and describe your product in `PRODUCT.md` and your
-design system in `DESIGN.md`: the agents read both. To use `demo`, fill in the profile's commented `demo` block and
-each web component's `test_url`.
+design system in `DESIGN.md`: the agents read both. To use `demo`, fill in the profile's commented `demo` block: how to
+start the app on this machine (`urls`, `before`), its personas and viewports.
 
 Update with
 ```bash
@@ -52,7 +52,7 @@ prd    <feature>       → PRD + prototype
 slice  PRD-001         → stories on the board
 groom  42              → a story ready to build
 ship   42 | sprint     → merged, deployed, ready for your manual QA
-demo   42              → screenshots of its manual QA scripts on the story (optional)
+demo   42              → screenshots of its manual QA scripts, run locally, on the story (optional; auto with demo.auto)
 retro-sprint           → after a sprint: where the time went, and what to change
 ```
 

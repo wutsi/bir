@@ -191,10 +191,12 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 
 QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
 
-**A walkthrough first, if you want one:** `demo <story-id>` replays the story's `manual` UI scripts on TEST — mobile
-first, then desktop, as the profile's `demo.viewports` say — and posts a screenshot of each step on the story, with
-the `expect` lines and the prototype next to the last one. It is a demo, not a check: it ticks nothing, and a
-screenshot that looks right is not a pass — run the script yourself. `demo <id> --dry-run` keeps the run on your
+**Screenshots first, with a demo:** `demo <story-id>` runs the app on this machine from the story's pull request head
+(behind the profile's `demo.before` steps, typically a demo backend), replays its `manual` UI scripts — mobile first,
+then desktop, as the profile's `demo.viewports` say — and posts a screenshot of each step on the story, with the
+`expect` lines and the prototype next to the last one. With `demo.auto`, `ship` and `ship-sprint` run it before the
+merge, so the screenshots are on the story when it reaches testing. It is not a check: it ticks nothing. You read the
+screenshots and decide whether each criterion passes, then check on TEST what a demo backend cannot show. `demo <id> --dry-run` keeps the run on your
 machine (`.bir/demos/`) to look at first, and `demo <id> --publish` posts it as it is. A *couldn't replay* in it is
 yours to read, like a failed check below: a script that cannot be followed, or a bug. The demo signs in with the
 profile's demo accounts, never the one you test with, so it uses up none of your scripts' preconditions.
@@ -245,7 +247,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `bir` branch                                         | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
-| Demo (screenshots of the manual scripts) | 6 · QA        | presenter (`demo <id>`)      | the story's comments; the run on the `bir` branch        | you                            |
+| Demo (screenshots of the manual scripts) | 5 or 6        | presenter (`demo <id>`, auto)| the story's comments; the run on the `bir` branch        | you                            |
 | Bug                                      | 6 · QA        | you                          | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `retro-sprint`            |
 | Sprint retro (`retro.md`, metrics)       | after 5       | `retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |

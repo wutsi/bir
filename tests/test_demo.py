@@ -1,11 +1,17 @@
-"""Tests for demo.py: sessions, the comment and the contact sheet."""
+"""Tests for demo.py: sessions, the local set-up and tear-down, the comment and the contact sheet."""
 
 import base64
 import importlib.util
 import json
 import os
+import signal
+import socket
 import stat
+import subprocess
+import sys
+import time
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -17,8 +23,8 @@ _spec.loader.exec_module(demo)
 
 def manifest(**overrides):
     value = {
-        "story": 123, "title": "Saved searches", "target": "test", "run": "20261218T101500Z",
-        "url": "https://test.example.com", "commit": "abc1234def",
+        "story": 123, "title": "Saved searches", "target": "local", "run": "20261218T101500Z",
+        "url": "http://localhost:8081", "commit": "abc1234def", "pr": 45, "mocked": True,
         "viewports": [{"name": "mobile", "width": 390}, {"name": "desktop", "width": 1440}],
         "entries": [{
             "ac": "AC2", "title": "Save button appears on results", "as": "admin",
@@ -109,14 +115,14 @@ class RenderTest(unittest.TestCase):
     def test_header_says_it_is_not_a_verification(self):
         text = demo.render_comment(manifest(), None)
         self.assertIn("## Demo — #123 Saved searches", text)
-        self.assertIn("test · https://test.example.com @ `abc1234` · mobile, desktop", text)
+        self.assertIn("local · http://localhost:8081 · PR #45 @ `abc1234` · mock backend · mobile, desktop", text)
         self.assertIn("A walkthrough, not a verification", text)
         self.assertNotIn("kept", text)
-        self.assertIn("<!-- bir-demo story=123 target=test run=20261218T101500Z -->", text)
+        self.assertIn("<!-- bir-demo story=123 target=local run=20261218T101500Z head=abc1234def -->", text)
         self.assertTrue(text.rstrip().endswith("<sub>presenter · model · harness</sub>"))
 
-    def test_no_commit_says_so(self):
-        self.assertIn("commit not verified", demo.render_comment(manifest(commit=None), None))
+    def test_a_live_backend_says_nothing_of_a_mock(self):
+        self.assertIn("· PR #45 @ `abc1234` · mobile, desktop", demo.render_comment(manifest(mocked=False), None))
 
     def test_primary_viewport_is_the_first_column(self):
         text = demo.render_comment(manifest(), None)
@@ -126,7 +132,7 @@ class RenderTest(unittest.TestCase):
 
     def test_published_images_use_raw_links_to_the_run_on_the_bir_branch(self):
         text = demo.render_comment(manifest(), demo.published_base("o/r"))
-        self.assertIn("https://github.com/o/r/blob/bir/.bir/demos/123/test/20261218T101500Z/images/AC2-1-mobile.webp"
+        self.assertIn("https://github.com/o/r/blob/bir/.bir/demos/123/local/20261218T101500Z/images/AC2-1-mobile.webp"
                       "?raw=true", text)
 
     def test_a_replay_failure_and_a_missing_shot(self):
@@ -160,6 +166,115 @@ class RenderTest(unittest.TestCase):
             (run / "images/AC2-1-mobile.webp").write_bytes(b"x")
             with self.assertRaisesRegex(demo.DemoError, "AC2-1-desktop.webp"):
                 demo.render(mock.Mock(run=str(run), repo=None))
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    # A zombie (exited, not yet reaped by its parent) counts as gone.
+    try:
+        with open(f"/proc/{pid}/stat") as handle:
+            return handle.read().split()[2] != "Z"
+    except OSError:
+        state = os.popen(f"ps -o stat= -p {pid}").read().strip()
+        return bool(state) and not state.startswith("Z")
+
+
+class LifecycleTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.run_dir = Path(self._tmp.name) / "run"
+        self.run_dir.mkdir()
+        self.cwd = Path(self._tmp.name) / "worktree"
+        self.cwd.mkdir()
+        self._out = mock.patch("builtins.print")
+        self._out.start()
+
+    def tearDown(self):
+        demo.down(types.SimpleNamespace(run=str(self.run_dir)))
+        self._out.stop()
+        self._tmp.cleanup()
+
+    def up(self, command, ready=None, timeout=20, name="app"):
+        return demo.up(types.SimpleNamespace(run=str(self.run_dir), name=name, cwd=str(self.cwd), ready=ready, timeout=timeout,
+                                 step=[command]))
+
+    def steps(self):
+        return json.loads((self.run_dir / ".private/steps.json").read_text())
+
+    def test_up_starts_a_background_step_and_waits_until_its_url_answers(self):
+        port = free_port()
+        self.assertEqual(0, self.up(f"{sys.executable} -m http.server {port} --bind 127.0.0.1",
+                                    ready=f"http://127.0.0.1:{port}/"))
+        (step,) = self.steps()
+        self.assertTrue(alive(step["pid"]))
+        self.assertEqual("app", step["name"])
+
+    def test_up_waits_for_a_tcp_port(self):
+        port = free_port()
+        self.assertEqual(0, self.up(f"{sys.executable} -m http.server {port} --bind 127.0.0.1", ready=f"tcp:{port}"))
+
+    def test_up_runs_in_the_worktree_and_logs_privately(self):
+        self.up("pwd; sleep 30", ready=None)
+        time.sleep(0.5)
+        log = (self.run_dir / ".private/logs/app.log").read_text()
+        self.assertEqual(str(self.cwd.resolve()), Path(log.strip()).resolve().as_posix())
+
+    def test_a_step_that_exits_before_it_is_ready_fails_with_its_last_lines(self):
+        with self.assertRaisesRegex(demo.DemoError, r"(?s)app exited \(3\) before it was ready.*boom"):
+            self.up("echo boom; exit 3", ready=f"tcp:{free_port()}")
+
+    def test_a_step_never_ready_times_out_and_is_stopped(self):
+        with self.assertRaisesRegex(demo.DemoError, "app was not ready"):
+            self.up("sleep 30", ready=f"tcp:{free_port()}", timeout=1)
+        (step,) = self.steps()
+        self.assertFalse(alive(step["pid"]))
+
+    def test_down_stops_every_step_and_its_children(self):
+        self.up("sleep 300 & echo $! > child.pid; wait", name="a")
+        self.up("sleep 300", name="b")
+        time.sleep(0.5)
+        child = int((self.cwd / "child.pid").read_text())
+        pids = [step["pid"] for step in self.steps()] + [child]
+        self.assertEqual(0, demo.down(types.SimpleNamespace(run=str(self.run_dir))))
+        self.assertFalse(any(alive(pid) for pid in pids))
+        self.assertEqual([], self.steps())
+
+    def test_the_command_line_takes_the_command_after_two_dashes(self):
+        port = free_port()
+        script = str(BIR / "kit/scripts/demo.py")
+        base = ["--run", str(self.run_dir), "--cwd", str(self.cwd)]
+        started = subprocess.run([sys.executable, script, "up", *base, "--name", "web", "--ready", f"tcp:{port}", "--",
+                                  sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"],
+                                 capture_output=True, text=True)
+        self.assertEqual(0, started.returncode, started.stderr)
+        failed = subprocess.run([sys.executable, script, "exec", *base, "--name", "bad", "--", 'echo "it broke"; exit 4'],
+                                capture_output=True, text=True)
+        self.assertEqual(1, failed.returncode)
+        self.assertIn("it broke", failed.stderr)
+        stopped = subprocess.run([sys.executable, script, "down", "--run", str(self.run_dir)], capture_output=True, text=True)
+        self.assertIn("stopped 1 step(s)", stopped.stdout)
+
+    def test_down_with_nothing_started_is_fine(self):
+        self.assertEqual(0, demo.down(types.SimpleNamespace(run=str(self.run_dir))))
+
+    def test_exec_runs_a_one_shot_step(self):
+        args = types.SimpleNamespace(run=str(self.run_dir), name="seed", cwd=str(self.cwd), timeout=10, step=["echo ok > seeded"])
+        self.assertEqual(0, demo.exec_step(args))
+        self.assertTrue((self.cwd / "seeded").exists())
+
+    def test_a_failed_one_shot_step_names_its_last_lines(self):
+        args = types.SimpleNamespace(run=str(self.run_dir), name="seed", cwd=str(self.cwd), timeout=10, step=["echo nope; exit 2"])
+        with self.assertRaisesRegex(demo.DemoError, r"(?s)seed exited \(2\).*nope"):
+            demo.exec_step(args)
 
 
 if __name__ == "__main__":

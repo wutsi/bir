@@ -131,11 +131,26 @@ def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
     ]
 
 
-def check_retired_demo_retention(root: Path, project: Path) -> list[str]:
-    """A project profile still setting how long demos are kept: they are records on the `bir` branch, never pruned."""
-    if "demo.retention" not in _profile_keys(project):
-        return []
-    return [f"{PROFILE}: `demo.retention` is no longer a setting: demos are not pruned; delete it"]
+# The `test` target's keys: a demo runs on this machine only, from the pull request head (demo.urls, demo.before).
+RETIRED_TEST_TARGET_KEYS = re.compile(r"^\s+(test_url|version_url):", re.MULTILINE)
+
+
+def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
+    """A project profile still setting a demo key that is gone: how long demos are kept (they are never pruned), or
+    the `test` target's keys (a demo runs on this machine only)."""
+    keys = _profile_keys(project)
+    findings = []
+    if "demo.retention" in keys:
+        findings.append(f"{PROFILE}: `demo.retention` is no longer a setting: demos are not pruned; delete it")
+    try:
+        text = (project / PROFILE).read_text()
+    except OSError:
+        text = ""
+    retired = [k for k in sorted(keys) if k == "demo.default_target" or re.fullmatch(r"demo\.personas\.[^.]+\.targets", k)]
+    retired += sorted({m.group(1) for m in RETIRED_TEST_TARGET_KEYS.finditer(text)})
+    findings += [f"{PROFILE}: `{key}` is no longer a setting: demos run on this machine only (demo.urls, demo.before); "
+                 "delete it" for key in retired]
+    return findings
 
 
 def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
@@ -712,7 +727,7 @@ PROJECT_CHECKS = (
     check_retired_agents,
     check_retired_profile_keys,
     check_retired_plan_keys,
-    check_retired_demo_retention,
+    check_retired_demo_keys,
     check_profile_required,
     check_profile_keys,
     check_rule_ids,

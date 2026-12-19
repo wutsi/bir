@@ -8,14 +8,15 @@ Usage:
 
 A record has the same path everywhere. It sits under `.bir/` in a checkout, where `.bir/` is ignored on the code's
 branches, and at that same path on the `bir` branch (BRANCH): an orphan branch, never merged and never rewritten.
-Examples are a sprint's `.bir/sprints/<id>/` and, later, the plans and the PRDs. `--root` is the checkout the path is
-relative to (default: the current directory).
+Examples are a sprint's `.bir/sprints/<id>/`, a plan, a PRD and a demo run's `.bir/demos/<story>/<target>/<run>/`.
+`--root` is the checkout the path is relative to (default: the current directory).
 
 `publish` writes each path as it stands locally, a file or a folder (recursively, dotfiles left out), in one new commit
 on the branch's tip. A folder replaces its copy on the branch, so a file removed locally leaves the branch too. Every
 other path is untouched. Nothing is ever force-pushed. A publish that races another is retried once on the new tip.
 Each commit carries a `Bir-Record:` trailer naming its paths. A `bir` branch whose tip has none is someone else's and
-is never written. `.bir/demos/` is never a record: demos live on the `demo` branch (demo.py).
+is never written. A demo is published one run at a time, and its run replaces the earlier run of its story and
+target: the branch's tip keeps one run per story and target, its history keeps them all.
 
 `fetch` restores a published file or folder that is missing locally, and never overwrites one. `list` prints the
 names directly under a published folder, as JSON. Standard library only.
@@ -34,7 +35,7 @@ from pathlib import Path
 
 BRANCH = "bir"  # bir's records: an orphan branch of the code repository, never merged, never rewritten
 ROOT = ".bir"
-NOT_RECORDS = (".bir/demos",)  # the demo screenshots live on the `demo` branch
+DEMOS = ".bir/demos"  # a demo run, `.bir/demos/<story>/<target>/<run>`, replaces its story and target's older run
 RECORD_TRAILER = "Bir-Record:"
 
 
@@ -51,19 +52,29 @@ def _git(work: Path, *args: str, env: dict | None = None, check: bool = True,
     return result
 
 
+def _under(path: str, prefix: str) -> bool:
+    return path == prefix or path.startswith(prefix + "/")
+
+
+def _replaced(path: str) -> str:
+    """What a publish of the path replaces on the branch: the path itself, or for a demo run its story and target."""
+    return posixpath.dirname(path) if _under(path, DEMOS) else path
+
+
 def _remote(args) -> str:
     return args.remote or f"https://github.com/{args.repo}.git"
 
 
 def record_path(value: str) -> str:
-    """A normalized `.bir/…` path: inside `.bir/`, never `.bir/` itself, never a demo, never escaping with `..`."""
+    """A normalized `.bir/…` path: inside `.bir/`, never `.bir/` itself, never escaping with `..`; under `.bir/demos/`,
+    exactly one run folder."""
     path = posixpath.normpath(value.replace("\\", "/")).rstrip("/")
     if path.startswith("./"):
         path = path[2:]
     if path == ROOT or not path.startswith(ROOT + "/") or ".." in path.split("/"):
         raise RecordError(f"not a record path (a path under {ROOT}/): {value}")
-    if any(path == p or path.startswith(p + "/") for p in NOT_RECORDS):
-        raise RecordError(f"{path} is not a record: demos live on the demo branch")
+    if _under(path, DEMOS) and len(path.split("/")) != 5:
+        raise RecordError(f"{path} is not one demo run: publish {DEMOS}/<story>/<target>/<run>")
     return path
 
 
@@ -116,10 +127,6 @@ def _commit(work: Path, entries: list[tuple[str, str, str]], parent: str | None,
     return _git(work, "commit-tree", tree, *(["-p", parent] if parent else []), "-m", message, env=env).stdout.strip()
 
 
-def _under(path: str, prefix: str) -> bool:
-    return path == prefix or path.startswith(prefix + "/")
-
-
 def _local_files(root: Path, path: str) -> list[tuple[Path, str]]:
     """(local file, branch path) for a record path: the file itself, or every file under the folder."""
     local = root / path
@@ -149,7 +156,7 @@ def publish(args) -> int:
         for attempt in (1, 2):
             tip = _fetch(work, remote)
             _owned(work, tip)
-            entries = [e for e in _entries(work, tip) if not any(_under(e[2], p) for p in paths)]
+            entries = [e for e in _entries(work, tip) if not any(_under(e[2], _replaced(p)) for p in paths)]
             for file, target in files:
                 blob = _git(work, "hash-object", "-w", str(file)).stdout.strip()
                 entries.append(("100644", blob, target))

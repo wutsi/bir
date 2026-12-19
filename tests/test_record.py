@@ -123,6 +123,36 @@ class RecordTest(unittest.TestCase):
                 record.record_path(path)
         self.assertEqual(".bir/plans/1-a.md", record.record_path("./.bir/plans/1-a.md"))
 
+    def demo_run(self, story, target, run):
+        path = f".bir/demos/{story}/{target}/{run}"
+        self.write(f"{path}/images/AC1-1-mobile.webp", f"{story}{target}{run}")
+        self.write(f"{path}/index.html")
+        self.write(f"{path}/.private/s/secrets.env", "DEMO_PASSWORD=p\n")
+        return path
+
+    def test_a_demo_is_published_one_run_at_a_time(self):
+        for path in (".bir/demos", ".bir/demos/123", ".bir/demos/123/test", ".bir/demos/123/test/r1/images"):
+            with self.subTest(path=path), self.assertRaisesRegex(record.RecordError, "one demo run"):
+                record.record_path(path)
+        self.assertEqual(".bir/demos/123/test/r1", record.record_path(".bir/demos/123/test/r1/"))
+
+    def test_a_demo_run_replaces_the_older_run_of_its_story_and_target_only(self):
+        for story, target, run in ((123, "test", "r1"), (123, "local", "l1"), (124, "test", "r1"), (123, "test", "r2")):
+            self.publish(self.demo_run(story, target, run))
+        names = self.files()
+        self.assertFalse(any(n.startswith(".bir/demos/123/test/r1/") for n in names))
+        self.assertIn(".bir/demos/123/test/r2/images/AC1-1-mobile.webp", names)
+        self.assertIn(".bir/demos/123/local/l1/index.html", names)
+        self.assertIn(".bir/demos/124/test/r1/index.html", names)
+        self.assertFalse(any(".private" in n for n in names))
+        self.assertEqual(4, len(self.commits()))
+
+    def test_a_demo_run_leaves_the_other_records_alone(self):
+        self.sprint()
+        self.publish(SPRINT)
+        self.publish(self.demo_run(123, "test", "r1"))
+        self.assertIn(f"{SPRINT}/run.md", self.files())
+
     def test_a_missing_local_path_is_refused_and_nothing_is_published(self):
         with self.assertRaisesRegex(record.RecordError, "no such file or folder"):
             self.publish(".bir/plans/12-a.md")

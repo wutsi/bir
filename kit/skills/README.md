@@ -9,7 +9,7 @@ Six skills ship with this repository. Four of them are the workflow's commands, 
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
-| `demo <story-id>` · `demo prune` | [`story`](story/SKILL.md#agents) | its `demo` mode: the presenter replays the manual QA scripts as screenshots |
+| `demo <story-id>` | [`story`](story/SKILL.md#agents) | its `demo` mode: the presenter replays the manual QA scripts as screenshots |
 
 `groom` and `ship` own no procedure: each reads the skill it names and follows it. The rest of this page is
 about the skills that do the work. `story` and `ship-sprint` are the entry points that drive the
@@ -54,7 +54,7 @@ Run the prd-to-story skill for PRD-001   (slice's old name)
 ```
 
 `story`'s modes (`groom`, `revise`, `implement` (alias `push`), `review`, `merge`, `ship` (and `ship --to-review`),
-`demo` and `demo prune`) and the status each one ends on are in its *Agents* table ([`story/SKILL.md`](story/SKILL.md#agents)).
+and `demo`) and the status each one ends on are in its *Agents* table ([`story/SKILL.md`](story/SKILL.md#agents)).
 
 ## Required skills
 

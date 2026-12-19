@@ -37,17 +37,17 @@ that link. The story stays in `in_testing` until its bug ships; then you check i
 TEST and post a screenshot of each step on the story, the `expect` lines and the prototype beside the last one: a
 walkthrough of what to do and where to look. It changes nothing on the board or in the checklist — the checks are
 still yours. It needs the profile's `demo` block (personas, viewports) and each web component's `test_url`;
-the screenshots live on the orphan `demo` branch, which `demo prune` keeps to the work in progress.
+each published run is a record on the `bir` branch, `.bir/demos/<story>/<target>/<run>/`, one per story and target.
 
-**The repository's branches.** bir writes to three, and only through its agents and scripts. A plan groomed before
+**The repository's branches.** bir writes to two, and only through its agents and scripts. A plan groomed before
 the `bir` branch stays on the retired design branch its link names, read there and never written again; a PRD written
-before it stays under `docs/prd/` on the default branch until its first change moves it:
+before it stays under `docs/prd/` on the default branch until its first change moves it; a demo posted before it keeps
+its screenshots on the retired `demo` branch, which bir no longer writes:
 
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges; the analyst for a standing prototype (pushed, or a pull request with `docs.publish: pr`) |
-| `demo` | the demo screenshots, an orphan branch pruned to the work in progress | `demo.py`, for the presenter |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst and `ship-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/`, the published demos under `.bir/demos/<story>/<target>/<run>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint` and the presenter |
 
 ## The agents
 
@@ -59,7 +59,7 @@ before it stays under `docs/prd/` on the default branch until its first change m
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
-| `presenter` | Replays a story's `manual` UI QA scripts on TEST and posts them as screenshots on the story (`demo <story-id>`): a walkthrough for your QA, never a verification; prunes old demos (`demo prune`) | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/demo.py`, to the orphan `demo` branch, the one branch it rewrites when it prunes; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
+| `presenter` | Replays a story's `manual` UI QA scripts on TEST and posts them as screenshots on the story (`demo <story-id>`): a walkthrough for your QA, never a verification | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/record.py`, a run to the `bir` branch; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and

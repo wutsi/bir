@@ -1,4 +1,4 @@
-"""The presenter's plumbing: browser sessions, screenshots, the demo comment and contact sheet, and the demo storage.
+"""The presenter's plumbing: browser sessions, screenshots, the demo comment and contact sheet.
 
 The presenter agent decides what to click; this script does the mechanical rest, so it is the same on every harness.
 The browser is `playwright-cli` (the kit already installs it for the designer); a session is one entry in one
@@ -12,16 +12,13 @@ private file `playwright-cli` substitutes (a field filled with a secret's NAME g
     python3 ~/.bir/kit/scripts/demo.py prototype --run DIR --session S --ref REF --page PATH --out NAME
         [--device NAME | --size WxH] [--format webp|jpeg] [--quality 75] [--scale 2]
     python3 ~/.bir/kit/scripts/demo.py close --run DIR
-    python3 ~/.bir/kit/scripts/demo.py render --run DIR [--base URL]
-    python3 ~/.bir/kit/scripts/demo.py publish --run DIR --repo OWNER/NAME [--remote URL]
-    python3 ~/.bir/kit/scripts/demo.py list --repo OWNER/NAME [--remote URL]
-    python3 ~/.bir/kit/scripts/demo.py prune --repo OWNER/NAME --drop STORY... [--remote URL]
+    python3 ~/.bir/kit/scripts/demo.py render --run DIR [--repo OWNER/NAME]
 
-A run folder holds `manifest.json` (the presenter writes it), `images/`, `comment.md` and `index.html` (`render` writes
-them) and `.private/` (sessions, secrets, logs: never published). The storage is the code repository's orphan `demo`
-branch (BRANCH), never merged and not configurable: `<story>/<target>/<run>/<file>`. `publish` adds a commit and
-replaces the story's older run for that target; `prune` rewrites the branch as one commit without the stories it drops,
-and is the only command that force-pushes, and only that branch. Standard library only.
+A run folder, `.bir/demos/<story>/<target>/<run>/`, holds `manifest.json` (the presenter writes it), `images/`,
+`comment.md` and `index.html` (`render` writes them) and `.private/` (sessions, secrets, logs: never published). A run
+is a record: `record.py publish` puts it at that same path on the repository's `bir` branch, where it replaces the
+story's older run for that target; this script never pushes. `render --repo` links the comment's images to the run on
+that branch (PUBLISHED); without it they are relative, for the local contact sheet. Standard library only.
 """
 
 from __future__ import annotations
@@ -34,7 +31,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import functools
 import http.server
@@ -43,7 +39,7 @@ from urllib.parse import urlsplit
 
 CLI = "playwright-cli"
 FOOTER_MARKER = "bir-demo"
-BRANCH = "demo"  # the demo storage: an orphan branch of the code repository, never merged
+PUBLISHED = "https://github.com/{repo}/blob/bir/.bir/demos"  # where record.py publishes a run: the `bir` branch
 
 
 class DemoError(Exception):
@@ -266,7 +262,11 @@ def display_width(css_width: int | None) -> int:
 def _image_url(base: str | None, story: int, target: str, run: str, name: str) -> str:
     if base is None:
         return f"images/{name}"
-    return f"{base}/{story}/{target}/{run}/{name}?raw=true"
+    return f"{base}/{story}/{target}/{run}/images/{name}?raw=true"
+
+
+def published_base(repo: str) -> str:
+    return PUBLISHED.format(repo=repo)
 
 
 def _cell(manifest: dict, base: str | None, name: str | None, viewport: dict) -> str:
@@ -286,8 +286,6 @@ def header_lines(manifest: dict) -> list[str]:
         "",
         "> A walkthrough, not a verification: run each script yourself and tick the checklist.",
     ]
-    if manifest.get("kept_days") is not None:
-        lines.append(f"> Images are kept {manifest['kept_days']} days after the story is done.")
     return lines
 
 
@@ -384,7 +382,7 @@ def render(args) -> int:
     missing = sorted(_referenced(manifest) - {p.name for p in (run / "images").glob("*")})
     if missing:
         raise DemoError(f"manifest.json names images that are not in images/: {', '.join(missing)}")
-    (run / "comment.md").write_text(render_comment(manifest, args.base))
+    (run / "comment.md").write_text(render_comment(manifest, published_base(args.repo) if args.repo else None))
     (run / "index.html").write_text(render_index(manifest))
     print(f"{run / 'comment.md'}\n{run / 'index.html'}")
     return 0
@@ -398,147 +396,6 @@ def _referenced(manifest: dict) -> set[str]:
         for key in ("final", "prototype"):
             names.update(n for n in (entry.get(key) or {}).values() if n)
     return names
-
-
-# --- the storage -----------------------------------------------------------------------------------------------------
-
-
-def _git(work: Path, *args: str, env: dict | None = None, check: bool = True,
-         stdin: str | None = None) -> subprocess.CompletedProcess:
-    result = subprocess.run(["git", *args], cwd=work, capture_output=True, text=True, input=stdin,
-                            env={**os.environ, **(env or {})})
-    if check and result.returncode:
-        raise DemoError(f"git {' '.join(args[:2])} failed: {result.stderr.strip()}")
-    return result
-
-
-def _remote(args) -> str:
-    return args.remote or f"https://github.com/{args.repo}.git"
-
-
-def _fetch(work: Path, remote: str, branch: str) -> str | None:
-    """A scratch bare repository holding the branch's tip, or None when the branch does not exist yet."""
-    _git(work, "init", "--quiet", "--bare")
-    listed = _git(work, "ls-remote", "--heads", remote, branch).stdout.strip()
-    if not listed:
-        return None
-    _git(work, "fetch", "--quiet", "--depth=1", remote, f"refs/heads/{branch}")
-    return _git(work, "rev-parse", "FETCH_HEAD").stdout.strip()
-
-
-OWNER_TRAILER = "AI-Agent: presenter"
-
-
-def _owned(work: Path, tip: str | None, branch: str) -> None:
-    """The branch is the presenter's: its tip was written by it. Anything else is someone's branch, never rewritten."""
-    if tip and OWNER_TRAILER not in _git(work, "log", "-1", "--format=%B", tip).stdout:
-        raise DemoError(f"{branch} exists and was not written by the presenter (no {OWNER_TRAILER!r} trailer on its "
-                        "tip): move or rename that branch, then publish again")
-
-
-def _identity(work: Path) -> dict:
-    env = {}
-    for key, var in (("user.name", "GIT_AUTHOR_NAME"), ("user.email", "GIT_AUTHOR_EMAIL")):
-        value = subprocess.run(["git", "config", key], capture_output=True, text=True).stdout.strip()
-        if value:
-            env[var] = value
-            env[var.replace("AUTHOR", "COMMITTER")] = value
-    return env
-
-
-def _stories(work: Path, tip: str | None) -> dict[str, list[str]]:
-    if not tip:
-        return {}
-    paths = _git(work, "ls-tree", "-r", "--name-only", tip).stdout.split()
-    stories: dict[str, set[str]] = {}
-    for path in paths:
-        parts = path.split("/")
-        if len(parts) >= 4:
-            stories.setdefault(parts[0], set()).add(f"{parts[1]}/{parts[2]}")
-    return {story: sorted(runs) for story, runs in sorted(stories.items(), key=lambda item: item[0])}
-
-
-def _entries(work: Path, tip: str | None) -> list[tuple[str, str, str]]:
-    """(mode, blob, path) of every file on the tip."""
-    if not tip:
-        return []
-    entries = []
-    for line in _git(work, "ls-tree", "-r", tip).stdout.splitlines():
-        meta, path = line.split("\t", 1)
-        mode, _, blob = meta.split()
-        entries.append((mode, blob, path))
-    return entries
-
-
-def _commit(work: Path, entries: list[tuple[str, str, str]], parent: str | None, message: str) -> str:
-    """A commit of exactly these files, built in a scratch index: no checkout, no work tree."""
-    env = {**_identity(work), "GIT_INDEX_FILE": str(work / "demo.index")}
-    (work / "demo.index").unlink(missing_ok=True)
-    _git(work, "read-tree", "--empty", env=env)
-    if entries:
-        _git(work, "update-index", "--index-info", env=env,
-             stdin="".join(f"{mode} {blob}\t{path}\n" for mode, blob, path in entries))
-    tree = _git(work, "write-tree", env=env).stdout.strip()
-    return _git(work, "commit-tree", tree, *(["-p", parent] if parent else []), "-m", message, env=env).stdout.strip()
-
-
-def publish(args) -> int:
-    run = Path(args.run).resolve()
-    manifest = load_manifest(run)
-    if not (run / "comment.md").exists():
-        raise DemoError("no comment.md: run `render` first")
-    files = sorted(p for p in (run / "images").glob("*") if p.is_file()) + [run / "index.html"]
-    remote = _remote(args)
-    prefix = f"{manifest['story']}/{manifest['target']}"
-    with tempfile.TemporaryDirectory() as scratch:
-        work = Path(scratch)
-        for attempt in (1, 2):  # a publish racing another one is retried once, on the new tip
-            tip = _fetch(work, remote, BRANCH)
-            _owned(work, tip, BRANCH)
-            entries = [e for e in _entries(work, tip) if not e[2].startswith(prefix + "/")]
-            for file in files:
-                blob = _git(work, "hash-object", "-w", str(file)).stdout.strip()
-                entries.append(("100644", blob, f"{prefix}/{manifest['run']}/{file.name}"))
-            message = f"demo: #{manifest['story']} {manifest['target']} {manifest['run']}\n\n{args.trailer or ''}".strip()
-            commit = _commit(work, entries, tip, message)
-            pushed = _git(work, "push", "--quiet", remote, f"{commit}:refs/heads/{BRANCH}", check=False)
-            if not pushed.returncode:
-                break
-            if attempt == 2:
-                raise DemoError(f"push to {BRANCH} refused: {pushed.stderr.strip()}")
-    base = f"https://github.com/{args.repo}/blob/{BRANCH}"
-    print(base)
-    return 0
-
-
-def list_runs(args) -> int:
-    with tempfile.TemporaryDirectory() as scratch:
-        work = Path(scratch)
-        stories = _stories(work, _fetch(work, _remote(args), BRANCH))
-    print(json.dumps(stories))
-    return 0
-
-
-def prune(args) -> int:
-    """Rewrite the branch as one commit without the dropped stories: their objects leave the branch's history."""
-    drop = {str(story).lstrip("#") for story in args.drop}
-    remote = _remote(args)
-    with tempfile.TemporaryDirectory() as scratch:
-        work = Path(scratch)
-        tip = _fetch(work, remote, BRANCH)
-        if not tip:
-            print(f"{BRANCH} does not exist: nothing to prune")
-            return 0
-        _owned(work, tip, BRANCH)
-        stories = _stories(work, tip)
-        kept = [story for story in stories if story not in drop]
-        entries = [e for e in _entries(work, tip) if e[2].split("/", 1)[0] in kept]
-        message = f"demo: pruned {', '.join(sorted(drop & set(stories))) or 'nothing'}\n\n{args.trailer or ''}".strip()
-        commit = _commit(work, entries, None, message)
-        # Only this branch is ever rewritten: the refspec names it, and nothing else is pushed.
-        _git(work, "push", "--quiet", remote, f"+{commit}:refs/heads/{BRANCH}")
-    print(json.dumps({"kept": kept, "dropped": sorted(drop & set(stories))}))
-    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -580,20 +437,9 @@ def main(argv: list[str]) -> int:
     c.add_argument("--run", required=True)
     r = sub.add_parser("render")
     r.add_argument("--run", required=True)
-    r.add_argument("--base")
-    for name in ("publish", "list", "prune"):
-        command = sub.add_parser(name)
-        command.add_argument("--repo", required=True)
-        command.add_argument("--remote")
-        if name == "publish":
-            command.add_argument("--run", required=True)
-        if name == "prune":
-            command.add_argument("--drop", nargs="+", required=True)
-        if name != "list":
-            command.add_argument("--trailer", help="the commit trailers the harness reference defines")
+    r.add_argument("--repo", help="OWNER/NAME: link the images to the run published on the bir branch")
     args = parser.parse_args(argv)
-    handlers = {"open": open_session, "shot": shot, "prototype": prototype, "close": close, "render": render, "publish": publish,
-                "list": list_runs, "prune": prune}
+    handlers = {"open": open_session, "shot": shot, "prototype": prototype, "close": close, "render": render}
     try:
         return handlers[args.command](args)
     except DemoError as error:

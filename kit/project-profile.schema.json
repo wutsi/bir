@@ -438,16 +438,6 @@
               "default": 40
             }
           }
-        },
-        "retention": {
-          "type": "object",
-          "properties": {
-            "after_done_days": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 30
-            }
-          }
         }
       }
     },

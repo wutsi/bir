@@ -12,7 +12,7 @@
   without it is refused. `record.py` also fetches a record missing on this machine and lists a published folder.
   `ship-sprint` publishes its folder after `run.start`, before every stop and after `run.end`, and a re-run on a
   machine without the folder fetches it, so a sprint stopped on one machine resumes on another. `sprint-log.sh` now
-  takes the sprint folder instead of the run file. WORKFLOW lists the four branches bir writes to.
+  takes the sprint folder instead of the run file. WORKFLOW lists the branches bir writes to.
 
 - **Plans move to the `bir` branch.** The analyst now publishes a plan with `record.py`, to `.bir/plans/` (a story with
   no PRD) or `.bir/prd/<NNN>-<slug>/plans/` (a PRD's story), and links it at `blob/bir/…`. No more `plan-publish-<id>`
@@ -30,6 +30,16 @@
   the index) to `.bir/prd/`, so the numbering carries on. Standing prototypes stay in `docs/prototype/<component>/` on
   the default branch, and `docs.publish` now covers only the analyst's publish of one of them. The `product` agent's
   edit permission is bound to `.bir/prd/`, and the designer's to `docs/prototype/` and `.bir/prd/*/prototype/`.
+
+- **Demos move to the `bir` branch.** A published demo run is now a record at its own path,
+  `.bir/demos/<story>/<target>/<run>/`, on the `bir` branch beside the plans and PRDs. The presenter publishes it
+  with `record.py` (one run at a time, `.private/` left out), and it replaces the story's older run for that target.
+  `demo.py render --repo` links the comment's images there (`blob/bir/.bir/demos/…/images/…`). Breaking: `demo.py
+  publish`, `list` and `prune` are gone (`render --base` is now `render --repo`), and so is `demo prune`: demos are
+  not pruned for now. The profile key `demo.retention` is gone too (`bir doctor` flags it; delete it), and the comment
+  no longer says how long its images are kept. `bir init` now leaves the `bir` branch out of a clone's plain fetches
+  as it did the `demo` branch; `git fetch origin bir` still fetches it. The `demo` branch is retired: bir no longer
+  writes it, and the comments posted before keep their images there.
 
 - **Consistency fixes across the agents, skills and docs.**
   - Interrupted runs now resume:

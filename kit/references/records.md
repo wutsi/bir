@@ -1,6 +1,6 @@
 # Records: bir's files on the `bir` branch
 
-A record is a file that belongs to bir's workflow, not to the code: a PRD, a plan, a sprint. It has the same path
+A record is a file that belongs to bir's workflow, not to the code: a PRD, a plan, a sprint, a demo. It has the same path
 everywhere: under `.bir/` in a checkout, where `.bir/` is ignored on the code's branches (`bir init`), and at that same
 path on the repository's `bir` branch, an orphan branch never merged and never rewritten. Only
 `~/.bir/kit/scripts/record.py` writes that branch.
@@ -12,10 +12,17 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher          |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
+| A demo run                     | `.bir/demos/<story>/<target>/<run>/`           | the presenter                                      |
 
 A component's standing prototype, `docs/prototype/<component>/`, is not a record: it lives with the code on the default
 branch, which the developer updates in the story's pull request and the analyst publishes to
 ([`publishing.md`](publishing.md)).
+
+A demo run is published whole and alone (`--path .bir/demos/<story>/<target>/<run>`, never a folder above it), from
+the checkout it was made in, `.private/` left out. It replaces its story's older run for that target, so the branch's
+tip keeps one run per story and target; its history keeps every run, and demos are never pruned. `bir init` leaves the
+`bir` branch out of a clone's plain fetches, for those screenshots: name it (`git fetch origin bir`) to read it. A demo
+posted before the move keeps its links to the retired `demo` branch, which bir no longer writes.
 
 ## Reading
 
@@ -31,7 +38,8 @@ branch, which the developer updates in the story's pull request and the analyst 
 
 ## Writing
 
-1. Work in a fresh worktree cut from the default branch: it holds no `.bir/`, so nothing stale is published.
+1. Work in a fresh worktree cut from the default branch: it holds no `.bir/`, so nothing stale is published (a demo run
+   excepted: it is published from the checkout it was made in).
 2. Fetch each record you will change: `record.py fetch --root <worktree> --path <path> --repo <owner>/<repo>`. One not
    published yet is new: create it.
 3. A PRD written before the move is moved on its first write: copy `docs/prd/<NNN>-<slug>/` (the worktree has it) to

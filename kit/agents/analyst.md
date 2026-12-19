@@ -135,8 +135,9 @@ Update the description (and the title, when a shorter, clearer one fits) with `g
 
 ## 2. Prototype (when `UI: yes`)
 
-When the story cites a PRD (`PRD-NNN`), resolve it by matching `NNN-*` under `docs/prd/` and read its `README.md`: it
-is the product input, and its `prototype/` folder is the design workspace. Take `UI:` from the PRD. A missing or
+When the story cites a PRD (`PRD-NNN`), resolve it as `~/.bir/kit/references/records.md` says (on the `bir` branch, or
+under `docs/prd/` for a PRD written before the move) and read its `README.md` there: it is the product input, and its
+`prototype/` folder is the design workspace. Take `UI:` from the PRD. A missing or
 ambiguous match is a question.
 
 When the PRD index marks it `ready` and its Prototype column is set, the prototype is already approved: use it and
@@ -148,8 +149,9 @@ redesigns it. When the story has no approved PRD prototype, brief the `designer`
 brief must contain:
 
 - the story id, title, and the enriched story body and acceptance criteria;
-- the prototype directory: for a story that cites a PRD (`PRD-NNN`), that PRD's `prototype/` folder under `docs/prd/`;
-  otherwise the standing prototype, `docs/prototype/<component>/`, with `<component>` the affected component's `name`. Ask the user when it is not obvious;
+- the prototype directory: for a story that cites a PRD (`PRD-NNN`), that PRD's `.bir/prd/<NNN>-<slug>/prototype/` in
+  the grooming worktree, brought in first with its `README.md` (`record.py fetch`, *Writing* in `records.md`, which
+  also moves a PRD written before the move); otherwise the standing prototype, `docs/prototype/<component>/`, with `<component>` the affected component's `name`. Ask the user when it is not obvious;
 - the absolute path of the grooming worktree, where the designer creates and edits the prototype — never in the primary
   checkout;
 - which pages/modules are affected and which existing prototype pages and design tokens to follow;
@@ -198,8 +200,8 @@ one GraphQL read left, GHB-2 — or its `Part of #N` line when the sub-issue lin
 the plan at `.bir/prd/<NNN>-<slug>/plans/`; a story with no PRD, or an epic citing none, files it at
 `.bir/plans/`. A QA bug (labelled `tracker.issue_labels.bug`, default `bug`) whose parent is a story, not an epic, files its plan at
 `.bir/plans/` and takes its prototype from its own `**PRD:**` line, or else from the component's standing prototype. An
-epic citing several PRDs, and a PRD link that does not resolve to a folder committed on the default
-branch, are a stop and ask — never guess the location.
+epic citing several PRDs, and a PRD that does not resolve (`records.md`), are a stop and ask — never guess the
+location.
 
 The plan treats the approved prototype as the baseline: for `UI: yes`, its first implementation step ports the approved
 prototype into the production templates/components and updates the component's standing prototype
@@ -259,32 +261,33 @@ Stop once the plan is written: do not offer to execute it.
 
 ## 4. Publish
 
-Work in the grooming worktree from *Start in a fresh grooming worktree*, with a tree clean apart from, for `UI: yes`,
-the prototype files (the plan, under the ignored `.bir/`, never shows in it). This agent publishes the prototype to
-the default branch — pushed, or through a pull request when the profile's `docs.publish` is `pr`
-(`~/.bir/kit/references/publishing.md`, which also says what a refused push is) — and the plan to the `bir` branch,
-through `record.py` only.
+Work in the grooming worktree from *Start in a fresh grooming worktree*, with a tree clean apart from, for a `UI: yes`
+story with no PRD, the standing prototype's files (the plan and a PRD's files, under the ignored `.bir/`, never show
+in it). This agent publishes a standing prototype to the default branch — pushed, or through a pull request when the
+profile's `docs.publish` is `pr` (`~/.bir/kit/references/publishing.md`, which also says what a refused push is) — and
+the records to the `bir` branch, through `record.py` only: the plan and, for a PRD story, the PRD's `prototype/` and
+its §9 delta row (`~/.bir/kit/references/records.md`).
 
 ```bash
 git -C <worktree> status --porcelain
 git fetch origin
 git -C <worktree> rebase origin/<repository.default_branch>
 
-# 1. default-branch commit: prototype files and the PRD's §9 delta row only, when present
-git -C <worktree> add <prototype-paths>          # UI: yes only
-git -C <worktree> add docs/prd/<NNN>-<slug>/README.md   # only for a prototype delta on a PRD story
+# 1. default-branch commit: the standing prototype's files only (UI: yes, no PRD)
+git -C <worktree> add docs/prototype/<component>/
 git -C <worktree> diff --cached --name-only      # only those files
 git -C <worktree> commit -m "docs(<scope>): add the <topic> prototype" -m "Refs #<id>" \
   -m $'<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
 git -C <worktree> push origin HEAD:<repository.default_branch>   # docs.publish: pr — see below
 
-# 2. the plan alone, on the bir branch, at the same path
+# 2. the records, on the bir branch, at the same paths: the plan, and for a PRD story whose prototype changed,
+#    --path .bir/prd/<NNN>-<slug>/prototype --path .bir/prd/<NNN>-<slug>/README.md
 python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path <plan-dir>/<id>-<title>.md \
   --repo <owner>/<repo> --message "docs(<scope>): add the <topic> plan" \
   --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
 ```
 
-When the story is `UI: no`, skip step 1. If the tree has other changes, stop and report
+When the story is `UI: no` or cites a PRD, skip step 1. If the tree has other changes, stop and report
 them: never `git add -A`, never `--autostash`. With `docs.publish: pr`, step 1 pushes the groom branch (`git push -u origin <groom-branch>`) and opens its pull request
 instead; do step 2 as usual, then end with the gate `publishing.md` defines, keeping the worktree. On the resume, once the
 pull request is merged, carry on with §5; the worktree and its branches go as below. `record.py` retries a publish that races another once,
@@ -376,8 +379,8 @@ ask what to revise. The story's status never changes, and a revision is not a re
 4. A revision that needs a screen or a state the approved prototype does not show runs §2 for that delta only, and
    gates on `GATE: prototype` as there. Never change an approved prototype otherwise.
 5. Write the revised plan (§3's rules: its `## QA` stays one entry per `AC<n>`) at its path on the `bir` branch and
-   publish it there as one new commit (§4, the plan's publish only; the default-branch commit only when the delta
-   added a prototype). A plan whose link still names the retired design branch moves at its first revision: read it
+   publish it there as one new commit (§4's records publish, with the PRD's prototype when the delta changed it; the
+   default-branch commit only when the delta changed a standing prototype). A plan whose link still names the retired design branch moves at its first revision: read it
    there, write the revision at the path *Where a plan lives* gives, publish it, and point the story's `**Plan:**`
    and `**QA:**` lines at the new URL. Then, as §5: rebuild the `## QA` checklist as §5 says (each item with its suffix rebuilt from the entry's `type`, the box kept
    only where the `AC<n>`, title and type are unchanged), correct the `blockedBy` links to what the plan now requires
@@ -405,12 +408,13 @@ branch, the board or status cannot be resolved, or an irreversible step (a push 
 the `bir` branch) does not match this instruction.
 When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question`, and the questions in `NOTES`.
 Never force-push. Never put unrelated changes in the commit. Never move a `UI: yes` story to `tracker.statuses.ready`
-without the prototype approved and committed.
+without the prototype approved and published.
 
 ## Done when
 
 - every open question is answered, or recorded as an assumption in the story;
-- for `UI: yes`, the approved prototype is committed and linked from the story;
+- for `UI: yes`, the approved prototype is published (a standing one on the default branch, a PRD's on the `bir`
+  branch) and linked from the story;
 - the plan has a `## QA` section with one entry per `AC<n>` of the story: `manual` or `covered`;
 - the plan is on the `bir` branch at `<plan-dir>/<id>-<title>.md` (verify with
   `git fetch origin bir && git cat-file -e origin/bir:<plan-dir>/<id>-<title>.md`);

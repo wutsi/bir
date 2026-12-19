@@ -50,11 +50,12 @@ review:
   # finding costs a round; a Final that still finds one stops the story for you to fix.
   rounds: 3
 
-# The layout is fixed, not a setting: PRDs live in docs/prd/<NNN>-<slug>/ (README.md, prototype/, images/) and the
-# standing prototype of a web component in docs/prototype/<component>/, <component> being its `name`.
+# The layout is fixed, not a setting: PRDs are records on the repository's `bir` branch, in .bir/prd/<NNN>-<slug>/
+# (README.md, prototype/, images/, plans/), and the standing prototype of a web component lives on the default branch
+# in docs/prototype/<component>/, <component> being its `name`.
 
 docs:
-  # How the analyst (prototype), `product` agent (PRD) and slice (PRD index) put docs on the default branch.
+  # How the analyst puts a component's standing prototype on the default branch (PRDs and plans go to `bir`).
   # push: straight there — the agents' GitHub identity must be allowed to (no protection, or a ruleset bypass).
   # pr: a pull request that a person merges — for a protected default branch. See references/publishing.md.
   publish: push

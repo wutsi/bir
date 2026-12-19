@@ -149,7 +149,7 @@
     },
     "docs": {
       "type": "object",
-      "description": "How the analyst, `product` agent and slice put docs on the default branch (references/publishing.md).",
+      "description": "How the analyst puts a component's standing prototype on the default branch (references/publishing.md); PRDs and plans are records on the `bir` branch (references/records.md).",
       "properties": {
         "publish": {
           "enum": [

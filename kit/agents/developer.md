@@ -128,8 +128,10 @@ Dispatch each implementation agent in the foreground — independent steps in on
 — and never with the background flag: your report ends the phase, so no report may name an agent still running.
 
 - For a story that changes user-facing UI, the plan's first step ports the approved prototype (from the prototype
-  directory the story names, or the component's `docs/prototype/<component>/`) into the production templates. It
-  does not design it again, and the prototype tree is never served or edited.
+  directory the story names, or the component's `docs/prototype/<component>/`) into the production templates. A PRD's
+  prototype is a record on the `bir` branch: read it there (`git fetch origin bir`, then `git ls-tree` and `git show
+  origin/bir:<path>`, `~/.bir/kit/references/records.md`), never check the branch out, and copy what the plan says
+  into the standing prototype. It does not design it again, and the prototype tree is never served or edited.
 - Follow the touched module's instructions: code organization, test patterns, documentation, UI language, formatting
   helpers and assertion library. Document a feature in its doc comments, tests and plan, not in the module's
   instructions file: that file changes only with a convention or a cross-cutting rule, within its size budget

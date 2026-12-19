@@ -24,12 +24,14 @@ not a generic one. The prototype goes through a user journey, a visual language 
 
 **You get:**
 
+All four live on the `bir` branch, at these paths ([`references/records.md`](references/records.md)):
+
 | Artifact                                                                 | Where                              |
 |--------------------------------------------------------------------------|------------------------------------|
-| The PRD                                                                  | `docs/prd/<NNN>-<slug>/README.md`  |
-| The prototype (UI features)                                              | `docs/prd/<NNN>-<slug>/prototype/` |
-| Screenshots and diagrams                                                 | `docs/prd/<NNN>-<slug>/images/`    |
-| A row in the PRD index: number, status `draft` → `ready`, prototype path | `docs/prd/README.md`               |
+| The PRD                                                                  | `.bir/prd/<NNN>-<slug>/README.md`  |
+| The prototype (UI features)                                              | `.bir/prd/<NNN>-<slug>/prototype/` |
+| Screenshots and diagrams                                                 | `.bir/prd/<NNN>-<slug>/images/`    |
+| A row in the PRD index: number, status `draft` → `ready`, prototype path | `.bir/prd/README.md`               |
 
 > **Your call:** answer the interview, approve the PRD, and approve the prototype.
 
@@ -46,7 +48,7 @@ user can see and is small enough for one plan. It files an epic and its sub-issu
 |---------------------------------------------------------------|---------------------------|
 | An epic issue citing the PRD                                  | the board, in the backlog |
 | One sub-issue per slice, with its dependencies (`blocked by`) | the board, in the backlog |
-| The epic linked back from the PRD and its index row           | `docs/prd/`               |
+| The epic linked back from the PRD and its index row           | `.bir/prd/`, `bir` branch |
 
 > **Your call:** approve the split before anything is filed.
 
@@ -231,7 +233,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 
 | Artifact                                 | Made at       | By                           | Lives in                                                 | Read later by                  |
 |------------------------------------------|---------------|------------------------------|----------------------------------------------------------|--------------------------------|
-| PRD                                      | 1             | `product` agent              | `docs/prd/<NNN>-<slug>/README.md`                        | slice, analyst                 |
+| PRD                                      | 1             | `product` agent              | `.bir/prd/<NNN>-<slug>/README.md`, `bir` branch          | slice, analyst                 |
 | Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |

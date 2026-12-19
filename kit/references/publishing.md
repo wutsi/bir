@@ -1,9 +1,9 @@
 # Publishing to the default branch
 
-Three steps put a commit on `repository.default_branch` without a story pull request: the `analyst`'s prototype files and
-PRD §9 delta row (*Publish*), the `product` agent's PRD folder and index (*Publish*), and
-`slice`'s PRD index and §11 line (*File*). Plans are not among them: they are records on the `bir` branch, published by
-`kit/scripts/record.py`, which is never merged and never protected.
+One step puts a commit on `repository.default_branch` without a story pull request: the `analyst`'s standing prototype
+files, for a UI story with no PRD (*Publish*). PRDs, their prototypes and index, and plans are not among them: they are
+records on the `bir` branch, published by `kit/scripts/record.py`, which is never merged and never protected
+([`records.md`](records.md)).
 
 The profile's `docs.publish` says how, `push` when absent:
 
@@ -29,7 +29,7 @@ commit stays in its worktree for the resume. Any other rejection (a non-fast-for
    enable auto-merge.
 3. End the run with `OUTCOME: gate`, `GATE: question`, `PR: <number>`, the worktree as `WORKTREE`, and in `NOTES`: merge
    the pull request, then answer `merged`. Nothing that depends on the commit being on the default branch (the story
-   moving to ready, the index row read by the next agent, `slice` filing its links) happens before that.
+   moving to ready) happens before that.
 4. On the resume, `gh api repos/<owner>/<repo>/pulls/<pr> --jq '{state, merged_at}'`. Merged: `git fetch origin`, carry on with the rest of the
    step, then remove the worktree and its local branches as the step says. Still open: ask again. Closed unmerged: stop
    and report.

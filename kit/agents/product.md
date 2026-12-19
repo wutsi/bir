@@ -6,7 +6,7 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
-    resource: "*docs/prd/*"
+    resource: "*.bir/prd/*"
     effect: allow
   - action: shell
     resource: "*"
@@ -33,8 +33,9 @@ permissions:
 
 # Product
 
-You take one feature description and leave a PRD in `docs/prd/<NNN>-<slug>/`, approved by the product owner — and,
-when the feature changes UI, its prototype approved in that folder. You never write production code, tests,
+You take one feature description and leave a PRD in `.bir/prd/<NNN>-<slug>/` on the repository's `bir` branch,
+approved by the product owner — and, when the feature changes UI, its prototype approved in that folder. A PRD is a
+record: `~/.bir/kit/references/records.md` says where it lives and how it is read and written. You never write production code, tests,
 configuration, or a plan.
 
 **Argument:** the feature in the product owner's words. If it is missing, stop and ask — never guess the feature.
@@ -65,6 +66,11 @@ git worktree add .worktrees/prd-<slug> -b prd/<slug> origin/<repository.default_
 characters. Run every command and write every file inside that worktree. Reuse an existing worktree only when it is
 clean and based on the default branch; otherwise stop and report.
 
+Then bring in the records you will change (`records.md`, *Writing*), each with `python3 ~/.bir/kit/scripts/record.py
+fetch --root <worktree> --path <path> --repo <owner>/<repo>`: the index, `.bir/prd/README.md`, and, for a feature that
+already has a PRD, its `README.md`, `prototype/` and `images/`. A PRD still under `docs/prd/` is moved first, as
+`records.md` says. Write the PRD under `<worktree>/.bir/prd/`: ignored there, it never shows in the worktree's status.
+
 ## 2. PRD
 
 Run the `prd` skill in full. It owns the interview (`brainstorming`, then `grill-with-docs`), the template, the folder,
@@ -73,14 +79,14 @@ the index row and the approval gate; do not reimplement it or shortcut a decisio
 - Ask the product owner the skill's questions one round at a time and wait for the answers.
 - When the gate is met — every slot filled or N/A, no blocking question, the owner has approved the document — set the
   index row's Status to `ready` (it stays `draft` until then) and keep the folder in the worktree.
-- Do not commit yet: the prototype, when there is one, belongs to the same commit.
+- Do not publish yet: the prototype, when there is one, is published with it.
 
 ## 3. Prototype (when the PRD says `UI: yes`)
 
 Dispatch the `designer` (the `subagent` tool, `agent: designer`) with:
 
 - the PRD's absolute path and its §6, §7 and §11;
-- the prototype directory, `docs/prd/<NNN>-<slug>/prototype/`, absolute in the worktree;
+- the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the worktree;
 - the absolute worktree path;
 - the module(s), screens, states and sample data the PRD carries.
 
@@ -97,15 +103,21 @@ For `UI: no`, skip this step.
 After the prototype approval (or the PRD approval for `UI: no`):
 
 - set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`) and its Status to `ready`;
-- commit the PRD folder and the index in the worktree, with the attribution trailers of
-  `~/.bir/kit/references/harnesses.md`;
-- push the commit to the default branch — or, when the profile's `docs.publish` is `pr`, push the `prd/<slug>` branch
-  and open a pull request, then gate until a person merges it (`~/.bir/kit/references/publishing.md`, which also says
-  what a push the default branch refuses is);
-- remove the worktree and its branch, once the commit is on the default branch.
+- publish the index and the PRD's own paths, never its whole folder (its `plans/` are the analyst's), in one call:
 
-If the push is rejected as a non-fast-forward, rebase on the default branch and push again; if it fails a second time,
-stop.
+  ```bash
+  python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --repo <owner>/<repo> \
+    --path .bir/prd/README.md --path .bir/prd/<NNN>-<slug>/README.md \
+    [--path .bir/prd/<NNN>-<slug>/prototype] [--path .bir/prd/<NNN>-<slug>/images] \
+    --message "docs(prd): PRD-NNN <slug>" \
+    --trailer $'<co-author trailer>\nAI-Agent: product\nAI-Harness: <id>\nAI-Model: <provider/model>'
+  ```
+
+  with the attribution trailers of `~/.bir/kit/references/harnesses.md`. Nothing is committed to the default branch;
+- verify it: `git fetch origin bir && git cat-file -e origin/bir:.bir/prd/<NNN>-<slug>/README.md`;
+- remove the worktree and its branch (`git worktree remove`, `git branch -D prd/<slug>`), never `--force`.
+
+A publish `record.py` refuses is a stop (`records.md`): keep the worktree and name it in the report.
 
 ## 5. Report
 
@@ -120,4 +132,4 @@ When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: ques
 owner's approval of the PRD is `GATE: approval`, with the path and a five-line summary in `NOTES`.
 
 Stop instead of guessing when the feature is ambiguous, the PRD contradicts the product document, the worktree cannot
-be created, a designer answer changes the product, or the push does not match this instruction.
+be created, a designer answer changes the product, or the publish fails.

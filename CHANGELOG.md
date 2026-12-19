@@ -22,6 +22,15 @@
   `plans.publish` are gone (`bir doctor` flags them; delete them), and `plans` keeps only `naming`. The design branch
   is retired: bir no longer writes to it.
 
+- **PRDs move to the `bir` branch.** A PRD, its prototype and images now live in `.bir/prd/<NNN>-<slug>/`, and the PRD
+  index in `.bir/prd/README.md`, on the `bir` branch beside the plans. The `product` agent, `slice` and the analyst
+  publish them with `record.py`, with no commit on the default branch, and epics link them at `blob/bir/…`. The new
+  `kit/references/records.md` says where each record lives and how it is read and written. A PRD written before stays
+  under `docs/prd/` on the default branch and is read there, until its first change copies it (and, the first time,
+  the index) to `.bir/prd/`, so the numbering carries on. Standing prototypes stay in `docs/prototype/<component>/` on
+  the default branch, and `docs.publish` now covers only the analyst's publish of one of them. The `product` agent's
+  edit permission is bound to `.bir/prd/`, and the designer's to `docs/prototype/` and `.bir/prd/*/prototype/`.
+
 - **Consistency fixes across the agents, skills and docs.**
   - Interrupted runs now resume:
     - a deployer re-run removes a worktree or branch a close left behind;

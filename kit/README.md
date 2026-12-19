@@ -60,11 +60,12 @@ project-agnostic, and a project value never goes in them. Its first line names
   `bir doctor <project>` reports every one not set in its shell. Lower case (`${user}`) is not a variable. Never put a
   credential in the profile; a resolved `${NAME}` may be shown wherever the profile's value would be.
 - **Version:** `kit.min_version` is the oldest kit the project's agents may run on; on an older one they stop.
-- **Docs publishing:** `docs.publish` (`push`, the default, or `pr`) says how the analyst, `product` agent and `slice`
-  put docs on the default branch: directly, which needs a bypass when the branch is protected, or through a pull request
+- **Docs publishing:** `docs.publish` (`push`, the default, or `pr`) says how the analyst puts a component's standing
+  prototype on the default branch: directly, which needs a bypass when the branch is protected, or through a pull request
   a person merges ([`references/publishing.md`](references/publishing.md)).
-- **Static permissions:** the layout is fixed, not a profile setting — PRDs in `docs/prd/<NNN>-<slug>/`, standing prototypes in
+- **Static permissions:** the layout is fixed, not a profile setting — PRDs in `.bir/prd/<NNN>-<slug>/` (records on the
+  `bir` branch, [`references/records.md`](references/records.md)), standing prototypes in
   `docs/prototype/<component>/` — so the agents' permission globs are constants: the `product` agent's `edit`
-  permission is bound to `docs/prd/`, the designer's to `docs/prototype/` and every PRD's `prototype/` folder (enforced on
+  permission is bound to `.bir/prd/`, the designer's to `docs/prototype/` and every PRD's `prototype/` folder (enforced on
   OpenCode; an instruction on Claude Code, see [`WORKFLOW.md`](WORKFLOW.md#how-the-limits-hold)). The
   analyst's `edit` is not path-bound.

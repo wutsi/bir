@@ -108,7 +108,7 @@ RETIRED_PROFILE_KEY = re.compile(r"^(?:prd|prototype):|^\s+prototype:", re.MULTI
 
 
 def check_retired_keys(root: Path) -> list[str]:
-    """The PRD and prototype folders are fixed (docs/prd, docs/prototype/<component>): no agent, skill or doc may send a
+    """The PRD and prototype folders are fixed (.bir/prd, docs/prototype/<component>): no agent, skill or doc may send a
     reader to a profile key for them."""
     files = sorted(root.glob("kit/**/*.md")) + [root / "templates/project-profile.yaml"]
     return [
@@ -173,7 +173,7 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
         return []
     return [
         f"{PROFILE}: `{match.group(0).strip().rstrip(':')}` is no longer a setting; the layout is fixed "
-        f"(docs/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
+        f"(.bir/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
         for match in RETIRED_PROFILE_KEY.finditer(text)
     ]
 

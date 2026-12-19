@@ -157,8 +157,9 @@ title. The touched components are the *Components* column of the run file and th
 
 ## Run file
 
-Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch. The directory is gitignored: never commit the run file
-and never leave it untracked in the repository.
+Write `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` before the first dispatch, and its events log beside it (*Events
+log*). The directory is gitignored: never commit the run file or its log and never leave them untracked in the
+repository.
 
 ```markdown
 # Sprint <date>
@@ -183,12 +184,63 @@ Lanes: <n> of <cap> — merges: 1 at a time
 
 Update it after each report **and before stopping on a gate or a block**, including the `Resume:` line: every running
 or gated phase — its story, agent and session id, one clause each — the merge queue in order, and every dropped story
-with its reason. A re-run reads it first: skip the stories already shipped, queue the dropped ones again like any
+with its reason. A re-run reads it first and logs `run.resume`: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull
 request and the board — the session ids only serve to resume a gate. A queue head left blocked — a deployment still
 red after its restarts, a refused merge — is merged again by a deployer once its cause is fixed. Without a file, start
 from a fresh snapshot.
+
+## Events log
+
+Next to the run file, keep its events log, `docs/superpowers/sprints/YYYY-MM-DD-<slug>.events.log`: one line per
+event, so that a retro can tell how long each story took and where the time went (the agents' work, your gates, a
+held lock, the merge queue). Write every line with the script, never by hand or with an editor:
+
+```bash
+bash ~/.bir/kit/scripts/sprint-log.sh <run-file> <event> <#id|-> [key=value ...]
+```
+
+It appends one line per event: the UTC time, which it stamps itself, then every field as `key="value"` — the event,
+the story (absent for a run-level event) and the keys you pass:
+
+```
+2026-12-19T10:58:21Z event="phase.start" story="42" lane="A" agent="reviewer" session="s-3c4d" phase="review" round="1"
+```
+
+Every value is quoted, and the script escapes what would break it: a `"` as `\"`, a `\` as `\\`, a line break or a
+tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
+
+- **Only append.** Never edit, reorder or delete a line, and never rewrite the file on a re-run: a re-run appends to
+  it. The run file is where things stand; the log is how they got there.
+- **Log before you act.** Write the line, then dispatch, ask or stop: a run that stops right after leaves the line
+  behind. A report is logged the moment you read it, before you route it.
+- **Only the events below, only their keys** (and `resume=yes`, below). Keep a value to one short clause; the full text stays in the report
+  and the run file. `session` is the session id you keep for the phase; `-` stands for no story.
+
+| Event | Story | When | Keys |
+|---|---|---|---|
+| `run.start` | `-` | the run file is written, before the first dispatch | `lanes`, `cap`, `queued` |
+| `run.resume` | `-` | a re-run has read the run file | `running`, `gated`, `merges` (counts) |
+| `run.wakeup` | `-` | an alarm found a phase in flight without a report (not on a quiet alarm) | `recovered` (the story ids) |
+| `run.stop` | `-` | before stopping on a block every lane shares, a disagreement or a stop and ask | `reason` |
+| `run.end` | `-` | *Done when* is met | `shipped`, `dropped`, `skipped`, `left` (counts) |
+| `story.queued` | `#id` | the queue is built, one per queued story, in queue order | `position`, `reason`, `components` |
+| `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops | `reason` |
+| `story.wait` | `#id` | the first time a free lane passes the story over, per cause | `on` (`lock:<name>` or `#<blocker>`) |
+| `lane.assign` | `#id` | the story takes a lane and its locks | `lane`, `locks` |
+| `lane.free` | `#id` | the story is staged or dropped and gives its lane and locks back | `lane` |
+| `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
+| `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr` |
+| `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
+| `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`) |
+| `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
+| `merge.conflict` | `#id` | a deployer hands a conflict back | `pr`, `kind` (`mechanical` or `semantic`), `next` |
+| `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
+| `story.dropped` | `#id` | the story is dropped: blocked itself, or waiting on a dropped story | `reason`, `blocked_by`, `unblock` (the command) |
+
+A `phase.start` that resumes a session — after a gate's answer, a plan revision or a wake-up — carries `resume=yes`.
+The deployer's phase is `merge`; the analyst's is `revise`.
 
 ## Dispatch
 
@@ -217,7 +269,8 @@ it or free its locks.
 A background completion is a notification, and a lost one must cost latency, never silence. Before the first
 dispatch, and again each time an alarm fires, start one alarm: the harness's background shell
 (`~/.bir/kit/references/harnesses.md`) running a `sleep` of `sprint.watchdog` minutes (40 when absent) and nothing else.
-Its finish is a wake-up — re-read the run file and the board, resume any phase still in flight without a report, then
+Its finish is a wake-up — re-read the run file and the board, resume any phase still in flight without a report (log
+`run.wakeup`, then its `phase.start` with `resume=yes`), then
 start the next alarm. One alarm pending at a time, and none once the run is finished. A phase's own report ends its
 wait the moment it arrives; the alarm only covers the case where none does.
 
@@ -238,6 +291,9 @@ wait the moment it arrives; the alarm only covers the case where none does.
 ## Reports
 
 Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is the one you dispatched for that session.
+Log its `phase.end` before you act on the row, then the events the row causes (*Events log*): a gate's `gate.open`, a
+staged story's `merge.staged` and `lane.free`, a deployer's `story.shipped` or `merge.conflict`, a drop's
+`story.dropped`, a stop's `run.stop`.
 
 | Report | You |
 |---|---|
@@ -267,7 +323,7 @@ new — not even the next phase of its story, nor the merge of a pull request it
 One table — story, lane, title, PR, status, last phase, outcome, the unticked QA items left (with the plan's **QA:**
 link) — then the merge queue left over, the epics with their
 child progress, the stories skipped, deferred or dropped and why (a dependent naming the story it was dropped with),
-the leftover work, the run file path and the command to resume. Do not repeat the agents' tool output.
+the leftover work, the run file and events log paths and the command to resume. Do not repeat the agents' tool output.
 
 ## Stop and ask
 
@@ -283,5 +339,5 @@ the leftover work, the run file path and the command to resume. Do not repeat th
 ## Done when
 
 Every queued story is `tracker.statuses.in_testing` or dropped with its reason in the run file, the merge queue is
-empty, or the run stopped on a gate or a
+empty and `run.end` is logged, or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

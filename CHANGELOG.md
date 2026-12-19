@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`retro-sprint`: a retro of a finished sprint.** The new skill reads a sprint's `events.log` and `run.md`, counts
+  where the time went with the new `kit/scripts/sprint-retro.py` (the run's wall, stopped and active time and lane
+  use; per story its lead time, agent time, your gate time, its wait for a lane, the merge queue, review rounds, plan
+  revisions and handoffs), follows the outliers into the pull requests, plans and gates, and writes
+  `.bir/sprints/<id>/retro.md`: findings with their cost, evidence and cause, each with a proposal for the process,
+  the work or the kit. It only proposes: it edits no kit file, files no issue and comments nowhere. It publishes
+  `retro.md` and `metrics.json` beside the sprint on the `bir` branch. `ship-sprint`'s report now names
+  `retro-sprint <id>` once the run is over.
+
 - **bir's records on the `bir` branch, starting with a folder per sprint.** `ship-sprint` now keeps each sprint in
   `.bir/sprints/YYYY-MM-DD-<slug>/`, holding its run file `run.md` and its events log `events.log`; a retro will add
   its files beside them. The folder replaces `docs/superpowers/sprints/<id>.md` and `<id>.events.log`: finish a sprint

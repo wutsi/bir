@@ -162,7 +162,7 @@ title. The touched components are the *Components* column of the run file and th
 
 A sprint has one folder, `.bir/sprints/YYYY-MM-DD-<slug>/` (its id: the date the run starts and a short lower-case
 slug), holding the run file `run.md`, written before the first dispatch, and the events log `events.log` (*Events
-log*). A retro adds its own files beside them later. The folder is the working copy: `bir init` ignores `.bir/` on the
+log*). Its retro adds `retro.md` and `metrics.json` beside them later (`retro-sprint`). The folder is the working copy: `bir init` ignores `.bir/` on the
 code's branches, so it is never committed with the code and never left untracked.
 
 The sprint record lives on the repository's `bir` branch — an orphan branch, never merged and never rewritten, that
@@ -346,7 +346,7 @@ One table — story, lane, title, PR, status, last phase, outcome, the unticked 
 link) — then the merge queue left over, the epics with their
 child progress, the stories skipped, deferred or dropped and why (a dependent naming the story it was dropped with),
 the leftover work, the sprint folder and its published URL on the `bir` branch (or why the publish failed), and the
-command to resume. Do not repeat the agents' tool output.
+command to resume — or, once `run.end` is logged, `retro-sprint <id>` for its retro. Do not repeat the agents' tool output.
 
 ## Stop and ask
 

@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **Every merge to `main` with entries under `## Unreleased` is a release.** Once the tests pass, CI bumps
-  `kit/VERSION`, commits it to `main`, tags it and publishes the release: the `release` workflow and its pull request
-  are gone. `tools/release.py part` picks the version part from the entries — `minor` when one starts with
-  `**Breaking` (`major` from 1.0.0), `patch` otherwise — and `bump` uses it by default and leaves an empty
-  `## Unreleased` on top. The push goes through a GitHub App that bypasses the `main-protection` ruleset; see
-  *Releasing* in `CONTRIBUTING.md` to set it up.
-
 ## v0.3.3
 
 - **Demos of the manual QA scripts.** `demo <story-id>` has the new `presenter` agent replay a story's `manual` UI QA

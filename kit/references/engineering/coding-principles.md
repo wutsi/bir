@@ -7,6 +7,9 @@ request. The rule IDs below are the vocabulary reviews cite (`KISS-3`, not "I'd 
 plan win over this document, except where the plan requires a MUST violation — a plan defect, not an override (§0). This
 document wins over the agents' generic defaults. When they disagree, they win and this file is wrong — fix it.
 
+**Sources:** the depth rules (§1) take their vocabulary from John Ousterhout's *A Philosophy of Software Design*,
+Michael Feathers' seams and Matt Pocock's `codebase-design` skill.
+
 **Portability:** this document is project-agnostic and is meant to be reused by other repositories: it names no
 repository, module or framework, and its code samples are illustrative. Repository values live in the repository's
 agent instructions and in its project profile.
@@ -48,7 +51,7 @@ rather than obeying its letter.
 
 ---
 
-## 1. Modularity — Separation of Concerns
+## 1. Modularity — Separation of Concerns and depth
 
 > One unit, one reason to change.
 
@@ -87,6 +90,72 @@ Also: `OrderManager`, `*Util`, `*Helper` as a dumping ground for functions that 
 - Can I state this unit's concern in one sentence without "and"?
 - Does this diff mix a behaviour change with an unrelated refactor? (One concern per PR.)
 - Is there a new "util" package? What holds it together other than convenience?
+
+### Depth — deep modules
+
+> A lot of behaviour behind a small interface.
+
+SOC says what a module is about; depth says what its shape costs the caller. The vocabulary, used exactly:
+
+| Term | Meaning |
+| --- | --- |
+| **Module** | Anything with an interface and an implementation, at any scale: a function, a class, a package, a slice. |
+| **Interface** | Everything a caller must know to use the module correctly: the signature, and also its invariants, ordering constraints, error modes, required configuration and performance. |
+| **Depth** | Behaviour a caller (or a test) gets per unit of interface it must learn. **Deep**: much behaviour behind a small interface. **Shallow**: the interface is nearly as complex as the implementation. Not a ratio of lines. |
+| **Seam** | The place where behaviour can change without editing the callers: where a module's interface lives. Where it goes is its own decision. |
+| **Adapter** | A concrete thing that fills a seam: the production implementation, an in-memory fake. |
+| **Leverage, locality** | What depth buys: callers learn less and get more; a change, a bug or a fix concentrates in one place. |
+
+"Boundary" in these rules means an architectural one — a contract, a shared module, tenancy, authentication (§7) — not
+a seam.
+
+- **DEEP-1 (SHOULD).** A new module hides more than its interface asks a caller to learn. Apply the deletion test:
+  imagine the module gone. If the complexity vanishes with it, it was a pass-through — a finding. If the complexity
+  would reappear across its callers, it earns its keep, and the test argues *for* it.
+- **DEEP-2 (MUST).** A seam needs two adapters today. Production plus a test fake counts as two only when the
+  dependency is remote or third-party (DEEP-4); for an in-process or locally substitutable dependency, test through the
+  real thing and add no interface. This is how KISS-1's "interface with one implementation" is judged.
+- **DEEP-3 (MUST).** The public documentation of an interface states its non-obvious contract: the invariants, the
+  ordering constraints, the error modes, the required configuration (extends DOC-2). A caller who must read the
+  implementation to use it correctly is looking at a shallow interface.
+- **DEEP-4 (SHOULD).** Test across a dependency according to its category:
+
+  | Category | Example | Tested with |
+  | --- | --- | --- |
+  | In-process | pure computation, in-memory state | the real code; no adapter |
+  | Locally substitutable | a database or filesystem with a local stand-in | the stand-in, in the test suite; the seam stays internal |
+  | Remote, owned | your own services across a network | a port at the seam: a network adapter in production, an in-memory adapter in tests |
+  | Remote, third-party | a payment or messaging provider | a port at the seam, a mock adapter in tests |
+
+- **DEEP-5 (SHOULD).** Replace, don't layer. When a planned step deepens modules — merges shallow ones behind one
+  interface — tests at the new interface replace the tests of the shallow modules they supersede, deleted in the same
+  PR. Deepening is a refactor: it happens only when the plan asks for it (TDD-6).
+- **DEEP-6 (CONSIDER).** Internal seams stay internal. A deep module may be built from small, swappable parts with
+  their own tests; they are not part of its interface, and a test is no reason to expose one.
+- **DEEP-7 (CONSIDER).** Design it twice. When an interface is the main question of a change, sketch at least two
+  genuinely different ones (the smallest; the one that makes the commonest call trivial) and say in the plan which was
+  chosen and why.
+
+#### Anti-patterns
+
+```kotlin
+// Fails DEEP-1: the interface is the implementation. Delete it and no complexity moves anywhere.
+class OrderService(private val repository: OrderRepository) {
+    fun find(id: Long) = repository.findById(id)
+    fun save(order: Order) = repository.save(order)
+}
+
+// Fails DEEP-2: an in-process calculation behind an interface whose only other "adapter" is a mock.
+// Test the real DefaultPriceCalculator instead, and drop the interface.
+interface PriceCalculator { fun price(cart: Cart): Money }
+```
+
+#### Reviewer checks
+
+- Deletion test: if this new module were gone, would its complexity vanish or reappear in its callers?
+- Does each new interface or port have two adapters today, by DEEP-2's count?
+- Could a caller use this interface correctly from its documentation alone?
+- Do the tests cross the same seam the callers do, or reach past it?
 
 ---
 
@@ -226,7 +295,8 @@ And the inverse: extracting `fun process(x: Any)` because two call sites looked 
 - **TDD-5 (MUST).** Coverage is a gate, not a goal. Never write a test whose only purpose is to touch a line, and never
   claim quality from a coverage number.
 - **TDD-6 (SHOULD).** A refactor is a step of its own, not the epilogue of every green test. When the story or the plan
-  calls for one, the existing tests pass before and after, and the PR names the suite that proved it. Never refactor
+  calls for one, the existing tests pass before and after (bar those a deepening replaces, DEEP-5), and the PR names
+  the suite that proved it. Never refactor
   code merely because you touched it (YAGNI-1, YAGNI-6).
 - **TDD-7 (SHOULD).** Test names state the behaviour and the condition: `"rejects an order without a total"`, not
   `"testCreate2"`.
@@ -283,6 +353,8 @@ Rules conflict. Do not improvise; apply this order.
 | Conflict | Resolution |
 | --- | --- |
 | DRY vs SOC | **SOC wins.** A shared abstraction spanning unrelated concepts is worse than the duplication. |
+| SOC vs DEEP | **Both hold: one concern, behind one interface.** Never split a concern into pass-throughs to satisfy SOC-1 (DEEP-1); never deepen a module by merging unrelated concerns into it (SOC-1). |
+| KISS vs DEEP | **Never in conflict.** A seam with one adapter is KISS-1's interface with one implementation (DEEP-2); planned deepening removes interface, it does not add complexity. |
 | DRY vs KISS | **Duplication wins until the third occurrence.** Unwinding a wrong abstraction costs more than the copy. |
 | YAGNI vs SOC | **YAGNI wins.** Do not build a layer for a concern that does not exist yet. |
 | YAGNI vs TDD | Never in conflict: tests are today's requirement, not speculation. |
@@ -305,6 +377,7 @@ Copy into the PR body.
 - [ ] No new shared code outside its home module (SOC-3)
 - [ ] Behaviour changes are documented in the same PR, in doc comments/tests/plan — not in the agent instructions (DOC-2, DOC-3, DOC-7)
 - [ ] Every business rule exists once (DRY-1); no wrong abstraction created (DRY-2)
+- [ ] No pass-through module (DEEP-1); every new seam has two adapters today (DEEP-2); each interface's contract is documented (DEEP-3)
 - [ ] No abstraction, flag or dependency without a present requirement (KISS-1, YAGNI-1)
 - [ ] A failing test was written first for each new behaviour (TDD-1); a regression test for each fix (TDD-4)
 - [ ] Tests assert behaviour and fail if the behaviour is reverted (TDD-2)

@@ -241,12 +241,6 @@
       "type": "object",
       "description": "Opt-in: what `demo <story-id>` needs to replay a story's manual UI QA scripts and post them as screenshots (the presenter agent). A walkthrough, never a verification.",
       "properties": {
-        "default_target": {
-          "enum": [
-            "test"
-          ],
-          "default": "test"
-        },
         "origins": {
           "type": "array",
           "items": {

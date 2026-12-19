@@ -106,7 +106,7 @@ You never write to the board, and the only write you make to an issue is your ow
    `kind: web` in the profile's `components`, whatever its name (`app: /orders/new`). The rest are listed as *not
    replayed* in the comment (`AC5 starts on api`, `AC3 is covered by tests`). None left: report `nothing to demo` and
    stop, `OUTCOME: done`.
-2. **The target.** `test` (the profile's `demo.default_target`, else `test`): each web component's `test_url`; one
+2. **The target.** `test`, the only one built: each web component's `test_url`; one
    missing is a stop and ask. TEST runs the story's change only once it is deployed: a story in
    `tracker.statuses.in_testing` is the case; a story in `tracker.statuses.done` is refused (its QA is over); any other
    status allows only `--dry-run`, and the run's header and your report say that TEST does not have the change yet.

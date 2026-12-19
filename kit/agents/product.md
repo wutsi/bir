@@ -123,7 +123,7 @@ A publish `record.py` refuses is a stop (`records.md`): keep the worktree and na
 
 Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
 edit or overwrite it. On success: `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>|-`, `APPROVAL: yes`,
-`NEXT: file the story citing PRD-NNN`. When you need the owner, `OUTCOME: gate` with `GATE: question` or
+`NEXT: slice PRD-NNN` (the `slice` skill files the epic and its stories, which cite it). When you need the owner, `OUTCOME: gate` with `GATE: question` or
 `GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE`.
 
 ## Stop and ask

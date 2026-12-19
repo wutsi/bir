@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **The docs agree again.** The `product` agent and the `prd` skill hand a PRD to `slice PRD-NNN` instead of asking
+  for a hand-filed story; the presenter's pushes go through `record.py`, not `demo.py` (`WORKFLOW.md`); `kit/README.md`
+  lists `sprint-retro.py` and `agents/README.md` the `retro-sprint` skill; `harnesses.md` names `ship-sprint`'s
+  `AI-Agent: ship-sprint` trailer as the one exception to "a skill names the session's agent"; `TDD-6` lets a planned
+  deepening replace the tests `DEEP-5` supersedes; and smaller fixes to `LIFECYCLE.md`, the designer, the GitHub API
+  budget's audience and the profile template's comment on the references always read. `demo.default_target` is gone
+  from the schema: `test` is the only target, so it set nothing.
+
+- **Deep modules in the coding rules.** `coding-principles.md` §1 gains a depth section: a shared vocabulary (module,
+  interface, depth, seam, adapter) and rules `DEEP-1`…`DEEP-7` — the deletion test for pass-through modules, a seam
+  needs two adapters today (a test fake counts only for a remote or third-party dependency), an interface documents
+  its invariants and error modes, the dependency's category decides how it is tested, replace-don't-layer tests when a
+  planned step deepens modules, internal seams stay internal, and design it twice. The collision table settles SOC vs
+  DEEP and KISS vs DEEP, and the definition of done checks them. The analyst's plans name each new module's interface
+  and its dependencies' categories, and cite `DEEP-1` and `DEEP-2` among their constraints.
+
 - **`retro-sprint`: a retro of a finished sprint.** The new skill reads a sprint's `events.log` and `run.md`, counts
   where the time went with the new `kit/scripts/sprint-retro.py` (the run's wall, stopped and active time and lane
   use; per story its lead time, agent time, your gate time, its wait for a lane, the merge queue, review rounds, plan

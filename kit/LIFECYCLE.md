@@ -136,7 +136,7 @@ the production code.
 
 | Artifact                                                                      | Where          |
 |-------------------------------------------------------------------------------|----------------|
-| The story branch, with attributable commits (`AI-Agent`, `AI-Model` trailers) | the repository |
+| The story branch, with attributable commits (`AI-Agent`, `AI-Harness`, `AI-Model` trailers) | the repository |
 | The code and its tests                                                        | the branch     |
 | The pull request, referencing the story                                       | GitHub         |
 | The card moved to **in progress**, then **review**                            | the board      |
@@ -192,7 +192,7 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
 
 **A walkthrough first, if you want one:** `demo <story-id>` replays the story's `manual` UI scripts on TEST — mobile
-first, then desktop, as the profile's `demo.viewports` say — and posts a screenshot of each step on the story, with
+first, then desktop, as the profile's `demo.default_viewports` say — and posts a screenshot of each step on the story, with
 the `expect` lines and the prototype next to the last one. It is a demo, not a check: it ticks nothing, and a
 screenshot that looks right is not a pass — run the script yourself. `demo <id> --dry-run` keeps the run on your
 machine (`.bir/demos/`) to look at first, and `demo <id> --publish` posts it as it is. A *couldn't replay* in it is
@@ -242,7 +242,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |
 | QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `bir` branch          | you                            |
-| Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `bir` branch                                         | developer, reviewer, deployer  |
+| Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `bir` branch                                         | developer, reviewer, deployer, presenter |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Demo (screenshots of the manual scripts) | 6 · QA        | presenter (`demo <id>`)      | the story's comments; the run on the `bir` branch        | you                            |

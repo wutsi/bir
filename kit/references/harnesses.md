@@ -82,4 +82,5 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`slice`, `prd`) names the session's agent, never the skill.
+- **A skill run in the session** (`slice`, `prd`, `retro-sprint`) names the session's agent, never the skill. The
+  one exception is `ship-sprint`'s sprint record, whose commit trailer says `AI-Agent: ship-sprint`.

@@ -91,8 +91,8 @@ When the prototype is ready, report:
   record of UX-1/UX-2 and the critique findings of UX-4 are part of it;
 - `OUTCOME: gate`, `GATE: prototype` for the user's review and approval.
 
-If a UI decision blocks you, end with `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; the
-analyst relays them and resumes you.
+If a UI decision blocks you, end with `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; your
+dispatcher (the analyst or the `product` agent) relays them and resumes you.
 
 ## Report
 

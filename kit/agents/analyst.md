@@ -211,9 +211,12 @@ plan) are relative. Never a relative link to a repository file: the `bir` branch
 small enough for one coding agent, names the package/module it touches, and carries its tests: each acceptance
 criterion's `AC<n>` test, at its level — unit, or integration through the endpoint for what an API answers (`TDD-8`). Its **Global
 Constraints** cite the rule IDs this change commits to, chosen from whichever reference rule sets it touches — the
-subset a plan can decide (SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
+subset a plan can decide (SOC-1, SOC-4, DEEP-1, DEEP-2, DRY-1, DRY-4, KISS-1, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
 WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focus** names where a violation would hide in
-this change. A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
+this change. A step that adds a module names its interface and, for each dependency crossing it, its `DEEP-4`
+category, which decides the adapters and the tests; when an interface is the change's main question, the plan says
+which alternatives it weighed (`DEEP-7`). A plan that would require breaking a MUST is a plan defect: change the plan,
+never the rule.
 
 Every plan ends with a `## QA` section: the checks agreed now, before any code exists, that a person runs on TEST after
 the deployment. QA is manual on purpose: people spend their attention on the criteria and on verifying the result. No

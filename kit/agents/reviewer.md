@@ -191,7 +191,7 @@ Check, in this order:
 
 Categorize every finding by its actual severity (Critical / Important / Minor) and acknowledge what is done well.
 
-**Blocking or note.** The rule sets decide what blocks (`coding-principles.md` §0 and §9: "Nothing else blocks"), and
+**Blocking or note.** The rule sets decide what blocks (`coding-principles.md` §0 and §10: "Nothing else blocks"), and
 you hold to them. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
 reverted cheaply, a SHOULD without a stated reason, an acceptance criterion not met or not proven by its test, a bug, a
 red check, or a defect a user sees (a typo in UI text, an error message or a published API name included). A **note**

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Depth: deep modules in the coding rules.** `coding-principles.md` gains §7 *Depth* (`DEEP-1`…`DEEP-7`): the
+  deletion test for pass-through modules, small parts kept behind the interface, no interface widened for a test,
+  dependencies accepted rather than created, a test strategy per kind of dependency (in-process, local stand-in, owned
+  remote, third party), tests that replace rather than layer when a module is deepened, and designing an interface
+  twice. KISS-1 now says a test's in-memory or mock adapter counts as a port's second implementation; the collision
+  table settles SOC against DEEP and DEEP against TDD-6; SOC-4 says *seam* instead of *boundary*. The sections after
+  §6 move down by one (collisions §8, definition of done §9, reviewer protocol §10). The analyst's plan states a new
+  or reshaped interface, its dependencies' test strategy and the design it was weighed against.
+
 ## v0.4.0
 
 - **The docs agree with local demos again.** The README's presenter row and flow say the demo runs on this machine,

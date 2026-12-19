@@ -64,7 +64,7 @@ diagram is a violation of this principle, not an application of it.
 - **SOC-3 (MUST).** Shared infrastructure lives in the module the repository designates for it — its agent
   instructions say which. Never copy it into a second module to avoid a release.
 - **SOC-4 (SHOULD).** A change to one concern touches one package. If adding a field requires edits in five unrelated
-  packages, the boundary is in the wrong place: say so in the PR instead of quietly widening it.
+  packages, the seam is in the wrong place: say so in the PR instead of quietly widening it.
 - **SOC-5 (CONSIDER).** Prefer colocation of tightly coupled parts (the markup, style and behaviour of one component)
   over file-level purity. Conceptual separation, physical colocation.
 
@@ -158,7 +158,7 @@ The unit is knowledge: a business rule, a threshold, an error code, a format. It
   deliberate step with its own version bump — never something to route around by copying the code or adding a
   dependency.
 - **DRY-5 (MUST).** A shared abstraction must also pass SOC-1. An extraction that groups unrelated helpers is a DRY win
-  and a SOC loss; SOC wins (see §7).
+  and a SOC loss; SOC wins (see §8).
 - **DRY-6 (SHOULD).** Tests get shared fixtures and builders, not a private framework. Three lines of setup repeated
   in two tests do not need an abstraction.
 
@@ -190,7 +190,8 @@ And the inverse: extracting `fun process(x: Any)` because two call sites looked 
 
 - **KISS-1 (MUST).** Implement the simplest thing that satisfies the plan and its tests. Extra layers, generics,
   configuration flags, interfaces with one implementation and new dependencies are all complexity with a cost, paid by
-  every future reader.
+  every future reader. A port whose second implementation is the in-memory or mock adapter its tests use has two: the
+  test is a real case (DEEP-5). A seam with one adapter and no test crossing it with another is indirection.
 - **KISS-2 (MUST).** Readability beats cleverness. No chained one-liners that need a comment to decode, no reflection
   where a direct call works, no clever type tricks.
 - **KISS-3 (SHOULD).** Every new abstraction is justified by a requirement that exists *now* (see YAGNI-1). "It will be
@@ -276,7 +277,64 @@ And the inverse: extracting `fun process(x: Any)` because two call sites looked 
 
 ---
 
-## 7. When the principles collide
+## 7. Depth — Deep modules
+
+> A small interface, a lot of behaviour behind it, tested through that interface.
+
+The words, used exactly: a **module** is anything with an interface and an implementation — a function, a class, a
+package. Its **interface** is everything a caller must know to use it correctly: the signature, but also its
+invariants, ordering, error modes, required configuration and cost. A **seam** is where that interface lives — where
+behaviour can change without editing the callers. An **adapter** fills a seam: the production client, the in-memory
+fake. A module is **deep** when callers get a lot of behaviour per thing they must learn, **shallow** when its
+interface is nearly as big as what it hides. Depth buys **leverage** for callers and **locality** for maintainers.
+
+### Rules
+
+- **DEEP-1 (SHOULD).** A new module earns its interface. Apply the deletion test: inline it into its callers. If the
+  complexity vanishes, it was a pass-through — drop it. If it reappears across its callers, it earns its keep. A
+  wrapper whose interface mirrors what it wraps is a finding.
+- **DEEP-2 (SHOULD).** Hide what callers need not know. Prefer fewer entry points and simpler parameters; a caller
+  that must call three methods in a fixed order is reading the implementation through the interface.
+- **DEEP-3 (SHOULD).** Small parts stay inside. A deep module may be built from small single-concern parts (SOC-1);
+  they are its implementation, not its interface. Never widen the interface — make a part public, add a parameter —
+  only so a test can reach past it.
+- **DEEP-4 (SHOULD).** Accept dependencies, do not create them, and return results rather than mutate inputs, wherever
+  the module's pattern allows (KISS-5). A module that builds its own network client cannot be tested without the
+  network.
+- **DEEP-5 (SHOULD).** Test across the seam according to what the dependency is: **in-process** (pure logic, memory) —
+  test through the interface, no fake; **local stand-in** (an embedded database, an in-memory file system the
+  repository already uses) — run the stand-in; **owned remote** (the team's own services) — a port, a production
+  adapter and an in-memory adapter for tests; **third party** — a port and a mock adapter. The libraries are the
+  repository's (TDD-3).
+- **DEEP-6 (SHOULD).** Replace, don't layer. When a planned step deepens a module, the tests at its new interface
+  replace the tests on the parts it absorbed. The PR names each test it deletes and the test that now covers its
+  behaviour.
+- **DEEP-7 (CONSIDER).** Design it twice. When a plan introduces or reshapes a module's interface, sketch a second,
+  genuinely different interface before choosing; the plan says which won and why (pairs with KISS-6).
+
+### Anti-patterns
+
+```kotlin
+// Shallow: the interface is the implementation. Deleting it loses nothing (DEEP-1).
+class OrderRepositoryWrapper(private val repository: OrderRepository) {
+    fun save(order: OrderEntity) = repository.save(order)
+    fun findById(id: Long) = repository.findById(id)
+}
+
+// Test-shaped interface: made public only so a test can reach past the seam (DEEP-3).
+fun computeTaxInternal(lines: List<Line>): Money
+```
+
+### Reviewer checks
+
+- Inline this new module into its callers: does complexity reappear, or vanish?
+- Is the interface smaller than what it hides? What must a caller know that the signature does not say?
+- Do the tests cross the same interface the callers use, or reach past it?
+- Which kind of dependency sits behind each new seam, and does the test strategy match it (DEEP-5)?
+
+---
+
+## 8. When the principles collide
 
 Rules conflict. Do not improvise; apply this order.
 
@@ -285,6 +343,8 @@ Rules conflict. Do not improvise; apply this order.
 | DRY vs SOC | **SOC wins.** A shared abstraction spanning unrelated concepts is worse than the duplication. |
 | DRY vs KISS | **Duplication wins until the third occurrence.** Unwinding a wrong abstraction costs more than the copy. |
 | YAGNI vs SOC | **YAGNI wins.** Do not build a layer for a concern that does not exist yet. |
+| SOC vs DEEP | **SOC judges the concern, DEEP the interface.** Split the implementation into single-concern parts behind one small interface; never split the interface to satisfy SOC-1. |
+| DEEP vs TDD-6 | **Deepening is a refactor.** A reviewer flags a shallow module the change adds (DEEP-1); deepening existing code waits for a plan that asks for it. |
 | YAGNI vs TDD | Never in conflict: tests are today's requirement, not speculation. |
 | YAGNI-2 vs YAGNI-6 | **YAGNI-2 wins where the change can reach the code.** Dead code in a touched file or its immediate callers is deleted; a sweep past that is its own change. |
 | TDD vs KISS | **Write the minimum to green, then stop.** Minimum-to-green may be ugly, deliberately, and it stays until a planned step cleans it (TDD-6). |
@@ -297,7 +357,7 @@ When a case is genuinely not covered here, stop and ask the human rather than pi
 
 ---
 
-## 8. Definition of done
+## 9. Definition of done
 
 Copy into the PR body.
 
@@ -306,6 +366,7 @@ Copy into the PR body.
 - [ ] Behaviour changes are documented in the same PR, in doc comments/tests/plan — not in the agent instructions (DOC-2, DOC-3, DOC-7)
 - [ ] Every business rule exists once (DRY-1); no wrong abstraction created (DRY-2)
 - [ ] No abstraction, flag or dependency without a present requirement (KISS-1, YAGNI-1)
+- [ ] No new pass-through module; tests cross the interface its callers use (DEEP-1, DEEP-3)
 - [ ] A failing test was written first for each new behaviour (TDD-1); a regression test for each fix (TDD-4)
 - [ ] Tests assert behaviour and fail if the behaviour is reverted (TDD-2)
 - [ ] Every acceptance criterion has a unit or integration test named after its `AC<n>`; an API criterion's goes through the endpoint (TDD-8)
@@ -316,7 +377,7 @@ Copy into the PR body.
 
 ---
 
-## 9. Reviewer protocol
+## 10. Reviewer protocol
 
 - **Cite the rule, not your taste.** "KISS-3: this interface has one implementation and no requirement for a second" is
   reviewable. "I'd prefer it without the interface" is not.

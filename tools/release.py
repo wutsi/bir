@@ -5,13 +5,15 @@
                       is a release already tagged or newer than every tag
   release.py notes    print the changelog section of kit/VERSION, the release notes
   release.py tag      the tag kit/VERSION names, `vX.Y.Z`
-  release.py bump [patch|minor|major]
-                      when `## Unreleased` has entries: the next version in kit/VERSION (patch by default), and
-                      that heading renamed to `## vX.Y.Z`; otherwise nothing changes (prints "nothing to release")
+  release.py part     the part of the version the `## Unreleased` entries raise: `minor` when one starts with
+                      `**Breaking` (`major` from 1.0.0), `patch` otherwise
+  release.py bump [auto|patch|minor|major]
+                      when `## Unreleased` has entries: the next version in kit/VERSION (`auto`, the default, raises
+                      the part `part` names), and that heading renamed to `## vX.Y.Z` under a new, empty `## Unreleased`; otherwise nothing changes
+                      (prints "nothing to release")
 
-A release is a pull request that bumps kit/VERSION and renames `## Unreleased` to `## vX.Y.Z`. The `release` workflow
-(`.github/workflows/release.yml`, run by hand) opens it with `bump`; once it is on main, CI tags it and publishes its
-notes (`.github/workflows/main.yml`).
+Every merge to main with `## Unreleased` entries is a release: once the tests pass, CI runs `bump`, commits it to main,
+tags it and publishes its notes (`.github/workflows/main.yml`).
 """
 
 import re
@@ -50,6 +52,18 @@ def notes(root: Path = ROOT) -> str:
 
 
 PARTS = ("patch", "minor", "major")
+BREAKING = re.compile(r"^- \*\*Breaking", re.M)
+
+
+def unreleased(root: Path = ROOT) -> str | None:
+    """The text under `## Unreleased`, or None without that heading."""
+    text = (root / "CHANGELOG.md").read_text()
+    headings = list(HEADING.finditer(text))
+    for index, heading in enumerate(headings):
+        if heading.group(1) == "Unreleased":
+            end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+            return text[heading.end():end].strip()
+    return None
 
 
 def next_version(root: Path = ROOT, released: list[str] | None = None, part: str = "patch") -> str:
@@ -60,7 +74,16 @@ def next_version(root: Path = ROOT, released: list[str] | None = None, part: str
     return {"major": f"{major + 1}.0.0", "minor": f"{major}.{minor + 1}.0", "patch": f"{major}.{minor}.{patch + 1}"}[part]
 
 
-def bump(root: Path = ROOT, released: list[str] | None = None, part: str = "patch") -> str | None:
+def next_part(root: Path = ROOT, released: list[str] | None = None) -> str:
+    """The part the Unreleased entries raise: a breaking change is `minor` before 1.0.0 and `major` from it."""
+    if not BREAKING.search(unreleased(root) or ""):
+        return "patch"
+    released = tags(root) if released is None else released
+    newest = max([f"v{version(root)}", *released], key=_key)
+    return "major" if _key(newest)[0] >= 1 else "minor"
+
+
+def bump(root: Path = ROOT, released: list[str] | None = None, part: str = "auto") -> str | None:
     """Release the Unreleased entries as the next version. Returns the new version, or None with nothing to release."""
     path = root / "CHANGELOG.md"
     text = path.read_text()
@@ -71,8 +94,11 @@ def bump(root: Path = ROOT, released: list[str] | None = None, part: str = "patc
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         if not text[heading.end():end].strip():
             return None
+        if part == "auto":
+            part = next_part(root, released)
         new = next_version(root, released, part)
-        path.write_text(text[:heading.start()] + f"## v{new}" + heading.group(0)[len("## Unreleased"):] + text[heading.end():])
+        path.write_text(text[:heading.start()] + f"## Unreleased\n\n## v{new}" + heading.group(0)[len("## Unreleased"):]
+                        + text[heading.end():])
         (root / "kit/VERSION").write_text(new + "\n")
         return new
     return None
@@ -101,12 +127,14 @@ def main(argv: list[str]) -> int:
         print(f"v{version()}")
     elif command == "notes":
         sys.stdout.write(notes())
+    elif command == "part":
+        print(next_part())
     elif command == "bump":
-        part = argv[1] if len(argv) > 1 else "patch"
-        if part not in PARTS:
-            print(f"bump takes one of {', '.join(PARTS)}")
+        chosen = argv[1] if len(argv) > 1 else "auto"
+        if chosen not in ("auto", *PARTS):
+            print(f"bump takes one of auto, {', '.join(PARTS)}")
             return 2
-        new = bump(part=part)
+        new = bump(part=chosen)
         print(f"v{new}" if new else "nothing to release")
     elif command == "check":
         problems = check()

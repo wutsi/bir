@@ -682,6 +682,39 @@ class ToolsTest(StubbedTools):
         result = self.bir("doctor")
         self.assertIn("missing tool: playwright-cli", result.stdout)
 
+    def doctor_on_stubs_alone(self):
+        """`doctor` with nothing on its PATH but the stubs: a CI runner has its own `gh` and `git` in /usr/bin."""
+        env = {**self.env, "PATH": str(self.stubs)}
+        return subprocess.run([sys.executable, str(BIR / "tools/bir.py"), "doctor"], capture_output=True, text=True,
+                              env=env)
+
+    def test_doctor_names_a_missing_gh(self):
+        self.stub("git")
+        result = self.doctor_on_stubs_alone()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("missing tool: gh — every agent's issues, board, pull requests and reviews; install it:", result.stdout)
+        self.assertNotIn("missing tool: git", result.stdout)
+
+    def test_doctor_names_a_missing_git(self):
+        self.stub("gh")
+        result = self.doctor_on_stubs_alone()
+        self.assertIn("missing tool: git — ", result.stdout)
+        self.assertNotIn("missing tool: gh", result.stdout)
+
+    def test_doctor_names_a_gh_without_a_login(self):
+        (self.stubs / "gh").write_text("#!/bin/sh\nexit 1\n")
+        (self.stubs / "gh").chmod(0o755)
+        result = self.bir("doctor")
+        self.assertEqual(1, result.returncode)
+        self.assertIn("gh: not signed in — run `gh auth login`", result.stdout)
+
+    def test_doctor_accepts_a_signed_in_gh(self):
+        self.stub("gh")
+        result = self.bir("doctor")
+        self.assertIn("gh auth status", self.calls())
+        self.assertNotIn("missing tool: gh", result.stdout)
+        self.assertNotIn("gh: not signed in", result.stdout)
+
     def test_doctor_and_skills_never_ask_for_hurl(self):
         (self.stubs / "hurl").unlink(missing_ok=True)
         self.stub("claude", "npx", "git", "npm")

@@ -37,7 +37,7 @@ both run. The renderer maps the neutral frontmatter to each harness: `subagent_o
 holds on which harness is in [`references/harnesses.md`](references/harnesses.md#what-holds-where).
 
 ```bash
-python3 ~/.bir/tools/bir.py doctor [project]          # what is installed and current, missing skills, the project's fit
+python3 ~/.bir/tools/bir.py doctor [project]          # what is installed and current, missing skills and tools (gh, its login, git), the project's fit
 python3 ~/.bir/kit/scripts/check_kit.py [project]     # the kit's invariants, and the project's when given — run it in CI
 ```
 

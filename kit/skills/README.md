@@ -85,10 +85,11 @@ for a UI feature; `slice` a `gh` login with board write access and a user to app
   move go through `gh`, and the profile supplies the labels; see
   [`../agents/README.md#what-a-run-also-needs`](../agents/README.md#what-a-run-also-needs).
 
-`ship-sprint` writes its queue to `docs/superpowers/sprints/YYYY-MM-DD-<slug>.md` (gitignored) and reads it first on a
-re-run, so an interrupted sprint resumes instead of restarting. Beside it, `<slug>.events.log` keeps one line per
-event (a phase's start and end, a gate opened and answered, a lock wait, a merge, a ship or a drop): the time, then
-`key="value"` fields with `"` escaped, written by `kit/scripts/sprint-log.sh` for a retro to read.
+`ship-sprint` keeps each sprint in one folder, `.bir/sprints/YYYY-MM-DD-<slug>/` (ignored on the code's branches):
+`run.md`, its queue and progress, which a re-run reads first so an interrupted sprint resumes instead of restarting,
+and `events.log`, one line per event (a phase's start and end, a gate opened and answered, a lock wait, a merge, a ship
+or a drop) written by `kit/scripts/sprint-log.sh` for a retro to read. `kit/scripts/sprint.py` publishes the folder to
+the repository's `bir` branch at each checkpoint, and fetches it back on a machine that lacks it.
 
 ## When editing a skill
 

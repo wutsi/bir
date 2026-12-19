@@ -260,19 +260,19 @@ class BirTest(ScratchHome):
         self.assertIn(f"project: {project.resolve()} — clean", result.stdout)
         self.assertIn("missing skill: grill-with-docs for", result.stdout)
 
-    def test_init_prepares_a_repository_for_demos(self):
+    def test_init_prepares_a_repository_for_sprints_and_demos(self):
         project = Path(self._tmp.name) / "project"
         project.mkdir()
         _git(project, "init", "-q")
         _git(project, "remote", "add", "origin", "https://example.com/o/r.git")
         (project / ".gitignore").write_text("node_modules/")
         self.assertEqual(0, self.bir("init", str(project)).returncode)
-        self.assertEqual("node_modules/\n.bir/demos/\n", (project / ".gitignore").read_text())
+        self.assertEqual("node_modules/\n.bir/sprints/\n.bir/demos/\n", (project / ".gitignore").read_text())
         fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                                capture_output=True, text=True).stdout.split()
         self.assertIn("^refs/heads/demo", fetch)
         self.bir("init", str(project))  # twice changes nothing
-        self.assertEqual("node_modules/\n.bir/demos/\n", (project / ".gitignore").read_text())
+        self.assertEqual("node_modules/\n.bir/sprints/\n.bir/demos/\n", (project / ".gitignore").read_text())
         fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
                                capture_output=True, text=True).stdout.split()
         self.assertEqual(1, fetch.count("^refs/heads/demo"))

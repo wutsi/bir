@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.5
 
 - **The docs agree with local demos again.** The README's presenter row and flow say the demo runs on this machine,
   before the merge, not on TEST after it; `records.md` and WORKFLOW give a demo run's path as

@@ -55,7 +55,8 @@ jq -r --arg status "<tracker.statuses.ready>" \
 The script stops when no project, or several, match that title (it tries `--owner @me` once). It is the only board
 reader — never run `gh project list`, `item-list` or `field-list` here or in a dispatched agent.
 
-Read the Ready items, then enrich each with one GraphQL call — the snapshot returns neither dependencies, hierarchy
+Read the Ready items — on a re-run, with the stories the run file names (*Arguments*), whatever their status — then
+enrich each with one GraphQL call — the snapshot returns neither dependencies, hierarchy
 nor the Priority field. On a rate-limit error make one wait and one retry, never a loop (GHB-3):
 
 ```bash
@@ -230,14 +231,14 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `story.queued` | `#id` | the queue is built, one per queued story, in queue order | `position`, `reason`, `components` |
 | `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops | `reason` |
 | `story.wait` | `#id` | the first time a free lane passes the story over, per cause | `on` (`lock:<name>` or `#<blocker>`) |
-| `lane.assign` | `#id` | the story takes a lane and its locks | `lane`, `locks` |
-| `lane.free` | `#id` | the story is staged or dropped and gives its lane and locks back | `lane` |
+| `lane.assign` | `#id` | the story takes a lane — first, or again after a gate — and its locks | `lane`, `locks` |
+| `lane.free` | `#id` | the story gives its lane back: staged or dropped (its locks too), or gated (it keeps its locks) | `lane`, `reason` (`staged`, `dropped`, `gated`) |
 | `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
 | `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr` |
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
 | `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`) |
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
-| `merge.conflict` | `#id` | a deployer hands a conflict back | `pr`, `kind` (`mechanical` or `semantic`), `next` |
+| `merge.handoff` | `#id` | a deployer hands the pull request back: a conflict, or a head no review approved | `pr`, `kind` (`mechanical`, `semantic` or `unapproved`), `next` |
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
 | `story.dropped` | `#id` | the story is dropped: blocked itself, or waiting on a dropped story | `reason`, `blocked_by`, `unblock` (the command) |
 
@@ -251,7 +252,7 @@ with the repository path and the `Harness:` and `Model:` lines; the model from `
 one — with two differences: **you dispatch in the background**, which that skill reserves for this one, and **a session
 the harness cannot resume is a stop and ask**, never that skill's re-dispatch with the answers so far. Keep each
 session id and read only the agent's final report (`~/.bir/kit/agent-report.md`), never its tool transcript. Read the
-whole report: `NOTES` carries the questions or the prototype paths, one per line. You never poll for a report; a
+whole report: `NOTES` carries the questions, one per line, and `PROTOTYPE` the prototype paths. You never poll for a report; a
 report that still names a running child is a parked phase, not a completion: resume that session, and never record
 it or free its locks.
 
@@ -294,9 +295,9 @@ wait the moment it arrives; the alarm only covers the case where none does.
 ## Reports
 
 Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is the one you dispatched for that session.
-Log its `phase.end` before you act on the row, then the events the row causes (*Events log*): a gate's `gate.open`, a
-staged story's `merge.staged` and `lane.free`, a deployer's `story.shipped` or `merge.conflict`, a drop's
-`story.dropped`, a stop's `run.stop`.
+Log its `phase.end` before you act on the row, then the events the row causes (*Events log*): a gate's `gate.open`
+(and `lane.free` for a phase in a lane), a staged story's `merge.staged` and `lane.free`, a deployer's `story.shipped`
+or `merge.handoff`, a drop's `story.dropped`, a stop's `run.stop`.
 
 | Report | You |
 |---|---|

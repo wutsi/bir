@@ -26,11 +26,11 @@
   - Indexes and step references are corrected.
 
 - **The sprint events log.** `ship-sprint` now keeps `docs/superpowers/sprints/YYYY-MM-DD-<slug>.events.log` beside
-  its run file: one line per event, `<time UTC> event="…" story="…" key="value" …`, every value quoted with `"` and `\` escaped,
-  only ever appended. The events are a
-  closed set — the run's start, resume, wake-up, stop and end; a story queued, skipped, waiting on a lock or blocker,
-  given or freeing a lane; each phase's start and end; a gate opened and answered; a merge staged or handed back on a
-  conflict; a story shipped or dropped — so a retro can tell how long each story took and how much of it was agent
+  its run file: one line per event, `<time UTC> event="…" story="…" key="value" …`, every value quoted with `"` and
+  `\` escaped, only ever appended. The events are a closed set — the run's start, resume, wake-up, stop and end; a
+  story queued, skipped, waiting on a lock or blocker, taking or giving back a lane (staged, dropped or gated); each
+  phase's start and end; a gate opened and answered; a merge staged or handed back (a conflict, or a head no review
+  approved); a story shipped or dropped — so a retro can tell how long each story took and how much of it was agent
   work, waiting on you, a held lock or the merge queue. Every line is written by the new `kit/scripts/sprint-log.sh`,
   which stamps the time itself and rejects an unknown event.
 

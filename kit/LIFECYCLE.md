@@ -159,7 +159,8 @@ merges.
 ### 5.3 · Deploy
 
 **The agent does:**
-1. The `deployer` merges the approved pull request. It never merges a head that no review approved.
+1. The `deployer` merges the approved pull request. It never merges a head that no review approved: it sends that one
+back to review.
 2. If the merge conflicts, it resolves a mechanical conflict and sends the pull request back to review; it leaves a
 real conflict to the developer.
 3. It waits for the deployment workflows, restarting a failed run up to `deployment.restarts` times (2 by default).

@@ -24,14 +24,13 @@ idea → PRD → prototype → stories → code → review → demo → deploy �
 
 ## Install
 
-New to bir? Start with [`GETTING-STARTED.md`](GETTING-STARTED.md): what you need, setting up GitHub and your
-project, and your first story.
+Follow [`GETTING-STARTED.md`](GETTING-STARTED.md): what you need, installing bir, setting up GitHub and your project,
+and your first story.
+
+## Update
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash   # once per machine
-bir init path/to/your-project                                                  # once per project
-bir doctor path/to/your-project                                                # what is missing
-bir update                                                                     # the newest release
+bir update
 ```
 
 ## Use it

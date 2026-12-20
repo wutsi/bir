@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The README's Install points to the guide.** It no longer repeats the commands: it links
+  [`GETTING-STARTED.md`](GETTING-STARTED.md), and a new *Update* section holds `bir update`.
 - **A getting started guide.** [`GETTING-STARTED.md`](GETTING-STARTED.md) takes a first-time user from nothing to a
   first shipped story: the prerequisites, the `project` scope `gh auth login` leaves out (`gh auth refresh -s
   project`), the board and its eight statuses, the profile values that matter on day one, starters for `PRODUCT.md`

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **A story with no PRD keeps its prototype on the `bir` branch.** Grooming a UI story with no PRD had the designer
+  write the component's standing prototype, `docs/prototype/<component>/`, and the analyst commit it to the default
+  branch, pushed (a protected branch needed a bypass) or through a pull request a person merged. The designer now
+  builds it in `.bir/stories/<id>/prototype/`, starting from a copy of the standing prototype, and the analyst
+  publishes it with the plan through `record.py`, like a PRD's prototype. Grooming no longer writes the default branch:
+  the standing prototype is updated only in the story's pull request, when the developer ports the approved design.
+  The designer may no longer edit `docs/prototype/`. A story groomed before keeps its prototype where it is.
+- **`docs.publish` is retired**, with `references/publishing.md`: nothing publishes to the default branch outside a
+  pull request. `bir doctor` tells a profile that still sets it to delete it.
+
 ## v0.4.7
 
 - **A shipped story holding a QA bug is no longer taken for an epic.** A QA bug filed under a story (no epic) gave it

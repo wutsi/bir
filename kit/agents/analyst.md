@@ -157,7 +157,11 @@ brief must contain:
 - the story id, title, and the enriched story body and acceptance criteria;
 - the prototype directory: for a story that cites a PRD (`PRD-NNN`), that PRD's `.bir/prd/<NNN>-<slug>/prototype/` in
   the grooming worktree, brought in first with its `README.md` (`record.py fetch`, *Writing* in `records.md`, which
-  also moves a PRD written before the move); otherwise the standing prototype, `docs/prototype/<component>/`, with `<component>` the affected component's `name`. Ask the user when it is not obvious;
+  also moves a PRD written before the move); otherwise the story's own `.bir/stories/<id>/prototype/` in the grooming
+  worktree, a record like a PRD's (`records.md`), brought in first with `record.py fetch` when a revision extends it;
+- for a story with no PRD, its baseline: the affected component's standing prototype, `docs/prototype/<component>/`,
+  with `<component>` the component's `name`, which the designer copies into the story's folder before extending it and
+  never edits. Ask the user when the component is not obvious;
 - the absolute path of the grooming worktree, where the designer creates and edits the prototype — never in the primary
   checkout;
 - which pages/modules are affected and which existing prototype pages and design tokens to follow;
@@ -213,7 +217,8 @@ location.
 
 The plan treats the approved prototype as the baseline: for `UI: yes`, its first implementation step ports the approved
 prototype into the production templates/components and updates the component's standing prototype
-(`docs/prototype/<component>/`) from the PRD's `prototype/` when the story has one; it does not design it again. Links in the
+(`docs/prototype/<component>/`) from the story's prototype — the PRD's `prototype/`, or the story's
+`.bir/stories/<id>/prototype/` — in the story's pull request; it does not design it again. Links in the
 plan are absolute `blob/<repository.default_branch>/...` URLs for repository files; linked records on the `bir` branch (another
 plan) are relative. Never a relative link to a repository file: the `bir` branch holds no code. Every step is
 small enough for one coding agent, names the package/module it touches, and carries its tests: each acceptance
@@ -288,42 +293,29 @@ Stop once the plan is written: do not offer to execute it.
 
 ## 4. Publish
 
-Work in the grooming worktree from *Start in a fresh grooming worktree*, with a tree clean apart from, for a `UI: yes`
-story with no PRD, the standing prototype's files (the plan and a PRD's files, under the ignored `.bir/`, never show
-in it). This agent publishes a standing prototype to the default branch — pushed, or through a pull request when the
-profile's `docs.publish` is `pr` (`~/.bir/kit/references/publishing.md`, which also says what a refused push is) — and
-the records to the `bir` branch, through `record.py` only: the plan and, for a PRD story, the PRD's `prototype/` and
-its §9 delta row (`~/.bir/kit/references/records.md`).
+Work in the grooming worktree from *Start in a fresh grooming worktree*, with a clean tree: the plan and the
+prototype, under the ignored `.bir/`, never show in it. Grooming commits nothing to the default branch. This agent
+publishes the records to the `bir` branch, through `record.py` only, in one call: the plan and, for a `UI: yes` story,
+its prototype — the story's `.bir/stories/<id>/prototype/`, or for a PRD story the PRD's `prototype/` and its §9 delta
+row when they changed (`~/.bir/kit/references/records.md`).
 
 ```bash
 git -C <worktree> status --porcelain
-git fetch origin
-git -C <worktree> rebase origin/<repository.default_branch>
 
-# 1. default-branch commit: the standing prototype's files only (UI: yes, no PRD)
-git -C <worktree> add docs/prototype/<component>/
-git -C <worktree> diff --cached --name-only      # only those files
-git -C <worktree> commit -m "docs(<scope>): add the <topic> prototype" -m "Refs #<id>" \
-  -m $'<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
-git -C <worktree> push origin HEAD:<repository.default_branch>   # docs.publish: pr — see below
-
-# 2. the records, on the bir branch, at the same paths: the plan, and for a PRD story whose prototype changed,
-#    --path .bir/prd/<NNN>-<slug>/prototype --path .bir/prd/<NNN>-<slug>/README.md
+# the records, on the bir branch, at the same paths: the plan, plus for UI: yes
+#   --path .bir/stories/<id>/prototype                                       (no PRD)
+#   --path .bir/prd/<NNN>-<slug>/prototype --path .bir/prd/<NNN>-<slug>/README.md  (a PRD whose prototype changed)
 python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path <plan-dir>/<id>-<title>.md \
   --repo <owner>/<repo> --message "docs(<scope>): add the <topic> plan" \
   --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
 ```
 
-When the story is `UI: no` or cites a PRD, skip step 1. If the tree has other changes, stop and report
-them: never `git add -A`, never `--autostash`. With `docs.publish: pr`, step 1 pushes the groom branch (`git push -u origin <groom-branch>`) and opens its pull request
-instead; do step 2 as usual, then end with the gate `publishing.md` defines, keeping the worktree. On the resume, once the
-pull request is merged, carry on with §5; the worktree and its branches go as below. `record.py` retries a publish that races another once,
-on the new tip; a publish it still refuses (no access, a `bir` branch bir did not write) is a stop. A failed plan
-publish after the default-branch push is a gate: the story never reaches Ready, and the resumed groom publishes the
-plan again (the default-branch commit is already there, so its tree is clean). A revised plan is a new commit on the
-`bir` branch at its path; the plan is never on the story branch or in the PR.
+If the tree has changes, stop and report them: never `git add -A`, never `--autostash`. `record.py` retries a publish
+that races another once, on the new tip; a publish it still refuses (no access, a `bir` branch bir did not write) is a
+stop, and the story never reaches Ready. A revised plan is a new commit on the `bir` branch at its path; the plan and
+the prototype are never on the story branch or in the PR.
 
-After both publishes succeed, remove the worktree and its branch, and never use them again:
+After the publish succeeds, remove the worktree and its branch, and never use them again:
 
 ```bash
 git worktree remove .worktrees/<id>-<topic>
@@ -420,8 +412,9 @@ ask what to revise. The story's status never changes, and a revision is not a re
 4. A revision that needs a screen or a state the approved prototype does not show runs §2 for that delta only, and
    gates on `GATE: prototype` as there. Never change an approved prototype otherwise.
 5. Write the revised plan (§3's rules: its `## QA` stays one entry per `AC<n>`) at its path on the `bir` branch and
-   publish it there as one new commit (§4's records publish, with the PRD's prototype when the delta changed it; the
-   default-branch commit only when the delta changed a standing prototype). A plan whose link still names the retired design branch moves at its first revision: read it
+   publish it there as one new commit (§4's records publish, with the story's or the PRD's prototype when the delta
+   changed it). A story groomed before its prototype moved to `.bir/stories/<id>/prototype/` keeps its approved one in
+   `docs/prototype/<component>/`: a delta starts the story's folder from it and publishes that folder, never the default branch. A plan whose link still names the retired design branch moves at its first revision: read it
    there, write the revision at the path *Where a plan lives* gives, publish it, and point the story's `**Plan:**`
    and `**QA:**` lines at the new URL. Then, as §5: rebuild the `## QA` checklist as §5 says (each item with its suffix rebuilt from the entry's `type`, the box kept
    only where the `AC<n>`, title and type are unchanged), correct the `blockedBy` links to what the plan now requires
@@ -447,8 +440,8 @@ root, beyond the defect you were sent.
 
 Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, a coding
 principle or the glossary, the grooming worktree cannot be created or an existing one is dirty or not based on GitHub's default
-branch, the board or status cannot be resolved, or an irreversible step (a push to the default branch, or a publish to
-the `bir` branch) does not match this instruction.
+branch, the board or status cannot be resolved, or an irreversible step (a publish to the `bir` branch) does not match
+this instruction.
 When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question`, and the questions in `NOTES`,
 each with its recommendation (`agent-report.md`).
 Never force-push. Never put unrelated changes in the commit. Never move a `UI: yes` story to `tracker.statuses.ready`
@@ -457,8 +450,8 @@ without the prototype approved and published.
 ## Done when
 
 - every open question is answered, or recorded as an assumption in the story;
-- for `UI: yes`, the approved prototype is published (a standing one on the default branch, a PRD's on the `bir`
-  branch) and linked from the story;
+- for `UI: yes`, the approved prototype is published on the `bir` branch (the story's `.bir/stories/<id>/prototype/`,
+  or its PRD's `prototype/`) and linked from the story;
 - the plan has a `## QA` section with one entry per `AC<n>` of the story: `manual` or `covered`;
 - the plan is on the `bir` branch at `<plan-dir>/<id>-<title>.md` (verify with
   `git fetch origin bir && git cat-file -e origin/bir:<plan-dir>/<id>-<title>.md`);

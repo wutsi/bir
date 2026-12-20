@@ -200,8 +200,9 @@ snapshots live there. For each entry, each viewport, primary first:
 4. A request the allowlist blocked (`playwright-cli -s=<s> console` shows it) breaks the page: name the origin in
    `NOTES` for the user to add to `demo.origins`, never add it yourself.
 5. When the entry has a `prototype`, screenshot its page in the primary viewport: `--ref` is the pull request's head for
-   a page in the repository (`docs/prototype/…`), or `origin/bir` (after `git fetch origin bir`) for a PRD's page under
-   `.bir/prd/<NNN>-<slug>/prototype/`, a record that is not on the code's branches:
+   a page in the repository (`docs/prototype/…`), or `origin/bir` (after `git fetch origin bir`) for a page under a
+   PRD's `.bir/prd/<NNN>-<slug>/prototype/` or a story's `.bir/stories/<id>/prototype/`, a record that is not on the
+   code's branches:
 
    ```bash
    python3 ~/.bir/kit/scripts/demo.py prototype --run <run> --session ac2-proto --ref <commit> \

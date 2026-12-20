@@ -153,20 +153,6 @@
         }
       }
     },
-    "docs": {
-      "type": "object",
-      "description": "How the analyst puts a component's standing prototype on the default branch (references/publishing.md); PRDs and plans are records on the `bir` branch (references/records.md).",
-      "properties": {
-        "publish": {
-          "enum": [
-            "push",
-            "pr"
-          ],
-          "default": "push",
-          "description": "push: straight to the default branch (the identity needs a bypass when it is protected); pr: a pull request a person merges."
-        }
-      }
-    },
     "plans": {
       "type": "object",
       "required": [

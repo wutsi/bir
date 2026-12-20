@@ -100,7 +100,7 @@ def check_gates(root: Path) -> list[str]:
 
 RETIRED_KEYS = re.compile(
     r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b"
-    r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish)\b"
+    r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish)\b|\bdocs\.publish\b"
 )
 # Keys a profile once set for the plans: they live on the `bir` branch now, at fixed `.bir/` paths.
 RETIRED_PLAN_KEYS = ("design.branch", "plans.dir", "plans.prd_subdir", "plans.publish")
@@ -108,7 +108,7 @@ RETIRED_PROFILE_KEY = re.compile(r"^(?:prd|prototype):|^\s+prototype:", re.MULTI
 
 
 def check_retired_keys(root: Path) -> list[str]:
-    """The PRD and prototype folders are fixed (.bir/prd, docs/prototype/<component>): no agent, skill or doc may send a
+    """The PRD and prototype folders are fixed (.bir/prd, .bir/stories, docs/prototype/<component>): no agent, skill or doc may send a
     reader to a profile key for them."""
     files = sorted(root.glob("kit/**/*.md")) + [root / "templates/project-profile.yaml"]
     return [
@@ -118,6 +118,15 @@ def check_retired_keys(root: Path) -> list[str]:
         for match in [RETIRED_KEYS.search(line)]
         if match
     ]
+
+
+def check_retired_docs_publish(root: Path, project: Path) -> list[str]:
+    """A project profile still saying how grooming reaches the default branch: it no longer does, every prototype being
+    a record on the `bir` branch."""
+    if "docs.publish" not in _profile_keys(project):
+        return []
+    return [f"{PROFILE}: `docs.publish` is no longer a setting: grooming publishes a story's prototype to the bir branch, "
+            f"under .bir/stories/<id>/prototype/, never to the default branch; delete it"]
 
 
 def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
@@ -728,6 +737,7 @@ PROJECT_CHECKS = (
     check_retired_agents,
     check_retired_profile_keys,
     check_retired_plan_keys,
+    check_retired_docs_publish,
     check_retired_demo_keys,
     check_profile_required,
     check_profile_keys,

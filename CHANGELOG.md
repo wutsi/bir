@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **A getting started guide.** [`GETTING-STARTED.md`](GETTING-STARTED.md) takes a first-time user from nothing to a
+  first shipped story: the prerequisites, the `project` scope `gh auth login` leaves out (`gh auth refresh -s
+  project`), the board and its eight statuses, the profile values that matter on day one, starters for `PRODUCT.md`
+  and `GLOSSARY.md`, `bir doctor`, a first `groom` and `ship`, and a troubleshooting table. The README links it first.
+
 ## v0.4.8
 
 - **A story with no PRD keeps its prototype on the `bir` branch.** Grooming a UI story with no PRD had the designer

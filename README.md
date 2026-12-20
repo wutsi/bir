@@ -24,29 +24,19 @@ idea → PRD → prototype → stories → code → review → demo → deploy �
 
 ## Install
 
-Install the `bir` CLI:
-```bash
-curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash
-```
+New to bir? Start with [`GETTING-STARTED.md`](GETTING-STARTED.md): what you need, setting up GitHub and your
+project, and your first story.
 
-Setup your project:
 ```bash
-bir init path/to/your-project
-```
-
-Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, and describe your product in `PRODUCT.md`, your
-design system in `DESIGN.md` and your domain language in `GLOSSARY.md`: the agents read all three and never write
-them. To use `demo`, fill in the profile's commented `demo` block: how to start the app on this machine (`urls`,
-`before`), its personas and viewports.
-
-Update with
-```bash
-bir update
+curl -fsSL https://raw.githubusercontent.com/wutsi/bir/main/install.sh | bash   # once per machine
+bir init path/to/your-project                                                  # once per project
+bir doctor path/to/your-project                                                # what is missing
+bir update                                                                     # the newest release
 ```
 
 ## Use it
 
-Tell your coding agent:
+Open your coding agent in your project's folder and type:
 
 ```
 prd    <feature>       → PRD + prototype
@@ -96,6 +86,7 @@ bir/
 ├── assets/                   the README's banner and logos
 ├── .github/workflows/        test.yml (shared), pr.yml (every PR), main.yml (a merge: tests, then the tag), release.yml (opens the release PR, by hand)
 ├── install.sh                the install line's script
+├── GETTING-STARTED.md        the first-time setup, from install to a first shipped story
 ├── CHANGELOG.md              what changed, per release
 └── CONTRIBUTING.md           how to change bir
 ```

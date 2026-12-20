@@ -23,7 +23,7 @@ into the harness's user skills directory, so an edit here is live at once.
 | --- | --- | --- | --- |
 | [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`) — and the analyst's `designer` |
 | [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate), `presenter` (with `demo.auto`, before each merge) |
-| [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
+| [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grilling`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | counts where the time went from the events log (`sprint-retro.py`), follows the outliers into the PRs, plans and gates, writes `retro.md` with proposals for the process, the work and the kit, publishes it beside the sprint; changes nothing else | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | reads the PRD as a slicing brief, cuts it into vertical slices (one `writing-plans` session each), files the epic and its sub-issues, links the PRD, stops at the user's approval | no agent |
 
@@ -68,8 +68,8 @@ and `demo.auto`, and, for a `UI: yes` story, the three design skills; a missing 
 fallback.
 
 `prd` is the exception: the `product` runs it directly, so it can ask the user, and it loads `brainstorming`
-and `grill-with-docs` (which loads `grilling` and `domain-modeling`). It reads the profile's `references.product_doc`;
-a missing skill or value is a stop, not a fallback. `slice` loads no skill: it reads the
+and `grilling`. It reads the profile's `references.product_doc` and `references.glossary`, and writes neither;
+a missing skill is a stop, not a fallback; a reference document the profile omits, or that does not exist yet, is skipped. `slice` loads no skill: it reads the
 profile's board values and the plans on the `bir` branch, and needs a user to approve the split.
 
 ## Harness requirements

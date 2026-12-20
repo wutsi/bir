@@ -72,9 +72,12 @@ references:
   # The kit rule sets this project is held to, by ID (~/.bir/kit/references/README.md); unlisted, a rule set is read
   # by nobody. Add `tenancy` for a multi-tenant system. The GitHub API budget and the harness reference are always read.
   rules: [coding, security, api-and-data, web, operations, privacy]
-  # Project-owned: the product truth every feature extends, and the design system the designer reuses.
+  # Project-owned, written by you and never by an agent: the product truth every feature extends, the design system
+  # the designer reuses, and the domain language every agent names things in (one term per entry, with the words to
+  # avoid). A file that does not exist yet is skipped.
   product_doc: PRODUCT.md
   design_system: DESIGN.md
+  glossary: GLOSSARY.md
 
 deployment:
   # Workflow paths to wait for after a merge. Empty: every run the merge commit starts.

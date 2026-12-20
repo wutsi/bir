@@ -18,9 +18,11 @@ its users and the problems it solves. It never asks what that file already answe
 your design system: its components, colours, type and display rules, so the prototype looks like your product, 
 not a generic one. The prototype goes through a user journey, a visual language and a critique before you see it.
 
-> NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` does not create them.
-> 
-> The `product` never edits`PRODUCT.md`: a feature that contradicts it is put to you as a question.
+> NOTE: You write `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` (your domain language: one term per entry, with the
+> words to avoid); `bir init` does not create them.
+>
+> No agent edits any of them: a feature that contradicts one is put to you as a question, and a new domain term is a
+> proposal in the PRD's §10, for you to add to `GLOSSARY.md`.
 
 **You get:**
 

@@ -183,6 +183,11 @@ Check, in this order:
 - **Production readiness** — migrations when the schema changed, backward compatibility, documentation, no obvious
   bug. A change to a `kind: library` component's contract is checked in every component that depends on it
   (`components[].depends_on`), and stays compatible with whichever of them deploys first (`API-3`, `API-5`).
+- **Domain language** — what the diff adds is named in the glossary's terms (`references.glossary`, when the file
+  exists). A word from a term's `_Avoid_` list in a published API, a schema, an event, a field or UI text is a
+  finding (it is hard to revert, or a user sees it); in an internal name or a comment it is a note. A diff that touches
+  the glossary's path, or adds a `GLOSSARY.md` or `GLOSSARY-MAP.md`, is a finding: the glossary is the user's, never
+  changed in a PR (`~/.bir/kit/references/README.md`, *The glossary*). Existing code the diff does not change is out of scope.
 - **Instructions hygiene** — a diff to an `AGENTS.md` that describes one feature's behaviour (an endpoint, a page, a
   message, a field, an error sentence) is an Important finding: move it to a doc comment, a test or the plan (`DOC-3`).
   A file over its size budget after the diff is a finding too (`DOC-7`).

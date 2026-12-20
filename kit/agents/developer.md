@@ -136,6 +136,10 @@ Dispatch each implementation agent in the foreground — independent steps in on
   helpers and assertion library. Document a feature in its doc comments, tests and plan, not in the module's
   instructions file: that file changes only with a convention or a cross-cutting rule, within its size budget
   (`DOC-3`, `DOC-7`).
+- Name what you add — types, functions, tables, columns, endpoints, events, fields, test names, UI copy — after the
+  glossary's terms (`references.glossary`), never a word from a term's `_Avoid_` list. Do not rename existing code
+  that uses one unless the plan says so: list the drift in the PR body. Never edit the glossary (`~/.bir/kit/references/README.md`, *The glossary*): a
+  term it lacks or contradicts is a `GATE: plan`.
 - Every behavior change has a test; where `verify.coverage_gate` is true (the component's, else the profile's), its
   coverage must not drop.
 - Every acceptance criterion has at least one unit or integration test whose name starts with its label
@@ -172,7 +176,8 @@ each touched component (with its coverage gate where `verify.coverage_gate` is t
 
 The push gate applies to every push of the branch — this agent never pushes to `repository.default_branch`:
 
-- `git status` is clean, and `git diff origin/<repository.default_branch> --stat` touches only what this story is for.
+- `git status` is clean, and `git diff origin/<repository.default_branch> --stat` touches only what this story is for,
+  and never the glossary's path or another `GLOSSARY.md`: such a change is restored before the push, and reported.
 - Commits are conventional commits.
 - `superpowers:verification-before-completion`: `verify.full` in each touched component, on the tree being pushed.
   Never push a red build.

@@ -68,7 +68,7 @@ SKILL_SOURCES = {
         "opencode_config": "obra/superpowers",
     },
     "mattpocock/skills": {
-        "skills": ["grill-with-docs"],
+        "skills": ["grilling"],
         "claude": ["claude", "plugin", "install", "mattpocock-skills@claude-plugins-official"],
         # -g: user-level, not into whatever folder bir runs from; --skill and -y: no prompt.
         "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "--global", "--agent", "opencode",
@@ -466,7 +466,7 @@ def _skill_present(name: str, harness: str) -> bool:
 
 def claude_plugin_dirs() -> list[Path]:
     """The folders of the Claude Code plugins installed for this user, from `installed_plugins.json`: a skill counts at any
-    depth in one (`skills/engineering/grill-with-docs/`), but not in a marketplace's copy of a plugin never installed."""
+    depth in one (`skills/productivity/grilling/`), but not in a marketplace's copy of a plugin never installed."""
     record = Path.home() / ".claude/plugins/installed_plugins.json"
     try:
         plugins = json.loads(record.read_text()).get("plugins", {})

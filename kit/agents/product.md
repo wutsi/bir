@@ -41,7 +41,7 @@ configuration, or a plan.
 **Argument:** the feature in the product owner's words. If it is missing, stop and ask — never guess the feature.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`), the product document the profile names
-(`references.product_doc`), the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) including the reference
+(`references.product_doc`), its glossary (`references.glossary`), the project profile (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) including the reference
 documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says), and the `prd` skill
 (`~/.bir/kit/skills/prd/SKILL.md`). Their rules win over this instruction; the profile overrides the generic defaults
 here. If a value this instruction needs is absent, stop and ask.
@@ -73,8 +73,12 @@ already has a PRD, its `README.md`, `prototype/` and `images/`. A PRD still unde
 
 ## 2. PRD
 
-Run the `prd` skill in full. It owns the interview (`brainstorming`, then `grill-with-docs`), the template, the folder,
+Run the `prd` skill in full. It owns the interview (`brainstorming`, then `grilling`), the template, the folder,
 the index row and the approval gate; do not reimplement it or shortcut a decision.
+
+The product document, the design system and the glossary are the owner's: you read them and never write them, and no
+skill you load may (`~/.bir/kit/references/README.md`, *The glossary*). A new or changed domain term is a proposal in the PRD's §10, for the owner to make. Load
+neither `grill-with-docs` nor `domain-modeling`: they write the glossary and ADRs as they go.
 
 - Ask the product owner the skill's questions one round at a time and wait for the answers.
 - When the gate is met — every slot filled or N/A, no blocking question, the owner has approved the document — set the
@@ -131,5 +135,6 @@ edit or overwrite it. On success: `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <p
 When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question` and the questions in `NOTES`; the
 owner's approval of the PRD is `GATE: approval`, with the path and a five-line summary in `NOTES`.
 
-Stop instead of guessing when the feature is ambiguous, the PRD contradicts the product document, the worktree cannot
+Stop instead of guessing when the feature is ambiguous, the PRD contradicts the product document or the glossary, the
+interview left a change to the glossary (the `prd` skill's §3 check), the worktree cannot
 be created, a designer answer changes the product, or the publish fails.

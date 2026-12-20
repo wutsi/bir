@@ -106,7 +106,7 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 
 - **A harness that runs subagents:** OpenCode or Claude Code (see [`references/harnesses.md`](references/harnesses.md)),
   with the [`superpowers`](https://github.com/obra/superpowers) skills the agents load (`agents/README.md`), and
-  `grill-with-docs` from [mattpocock/skills](https://github.com/mattpocock/skills) for the `prd` skill.
+  `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills) for the `prd` skill.
 - **The design skills the designer loads**, installed in the harness's user skills directory:
   [`ux-journey-architect`](https://github.com/Cornjebus/neo-user-journey),
   [`power-design`](https://github.com/ItsssssJack/power-design) and

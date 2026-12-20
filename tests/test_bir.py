@@ -258,7 +258,7 @@ class BirTest(ScratchHome):
         self.bir("install")
         result = self.bir("doctor", str(project))
         self.assertIn(f"project: {project.resolve()} — clean", result.stdout)
-        self.assertIn("missing skill: grill-with-docs for", result.stdout)
+        self.assertIn("missing skill: grilling for", result.stdout)
 
     def test_init_prepares_a_repository_for_sprints_and_demos(self):
         project = Path(self._tmp.name) / "project"
@@ -567,7 +567,7 @@ class SkillsTest(StubbedTools):
 
     def test_a_skill_nested_in_an_installed_plugin_counts(self):
         self.stub("claude", "npx", "git")
-        self.install_plugin("mattpocock-skills", "grill-with-docs", nested="engineering")
+        self.install_plugin("mattpocock-skills", "grilling", nested="productivity")
         result = self.bir("skills", "--harness", "claude", "--dry-run")
         self.assertIn("update: $ claude plugin update mattpocock-skills@claude-plugins-official", result.stdout)
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **A glossary, the user's.** The profile's `references.glossary` (the template sets `GLOSSARY.md`) names the
+  project's domain language: one term per entry, with the words to avoid. Every agent and skill reads it and none
+  writes it (`references/README.md`, *The glossary*). `slice` titles stories in its terms; the analyst writes criteria
+  and plans in them and asks about a term it lacks; the designer labels one concept one way; the developer names new
+  code after it; the reviewer flags an avoided word in an API, a schema or UI text. A diff or publish that touches it
+  is a stop.
+- **`prd` interviews with `grilling`, not `grill-with-docs`.** `grill-with-docs` loads `domain-modeling`, which edits
+  the glossary and writes ADRs as the interview goes. `prd` now holds the language to the glossary itself, read-only,
+  proposes new terms in the PRD's §10 (term, meaning, avoid, change) for the owner to add, and before writing the PRD
+  undoes any write to a glossary or `docs/adr/`. bir writes no ADRs. `bir skills` installs `grilling`; run it after
+  `bir update`.
+
 ## v0.4.2
 
 - **`bir doctor` checks the commands you install yourself.** It reports a missing `gh` or `git` with where to get it,

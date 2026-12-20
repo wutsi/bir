@@ -7,7 +7,7 @@ description: Use to take a story through its lifecycle by orchestrating the anal
 
 You orchestrate one story through its lifecycle. The agents own the work; you validate the argument, dispatch the
 right agent, relay its gates and follow its report. You never implement, review, merge, push, edit the board or touch
-git yourself.
+git yourself — beyond the read-only fetch and log of *Plan drift*.
 
 **Arguments:** `$ARGUMENTS` is `<mode> <id>`. Modes: `groom <story-id>`, `revise <story-id> [<defect>]` (the defect in the user's words, when no agent gated),
 `implement <story-id>`, `push <story-id>`
@@ -82,6 +82,30 @@ board, a field id, a status label or a branch.
 - Unknown agent — report the block (`<agent>` is not registered) and tell the user to register or reload the agents.
   Never fall back to a generic agent or do the phase yourself.
 
+## Plan drift
+
+A plan is written against the default branch as it was at grooming. Before a story's first developer dispatch — a
+story with no pull request and no branch on `origin`, in `tracker.statuses.ready` or `tracker.statuses.in_progress` —
+check that the code it
+plans on has not moved since:
+
+1. Read the plan where its `**Plan:**` line points (`git fetch origin <branch>`, `git show origin/<branch>:<path>`).
+   Its **base** is the `**Base:** <sha>` line; a plan without one (groomed before it existed) takes the default
+   branch's last commit before the plan's last commit on its branch:
+   `git rev-list -1 --before="$(git log -1 --format=%cI origin/<branch> -- <path>)" origin/<repository.default_branch>`.
+   Its **paths** are every path it names in *Global Constraints* and *File Structure*, files it creates included.
+2. `git fetch origin <repository.default_branch>`, then
+   `git log --format='%h %s' <base>..origin/<repository.default_branch> -- <paths>`.
+3. Nothing printed: no drift; dispatch the developer. A commit printed is drift: dispatch `analyst revise <id>` with
+   the defect `The default branch moved under the plan since <base>:` and the commits, one per line. Drift needs no
+   yes from the user: the plan's intent stands and only its ground moved, and the analyst gates on its own when the
+   revision would change an acceptance criterion. Relay that gate; on its `done`, dispatch the developer; on
+   `NEXT: plan unchanged` (the user refused the criteria change), stop and report: the plan no longer fits the code.
+
+A base that is not an ancestor of the default branch, or a plan whose paths cannot be read, is a stop and ask. The
+check runs once per first dispatch: a resumed developer, a review round or a conflict handoff never repeats it — a
+conflict at merge is the developer's to resolve (its *Address a conflict handoff*).
+
 ## Modes
 
 ### `groom <story-id>`
@@ -102,8 +126,8 @@ it, and resume with the answer. On done, report `PLAN` and what changed; the nex
 
 ### `implement <story-id>` and `push <story-id>`
 
-Dispatch `developer <story-id>`. `push` is the same mode, kept as an alias. On done, report `PR` and `STATUS`; next is
-`review <pr>`.
+Dispatch `developer <story-id>`, after *Plan drift* when the story has no pull request yet. `push` is the same mode,
+kept as an alias. On done, report `PR` and `STATUS`; next is `review <pr>`.
 
 ### `review <pr-number>`
 
@@ -216,7 +240,7 @@ Resolve the start point in this order; the first row that matches wins:
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
-| no pull request, with the story in `tracker.statuses.ready` or `tracker.statuses.in_progress` | `developer` |
+| no pull request, with the story in `tracker.statuses.ready` or `tracker.statuses.in_progress` | `developer`, after *Plan drift* |
 | no pull request, with the story in `tracker.statuses.review` | `developer` (resume the push) |
 | anything else | stop and ask |
 

@@ -267,6 +267,20 @@ in its body, under `## Failing QA`, with what they observed. Reuse its `start`, 
 `manual` entry under the bug's own `AC<n>` (the criterion the fix restores), with `note: was #<story> AC<n>`; add an
 entry only for a criterion the bug adds. A bug with no `## Failing QA` is a question for the user, not a guess.
 
+**What the plan stands on.** The plan's header carries two lines the orchestrator reads before the story is
+implemented:
+
+- `**Base:** <sha>` — `git rev-parse origin/<repository.default_branch>` in the grooming worktree: the code the plan
+  was written against. The orchestrator compares the paths the plan names against the default branch since that
+  commit (the `story` skill's *Plan drift*), and asks for a revision when they moved.
+- `**Builds on:** #<blocker> (<its plan, relative link>)`, one per open blocker of §5, or `none`. Read each blocker's
+  plan before writing yours and plan against the code as that plan leaves it: its new steps, types, signatures and
+  copy are the starting point, and none of its steps is planned again. Where yours depends on a detail of its plan,
+  say so in that step, so a blocker that merges off its plan shows up as drift.
+
+An ordered identifier the default branch may take first — a migration version, a sequence or enum number — is never
+fixed in the plan: name it "the next free one when implemented", with the naming rule it follows.
+
 Stop once the plan is written: do not offer to execute it.
 
 ## 4. Publish
@@ -322,6 +336,13 @@ Before moving the story to Ready, record its story-level prerequisites as `block
 
 - Link every open story whose merged work the plan builds on: `gh issue edit <id> --add-blocked-by <blocker>`.
   An open blocker does not keep the story out of Ready.
+- Link, the same way, every story already groomed and not yet merged — in `tracker.statuses.ready`,
+  `tracker.statuses.in_progress` or `tracker.statuses.review` on the board snapshot — whose plan changes a path, a flow
+  or a signature this plan changes: run side by side, one of them would merge under the other's plan. Read each
+  candidate's plan where its `**Plan:**` line points (*Where a plan lives*) and compare the paths in its *File
+  Structure* with yours. The story groomed first is the blocker; never link one already blocked, directly or
+  transitively, by this story (a cycle). Each such link is a `**Builds on:**` line of §3: when you find one after the
+  plan is written, plan against it before publishing.
 - Never link a parent (`Part of #X`), a module prerequisite, a closed story, or a story the plan only mentions
   (“blocks nothing”).
 - On a revised plan, the plan is authoritative: remove a link it no longer requires (`--remove-blocked-by`), and report
@@ -376,7 +397,12 @@ ask what to revise. The story's status never changes, and a revision is not a re
 
 1. Read the story, its plan (the `**Plan:**` line) and the defect. Revise only what the defect needs: the steps, the
    *Global Constraints* or *Review Focus*, the `## QA` entries. Keep every `AC<n>` label stable; a new criterion takes
-   the next number.
+   the next number. A drift defect (the `story` skill's *Plan drift*: the commits that touched the plan's paths since
+   its `**Base:**`) means reading those commits and every plan the `**Builds on:**` lines name, then re-planning
+   each step they invalidate — its files, signatures, copy, tests and the *File Structure* — against the default
+   branch as it is now. Every revision sets `**Base:**` to `origin/<repository.default_branch>` as fetched in its
+   worktree, even when drift left nothing else to change: the plan is then confirmed, published and commented
+   `Plan revised: <plan URL>` — `base moved to <sha>, no step changed`.
 2. **A change to the acceptance criteria needs the user's approval first.** The story body is the contract the code is
    reviewed and tested against. When the revision adds, drops or changes the meaning of an `AC<n>`, or moves the
    `UI:` flag, end with `OUTCOME: gate`, `GATE: question`, listing each change as `AC<n>: <was> → <becomes>`, one per

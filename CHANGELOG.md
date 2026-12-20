@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.3
 
 - **A glossary, the user's.** The profile's `references.glossary` (the template sets `GLOSSARY.md`) names the
   project's domain language: one term per entry, with the words to avoid. Every agent and skill reads it and none

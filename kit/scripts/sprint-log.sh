@@ -16,7 +16,7 @@ set -euo pipefail
 shopt -u patsub_replacement 2>/dev/null || true
 
 EVENTS=" run.start run.resume run.wakeup run.stop run.end story.queued story.skipped story.wait lane.assign lane.free
-phase.start phase.end gate.open gate.answer merge.staged merge.handoff story.shipped story.dropped "
+phase.start phase.end gate.open gate.answer merge.staged merge.handoff story.shipped story.dropped phase.note "
 
 die() {
   printf 'sprint-log: %s\n' "$*" >&2

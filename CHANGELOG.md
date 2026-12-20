@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Agents report what the retro could not see.** The agent report gains three keys, `-` when there is nothing to
+  say: `FRICTION` (at most two entries, each a kind — `plan`, `repo`, `kit`, `env`, `tooling` — and one clause naming
+  the file, step or command that cost time), the developer's `OFF_PLAN` (where the code left the plan) and the
+  reviewer's `FINDINGS` (a pass's blocking findings counted by category). `ship-sprint` logs the findings on the
+  phase's `phase.end` and each friction or off-plan entry as a new `phase.note` event; `sprint-retro.py` counts them
+  per story and for the sprint, reports an unknown kind or category as an anomaly, and adds Findings and Notes columns
+  to its table. `retro-sprint` follows a repeated note kind or finding category, routes each kind to a Process, Work or
+  Kit proposal, and names an agent's unchecked note as a **reported** cause — a lead, never the evidence by itself.
+
 ## v0.4.2
 
 - **`bir doctor` checks the commands you install yourself.** It reports a missing `gh` or `git` with where to get it,

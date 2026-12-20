@@ -61,7 +61,8 @@ board, a field id, a status label or a branch.
 
 - Keep the child session id. The agent's final message is its report, in the format of `~/.bir/kit/agent-report.md` —
   `OUTCOME`, `GATE`, `STORY`, `PRD`, `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `PROTOTYPE`, `STATUS`, `APPROVAL`,
-  `NEXT`, `NOTES`. Read that, never its tool transcript.
+  `NEXT`, `FRICTION`, `OFF_PLAN`, `FINDINGS`, `NOTES`. Read that, never its tool transcript. `FRICTION`, `OFF_PLAN`
+  and `FINDINGS` are for a sprint's retro, which `ship-sprint` logs them for: this skill routes on none of them.
 - `OUTCOME: done` — in `ship`, follow `NEXT`; in an explicit mode, report the result and stop.
 - `OUTCOME: staged` — only under `--to-review`: report the pull request and the status, and stop; the merge is a later
   `merge <pr>`. `ship-sprint` stages its stories the same way, on its own routing.

@@ -333,6 +333,8 @@ still red after its restarts, or a rerun GitHub refuses, keeps `STATUS: <tracker
 `APPROVAL: yes`. A question is
 `OUTCOME: gate`, `GATE: question`. A resolution pass, a head no review approved, or a handoff to the author, is `OUTCOME: handoff`,
 `APPROVAL: no`, `STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>` or `NEXT: implement <id>`.
+`FRICTION` is what cost you time (`agent-report.md`): a red deployment you restarted, a conflict and the merge that
+caused it, a check that ran long.
 
 ## Stop and ask
 

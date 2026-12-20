@@ -258,7 +258,8 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `lane.assign` | `#id` | the story takes a lane — first, or again after a gate — and its locks | `lane`, `locks` |
 | `lane.free` | `#id` | the story gives its lane back: staged or dropped (its locks too), or gated (it keeps its locks) | `lane`, `reason` (`staged`, `dropped`, `gated`) |
 | `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
-| `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr` |
+| `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr`, `findings` (the report's `FINDINGS`) |
+| `phase.note` | `#id` | right after its `phase.end`, one per `FRICTION` or `OFF_PLAN` entry of the report (none when it is `-`) | `agent`, `session`, `kind` (a `FRICTION` entry's kind, `off-plan` for an `OFF_PLAN` one), `text` (a `FRICTION` entry after its kind, an `OFF_PLAN` entry whole) |
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
 | `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`) |
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
@@ -276,7 +277,8 @@ with the repository path and the `Harness:` and `Model:` lines; the model from `
 one — with two differences: **you dispatch in the background**, which that skill reserves for this one, and **a session
 the harness cannot resume is a stop and ask**, never that skill's re-dispatch with the answers so far. Keep each
 session id and read only the agent's final report (`~/.bir/kit/agent-report.md`), never its tool transcript. Read the
-whole report: `NOTES` carries the questions, one per line, and `PROTOTYPE` the prototype paths. You never poll for a report; a
+whole report: `NOTES` carries the questions, one per line, `PROTOTYPE` the prototype paths, and `FRICTION`,
+`OFF_PLAN` and `FINDINGS` what you log for the retro (*Reports*), never what you route on. You never poll for a report; a
 report that still names a running child is a parked phase, not a completion: resume that session, and never record
 it or free its locks.
 
@@ -320,7 +322,7 @@ wait the moment it arrives; the alarm only covers the case where none does.
 ## Reports
 
 Each row is a phase agent's report (`~/.bir/kit/agent-report.md`); the agent is the one you dispatched for that session.
-Log its `phase.end` before you act on the row, then the events the row causes (*Events log*): a gate's `gate.open`
+Log its `phase.end` before you act on the row, and a `phase.note` per `FRICTION` and `OFF_PLAN` entry, then the events the row causes (*Events log*): a gate's `gate.open`
 (and `lane.free` for a phase in a lane), a staged story's `merge.staged` and `lane.free`, a deployer's `story.shipped`
 or `merge.handoff`, a drop's `story.dropped`, a stop's `run.stop`.
 

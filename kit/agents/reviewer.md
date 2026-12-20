@@ -267,6 +267,8 @@ edit or overwrite it. An approval is `OUTCOME: done`, `PR: <number>`,
 `PR: <number>`, `STATUS: <tracker.statuses.review>`, `APPROVAL: no`, `NEXT: implement <id>`. Findings left on the
 `Final` review are `OUTCOME: blocked`, `APPROVAL: no`, `NEXT: fix the findings, then rerun review <pr-number>`. A
 question is `OUTCOME: gate`, `GATE: question`; a plan defect is `OUTCOME: gate`, `GATE: plan`.
+`FINDINGS` counts this pass's blocking findings by category, `-` on an approval; `FRICTION` is what cost you time
+(`agent-report.md`).
 
 ## Stop and ask
 

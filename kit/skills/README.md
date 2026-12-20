@@ -24,7 +24,7 @@ into the harness's user skills directory, so an edit here is live at once.
 | [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | validates the argument, dispatches one agent per mode, relays its gates, follows its `NEXT` | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`) — and the analyst's `designer` |
 | [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | computes the queue, fills the lanes under the resource locks, runs each lane's developer and reviewer itself on the `story` skill's routing, merges the approved PRs one at a time through the deployer, leaves each deployed story's QA to the user, records progress — it needs background subagents | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate), `presenter` (with `demo.auto`, before each merge) |
 | [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | reads the profile and product document, interviews with `brainstorming` then `grill-with-docs`, creates the `PRD-NNN` folder (README, prototype, images) and its index row, stops at the user's approval | the `product` runs it; the `designer` builds the prototype |
-| [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | counts where the time went from the events log (`sprint-retro.py`), follows the outliers into the PRs, plans and gates, writes `retro.md` with proposals for the process, the work and the kit, publishes it beside the sprint; changes nothing else | no agent |
+| [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | counts where the time went from the events log (`sprint-retro.py`), follows the outliers and the agents' reported friction into the PRs, plans and gates, writes `retro.md` with proposals for the process, the work and the kit, publishes it beside the sprint; changes nothing else | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | reads the PRD as a slicing brief, cuts it into vertical slices (one `writing-plans` session each), files the epic and its sub-issues, links the PRD, stops at the user's approval | no agent |
 
 The two story skills are orchestrators: the main thread never writes code, commits, pushes, reviews, merges or edits
@@ -91,8 +91,8 @@ for a UI feature; `slice` a `gh` login with board write access and a user to app
 
 `ship-sprint` keeps each sprint in one folder, `.bir/sprints/YYYY-MM-DD-<slug>/` (ignored on the code's branches):
 `run.md`, its queue and progress, which a re-run reads first so an interrupted sprint resumes instead of restarting,
-and `events.log`, one line per event (a phase's start and end, a gate opened and answered, a lock wait, a merge, a ship
-or a drop) written by `kit/scripts/sprint-log.sh` for a retro to read. `kit/scripts/record.py` publishes the folder to
+and `events.log`, one line per event (a phase's start and end, the friction and plan departures its agent reported, a
+gate opened and answered, a lock wait, a merge, a ship or a drop) written by `kit/scripts/sprint-log.sh` for a retro to read. `kit/scripts/record.py` publishes the folder to
 the same path on the repository's `bir` branch at each checkpoint, and fetches it back on a machine that lacks it.
 
 ## When editing a skill

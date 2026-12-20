@@ -15,7 +15,8 @@ retro = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(retro)
 
 # One sprint, two lanes. #1 ships after a review round, a plan gate and a mechanical conflict; #2 waits on a lock,
-# then is dropped; #3 is skipped. The run stops for an hour on #1's gate and resumes.
+# then is dropped; #3 is skipped. The run stops for an hour on #1's gate and resumes. The first review finds three
+# blocking findings; the developer reports friction and a departure from the plan, #2's developer an environment fault.
 LOG = """\
 2026-12-19T10:00:00Z event="run.start" lanes="2" cap="4" queued="2"
 2026-12-19T10:00:00Z event="story.queued" story="1" position="1" reason="P0"
@@ -26,7 +27,7 @@ LOG = """\
 2026-12-19T10:00:00Z event="phase.start" story="1" agent="developer" session="d1" phase="implement" lane="A"
 2026-12-19T10:30:00Z event="phase.end" story="1" agent="developer" session="d1" outcome="done" next="review 11" pr="11"
 2026-12-19T10:30:00Z event="phase.start" story="1" agent="reviewer" session="r1" phase="review" lane="A" round="1" pr="11"
-2026-12-19T10:40:00Z event="phase.end" story="1" agent="reviewer" session="r1" outcome="handoff" next="implement 1"
+2026-12-19T10:40:00Z event="phase.end" story="1" agent="reviewer" session="r1" outcome="handoff" next="implement 1" findings="testing:2,quality:1"
 2026-12-19T10:40:00Z event="phase.start" story="1" agent="developer" session="d1" phase="implement" lane="A" resume="yes"
 2026-12-19T10:50:00Z event="phase.end" story="1" agent="developer" session="d1" outcome="gate" gate="plan"
 2026-12-19T10:50:00Z event="gate.open" story="1" agent="developer" session="d1" type="plan"
@@ -39,6 +40,8 @@ LOG = """\
 2026-12-19T12:00:00Z event="lane.assign" story="1" lane="A" locks="db"
 2026-12-19T12:00:00Z event="phase.start" story="1" agent="developer" session="d1" phase="implement" lane="A" resume="yes"
 2026-12-19T12:10:00Z event="phase.end" story="1" agent="developer" session="d1" outcome="done" next="review 11"
+2026-12-19T12:10:00Z event="phase.note" story="1" agent="developer" session="d1" kind="repo" text="OrderTest is flaky, reran 3x"
+2026-12-19T12:10:00Z event="phase.note" story="1" agent="developer" session="d1" kind="off-plan" text="step 4: kept the old endpoint"
 2026-12-19T12:10:00Z event="phase.start" story="1" agent="reviewer" session="r2" phase="review" lane="A" round="2" pr="11"
 2026-12-19T12:20:00Z event="phase.end" story="1" agent="reviewer" session="r2" outcome="done" approval="yes" next="merge 11"
 2026-12-19T12:20:00Z event="merge.staged" story="1" pr="11" position="1"
@@ -49,6 +52,7 @@ LOG = """\
 2026-12-19T12:35:00Z event="phase.end" story="1" agent="deployer" session="m1" outcome="handoff" next="review 11"
 2026-12-19T12:35:00Z event="merge.handoff" story="1" pr="11" kind="mechanical" next="review 11"
 2026-12-19T12:40:00Z event="phase.end" story="2" agent="developer" session="d2" outcome="blocked"
+2026-12-19T12:40:00Z event="phase.note" story="2" agent="developer" session="d2" kind="env" text="test database down"
 2026-12-19T12:40:00Z event="story.dropped" story="2" reason="missing API \\"v2\\"" blocked_by="-"
 2026-12-19T12:40:00Z event="lane.free" story="2" lane="B" reason="dropped"
 2026-12-19T12:40:00Z event="lane.assign" story="1" lane="A" locks="db"
@@ -130,6 +134,18 @@ class MetricsTest(unittest.TestCase):
                           "resume": True, "round": None}, {k: one["phases"][2][k] for k in
                                                            ("agent", "phase", "seconds", "outcome", "resume", "round")})
 
+    def test_the_agents_notes_and_the_review_findings(self):
+        one, two = story(self.metrics, 1), story(self.metrics, 2)
+        self.assertEqual([{"agent": "developer", "kind": "repo", "text": "OrderTest is flaky, reran 3x"},
+                          {"agent": "developer", "kind": "off-plan", "text": "step 4: kept the old endpoint"}],
+                         one["notes"])
+        self.assertEqual([{"agent": "developer", "kind": "env", "text": "test database down"}], two["notes"])
+        self.assertEqual({"testing": 2, "quality": 1}, one["findings"])
+        self.assertEqual({}, two["findings"])
+        self.assertEqual({"env": 1, "off-plan": 1, "repo": 1}, self.metrics["counts"]["notes"])
+        self.assertEqual({"quality": 1, "testing": 2}, self.metrics["counts"]["findings"])
+        self.assertEqual({"testing": 2, "quality": 1}, one["phases"][1]["findings"])
+
     def test_a_dropped_story_and_its_wait(self):
         two = story(self.metrics, 2)
         self.assertEqual("dropped", two["outcome"])
@@ -174,6 +190,18 @@ class PartialRunTest(unittest.TestCase):
                                     '2026-12-19T10:01:00Z event="story.teleport" story="1"'])
         self.assertIn("unknown event story.teleport at 2026-12-19T10:01:00Z", retro.metrics(events, "s")["anomalies"])
 
+    def test_an_unknown_note_kind_or_finding_category_is_an_anomaly(self):
+        events, _ = retro.read_log([
+            '2026-12-19T10:00:00Z event="phase.start" story="1" agent="reviewer" session="r1"',
+            '2026-12-19T10:10:00Z event="phase.end" story="1" agent="reviewer" session="r1" findings="testing:2,vibes:1,x"',
+            '2026-12-19T10:10:00Z event="phase.note" story="1" agent="reviewer" session="r1" kind="mood" text="meh"'])
+        metrics = retro.metrics(events, "s")
+        self.assertEqual({"testing": 2}, story(metrics, 1)["findings"])
+        self.assertEqual([], story(metrics, 1)["notes"])
+        self.assertIn("#1 reviewer session r1: unknown finding category vibes", metrics["anomalies"])
+        self.assertIn("#1 reviewer session r1: finding count x is not <category>:<n>", metrics["anomalies"])
+        self.assertIn("#1 reviewer session r1: unknown note kind mood", metrics["anomalies"])
+
 
 class CommandTest(unittest.TestCase):
     def test_writes_metrics_json_beside_the_log_and_prints_a_summary(self):
@@ -186,6 +214,8 @@ class CommandTest(unittest.TestCase):
             metrics = json.loads((sprint / "metrics.json").read_text())
             self.assertEqual("2026-12-19-sprint", metrics["sprint"])
             self.assertIn("| #1 | shipped | 3h 10m |", result.stdout)
+            self.assertIn("| 3 | 2 |\n", result.stdout)  # #1: three findings, two notes
+            self.assertIn("Findings: quality 1, testing 2; notes: env 1, off-plan 1, repo 1.", result.stdout)
 
     def test_a_folder_without_a_log_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

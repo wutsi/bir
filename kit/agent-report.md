@@ -21,6 +21,9 @@ PROTOTYPE: <paths>|-
 STATUS: <board status>|-
 APPROVAL: yes|no|-
 NEXT: <one line the orchestrator can act on>
+FRICTION: <kind>: <one clause>[; <kind>: <one clause>]|-
+OFF_PLAN: <plan line>: <one clause>[; <plan line>: <one clause>]|-
+FINDINGS: <category>:<count>[,<category>:<count>…]|-
 NOTES: <one or two lines; for GATE: question, one question per line>
 ```
 
@@ -40,3 +43,23 @@ NOTES: <one or two lines; for GATE: question, one question per line>
 - `staged` is not an agent outcome: the `story` skill reports it under `--to-review`, and a skill's own child contract
   may define others — they never appear in an agent's `OUTCOME`.
 - `NEXT` — the exact next action, e.g. `review 42`, `merge 42`, `answer the questions`, `approve the prototype`.
+
+The last three keys are for a sprint's retro, which reads them from the events log: facts you have now that no pull
+request, plan or comment will show later. `-` is the usual value — a phase that went as planned has none. Never a
+summary of the work, a feeling or a duration (the log times every phase itself). Entries are separated by `; `, so
+keep a `;` out of an entry; each thing goes under one key only.
+
+- `FRICTION` — what cost you time or surprised you, at most two, each `<kind>: <one clause>` naming the file, step or
+  command: a plan step pointing at a file that moved, a convention the agent instructions do not state, a flaky test
+  you reran, a kit instruction you had to interpret, a tool that failed. `<kind>` is one of `plan` (the story or its
+  plan), `repo` (the code, its tests, its agent instructions), `kit` (a bir agent, skill or script), `env` (the
+  machine, CI, a deployment, the network, a rate limit) or `tooling` (`gh`, `git`, the harness, a browser). A plan
+  defect that stops you is still `GATE: plan`, not friction.
+- `OFF_PLAN` — the developer's: where the code does what the plan does not say, or not what it says, each
+  `<plan line>: <one clause>` (the step, and what you did instead). Not a rule's `Deviation:` line, which stays in the
+  pull request, and not repeated as `plan` friction: friction is what the plan cost you, `OFF_PLAN` what you built
+  instead.
+- `FINDINGS` — the reviewer's: this pass's blocking findings (`F<n>`, never the notes) counted by what they are about —
+  `acceptance` (a criterion not met or not proven), `plan` (plan alignment), `quality`, `architecture` (security and
+  tenancy included), `testing`, `readiness`, `hygiene` (instructions hygiene) or `conflict` (a conflict resolution),
+  e.g. `testing:2,quality:1`. `-` when the pass has none.

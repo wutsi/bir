@@ -296,6 +296,8 @@ always `none`: a demo starts no other phase, and a *couldn't replay* is never a 
 script needs `revise <id>` or the product a bug. A failed set-up, a publish `record.py` refuses, a missing tool is
 `OUTCOME: blocked`, the reason in `NOTES`. A question is `OUTCOME: gate`, `GATE: question`. Dispatched in a ship chain,
 your report never stops it: whatever you report, the deployer merges next.
+`FRICTION` is what cost you time (`agent-report.md`): a script that did not replay as written is a `plan` entry, a
+browser or set-up that failed an `env` or `tooling` one.
 
 ## Stop and ask
 

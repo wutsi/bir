@@ -282,6 +282,8 @@ Your final message is the report itself, in the shape of `~/.bir/kit/agent-repor
 edit or overwrite it. A successful run is `OUTCOME: done`, with `BRANCH`, `WORKTREE`, `PR`,
 `PLAN`, `STATUS` and `NEXT: review <pr-number>` filled. A review addressed is `OUTCOME: done` with `PR`,
 `STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>`; a conflict handoff addressed has the same shape.
+Fill `OFF_PLAN` with every place the code left the plan in this run, and `FRICTION` with what cost you time
+(`agent-report.md`); both are `-` when there is none.
 
 ## Stop and ask
 

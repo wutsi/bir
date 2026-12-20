@@ -13,9 +13,11 @@ the `retro-sprint` skill reads them and explains them. Durations are in seconds.
   shipped or dropped, or the last line), each phase (a `phase.start` to the `phase.end` of the same session), the
   agent time per agent, the gates (`gate.open` to `gate.answer`: your time), the wait for a lane (each first
   `story.wait` to the next `lane.assign`), the merge queue (`merge.staged` to the deployer's `phase.start`), the review
-  rounds, the plan revisions and the deployer's handoffs.
-- Anomalies: an unknown event, a phase without its end, a phase started twice. A line that does not parse is reported
-  by its number and skipped.
+  rounds, the plan revisions and the deployer's handoffs; the agents' notes (`phase.note`: friction by kind, and
+  where the code left the plan) and the reviewer's blocking findings by category (a `phase.end`'s `findings`), as the
+  agents reported them.
+- Anomalies: an unknown event, a phase without its end, a phase started twice, a note kind or a finding category
+  outside the closed sets below. A line that does not parse is reported by its number and skipped.
 
 Standard library only.
 """
@@ -32,8 +34,12 @@ from pathlib import Path
 EVENTS = {
     "run.start", "run.resume", "run.wakeup", "run.stop", "run.end", "story.queued", "story.skipped", "story.wait",
     "lane.assign", "lane.free", "phase.start", "phase.end", "gate.open", "gate.answer", "merge.staged",
-    "merge.handoff", "story.shipped", "story.dropped",
+    "merge.handoff", "story.shipped", "story.dropped", "phase.note",
 }
+# A note's kind: a FRICTION kind of agent-report.md, or `off-plan` (its OFF_PLAN).
+NOTE_KINDS = {"plan", "repo", "kit", "env", "tooling", "off-plan"}
+# A FINDINGS category of agent-report.md.
+FINDING_CATEGORIES = {"acceptance", "plan", "quality", "architecture", "testing", "readiness", "hygiene", "conflict"}
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)((?: [a-z][a-z_]*=\"(?:[^\"\\]|\\.)*\")+)$")
 FIELD = re.compile(r" ([a-z][a-z_]*)=\"((?:[^\"\\]|\\.)*)\"")
 ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "r": "\r", "t": "\t"}
@@ -76,12 +82,28 @@ def read_log(lines) -> tuple[list[dict], list[int]]:
     return events, bad
 
 
+def parse_findings(value: str | None, where: str, anomalies: list[str]) -> dict[str, int]:
+    """A `findings` value, `<category>:<n>,…`, as counts; `-` or nothing is none, a bad part an anomaly."""
+    counts: dict[str, int] = {}
+    if not value or value == "-":
+        return counts
+    for part in value.split(","):
+        category, _, number = part.strip().partition(":")
+        if not number.isdigit():
+            anomalies.append(f"{where}: finding count {part.strip()} is not <category>:<n>")
+        elif category not in FINDING_CATEGORIES:
+            anomalies.append(f"{where}: unknown finding category {category}")
+        else:
+            counts[category] = counts.get(category, 0) + int(number)
+    return counts
+
+
 def _story(stories: dict, number: int) -> dict:
     return stories.setdefault(number, {
         "id": number, "outcome": None, "skipped": False, "reason": None, "first_assign": None, "closed_at": None,
         "phases": [], "agent_seconds": {}, "gates": [], "wait_seconds": 0, "merge_queue_seconds": 0,
         "review_rounds": 0, "revises": 0, "handoffs": [], "qa_left": None, "pr": None,
-        "_gate": None, "_wait": None, "_staged": None,
+        "notes": [], "findings": {}, "_gate": None, "_wait": None, "_staged": None,
     })
 
 
@@ -161,10 +183,20 @@ def metrics(events: list[dict], sprint: str) -> dict:
                 anomalies.append(f"#{s['id']} {e.get('agent')} session {session} ended without a phase.start")
                 continue
             seconds = at - phase["since"]
+            found = parse_findings(e.get("findings"), f"#{s['id']} {e.get('agent')} session {session}", anomalies)
+            for category, number in found.items():
+                s["findings"][category] = s["findings"].get(category, 0) + number
             s["phases"].append({"agent": phase["agent"], "phase": phase["phase"], "round": phase["round"],
                                 "resume": phase["resume"], "started": iso(phase["since"]), "seconds": int(seconds),
-                                "outcome": e.get("outcome"), "gate": e.get("gate"), "next": e.get("next")})
+                                "outcome": e.get("outcome"), "gate": e.get("gate"), "next": e.get("next"),
+                                "findings": found})
             s["agent_seconds"][phase["agent"]] = s["agent_seconds"].get(phase["agent"], 0) + int(seconds)
+        elif kind == "phase.note":
+            if e.get("kind") not in NOTE_KINDS:
+                anomalies.append(f"#{s['id']} {e.get('agent')} session {e.get('session')}: unknown note kind "
+                                 f"{e.get('kind')}")
+                continue
+            s["notes"].append({"agent": e.get("agent"), "kind": e["kind"], "text": e.get("text")})
         elif kind == "gate.open":
             s["_gate"] = (at, e.get("type"))
         elif kind == "gate.answer":
@@ -205,13 +237,21 @@ def metrics(events: list[dict], sprint: str) -> dict:
             "id": s["id"], "outcome": outcome, "reason": s["reason"], "pr": s["pr"], "lead_seconds": lead,
             "agent_seconds": s["agent_seconds"], "gates": s["gates"], "wait_seconds": int(s["wait_seconds"]),
             "merge_queue_seconds": int(s["merge_queue_seconds"]), "review_rounds": s["review_rounds"],
-            "revises": s["revises"], "handoffs": s["handoffs"], "qa_left": s["qa_left"], "phases": s["phases"],
+            "revises": s["revises"], "handoffs": s["handoffs"], "qa_left": s["qa_left"], "notes": s["notes"],
+            "findings": s["findings"], "phases": s["phases"],
         })
 
     agent_totals: dict[str, int] = {}
     for row in rows:
         for agent, seconds in row["agent_seconds"].items():
             agent_totals[agent] = agent_totals.get(agent, 0) + seconds
+    notes: dict[str, int] = {}
+    findings: dict[str, int] = {}
+    for row in rows:
+        for note in row["notes"]:
+            notes[note["kind"]] = notes.get(note["kind"], 0) + 1
+        for category, number in row["findings"].items():
+            findings[category] = findings.get(category, 0) + number
     outcomes = {name: sum(1 for row in rows if row["outcome"] == name) for name in ("shipped", "dropped", "skipped", "left")}
     return {
         "sprint": sprint,
@@ -227,6 +267,8 @@ def metrics(events: list[dict], sprint: str) -> dict:
             "gates": sum(len(row["gates"]) for row in rows),
             "revises": sum(row["revises"] for row in rows),
             "handoffs": sum(len(row["handoffs"]) for row in rows),
+            "notes": dict(sorted(notes.items())),
+            "findings": dict(sorted(findings.items())),
         },
         "time": {
             "agent_seconds": agent_totals,
@@ -260,15 +302,18 @@ def summary(m: dict, bad: list[int]) -> str:
         "Agents: " + (", ".join(f"{a} {duration(s)}" for a, s in sorted(m["time"]["agent_seconds"].items())) or "—")
         + f"; your gates {duration(m['time']['gate_seconds'])}; merge queue {duration(m['time']['merge_queue_seconds'])}"
         + "; waits " + (", ".join(f"{c} {duration(s)}" for c, s in m["time"]["wait_seconds"].items()) or "none") + ".",
+        "Findings: " + (", ".join(f"{c} {n}" for c, n in m["counts"]["findings"].items()) or "none")
+        + "; notes: " + (", ".join(f"{k} {n}" for k, n in m["counts"]["notes"].items()) or "none") + ".",
         "",
-        "| Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs | Findings | Notes |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in m["stories"]:
         lines.append(
             f"| #{row['id']} | {row['outcome']} | {duration(row['lead_seconds'])} | "
             f"{duration(sum(row['agent_seconds'].values()))} | {duration(sum(g['seconds'] for g in row['gates']))} | "
-            f"{duration(row['wait_seconds'])} | {row['review_rounds']} | {row['revises']} | {len(row['handoffs'])} |")
+            f"{duration(row['wait_seconds'])} | {row['review_rounds']} | {row['revises']} | {len(row['handoffs'])} | "
+            f"{sum(row['findings'].values())} | {len(row['notes'])} |")
     if m["anomalies"] or bad:
         lines += ["", "Anomalies: " + "; ".join(m["anomalies"] + [f"line {n} is not an event" for n in bad])]
     return "\n".join(lines) + "\n"

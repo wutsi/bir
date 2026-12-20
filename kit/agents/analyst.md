@@ -409,6 +409,8 @@ Your final message is the report itself, in the shape of `~/.bir/kit/agent-repor
 edit or overwrite it. A successful groom is `OUTCOME: done`, `PLAN: <URL>`, `PROTOTYPE: <paths>|-`, `WORKTREE: -`,
 `STATUS: <tracker.statuses.ready>`, `NEXT: implement <id>`; a revision is in *Revise*. When you need the user, return `OUTCOME: gate` with
 `GATE: question` or `GATE: prototype` and the details in `NOTES`, and the worktree path as `WORKTREE`.
+`FRICTION` is what cost you time (`agent-report.md`); on a revision, a `plan` entry names what the plan had wrong at
+root, beyond the defect you were sent.
 
 ## Stop and ask
 

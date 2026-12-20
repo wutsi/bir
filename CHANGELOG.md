@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **A plan is checked against the code before it is built.** A plan now records `**Base:**`, the default-branch
+  commit it was written against, and `**Builds on:**`, the plans of its open blockers, which the analyst plans on top
+  of. Before a story's first developer dispatch, `story` and `ship-sprint` look for commits on the plan's paths since
+  that base (*Plan drift*): with none, the developer starts; with some, the analyst revises the plan first — no user
+  yes needed, unless the revision changes an acceptance criterion — and `ship-sprint` logs `plan.drift`. Until now a
+  story groomed before an overlapping one merged was built on a stale plan and found out at the merge, as a conflict
+  and a plan gate.
+- **Overlapping stories run one after the other.** `slice` orders a slice that changes the same flow as an earlier
+  one after it, and the analyst links, as a `blockedBy`, a groomed story not yet merged whose plan changes the same
+  paths, flow or signatures — the story groomed first is the blocker. A plan never fixes an ordered identifier the
+  default branch may take first (a migration version): it names the next free one when implemented.
+
 ## v0.4.4
 
 - **Agents report what the retro could not see.** The agent report gains three keys, `-` when there is nothing to

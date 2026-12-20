@@ -77,7 +77,9 @@ them. A slice with no screen is allowed when the outcome is not a screen (an e-m
 page): the outcome is still the persona's. A slice whose persona is reached only through another slice's outcome (the
 public page after an acceptance) is vertical when it carries the read or the delivery that feeds its own surface.
 
-**Order:** only real dependencies order the slices — a slice whose work needs another's merged work comes after it.
+**Order:** only real dependencies order the slices — a slice whose work needs another's merged work comes after it,
+and so does a slice that changes the same flow as an earlier one (the same steps, screen or rule, where both would edit
+one piece of code): run side by side, the second one's plan is written against code the first one is about to change.
 Nothing else.
 
 Before writing, prove: every §5 capability is delivered and cited by the slice that completes it; every §6 screen in

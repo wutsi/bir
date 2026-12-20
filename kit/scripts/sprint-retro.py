@@ -34,7 +34,7 @@ from pathlib import Path
 EVENTS = {
     "run.start", "run.resume", "run.wakeup", "run.stop", "run.end", "story.queued", "story.skipped", "story.wait",
     "lane.assign", "lane.free", "phase.start", "phase.end", "gate.open", "gate.answer", "merge.staged",
-    "merge.handoff", "story.shipped", "story.dropped", "phase.note",
+    "merge.handoff", "story.shipped", "story.dropped", "phase.note", "plan.drift",
 }
 # A note's kind: a FRICTION kind of agent-report.md, or `off-plan` (its OFF_PLAN).
 NOTE_KINDS = {"plan", "repo", "kit", "env", "tooling", "off-plan"}

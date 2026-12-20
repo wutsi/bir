@@ -259,6 +259,7 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
 | `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr`, `findings` (the report's `FINDINGS`) |
 | `phase.note` | `#id` | right after its `phase.end`, one per `FRICTION` or `OFF_PLAN` entry of the report (none when it is `-`) | `agent`, `session`, `kind` (a `FRICTION` entry's kind, `off-plan` for an `OFF_PLAN` one), `text` (a `FRICTION` entry after its kind, an `OFF_PLAN` entry whole) |
+| `plan.drift` | `#id` | *Plan drift* found commits on the plan's paths since its base, before the revise | `base`, `commits` (count), `paths` (the paths they touched) |
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
 | `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`) |
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
@@ -313,6 +314,12 @@ wait the moment it arrives; the alarm only covers the case where none does.
   one), drops the story when it was dropped in this run, and drops it the same way when it is neither closed nor in the
   queue, recording the blocker's id, its state and `ship <blocker>`.
 - An item that gained open sub-issues since the snapshot → skip it and report it as an epic.
+- A story's first phase at the developer: run the `story` skill's *Plan drift* against the default branch as it is
+  now — its blockers merged since the queue was built. Drift logs `plan.drift`, then dispatches `analyst revise <id>`
+  with the defect in the story's lane, under its locks (`phase=revise`); its `done` dispatches the developer in the
+  same lane, its `GATE: question` is any gate, and its `NEXT: plan unchanged` drops the story as blocked, with
+  `revise <id>` as the command that unblocks it. A story whose plan changed re-reads its touched components (*Plan
+  components*): a lock it now needs and does not hold sends it back to the queue, its lane freed.
 - A story's first phase: re-read every other in-flight story's paths — running or gated — and check that the locks
   this story needs are still free.
 - A board write, by a dispatched agent, is one `item-edit` followed by `bash ~/.bir/kit/scripts/gh-board.sh clear`, never a retry loop across
@@ -336,6 +343,7 @@ or `merge.handoff`, a drop's `story.dropped`, a stop's `run.stop`.
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved (a new head), or a head no review approved | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its locks and gives up its lane, as any gated phase); on its `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change), drop the story as on a no; on any other `done`, resume the gated session with `The plan is revised: re-read it where the story's Plan line points, then carry on`; on a no, record it and drop the story, as a blocked phase |
+| analyst `OUTCOME: done` on a drift `revise` (*Before each dispatch*) | the plan is current: re-read its touched components, then dispatch the developer in the same lane; `NEXT: plan unchanged` drops the story as blocked, with `revise <id>` to unblock it |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change, or a term the glossary lacks) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |

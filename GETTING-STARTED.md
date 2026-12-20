@@ -18,6 +18,7 @@ You need, on your machine:
 | git | branches, worktrees, the `bir` records branch | `git --version` |
 | Python 3.10+ | the `bir` CLI and the kit's scripts | `python3 -V` |
 | [GitHub CLI](https://cli.github.com) (`gh`) | every agent's issues, board, pull requests and reviews | `gh --version` |
+| jq | the agents read the board's JSON with it | `jq --version` |
 | npm | installs `playwright-cli`, which the designer uses to screenshot its prototypes | `npm -v` |
 | [Claude Code](https://code.claude.com) or [OpenCode](https://opencode.ai) | the coding agent the bir agents run in | `claude --version` or `opencode --version` |
 | an account or API key for the models your agent uses | the agents run on them | your agent starts and answers |
@@ -42,7 +43,7 @@ This clones bir into `~/.bir`, installs the agents and skills into your coding a
 agent it finds), installs the third-party skills and tools the agents need, writes a `bir` command into
 `~/.local/bin`, and runs `bir doctor`. It never needs root.
 
-- If it says `add ~/.local/bin to your PATH`, do it (for example `export PATH="$HOME/.local/bin:$PATH"` in your
+- If it says to add `…/.local/bin` to your PATH (the line comes before `bir doctor`'s output), do it (for example `export PATH="$HOME/.local/bin:$PATH"` in your
   `~/.zshrc` or `~/.bashrc`) and open a new terminal.
 - **Restart your coding agent**, so it picks up the new agents and skills.
 
@@ -66,8 +67,9 @@ eight, one per step. Open the board on GitHub, open the *Status* field's setting
 Backlog · Triaged · Ready · In progress · In review · Deploying · In Testing · Done
 ```
 
-The names are yours to choose: your profile maps each step to the board's name for it (step 4). Using these names
-means you can leave that part of the profile as it is.
+Spell them exactly so, capitals included: the default option is "In Progress", and the profile expects "In
+progress". The names are yours to choose: your profile maps each step to the board's name for it (step 4). Using
+these names means you can leave that part of the profile as it is.
 
 **Labels.** bir files stories and epics as `enhancement` and QA bugs as `bug`. A new GitHub repository already has
 both. If yours does not, create them (`gh label create enhancement`, `gh label create bug`) or name your own in the
@@ -75,7 +77,8 @@ profile.
 
 **The `bir` branch.** bir keeps its records (PRDs, prototypes, plans, sprint logs) on an orphan branch named `bir`,
 never merged into your code. It is created on first use. You need push access to it: if you have branch protection
-rules, make sure they do not cover `bir`.
+rules or a repository ruleset, make sure none of them covers `bir`. If your repository already has a branch named
+`bir` that bir did not create, rename it.
 
 ## 4 · Set up your project
 
@@ -85,8 +88,10 @@ From your project's folder:
 bir init .
 ```
 
-It creates `.agents/project-profile.yaml`, an `AGENTS.md` (your repository's rules for every coding agent) and a
-one-line `CLAUDE.md` pointing to it, and adds `.bir/` to `.gitignore`.
+It creates `.agents/project-profile.yaml`, and, where they are missing, an `AGENTS.md` (your repository's rules for
+every coding agent) and a one-line `CLAUDE.md` pointing to it. It also adds `.bir/` to `.gitignore`. If you already
+have a `CLAUDE.md`, move its content into `AGENTS.md` and leave `CLAUDE.md` with the single line `@AGENTS.md`: bir
+checks for it.
 
 ### The profile
 
@@ -103,12 +108,12 @@ working default. Each setting has a comment, and the full reference is in
 - **`verify`:** the commands that build and test it. `{path}` is the component's path, `{tests}` the tests a change
   touches.
 
-For example, a single Node web app:
+For example, a single Node web app. Change only these values in the template, and keep the settings around them
+(`tracker.statuses`, `tracker.issue_labels` and the rest):
 
 ```yaml
 tracker:
-  provider: github-projects
-  project: Shop
+  project: Shop                # the rest of `tracker` stays as the template has it
 
 verify:
   full: "npm --prefix {path} run verify"      # whole suite + formatter check
@@ -125,8 +130,8 @@ components:
     title_prefix: shop
 ```
 
-**Fine at defaults for now:** `repository` (check `default_branch` and `merge_method`), `sprint`, `review`,
-`deployment`, `references`, `agent_models`. `demo` is optional and off until you fill it in.
+**Fine at defaults for now:** everything else. Check `repository.default_branch` and
+`repository.merge_method`, which must match your repository. `demo` is optional and off until you fill it in.
 
 A value can name an environment variable as `${NAME}`, for a value that differs per machine. Never put a password or
 a token in the profile.
@@ -172,14 +177,18 @@ installed: 0.4.8 for claude; current
 project: /Users/you/code/shop — clean
 ```
 
-Every other line is something to fix, and says how. See [Troubleshooting](#troubleshooting) below.
+Every other line is something to fix. See [Troubleshooting](#troubleshooting) below.
+
+`bir doctor` checks your machine and your profile's shape. It does not check GitHub: the `project` scope, the board
+and its statuses are first used by `groom`. A clean result with the template's `My Project` still in place means you
+have not finished step 4.
 
 ## 6 · Your first story
 
-Start with a small change before writing a full feature. You type every command below to your coding agent, not
-the terminal: open Claude Code or OpenCode **in your project's folder** and type it as a message.
+Start with a small change before writing a full feature. You type `groom` and `ship` to your coding agent, not the
+terminal: open Claude Code or OpenCode **in your project's folder** and type them as a message.
 
-1. **File a story** (in the terminal, or on GitHub): a title and a paragraph is enough, added to your board.
+1. **File a story** from the terminal, or on GitHub: a title and a paragraph is enough, added to your board.
 
    ```bash
    gh issue create --title "shop: show the opening hours in the footer" \
@@ -192,10 +201,13 @@ the terminal: open Claude Code or OpenCode **in your project's folder** and type
 2. **`groom <id>`:** the analyst reads the story and the code, asks you its questions, writes the acceptance
    criteria and a plan, and has a prototype built if the story changes the UI. You approve the prototype. The story
    moves to Ready.
-3. **`ship <id>`:** the developer implements it and opens a pull request; the reviewer reviews it until it passes;
-   the deployer merges it and waits for the deployment. The story moves to In Testing.
-4. **QA:** follow the manual checks listed in the story's `## QA` checklist on your test environment, tick them,
-   and move the story to Done.
+3. **`ship <id>`:** the developer implements it and opens a pull request; the reviewer reviews it, for a few rounds at most
+   (`review.rounds`), after which it hands the rest to you; the deployer merges it and waits for the deployment. The
+   story moves to In Testing.
+4. **QA:** the story's `## QA` checklist lists what is left to check (the deployer has already ticked what the tests
+   cover). Its **QA:** link opens the scripts: where to start, what to do, what you should see. Run them on your test
+   environment, tick each, and move the story to Done. If a check fails, file a bug: see
+   [LIFECYCLE step 6](kit/LIFECYCLE.md#6--qa).
 
 Every step ends by telling you the next command.
 
@@ -211,9 +223,13 @@ Every step ends by telling you the next command.
 | `bir: command not found` | `~/.local/bin` is not on your `PATH`: add it and open a new terminal, or run `python3 ~/.bir/tools/bir.py` |
 | `gh: not signed in` | `gh auth login` |
 | `your authentication token is missing required scopes [read:project]` (or `project`) | `gh auth refresh -s project` |
-| the agent cannot find the board | `tracker.project` must match the title in `gh project list` exactly, and the board must belong to the repository's owner or to you |
+| `no project titled '…'` | `tracker.project` must match the title in `gh project list` exactly; the board must be open and belong to the repository's owner or to you. bir reads only the first 30 boards `gh project list` returns: in an organisation with more, use a personal board |
 | the agent says a status does not exist on the board | every value under `tracker.statuses` must be one of the board's *Status* options, spelled the same |
 | the agent stops and names an environment variable | a `${NAME}` in your profile is not set in the shell your agent runs in: export it and restart the agent; `bir doctor .` lists every one |
-| `missing skill: …` or `missing tool: …` | `bir skills`, then restart your coding agent |
-| `prd` or `groom` cannot publish to the `bir` branch | you need push access to the repository, and no branch protection rule may cover `bir` |
+| `missing skill: …`, or `missing tool: playwright-cli` / `browser` | `bir skills`, then restart your coding agent |
+| `missing tool: git` or `missing tool: gh` | install it yourself: the line gives the link |
+| `jq: command not found` | install [jq](https://jqlang.org/download/) |
+| `CLAUDE.md: must be exactly '@AGENTS.md'` | move your `CLAUDE.md` content into `AGENTS.md` and leave `CLAUDE.md` with `@AGENTS.md` |
+| `push to bir refused: …` | you need push access to the repository, and no branch protection rule or ruleset may cover `bir` |
+| `bir exists and was not written by bir` | rename your existing `bir` branch, then run the step again |
 | the agent does not recognise `groom`, `ship` or `prd` | restart your coding agent after the install; check `bir doctor` says `current` |

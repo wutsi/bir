@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.6
 
 - **A story added to a running sprint is shipped.** `ship-sprint` built its queue once and had no step for a story the
   user adds mid-run: the story got a run-file row but no `story.queued`, so no lane ever took it. Telling the session

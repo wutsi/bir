@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **A shipped story holding a QA bug is no longer taken for an epic.** A QA bug filed under a story (no epic) gave it
+  an open sub-issue, and `ship <id>` and `ship sprint` checked for an epic before checking for a shipped story: they
+  now report the story shipped, with its QA left.
+- **An unattended sprint never answers a publishing gate.** The default branch refusing a direct push, and a docs pull
+  request waiting for its merge, now gate with `→ wait:`, so `sprint.gate_timeout` keeps them open for the user.
+- **Docs agree with the agents.** The README lists `revise`; `LIFECYCLE.md` puts a PRD story's prototype in its PRD
+  folder and names the one criterion without an automated test; the skills README, `groom`'s description and the kit
+  README are corrected; the deployer loses a reference to an undefined "local build override".
+
 ## v0.4.6
 
 - **A story added to a running sprint is shipped.** `ship-sprint` built its queue once and had no step for a story the

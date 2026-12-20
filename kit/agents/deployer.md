@@ -216,8 +216,7 @@ resolved files, the pass number and `NEXT: review <pr-number>` — if that comme
 moved, so the approval no longer covers it. Report `OUTCOME: handoff`, `APPROVAL: no`,
 `STATUS: <tracker.statuses.review>`, `NEXT: review <pr-number>` — never merge in this run.
 
-**Hand off.** `git merge --abort` if a merge is in progress, leave the worktree clean apart from the local build
-override, comment the PR (attribution footer) with the conflicting paths, `git merge
+**Hand off.** `git merge --abort` if a merge is in progress, leave the worktree clean, comment the PR (attribution footer) with the conflicting paths, `git merge
 origin/<repository.default_branch>` for the author, and `NEXT: implement <id>`; then report `OUTCOME: handoff`,
 `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`, naming the semantic paths (or the
 exhausted cap) in `NOTES`. Nothing is pushed and no pass is consumed. If the handoff comment cannot be posted, report

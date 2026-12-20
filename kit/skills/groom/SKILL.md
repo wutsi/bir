@@ -1,6 +1,6 @@
 ---
 name: groom
-description: Use when the user says `groom <story-id>` — get a backlog story ready to build: acceptance criteria, an approved prototype for a UI story, and its plan, ending in Ready. The short entry point of the `story` skill's `groom` mode.
+description: Use when the user says `groom <story-id>` — get a backlog or triaged story ready to build: acceptance criteria, an approved prototype for a UI story, and its plan, ending in Ready. The short entry point of the `story` skill's `groom` mode.
 ---
 
 # Groom

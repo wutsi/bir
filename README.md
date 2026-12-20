@@ -52,6 +52,7 @@ Tell your coding agent:
 prd    <feature>       → PRD + prototype
 slice  PRD-001         → stories on the board
 groom  42              → a story ready to build
+revise 42              → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
 ship   42 | sprint     → merged, deployed, ready for your manual QA
 demo   42              → screenshots of its manual QA scripts, run locally, on the story (optional; auto with demo.auto)
 retro-sprint           → after a sprint: where the time went, and what to change

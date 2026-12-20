@@ -94,10 +94,11 @@ Build the queue once, at the start, in this order — a story joins it later onl
 story to a running sprint*):
 
 1. **Keep the explicit ids**, when given: intersect them with the Ready items. A story that is not Ready is not added, but on a re-run (*Arguments*).
-2. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
+2. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done` — before the epic check:
+   a shipped story's open sub-issue is a QA bug filed under it, not a child story.
+3. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
    `#<id> — <closed>/<total> children closed`. Its own status is irrelevant: a child ships while its parent is in
    `tracker.statuses.backlog`.
-3. **Drop a story already shipped.** `tracker.statuses.in_testing` or `tracker.statuses.done`.
 4. **Check the blockers.** Every `blockedBy` node must be closed (the deployer closes a story when it ships, at
    `tracker.statuses.in_testing`; its pending manual QA does not gate a dependent). A blocker in the queue is ordered before
    its dependent. A blocker that is neither closed nor in the queue drops the story, with its waiting dependents (*A blocked
@@ -120,8 +121,8 @@ story goes through the queue's own steps, never a shortcut:
 1. Already in the run (queued, in a lane, staged, shipped or dropped) → say where it stands; nothing changes. A story
    dropped in this run joins again only on a re-run.
 2. Re-read its status from the snapshot (`gh-board.sh status <id>`, one `snapshot --refresh` when it is missing) and
-   enrich it with the *Snapshot* GraphQL call. Then the queue's steps 1 to 4: not in `tracker.statuses.ready`, an
-   epic, already shipped, or a blocker neither closed nor in the run → not added; tell the user why and the command
+   enrich it with the *Snapshot* GraphQL call. Then the queue's steps 1 to 4: not in `tracker.statuses.ready`, already shipped, an
+   epic, or a blocker neither closed nor in the run → not added; tell the user why and the command
    that fixes it (`groom <id>`, `ship <blocker>`), and log `story.skipped`.
 3. Read its plan components (*Plan components*); a plan that cannot be read is a stop and ask for this story alone.
 4. Place it among the stories still waiting — never ahead of one in a lane or staged: after every blocker it has in

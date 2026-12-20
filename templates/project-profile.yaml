@@ -44,6 +44,9 @@ sprint:
   # Minutes of silence before `ship-sprint`'s alarm wakes it to re-read the run file and resume a phase that
   # never reported.
   watchdog: 40
+  # Minutes a gate (an agent's question, a prototype, a plan defect) waits for you before `ship-sprint` takes the
+  # agent's recommendations as assumed answers. Each lands in the story's QA checklist for you to confirm. 0 waits.
+  gate_timeout: 30
 
 review:
   # Review rounds the reviewer may hand to the developer before its one Final review (default 3). Only a blocking

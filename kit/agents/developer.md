@@ -291,7 +291,7 @@ Stop instead of guessing when a requirement is ambiguous, the story conflicts wi
 cannot be created from GitHub's default branch, the approved prototype and the plan disagree (`GATE: plan`), a
 build fails twice for the same reason, PR checks are still red after a fix, or a step would be irreversible and isn't
 listed here. When you can ask the user, ask; when you run as a subagent and cannot, end with `OUTCOME: gate`, `GATE:
-question`, and the questions in `NOTES`. Never merge a pull request (merging the default branch into the story branch is
+question`, and the questions in `NOTES`, each with its recommendation (`agent-report.md`). Never merge a pull request (merging the default branch into the story branch is
 §4's branch step), never force-push, and never put unrelated changes in a commit.
 
 ## Done when

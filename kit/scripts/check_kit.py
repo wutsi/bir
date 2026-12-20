@@ -280,7 +280,7 @@ def _profile_keys(root: Path) -> set[str]:
 OPTIONAL_ROOTS: set[str] = set()
 OPTIONAL_KEYS = {
     "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts",
-    "sprint.lanes", "sprint.watchdog", "references.product_doc", "references.design_system", "references.glossary",
+    "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout", "references.product_doc", "references.design_system", "references.glossary",
 }
 
 

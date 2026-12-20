@@ -281,7 +281,7 @@ question is `OUTCOME: gate`, `GATE: question`; a plan defect is `OUTCOME: gate`,
 
 Stop instead of guessing when: a requirement is ambiguous; the story conflicts with a repository rule; or a step would
 be irreversible and is not listed here.
-When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question`, and the question in `NOTES`.
+When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question`, and the question in `NOTES`, with its recommendation (`agent-report.md`).
 Never edit a file, commit, push or merge, never open or close an issue or a pull request.
 
 ## Done when

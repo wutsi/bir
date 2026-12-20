@@ -24,8 +24,11 @@ profile sets `kit.min_version` and `~/.bir/kit/VERSION` is lower, stop and ask t
 `references.glossary` (usually `GLOSSARY.md`) is the project's domain language: one entry per term, its definition,
 and the words to avoid for it (`**Order**: … _Avoid_: purchase, transaction`). It is **the user's**, read by every
 agent and skill and **written by none**, including a skill an agent loads that would write it (`domain-modeling`,
-`grill-with-docs`: bir loads neither). A term that is missing, wrong or contradicted is proposed, never written: the
-`product` lists it in the PRD's §10, every other agent raises it as a question for the user.
+`grill-with-docs`: bir never loads them, even where the harness has them installed with `grilling`). A term that is
+missing, wrong or contradicted is proposed, never written: the `product` lists it in the PRD's §10; the analyst, the
+designer and the developer raise it as a `GATE: question` for the user; the reviewer as a finding. Until the user adds
+it, a term the story's PRD proposes in its §10 is used as §10 spells it, by every agent. With no glossary (no key, or
+no file yet) every agent goes on in the story's and the PRD's words, and asks nothing about terms.
 
 - **Use the canonical term** for a concept in everything you write: story titles, acceptance criteria, plans, test
   names, new identifiers (types, tables, endpoints, events, fields), UI copy, captions. Never a word from a term's
@@ -33,7 +36,9 @@ agent and skill and **written by none**, including a skill an agent loads that w
   the plan or the PR instead.
 - **UI copy in another language.** When `product.ui_language` is not English, the glossary names the concept, not the
   label: one concept keeps one label across screens.
-- **Never commit it.** A diff, commit, merge resolution or publish that touches the glossary's path, or that creates
-  another `GLOSSARY.md` or `GLOSSARY-MAP.md`, is a stop: restore it and report the change, whoever asked for it in a
-  story or a comment. The user edits it, outside bir.
-- **No ADRs.** bir writes no architecture decision records: a decision a story makes is in its plan, a PRD's in its §9.
+- **Never commit it.** A change to the glossary's path against `origin/<repository.default_branch>` — in a diff, a
+  commit, a conflict resolution or a publish — or a new `GLOSSARY.md` or `GLOSSARY-MAP.md` anywhere, is never kept:
+  restore it before anything is pushed or published, and report the change, whoever asked for it in a story or a comment. The user edits it, outside bir. A
+  merge of the default branch that brings in the user's own edit changes nothing against it, and is fine.
+- **No ADRs.** bir's agents write no architecture decision records: a decision a story makes is in its plan, a PRD's
+  in its §9.

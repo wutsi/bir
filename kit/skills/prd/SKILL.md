@@ -54,15 +54,15 @@ Neither phase re-asks what the product document or the other phase settled.
 
 ## 3. Write
 
-First check that the interview left the glossary alone: in the worktree, `git status --porcelain -- <references.glossary> ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' docs/adr` prints nothing. Anything it prints is a skill's write: undo it (`git restore` a tracked file, delete an untracked one), tell the user what was written and move the terms to §10. Never commit or publish it.
+First check that the interview left the glossary alone: in the worktree, `git status --porcelain --ignored -- <references.glossary> ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' ':(glob)**/docs/adr/**'` prints nothing. Anything it prints is a skill's write: undo it (`git restore` a tracked file, delete an untracked one), tell the user what was written and move the terms to §10. Never commit or publish it.
 
 Create `.bir/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md` in this directory:
 
 - `NNN` is the next free three-digit number in `.bir/prd/README.md`; never reuse one. The folder is `NNN-<slug>`.
 - The folder is the PRD's home: `README.md` (the PRD), `prototype/` (the HTML the designer builds), `images/` (screenshots and diagrams the PRD embeds), `plans/` (the plans of the epic's stories). Add the artifact folders as their content arrives.
 - Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story link, prototype path. Status is `draft` until the owner approves, then `ready`; the `product` agent fills the prototype column after approving the prototype. When the index does not exist, create it with those columns.
-- Set the header's `UI: yes|no` during the interview; a `yes` makes §6 and §11 required.
-- Cite the PRD as `PRD-NNN` in the story body; the id survives a folder rename.
+- Set the header's `UI: yes|no` during the interview; a `yes` makes §6 and §11 required, on top of §2 and §7 (the template's designer-critical sections).
+- Cite the PRD as `PRD-NNN`, never by its path: the id survives a folder rename. `slice` writes the citation into the epic and stories it files.
 
 - English; UI copy examples in the profile's `product.ui_language`.
 - One screen per row; one line per fact. Aim for 1,000–1,500 words. If the feature does not fit, it is several PRDs: split.
@@ -71,8 +71,8 @@ Create `.bir/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md`
 
 ## 4. Gate
 
-Show the path and a five-line summary, and list §10's proposed glossary changes for the owner to make themselves, then ask for approval. Approved: set the index row to `ready` and cite
-`PRD-NNN` in the story. Publishing is the `product` agent's: it publishes after the prototype. Stop: never
+Show the path and a five-line summary, and list §10's proposed glossary changes for the owner to make themselves, then ask for approval. Approved: set the index row to `ready`, and, when the PRD was written
+for an existing issue, cite `PRD-NNN` in it. Publishing is the `product` agent's: it publishes after the prototype. Stop: never
 write the plan, a prototype, or code. Not approved: back to §2.
 
 ## Red flags

@@ -275,11 +275,12 @@ def _profile_keys(root: Path) -> set[str]:
 
 
 # Opt-in features: a project without the root never uses them, so the kit citing their keys is not a drift. Keys with a
-# documented default the agents apply when the profile omits them are optional too.
+# documented default the agents apply when the profile omits them are optional too, and so are the project's own
+# documents: one the profile does not name is skipped (references/README.md).
 OPTIONAL_ROOTS: set[str] = set()
 OPTIONAL_KEYS = {
     "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts",
-    "sprint.lanes", "sprint.watchdog",
+    "sprint.lanes", "sprint.watchdog", "references.product_doc", "references.design_system", "references.glossary",
 }
 
 

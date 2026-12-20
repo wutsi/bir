@@ -544,7 +544,7 @@ class SkillsTest(StubbedTools):
         result = self.bir("skills", "--harness", "opencode", "--dry-run")
         self.assertIn("opencode: obra/superpowers — by hand (no `opencode --version`): add", result.stdout)
         self.assertIn("opencode: pbakaus/impeccable — by hand:", result.stdout)
-        self.assertIn("$ npx skills@latest add mattpocock/skills --global --agent opencode --skill '*' --yes", result.stdout)
+        self.assertIn("$ npx skills@latest add mattpocock/skills --global --agent opencode --skill grilling --yes", result.stdout)
         self.assertNotIn("power-design", result.stdout)
 
     def install_plugin(self, plugin, *skills, nested=""):

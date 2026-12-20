@@ -130,10 +130,10 @@ text and the comments, and add:
   whose merged work the plan builds on), and §5 turns each open one into a `blockedBy` link;
 - `UI: yes|no` — whether it changes user-facing UI; when a PRD exists, its `UI:` decides.
 
-Write the title, the context and the criteria in the glossary's terms (`references.glossary`, `~/.bir/kit/references/README.md`, *The glossary*), never a
-word from a term's `_Avoid_` list. A concept the story needs that the glossary does not define, or a story that uses a
+When the profile names a glossary (`references.glossary`) and the file exists, write the title, the context and the
+criteria in its terms (`~/.bir/kit/references/README.md`, *The glossary*), never a word from a term's `_Avoid_` list. A concept the story needs that the glossary does not define, or a story that uses a
 term against its definition, is a question for the user (`GATE: question`), with the term you recommend: never invent
-a term, and never edit the glossary. A term the story's PRD proposes in its §10 is used as §10 spells it.
+a term, and never edit the glossary. A term the story's PRD proposes in its §10 is used as §10 spells it (resolve the PRD as §2 says).
 
 Update the description (and the title, when a shorter, clearer one fits) with `gh issue edit`. Write the body to
 `/tmp/analyst-<owner>-<repo>-<id>.md` first and pass it with `--body-file`; the temp file is never committed.

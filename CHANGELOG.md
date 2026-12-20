@@ -11,8 +11,11 @@
 - **`prd` interviews with `grilling`, not `grill-with-docs`.** `grill-with-docs` loads `domain-modeling`, which edits
   the glossary and writes ADRs as the interview goes. `prd` now holds the language to the glossary itself, read-only,
   proposes new terms in the PRD's §10 (term, meaning, avoid, change) for the owner to add, and before writing the PRD
-  undoes any write to a glossary or `docs/adr/`. bir writes no ADRs. `bir skills` installs `grilling`; run it after
-  `bir update`.
+  undoes any write to a glossary or `docs/adr/`. bir writes no ADRs. `bir update` installs `grilling` (OpenCode now
+  gets that skill alone from mattpocock/skills; Claude Code's plugin still brings all of them).
+- **Upgrade:** add `glossary: GLOSSARY.md` under `references` in `.agents/project-profile.yaml`, and write the file;
+  until then the agents go on without it. `bir doctor` no longer reports an omitted `product_doc`, `design_system` or
+  `glossary`.
 
 ## v0.4.2
 

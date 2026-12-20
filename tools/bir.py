@@ -23,8 +23,8 @@ Commands:
   never had it; Superpowers on OpenCode is added to the user's `opencode.json(c)`, its comments kept, a `.pre-bir`
   copy saved first.
 - `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
-- `doctor [project]` — the kit version, what is installed and current, the third-party skills the agents need, and,
-  given a project, the kit check on it (`kit/scripts/check_kit.py`).
+- `doctor [project]` — the kit version, what is installed and current, the third-party skills and tools the agents
+  need, `gh` and `git` and the `gh` login, and, given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
   instructions pair, where missing; ignores `.bir/` (bir's records and demo runs), and leaves the `bir` branch and the
   retired `demo` branch out of the clone's fetches.
@@ -71,8 +71,9 @@ SKILL_SOURCES = {
         "skills": ["grilling"],
         "claude": ["claude", "plugin", "install", "mattpocock-skills@claude-plugins-official"],
         # -g: user-level, not into whatever folder bir runs from; --skill and -y: no prompt.
+        # Only `grilling`: the repository's `domain-modeling` and `grill-with-docs` write the user's glossary.
         "opencode": ["npx", "skills@latest", "add", "mattpocock/skills", "--global", "--agent", "opencode",
-                     "--skill", "*", "--yes"],
+                     "--skill", "grilling", "--yes"],
     },
     "Cornjebus/neo-user-journey": {
         "skills": ["ux-journey-architect"],
@@ -777,7 +778,8 @@ def init(project: Path) -> int:
         print(f"created {path}")
     for change in prepare_records(project) + prepare_demos(project):
         print(change)
-    print("next: fill in every CHANGE ME in .agents/project-profile.yaml, then `bir.py doctor <project>`")
+    print("next: fill in every CHANGE ME in .agents/project-profile.yaml, write PRODUCT.md, DESIGN.md and GLOSSARY.md"
+          " (the agents read them, never write them), then `bir.py doctor <project>`")
     return 0
 
 

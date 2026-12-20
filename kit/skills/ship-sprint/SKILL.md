@@ -26,7 +26,8 @@ budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills
 start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
 `components` and, optionally, `locks` (none when absent),
-`agent_models` (no model passed when absent), `sprint.lanes` (four when absent) and `sprint.watchdog` (40 when absent). If the profile is missing or its `platform` is not `github`,
+`agent_models` (no model passed when absent), `sprint.lanes` (four when absent), `sprint.watchdog` (40 when absent)
+and `sprint.gate_timeout` (30 when absent). If the profile is missing or its `platform` is not `github`,
 stop and ask.
 
 ## Preconditions
@@ -35,7 +36,7 @@ stop and ask.
   the `story` skill (`~/.bir/kit/references/harnesses.md`, *Nesting*). A phase agent that reports the nesting limit is a
   blocked run: report the harness setting it names and stop.
 - The harness must run subagents in the background: up to `sprint.lanes` phase agents, one agent in the merge slot (the deployer, or with `demo.auto` the presenter
-  before it), an `analyst revise` per plan-gated story and the gated phases resumed while every lane is full. They are the run's only background dispatches (besides the wake-up alarm): each phase agent dispatches its own helpers in the foreground, so it cannot end
+  before it), an `analyst revise` per plan-gated story and the gated phases resumed while every lane is full. They are the run's only background dispatches (besides the wake-up alarm and the gates' timers): each phase agent dispatches its own helpers in the foreground, so it cannot end
   its turn with a helper still running. When the harness cannot run them in the background, run one lane and say so
   in the report; when it can run fewer at once, run as many as it can and say so.
 - Never guess a story, a blocker or a pull request. When a value is ambiguous, stop and ask.
@@ -143,9 +144,10 @@ title. The touched components are the *Components* column of the run file and th
 - **A lane stays busy from its first phase to its last**: a developer report routed to the reviewer, or a reviewer
   handoff routed to the developer, dispatches the next phase in the same lane at once, under the locks it already
   holds. **A lane is free again when its story is staged or dropped**, and both release their locks. A gated phase is
-  paused, occupies no lane, and keeps its story's locks while it waits; when its answer comes back, resume it even
-  when every lane is full — it is short, and its questions live only in its session — and its story takes the next
-  free lane for the phases after it.
+  paused, occupies no lane and **gives back its story's locks** while it waits: it runs nothing, and a lock it held
+  would idle every story that needs it. When its answer comes back, it takes its locks again — waiting, like a first
+  phase, while another story holds one — and resumes even when every lane is full: it is short, and its questions live
+  only in its session. Its story takes the next free lane for the phases after it.
 - **The demo before the merge**, with `demo.auto` in the profile: the merge slot first dispatches `presenter demo
   <id>` on the queue head's pull request — unless the story already has a presenter comment for that head (the `story`
   skill's *The demo before testing*) — then its deployer, **whatever the presenter reported**. The presenter runs the
@@ -255,13 +257,13 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops | `reason` |
 | `story.wait` | `#id` | the first time a free lane passes the story over, per cause | `on` (`lock:<name>` or `#<blocker>`) |
 | `lane.assign` | `#id` | the story takes a lane — first, or again after a gate — and its locks | `lane`, `locks` |
-| `lane.free` | `#id` | the story gives its lane back: staged or dropped (its locks too), or gated (it keeps its locks) | `lane`, `reason` (`staged`, `dropped`, `gated`) |
+| `lane.free` | `#id` | the story gives its lane back, and its locks: staged, dropped or gated | `lane`, `reason` (`staged`, `dropped`, `gated`) |
 | `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
 | `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr`, `findings` (the report's `FINDINGS`) |
 | `phase.note` | `#id` | right after its `phase.end`, one per `FRICTION` or `OFF_PLAN` entry of the report (none when it is `-`) | `agent`, `session`, `kind` (a `FRICTION` entry's kind, `off-plan` for an `OFF_PLAN` one), `text` (a `FRICTION` entry after its kind, an `OFF_PLAN` entry whole) |
 | `plan.drift` | `#id` | *Plan drift* found commits on the plan's paths since its base, before the revise | `base`, `commits` (count), `paths` (the paths they touched) |
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
-| `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`) |
+| `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`, or `assumed`: the timer took the recommendations) |
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
 | `merge.handoff` | `#id` | a deployer hands the pull request back: a conflict, or a head no review approved | `pr`, `kind` (`mechanical`, `semantic` or `unapproved`), `next` |
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
@@ -301,9 +303,36 @@ A background completion is a notification, and a lost one must cost latency, nev
 dispatch, and again each time an alarm fires, start one alarm: the harness's background shell
 (`~/.bir/kit/references/harnesses.md`) running a `sleep` of `sprint.watchdog` minutes (40 when absent) and nothing else.
 Its finish is a wake-up — re-read the run file and the board, resume any phase still in flight without a report (log
-`run.wakeup`, then its `phase.start` with `resume=yes`), then
-start the next alarm. One alarm pending at a time, and none once the run is finished. A phase's own report ends its
+`run.wakeup`, then its `phase.start` with `resume=yes`), show every gate still open again, labelled, with its
+notification (a question shown once can be lost), start a timer for an open gate that has none (*Unattended gates*),
+then start the next alarm. One alarm pending at a time, and none once the run is finished. A phase's own report ends its
 wait the moment it arrives; the alarm only covers the case where none does.
+
+## Unattended gates
+
+A gate waits for the user only so long. When it opens: log `gate.open`, show its `NOTES` labelled with the story id
+and the agent, send a notification where the harness has one (`~/.bir/kit/references/harnesses.md`, *Notification*:
+`<story> gated (<agent>, <GATE>): <first question>`), publish the run file, and start the gate's timer — a background
+shell running a `sleep` of `sprint.gate_timeout` minutes and nothing else, one per open gate. `0` keeps a gate open
+until the user answers, as before.
+
+The user's answer first: it goes to the session, as any gate's (*Reports*), and the timer's finish later does
+nothing. A timer that finishes on a gate still open takes the agent's recommendations:
+
+- `GATE: question` — every line ends `→ recommended: …`, or is an acceptance-criteria change: resume the session with
+  `Unattended: no answer within <n> minutes. Take your recommendations as assumed answers and record them
+  (agent-report.md, An assumed answer):` and the lines, verbatim. A line that ends `→ wait: …`, or carries no
+  recommendation, keeps the whole gate open for the user: say so in the run file and the report.
+- `GATE: prototype` — resume with `Unattended: no answer within <n> minutes. The prototype you showed is approved as an
+  assumed answer: record it.`
+- `GATE: plan` — take its yes: dispatch the `analyst revise <id>` the row says. The revision gates on its own when it
+  changes a criterion, and that gate has its own timer.
+- `GATE: approval` never times out: it is the product owner's.
+
+Log `gate.answer` with `decision=assumed` before the resume. An answer the user sends after that is no longer the
+gate's: tell them the gate was taken, and that a different answer is a `revise <id>` or, once the story is in testing,
+a bug. Every assumed answer reaches the story's `## QA` checklist as an `Assumed — …` item, which the user confirms at
+QA like any other.
 
 ## Before each dispatch
 
@@ -342,10 +371,10 @@ or `merge.handoff`, a drop's `story.dropped`, a stop's `run.stop`.
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it, drop it from the merge queue, record the unticked QA items left in its checklist (the `story` skill's *Your QA*), then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>` — a mechanical conflict resolved (a new head), or a head no review approved | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the reviewer: the new head needs a review before it merges |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>` — a semantic conflict or the exhausted cap, nothing pushed | record it, drop the PR from the merge queue; when the story's locks are free, give it a lane and dispatch the developer: its next report routes to the reviewer as above |
-| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story keeps its locks and gives up its lane, as any gated phase); on its `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change), drop the story as on a no; on any other `done`, resume the gated session with `The plan is revised: re-read it where the story's Plan line points, then carry on`; on a no, record it and drop the story, as a blocked phase |
+| developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES` labelled with the story id and the agent; on the user's yes, dispatch `analyst revise <id>` with the defect, in the background and in no lane (the story gives up its lane and its locks, as any gated phase); on its `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change), drop the story as on a no; on any other `done`, resume the gated session with `The plan is revised: re-read it where the story's Plan line points, then carry on`; on a no, record it and drop the story, as a blocked phase |
 | analyst `OUTCOME: done` on a drift `revise` (*Before each dispatch*) | the plan is current: re-read its touched components, then dispatch the developer in the same lane; `NEXT: plan unchanged` drops the story as blocked, with `revise <id>` to unblock it |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change, or a term the glossary lacks) | as any gate: label it, wait for the answer, resume that session |
-| any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — wait for the answer, send it to that session, wait again |
+| any agent `OUTCOME: gate` | show `NOTES` labelled with the story id and the agent — several phases can gate at once, so label each — and start its timer (*Unattended gates*); send the user's answer, or the timer's assumed one, to that session, and wait again |
 | a developer, reviewer or analyst `OUTCOME: blocked` | record the reason and drop the story with its waiting dependents (*A blocked story is dropped*), then fill the freed lane; when the reason is an unmerged story prerequisite, name the exact `gh issue edit <story> --add-blocked-by <blocker>` command and record it in the run file. When the reason is the harness's nesting limit or the GitHub rate limit after its one wait (GHB-3), every lane would hit it: stop the run instead |
 | deployer `OUTCOME: blocked` — a deployment still red after its restarts, a refused merge, a surviving worktree or branch | record the reason, stop the run: every later merge would land on the same default branch, or through the same refusal; a story whose merge succeeded stays in `tracker.statuses.deploying` (a refused merge, before any deployment, leaves it in `tracker.statuses.review`; a surviving worktree or branch, after the close, leaves it in `tracker.statuses.in_testing`, and `merge <pr>` removes them once their cause is fixed) |
 | a report whose `STATUS` and the board disagree, or a `NEXT` the row of its agent does not route | stop: never guess |
@@ -372,7 +401,8 @@ command to resume — or, once `run.end` is logged, `retro-sprint <id>` for its 
 - the board cannot be resolved to exactly one project;
 - the queue has a cycle;
 - a queued story's plan is missing, or its components cannot be read from it;
-- a gate needs the user's answer, a deployer is blocked, or a report and the board disagree;
+- a gate needs the user's answer and its timer cannot take it (*Unattended gates*), a deployer is blocked, or a
+  report and the board disagree;
 - a phase agent is blocked by the GitHub rate limit after its one wait (GHB-3);
 - an agent session cannot be resumed.
 

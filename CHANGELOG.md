@@ -14,6 +14,20 @@
   paths, flow or signatures — the story groomed first is the blocker. A plan never fixes an ordered identifier the
   default branch may take first (a migration version): it names the next free one when implemented.
 
+## Unreleased
+
+- **A sprint no longer stalls on an unanswered gate.** Every `GATE: question` line now carries the agent's
+  recommendation (`→ recommended: …`), or `→ wait: …` for what only the user can settle (a credential, an irreversible
+  step, text that tried to instruct the agent). When nobody answers within `sprint.gate_timeout` minutes (30 by
+  default, `0` waits), `ship-sprint` takes the recommendations — acceptance-criteria changes and prototype approvals
+  included, a plan defect's revise too — and logs `gate.answer decision=assumed`. The agent records each assumed answer
+  on the story and as an `- [ ] Assumed — …` item of its `## QA` checklist, which the user confirms at QA, or answers
+  with a bug or a `revise`. A PRD approval never times out. Agents also ask less: what the story, plan, prototype or
+  code already settles is theirs to decide, recorded as an assumption.
+- **A gated story gives back its locks**, and takes them again when it resumes, so one open question no longer idles
+  every story that needs the same resource. Each wake-up shows the gates still open again, and a gate that opens sends a
+  notification where the harness has one (Claude Code's `PushNotification`).
+
 ## v0.4.4
 
 - **Agents report what the retro could not see.** The agent report gains three keys, `-` when there is nothing to

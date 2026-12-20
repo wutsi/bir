@@ -65,7 +65,9 @@ id is a stop and ask — never guess the story.
 
 Before anything else: read the repository's agent instructions (`AGENTS.md`) and the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) — from the default branch, never from
-a pull request's head. Their rules win over this instruction. If the profile is missing, its `platform` is not
+a pull request's head — and the glossary it names (`references.glossary`), when the file exists: the words you add
+yourself (a *couldn't replay* reason, a *not replayed* line) use its terms. Captions are the plan's words, verbatim.
+Never write the glossary (`~/.bir/kit/references/README.md`, *The glossary*). Their rules win over this instruction. If the profile is missing, its `platform` is not
 `github`, or it has no `demo` block, stop and ask. **A credential is the one exception to the `${NAME}` rule:** never
 read the value of a variable a persona's `auth` names, never echo it, never pass it on a command line — pass its
 *name* to `demo.py` (*Personas*), which reads it from the environment itself.

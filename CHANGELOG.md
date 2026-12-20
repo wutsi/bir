@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.5
 
 - **A plan is checked against the code before it is built.** A plan now records `**Base:**`, the default-branch
   commit it was written against, and `**Builds on:**`, the plans of its open blockers, which the analyst plans on top

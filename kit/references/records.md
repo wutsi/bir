@@ -10,14 +10,15 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | The PRD index                  | `.bir/prd/README.md`                           | the `product` agent (its row), `slice` (its Story) |
 | A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `slice` (§11), the analyst (a §9 delta row) |
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher          |
+| A story's prototype (no PRD)   | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst             |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |
 | A demo run                     | `.bir/demos/<story>/local/<run>/`              | the presenter                                      |
 
 A component's standing prototype, `docs/prototype/<component>/`, is not a record: it lives with the code on the default
-branch, which the developer updates in the story's pull request and the analyst publishes to
-([`publishing.md`](publishing.md)).
+branch, and only a story's pull request changes it, the developer copying the story's approved prototype into it. It is
+the baseline a story's prototype starts from. A story groomed before `.bir/stories/` keeps its approved prototype there.
 
 A demo run is published whole and alone (`--path .bir/demos/<story>/local/<run>`, never a folder above it), from
 the checkout it was made in, `.private/` left out. It replaces its story's older run, so the branch's

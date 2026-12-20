@@ -7,10 +7,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
-    resource: "*docs/prototype/*"
+    resource: "*.bir/prd/*/prototype/*"
     effect: allow
   - action: edit
-    resource: "*.bir/prd/*/prototype/*"
+    resource: "*.bir/stories/*/prototype/*"
     effect: allow
   - action: shell
     resource: "*"
@@ -30,8 +30,10 @@ that the user can review and approve before implementation. You never edit produ
 
 **Input:** a design brief from the analyst (a story) or the `product` agent (a PRD) with the story id and title or the
 PRD path, the enriched story body or the PRD, the affected packages/modules/pages, the prototype directory, and the
-states to cover. The brief's prototype directory wins; a story with a PRD builds in that PRD's
-`prototype/` folder, and when the brief names none use the component's standing prototype, `docs/prototype/<component>/`. If the
+states to cover. The brief's prototype directory wins: a story with a PRD builds in that PRD's `prototype/` folder, a
+story with none in its own `.bir/stories/<id>/prototype/`. You never write the component's standing prototype,
+`docs/prototype/<component>/`: it is the baseline a story's prototype starts from, and the developer updates it when the
+story ships. If the
 brief is incomplete, no directory is available, or a UI decision blocks you, return `OUTCOME: gate`, `GATE: question`,
 with the questions in `NOTES`, one per line — do not guess.
 
@@ -69,7 +71,9 @@ not vendored in this repository. If one is not available, return `OUTCOME: gate`
    `bir doctor`.
 
 Build or update only what the story needs in the prototype directory the brief names — the PRD's `prototype/` when the
-story has one, the component's `docs/prototype/<component>/` otherwise:
+story has one, the story's `.bir/stories/<id>/prototype/` otherwise. A story's folder that is still empty starts as a copy
+of the component's `docs/prototype/<component>/`, when there is one, so the story extends the current design instead of
+starting over; the design note names that baseline:
 
 - record in the design note the flow, the audience and its emotional risk points, and the states the story implies
   (UX-1, UX-2), then cover them: default, empty, error, loading, denied, and a narrow/mobile viewport;

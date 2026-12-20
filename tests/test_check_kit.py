@@ -462,6 +462,16 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn(".agents/project-profile.yaml: `design.branch` is no longer a setting: plans live on the bir branch, "
                       "under .bir/plans/ and .bir/prd/<NNN>-<slug>/plans/; delete it", found)
 
+    def test_a_profile_still_setting_docs_publish_is_told_to_drop_it(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndocs:\n  publish: pr\n")
+        self.assertIn(".agents/project-profile.yaml: `docs.publish` is no longer a setting: grooming publishes a "
+                      "story's prototype to the bir branch, under .bir/stories/<id>/prototype/, never to the default "
+                      "branch; delete it", self.findings())
+
+    def test_the_kit_never_names_docs_publish(self):
+        self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRead `docs.publish` first.\n")
+        self.assertTrue(any("retired profile key (docs.publish)" in f for f in self.findings()))
+
     def test_the_kit_never_names_a_retired_plan_key(self):
         self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRead `plans.dir` on `design.branch`.\n")
         self.assertTrue(any("retired profile key (plans.dir)" in f for f in self.findings()))

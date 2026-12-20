@@ -86,7 +86,7 @@ caught it.
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
 | The implementation plan, `<id>-<title>.md`                  | the `bir` branch, under `.bir/prd/<NNN>-<slug>/plans/` or `.bir/plans/`        |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
-| The approved prototype (UI stories)                         | a PRD story's in its PRD's `prototype/` (`bir` branch); otherwise `docs/prototype/<component>/`, default branch |
+| The approved prototype (UI stories)                         the `bir` branch: a PRD story's in its PRD's `prototype/`, otherwise `.bir/stories/<id>/prototype/` |
 | The card moved to **ready**                                 | the board                                                                  |
 
 > **Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the
@@ -244,7 +244,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Artifact                                 | Made at       | By                           | Lives in                                                 | Read later by                  |
 |------------------------------------------|---------------|------------------------------|----------------------------------------------------------|--------------------------------|
 | PRD                                      | 1             | `product` agent              | `.bir/prd/<NNN>-<slug>/README.md`, `bir` branch          | slice, analyst                 |
-| Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `docs/prototype/<component>/` | analyst, developer             |
+| Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `.bir/stories/<id>/prototype/`; the developer folds it into `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |
 | QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `bir` branch          | you                            |

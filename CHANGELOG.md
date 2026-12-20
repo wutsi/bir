@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.7
 
 - **A shipped story holding a QA bug is no longer taken for an epic.** A QA bug filed under a story (no epic) gave it
   an open sub-issue, and `ship <id>` and `ship sprint` checked for an epic before checking for a shipped story: they

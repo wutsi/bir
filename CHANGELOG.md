@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.4
 
 - **Agents report what the retro could not see.** The agent report gains three keys, `-` when there is nothing to
   say: `FRICTION` (at most two entries, each a kind — `plan`, `repo`, `kit`, `env`, `tooling` — and one clause naming

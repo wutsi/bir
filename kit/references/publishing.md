@@ -18,7 +18,9 @@ Before the first push, read `gh api repos/<owner>/<repo>/branches/<repository.de
 push. `true`: the identity may still have a bypass, so try the push — it is the test. A rejection that names a
 protected branch, a ruleset or a required pull request (`GH006`, `GH013`, "protected branch hook declined") is a stop,
 never a rebase, a retry or a workaround: end with `OUTCOME: gate`, `GATE: question` and in `NOTES` say that the default
-branch refuses direct pushes and that `docs.publish: pr` in the profile (or a bypass for this identity) fixes it. The
+branch refuses direct pushes and that `docs.publish: pr` in the profile (or a bypass for this identity) fixes it,
+the line ending `→ wait: a repository setting only the user can change` (`agent-report.md`), so an unattended sprint
+never assumes it. The
 commit stays in its worktree for the resume. Any other rejection (a non-fast-forward) keeps its step's own retry rule.
 
 ## `pr`
@@ -28,7 +30,8 @@ commit stays in its worktree for the resume. Any other rejection (a non-fast-for
    and the story or PRD it belongs to (`Refs #<id>`, never `Closes`), the attribution footer. Never merge it, and never
    enable auto-merge.
 3. End the run with `OUTCOME: gate`, `GATE: question`, `PR: <number>`, the worktree as `WORKTREE`, and in `NOTES`: merge
-   the pull request, then answer `merged`. Nothing that depends on the commit being on the default branch (the story
+   the pull request, then answer `merged` — the line ending `→ wait: a person merges it`, so an unattended sprint
+   never assumes it (`agent-report.md`). Nothing that depends on the commit being on the default branch (the story
    moving to ready) happens before that.
 4. On the resume, `gh api repos/<owner>/<repo>/pulls/<pr> --jq '{state, merged_at}'`. Merged: `git fetch origin`, carry on with the rest of the
    step, then remove the worktree and its local branches as the step says. Still open: ask again. Closed unmerged: stop

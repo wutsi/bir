@@ -74,7 +74,8 @@ reviewer should look hardest.
 5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a `manual` script — where to
 start, what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's
 tests prove. Either way, the developer automates each criterion in the unit or integration tests, named after it
-(`AC2 - …`), an API criterion through its endpoint: your manual check on TEST is a second check. You run exactly these
+(`AC2 - …`), an API criterion through its endpoint — all but one the plan's note says nothing in the repository can
+reach (a real email, the deployed logs): your manual check on TEST is a second check. You run exactly these
 scripts after the deployment (step 6), so what "passing" means is agreed now. Grooming a bug reuses the script that
 caught it.
 
@@ -85,7 +86,7 @@ caught it.
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
 | The implementation plan, `<id>-<title>.md`                  | the `bir` branch, under `.bir/prd/<NNN>-<slug>/plans/` or `.bir/plans/`        |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
-| The approved prototype (UI stories without a PRD prototype) | `docs/prototype/<component>/`, default branch                              |
+| The approved prototype (UI stories)                         | a PRD story's in its PRD's `prototype/` (`bir` branch); otherwise `docs/prototype/<component>/`, default branch |
 | The card moved to **ready**                                 | the board                                                                  |
 
 > **Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the

@@ -224,9 +224,9 @@ Resolve the start point in this order; the first row that matches wins:
 
 | State | Start with |
 |---|---|
-| an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories |
 | `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (*Your QA*); the move to `tracker.statuses.done` is the user's |
 | `tracker.statuses.done` | report done and stop |
+| an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories (a shipped story's open sub-issue is a QA bug: the rows above report it first) |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
 | a merged pull request in any other status | stop; the status and the merge disagree |
 | `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `groom <id>` |

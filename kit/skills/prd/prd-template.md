@@ -90,11 +90,13 @@
 
 ## 10. Glossary
 
-| Term | Meaning |
-|---|---|
-| | |
+| Term | Meaning | Avoid | Change |
+|---|---|---|---|
+| | | | |
 
-<!-- Reuse the domain-modeling glossary; link it where it lives. -->
+<!-- The terms this PRD relies on. Link the glossary (`references.glossary`) and list only what it lacks or this PRD
+changes: `add`, `change` or `contradicts`. These are proposals for the owner to make in the glossary; no agent edits
+it. Use its canonical terms everywhere else in this PRD. -->
 
 ## 11. Handoff to design
 

@@ -18,7 +18,7 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 | [`WORKFLOW.md`](WORKFLOW.md) | the reference: the board, the agents' permissions, the review loop, attribution, which rules win | you |
 | [`agents/`](agents/README.md) | the agent sources: one prompt each, with a harness-neutral frontmatter | no harness directly: rendered at install |
 | [`skills/`](skills/README.md) | the skills (`SKILL.md` folders, the Agent Skills format) | each harness, through a link in its user skills directory |
-| [`references/`](references/README.md) | the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), and how the profile's `references` resolve | the agents |
+| [`references/`](references/README.md) | the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), [`publishing.md`](references/publishing.md), [`records.md`](references/records.md), and how the profile's `references` resolve, the glossary's rule included | the agents |
 | `scripts/` | `gh-board.sh` (the board snapshot), `sprint-log.sh` (the sprint events log), `sprint-retro.py` (a sprint's facts for its retro), `record.py` (bir's records on the `bir` branch), `demo.py` (the QA demos) and `check_kit.py` | the agents and skills; CI |
 | `agent-report.md` | the report every agent ends with | the agents and the orchestrator skills |
 | `project-profile.schema.json` | the profile's JSON Schema | your editor, `check_kit.py` |
@@ -50,8 +50,9 @@ project-agnostic, and a project value never goes in them. Its first line names
 - **Precedence:** the repository's `AGENTS.md` and the touched module's win over the profile. The profile wins over the
   agents' generic defaults. An agent stops and asks when a value it needs is missing. Only `platform: github` (with
   `tracker.provider: github-projects`) is supported.
-- **References:** `references.rules` names the kit rule sets by ID; every other key is a project document
-  ([`references/README.md`](references/README.md)).
+- **References:** `references.rules` names the kit rule sets by ID; every other key (`product_doc`, `design_system`,
+  `glossary`) is a project document, written by you and never by an agent
+  ([`references/README.md`](references/README.md), with [*The glossary*](references/README.md#the-glossary)).
 - **Models:** the agent sources never name a model. OpenCode reads them from the project's `opencode.jsonc`
   (`agents.<id>.model`); Claude Code from `agent_models.claude`, which the story skills pass at dispatch.
 - **Environment variables:** a value may name one as `${NAME}`, in upper case (`full: make -C ${SERVICE_DIR} verify`): an agent reads the profile with each `${NAME}` replaced by that variable's value,

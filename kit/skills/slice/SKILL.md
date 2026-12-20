@@ -20,8 +20,9 @@ You dispatch no agent.
 - The argument is `PRD-NNN` or a path. Resolve it as `~/.bir/kit/references/records.md` says: the folder
   `.bir/prd/<NNN>-<slug>/` on the `bir` branch, or a PRD written before the move under `docs/prd/` on the default
   branch; missing or ambiguous → ask. Read it there (`git show origin/bir:<path>`), never from a local copy.
-- Read the PRD's `README.md` in full, the PRD index, and `references.product_doc` / `references.design_system` when a
-  slice touches a screen. Do not re-ask what they answer.
+- Read the PRD's `README.md` in full, the PRD index, the glossary (`references.glossary`, when the file exists), and
+  `references.product_doc` / `references.design_system` when a slice touches a screen. Do not re-ask what they answer.
+  The glossary is the user's: read it, never write it (`~/.bir/kit/references/README.md`, *The glossary*).
 - Read what already cites it: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`, and, after
   `git fetch origin bir`, `git grep -l "PRD-NNN" origin/bir -- .bir/plans .bir/prd/<NNN>-<slug>/plans` (the same on
   the retired design branch, when the repository still has one, for the plans groomed before) — then the plans and open stories on the same domain, by the PRD's feature word and
@@ -86,6 +87,10 @@ appears.
 ## 2. Write
 
 **Epic title:** `<feature>: <what the customer gets>` — the domain, not a module.
+
+**Words.** Titles and bodies use the glossary's canonical terms, never a word from a term's `_Avoid_` list. A term the
+PRD's §10 proposes and the glossary still lacks is used as §10 spells it, and the approval in §3 names it as not yet in
+the glossary.
 
 **Epic body** — the PRD and its prototype are linked at the top, absolutely (an issue body renders outside the repo
 tree). Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef` and the resolved paths:

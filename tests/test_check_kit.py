@@ -139,6 +139,11 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
         self.assertTrue(any("tracker.statuses.nope" in f for f in self.findings()))
 
+    def test_project_documents_are_optional_profile_keys(self):
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nRead `references.glossary`, `references.product_doc` and "
+                   "`references.design_system` when the file exists.\n")
+        self.assertEqual([], [f for f in self.findings() if "references." in f])
+
     def test_model_in_agent_frontmatter(self):
         self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
         self.assertTrue(any("model:" in f for f in self.findings()))

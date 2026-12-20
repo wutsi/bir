@@ -34,9 +34,10 @@ Setup your project:
 bir init path/to/your-project
 ```
 
-Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, and describe your product in `PRODUCT.md` and your
-design system in `DESIGN.md`: the agents read both. To use `demo`, fill in the profile's commented `demo` block: how to
-start the app on this machine (`urls`, `before`), its personas and viewports.
+Fill in every `CHANGE ME` in `.agents/project-profile.yaml`, and describe your product in `PRODUCT.md`, your
+design system in `DESIGN.md` and your domain language in `GLOSSARY.md`: the agents read all three and never write
+them. To use `demo`, fill in the profile's commented `demo` block: how to start the app on this machine (`urls`,
+`before`), its personas and viewports.
 
 Update with
 ```bash

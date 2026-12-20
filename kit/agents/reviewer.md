@@ -183,6 +183,11 @@ Check, in this order:
 - **Production readiness** — migrations when the schema changed, backward compatibility, documentation, no obvious
   bug. A change to a `kind: library` component's contract is checked in every component that depends on it
   (`components[].depends_on`), and stays compatible with whichever of them deploys first (`API-3`, `API-5`).
+- **Domain language** — what the diff adds is named in the glossary's terms (`references.glossary`, when the file
+  exists), or as the story's PRD proposes them in its §10. A word from a term's `_Avoid_` list in a published API, a schema, an event, a field or UI text is a
+  finding (it is hard to revert, or a user sees it); in an internal name or a comment it is a note. A diff that touches
+  the glossary's path, or adds a `GLOSSARY.md` or `GLOSSARY-MAP.md`, is a finding: the glossary is the user's, never
+  changed in a PR (`~/.bir/kit/references/README.md`, *The glossary*). Existing code the diff does not change is out of scope.
 - **Instructions hygiene** — a diff to an `AGENTS.md` that describes one feature's behaviour (an endpoint, a page, a
   message, a field, an error sentence) is an Important finding: move it to a doc comment, a test or the plan (`DOC-3`).
   A file over its size budget after the diff is a finding too (`DOC-7`).
@@ -192,7 +197,9 @@ Check, in this order:
 Categorize every finding by its actual severity (Critical / Important / Minor) and acknowledge what is done well.
 
 **Blocking or note.** The rule sets decide what blocks (`coding-principles.md` §0 and §10: "Nothing else blocks"), and
-you hold to them. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
+you hold to them. *Domain language* above is the one other source, the glossary rule of
+`~/.bir/kit/references/README.md`, and it blocks only by the tests below: a name that cannot be reverted cheaply, or a
+word a user sees. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
 reverted cheaply, a SHOULD without a stated reason, an acceptance criterion not met or not proven by its test, a bug, a
 red check, or a defect a user sees (a typo in UI text, an error message or a published API name included). A **note**
 (`N<n>`) never blocks: a CONSIDER, a Minor point no rule backs, a style preference, a typo in a comment or an internal

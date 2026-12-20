@@ -130,6 +130,11 @@ text and the comments, and add:
   whose merged work the plan builds on), and §5 turns each open one into a `blockedBy` link;
 - `UI: yes|no` — whether it changes user-facing UI; when a PRD exists, its `UI:` decides.
 
+When the profile names a glossary (`references.glossary`) and the file exists, write the title, the context and the
+criteria in its terms (`~/.bir/kit/references/README.md`, *The glossary*), never a word from a term's `_Avoid_` list. A concept the story needs that the glossary does not define, or a story that uses a
+term against its definition, is a question for the user (`GATE: question`), with the term you recommend: never invent
+a term, and never edit the glossary. A term the story's PRD proposes in its §10 is used as §10 spells it (resolve the PRD as §2 says).
+
 Update the description (and the title, when a shorter, clearer one fits) with `gh issue edit`. Write the body to
 `/tmp/analyst-<owner>-<repo>-<id>.md` first and pass it with `--body-file`; the temp file is never committed.
 
@@ -216,6 +221,9 @@ WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focu
 this change. A step that adds or reshapes a module's interface states it — what callers must know, the kind of each
 dependency behind it and how its tests cross the seam (`DEEP-5`) — and the design it was weighed against (`DEEP-7`).
 A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
+The plan names the new types, tables, endpoints, events and fields after the glossary's terms, and where the code it
+touches already uses an avoided word, says so in its **Review Focus** rather than planning a rename the story does not
+ask for. No plan step edits the glossary.
 
 Every plan ends with a `## QA` section: the checks agreed now, before any code exists, that a person runs on TEST after
 the deployment. QA is manual on purpose: people spend their attention on the criteria and on verifying the result. No
@@ -406,8 +414,8 @@ root, beyond the defect you were sent.
 
 ## Stop and ask
 
-Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule or a coding
-principle, the grooming worktree cannot be created or an existing one is dirty or not based on GitHub's default
+Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, a coding
+principle or the glossary, the grooming worktree cannot be created or an existing one is dirty or not based on GitHub's default
 branch, the board or status cannot be resolved, or an irreversible step (a push to the default branch, or a publish to
 the `bir` branch) does not match this instruction.
 When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question`, and the questions in `NOTES`.

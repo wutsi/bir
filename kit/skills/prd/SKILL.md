@@ -27,6 +27,7 @@ When you **are** the `product`, the rest of this skill is your procedure.
 ## Inputs
 
 - Read `.agents/project-profile.yaml`, each `${NAME}` in it read from the environment. When it names a `references.product_doc` and that file exists, read it before the first question. Treat what it answers as settled; link to it rather than copy it. If the feature would contradict it, stop and put the contradiction to the user. Never create or edit the product document.
+- When the profile names a `references.glossary` and that file exists, read it before the first question too: the domain language every PRD speaks (`~/.bir/kit/references/README.md`, *The glossary*). It is the user's: never create, edit or overwrite it, nor let a skill you load do so.
 - Read the issue when one exists, and every file it references. Do not ask what they answer.
 - Read `.bir/prd/README.md`, the PRD index, as the `product` agent brought it into its worktree (PRDs are records on the `bir` branch: `~/.bir/kit/references/records.md`). If a PRD already exists for this feature, update its folder; do not fork it.
 
@@ -34,9 +35,18 @@ When you **are** the `product`, the rest of this skill is your procedure.
 
 Invoke the `brainstorming` skill for the what and the why: open questions in the user's own words first, then the approaches with their trade-offs. Its design doc is not written and `writing-plans` is not invoked — the PRD is the design artifact. Keep its material for §1–§4 of the template.
 
-## 2. Decisions — `grill-with-docs`
+## 2. Decisions — `grilling`
 
-Invoke the `grill-with-docs` skill (`grilling` + `domain-modeling`). The template is the frontier: every empty slot is an open decision. Ask the whole frontier in numbered rounds, each with your recommended answer. Settle §2, §5–§8 and §10 slot by slot; record every settled decision in §9 with the user's reason, and domain terms in §10.
+Invoke the `grilling` skill. The template is the frontier: every empty slot is an open decision. Ask the whole frontier in numbered rounds, each with your recommended answer. Settle §2, §5–§8 and §10 slot by slot; record every settled decision in §9 with the user's reason, and domain terms in §10.
+
+Never load `grill-with-docs` or `domain-modeling`: both write the glossary and ADRs as the interview goes. Hold the language to the glossary yourself, read-only:
+
+- **Challenge a conflict.** A word the user uses against its glossary meaning, or from a term's `_Avoid_` list, is a question in the next round: "The glossary defines *cancellation* as X; you seem to mean Y. Which is it?"
+- **Sharpen a fuzzy word.** An overloaded word (`account`: the customer or the user?) gets a canonical term proposed, with your recommendation.
+- **Probe with scenarios.** Settle where one concept ends and the next begins with a concrete edge case, not a definition.
+- **Propose, never write.** Every new or changed term goes in §10 as a proposed glossary change, for the user to make. A feature that contradicts a definition is put to the user, like a contradiction of the product document.
+
+No ADR is written: a decision lives in §9.
 
 Never fill a slot with a guess. A decision that changes what gets built and the user cannot answer stays open: mark it blocking in §9 and do not hand the PRD to design.
 
@@ -44,13 +54,15 @@ Neither phase re-asks what the product document or the other phase settled.
 
 ## 3. Write
 
+First check that the interview left the glossary alone: in the worktree, `git status --porcelain --ignored -- <references.glossary> ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' ':(glob)**/docs/adr/**'` prints nothing. Anything it prints is a skill's write: undo it (`git restore` a tracked file, delete an untracked one), tell the user what was written and move the terms to §10. Never commit or publish it.
+
 Create `.bir/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md` in this directory:
 
 - `NNN` is the next free three-digit number in `.bir/prd/README.md`; never reuse one. The folder is `NNN-<slug>`.
 - The folder is the PRD's home: `README.md` (the PRD), `prototype/` (the HTML the designer builds), `images/` (screenshots and diagrams the PRD embeds), `plans/` (the plans of the epic's stories). Add the artifact folders as their content arrives.
 - Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story link, prototype path. Status is `draft` until the owner approves, then `ready`; the `product` agent fills the prototype column after approving the prototype. When the index does not exist, create it with those columns.
-- Set the header's `UI: yes|no` during the interview; a `yes` makes §6 and §11 required.
-- Cite the PRD as `PRD-NNN` in the story body; the id survives a folder rename.
+- Set the header's `UI: yes|no` during the interview; a `yes` makes §6 and §11 required, on top of §2 and §7 (the template's designer-critical sections).
+- Cite the PRD as `PRD-NNN`, never by its path: the id survives a folder rename. `slice` writes the citation into the epic and stories it files.
 
 - English; UI copy examples in the profile's `product.ui_language`.
 - One screen per row; one line per fact. Aim for 1,000–1,500 words. If the feature does not fit, it is several PRDs: split.
@@ -59,8 +71,8 @@ Create `.bir/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md`
 
 ## 4. Gate
 
-Show the path and a five-line summary, then ask for approval. Approved: set the index row to `ready` and cite
-`PRD-NNN` in the story. Publishing is the `product` agent's: it publishes after the prototype. Stop: never
+Show the path and a five-line summary, and list §10's proposed glossary changes for the owner to make themselves, then ask for approval. Approved: set the index row to `ready`, and, when the PRD was written
+for an existing issue, cite `PRD-NNN` in it. Publishing is the `product` agent's: it publishes after the prototype. Stop: never
 write the plan, a prototype, or code. Not approved: back to §2.
 
 ## Red flags
@@ -73,4 +85,6 @@ write the plan, a prototype, or code. Not approved: back to §2.
 | "I'll add a prototype brief at the end too" | §6 is the brief; §11 only adds the module, directory and sample data. |
 | "I know the target metric" | Name it; never invent a number. |
 | "The product document is stale, I'll fix it" | Put the contradiction to the user. The product document has its own owner. |
+| "I'll add the new term to the glossary now" | Propose it in §10. The glossary is the user's; no agent writes it. |
+| "`grill-with-docs` asks better questions" | It also writes the glossary and ADRs. Use `grilling` and hold the language yourself. |
 | "The prototype belongs in the module tree" | The PRD is the home: the designer builds in its `prototype/`; the implementation ports it to the module. |

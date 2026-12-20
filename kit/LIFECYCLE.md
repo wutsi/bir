@@ -13,14 +13,17 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
 its users and the problems it solves. It never asks what that file already answers. 
-2. Then it interviews you, first to explore the idea and then to pressure-test it against `PRODUCT.md`, and writes the PRD. 
+2. Then it interviews you, first to explore the idea and then to pressure-test it against `PRODUCT.md` and your
+`GLOSSARY.md`, and writes the PRD, with the domain terms it proposes you add. 
 3. For a feature with UI, it has the `designer` build a clickable prototype from [DESIGN.md](https://stitch.google.com/docs/design-md/specification), 
 your design system: its components, colours, type and display rules, so the prototype looks like your product, 
 not a generic one. The prototype goes through a user journey, a visual language and a critique before you see it.
 
-> NOTE: You write both `PRODUCT.md` and `DESIGN.md`; `bir init` does not create them.
-> 
-> The `product` never edits`PRODUCT.md`: a feature that contradicts it is put to you as a question.
+> NOTE: You write `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` (your domain language: one term per entry, with the
+> words to avoid); `bir init` does not create them.
+>
+> No agent edits any of them: a feature that contradicts one is put to you as a question, and a new domain term is a
+> proposal in the PRD's §10, for you to add to `GLOSSARY.md`.
 
 **You get:**
 

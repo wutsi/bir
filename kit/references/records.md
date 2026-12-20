@@ -39,8 +39,9 @@ posted before the move keeps its links to the retired `demo` branch, which bir n
 
 ## Writing
 
-1. Work in a fresh worktree cut from the default branch: it holds no `.bir/`, so nothing stale is published (a demo run
-   excepted: it is published from the checkout it was made in).
+1. Work in a fresh worktree cut from the default branch: it holds no `.bir/`, so nothing stale is published (a demo run,
+   a sprint and its retro excepted: each is published from the checkout it was made in, and a sprint's or retro's
+   refused publish is a line in its report, retried at the next checkpoint, never a stop).
 2. Fetch each record you will change: `record.py fetch --root <worktree> --path <path> --repo <owner>/<repo>`. One not
    published yet is new: create it.
 3. A PRD written before the move is moved on its first write: copy `docs/prd/<NNN>-<slug>/` (the worktree has it) to
@@ -52,4 +53,4 @@ posted before the move keeps its links to the retired `demo` branch, which bir n
    with the attribution trailers of [`harnesses.md`](harnesses.md). A folder replaces its copy on the branch. Never
    publish a PRD's whole folder: its `plans/` are the analyst's. Name its `README.md`, `prototype/` and `images/`.
 5. `record.py` retries a publish that races another once. A publish it still refuses (no access, a `bir` branch bir
-   did not write) is a stop: the records stay in the worktree for the resume.
+   did not write) is a stop, but for a sprint's or a retro's (step 1): the records stay in the worktree for the resume.

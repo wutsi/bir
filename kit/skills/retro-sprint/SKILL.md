@@ -15,7 +15,8 @@ or the board, never file an issue and never comment on GitHub: the one thing you
 sprint: the last id, in name order, under `.bir/sprints/` here, else among the published ones.
 
 **Read first:** the repository's agent instructions (`AGENTS.md`), the project profile
-(`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), `~/.bir/kit/references/records.md` (where the records live and how they are read),
+(`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) including the reference documents it
+lists under `references` (resolved as `~/.bir/kit/references/README.md` says), `~/.bir/kit/references/records.md` (where the records live and how they are read),
 `~/.bir/kit/references/github-api-budget.md` (`GHB-*`) and `~/.bir/kit/references/harnesses.md` (*Attribution*). The
 events log's vocabulary is the `ship-sprint` skill's *Events log* table (`~/.bir/kit/skills/ship-sprint/SKILL.md`).
 If the profile's `platform` is not `github`, write the retro from the sprint folder alone and say so in its header.
@@ -147,7 +148,7 @@ Write `.bir/sprints/<id>/retro.md`:
 
 - …
 
-<sub>retro-sprint · <provider/model> · via <harness name> · from events.log and metrics.json</sub>
+<sub><agent> · <provider/model> · via <harness name> · from events.log and metrics.json</sub>
 ```
 
 ## 7. Publish

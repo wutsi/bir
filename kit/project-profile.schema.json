@@ -204,6 +204,18 @@
             ]
           },
           "uniqueItems": true
+        },
+        "product_doc": {
+          "type": "string",
+          "description": "The product document the product reads first (PRODUCT.md); the user's, never written by an agent."
+        },
+        "design_system": {
+          "type": "string",
+          "description": "The design system the designer reuses (DESIGN.md); the user's, never written by an agent."
+        },
+        "glossary": {
+          "type": "string",
+          "description": "The domain language every agent uses (GLOSSARY.md); the user's, never written by an agent (references/README.md)."
         }
       },
       "additionalProperties": {

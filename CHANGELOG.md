@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **A story added to a running sprint is shipped.** `ship-sprint` built its queue once and had no step for a story the
+  user adds mid-run: the story got a run-file row but no `story.queued`, so no lane ever took it. Telling the session
+  to add a story (`add #793`) now runs it through the queue's own checks — Ready, not an epic, not shipped, its
+  blockers, its plan components — places it among the waiting stories after its blockers and by priority, logs
+  `story.queued` with `reason=added` together with its run-file row, and fills a free lane at once. A story that is
+  refused is logged `story.skipped`, with the command that fixes it. A story reaching Ready on the board mid-run is
+  still not picked up: the user adds it.
+
 ## v0.4.5
 
 - **A plan is checked against the code before it is built.** A plan now records `**Base:**`, the default-branch

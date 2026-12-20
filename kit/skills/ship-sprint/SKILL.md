@@ -90,7 +90,8 @@ a silently truncated queue.
 
 ## Queue
 
-Build the queue once, in this order:
+Build the queue once, at the start, in this order — a story joins it later only when the user adds it (*Adding a
+story to a running sprint*):
 
 1. **Keep the explicit ids**, when given: intersect them with the Ready items. A story that is not Ready is not added, but on a re-run (*Arguments*).
 2. **Drop an epic.** An item with at least one open sub-issue is a parent: never queued. Report it as
@@ -109,6 +110,29 @@ Build the queue once, in this order:
 
 Hierarchy says "child before parent", never "sibling 1 before sibling 2". Dependencies come only from `blockedBy`;
 prose such as "Part of #294" or "after #297" is ignored.
+
+### Adding a story to a running sprint
+
+The queue grows only when the user tells this session to add a story (`add #793`, "also ship 793"). A story reaching
+Ready on the board while the run goes on is not picked up: say so if the user asks why it is not running. An added
+story goes through the queue's own steps, never a shortcut:
+
+1. Already in the run (queued, in a lane, staged, shipped or dropped) → say where it stands; nothing changes. A story
+   dropped in this run joins again only on a re-run.
+2. Re-read its status from the snapshot (`gh-board.sh status <id>`, one `snapshot --refresh` when it is missing) and
+   enrich it with the *Snapshot* GraphQL call. Then the queue's steps 1 to 4: not in `tracker.statuses.ready`, an
+   epic, already shipped, or a blocker neither closed nor in the run → not added; tell the user why and the command
+   that fixes it (`groom <id>`, `ship <blocker>`), and log `story.skipped`.
+3. Read its plan components (*Plan components*); a plan that cannot be read is a stop and ask for this story alone.
+4. Place it among the stories still waiting — never ahead of one in a lane or staged: after every blocker it has in
+   the run, then by Priority and issue number among the waiting stories (steps 5 and 6). A cycle with a queued story
+   is not added: say which.
+5. Log `story.queued` with `reason=added`, its `position` and `components`, then add its row to the run file, the
+   `Reason in the queue` column starting `added mid-run`, and publish the run file. The event and the row always come
+   together: a row without its `story.queued` is a story no lane will ever take.
+6. Fill a free lane at once (*Lanes and resource locks*); otherwise it waits its turn like any queued story.
+
+A story the user adds after `run.end` is a new run.
 
 ### Plan components
 
@@ -253,7 +277,7 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `run.wakeup` | `-` | an alarm found a phase in flight without a report (not on a quiet alarm) | `recovered` (the story ids) |
 | `run.stop` | `-` | before stopping on a block every lane shares, a disagreement or a stop and ask | `reason` |
 | `run.end` | `-` | *Done when* is met | `shipped`, `dropped`, `skipped`, `left` (counts) |
-| `story.queued` | `#id` | the queue is built, one per queued story, in queue order | `position`, `reason`, `components` |
+| `story.queued` | `#id` | the queue is built, one per queued story, in queue order; or the user adds a story to the running sprint (`reason=added`) | `position`, `reason`, `components` |
 | `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops | `reason` |
 | `story.wait` | `#id` | the first time a free lane passes the story over, per cause | `on` (`lock:<name>` or `#<blocker>`) |
 | `lane.assign` | `#id` | the story takes a lane — first, or again after a gate — and its locks | `lane`, `locks` |

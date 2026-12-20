@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.8
 
 - **A story with no PRD keeps its prototype on the `bir` branch.** Grooming a UI story with no PRD had the designer
   write the component's standing prototype, `docs/prototype/<component>/`, and the analyst commit it to the default

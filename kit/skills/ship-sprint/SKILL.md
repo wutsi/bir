@@ -139,8 +139,9 @@ A story the user adds after `run.end` is a new run.
 
 Read each queued story's plan where its `**Plan:**` line points, not from the checkout: the link is
 `…/blob/<branch>/<path>` — the `bir` branch, or the retired design branch for an older plan. Fetch each branch once
-(`git fetch origin <branch>`), then `git show origin/<branch>:<path>`. Collect every path it names in
-*Global Constraints* and *File Structure* and map it to the profile's `components` by `path`. Its **touched
+(`git fetch origin <branch>`), then `git show origin/<branch>:<path>`. Collect its paths as the `story` skill's
+*Plan drift* defines them — *File Structure*, and what *Global Constraints* reads or relies on, never a path named only
+to stay unchanged — and map each to the profile's `components` by `path`. Its **touched
 components** are the developer's (§2): the components those paths fall in — every component when a path is outside
 all of them, such as a root build file or `.github/workflows/` — plus every component that depends on one
 (`components[].depends_on`, transitively), because their verification runs too. A story whose plan is missing, or whose paths cannot be read there, is a stop and ask — never guess them from the
@@ -286,7 +287,7 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
 | `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr`, `findings` (the report's `FINDINGS`) |
 | `phase.note` | `#id` | right after its `phase.end`, one per `FRICTION` or `OFF_PLAN` entry of the report (none when it is `-`) | `agent`, `session`, `kind` (a `FRICTION` entry's kind, `off-plan` for an `OFF_PLAN` one), `text` (a `FRICTION` entry after its kind, an `OFF_PLAN` entry whole) |
-| `plan.drift` | `#id` | *Plan drift* found commits on the plan's paths since its base, before the revise | `base`, `commits` (count), `paths` (the paths they touched) |
+| `plan.drift` | `#id` | *Plan drift* found commits on the plan's paths since its base, before the revise or, when every commit was expected, the developer | `base`, `commits` (count), `expected` (the count from a `**Builds on:**` blocker merged on its plan), `revise` (`yes`, or `no` when every commit was expected), `paths` (the paths they touched) |
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
 | `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`, or `assumed`: the timer took the recommendations) |
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
@@ -396,7 +397,12 @@ QA like any other.
   queue, recording the blocker's id, its state and `ship <blocker>`.
 - An item that gained open sub-issues since the snapshot → skip it and report it as an epic.
 - A story's first phase at the developer: run the `story` skill's *Plan drift* against the default branch as it is
-  now — its blockers merged since the queue was built. Drift logs `plan.drift`, then dispatches `analyst revise <id>`
+  now — its blockers merged since the queue was built. Its expected commits are judged from this run's events log:
+  a blocker that shipped in this run merged on its plan when its developer's `phase.note` lines of `kind=off-plan`
+  name no step of its plan whose files those commits touched; pass the ones that do, as
+  `#<blocker> merged off its plan:`.
+  Drift logs `plan.drift`; when every commit was expected, dispatch the developer, with no revise. Otherwise it
+  dispatches `analyst revise <id>`
   with the defect in the story's lane, under its locks (`phase=revise`); its `done` dispatches the developer in the
   same lane, its `GATE: question` is any gate, and its `NEXT: plan unchanged` drops the story as blocked, with
   `revise <id>` as the command that unblocks it. A story whose plan changed re-reads its touched components (*Plan

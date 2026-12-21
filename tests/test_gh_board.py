@@ -24,7 +24,7 @@ BOARD = {
 }
 
 
-class SetStatusTest(unittest.TestCase):
+class BoardTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self.tmp.name) / "repo"
@@ -47,6 +47,8 @@ class SetStatusTest(unittest.TestCase):
     def edits(self):
         return [call for call in fake_gh.calls(self.fake) if call[:2] == ["project", "item-edit"]]
 
+
+class SetStatusTest(BoardTest):
     def test_moves_the_card_by_status_name_and_clears_the_cache(self):
         self.write_board()
         result = self.run_script([("project item-edit", [fake_gh.reply()])], "set-status", "42", "Deploying")
@@ -140,6 +142,42 @@ class SetStatusTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(len(self.edits()), 1)
         self.assertIn("permission denied", result.stderr)
+
+
+class AddTest(BoardTest):
+    """gh-board.sh add: the one way onto the board (GHB-1), its card id kept for the set-status after it."""
+
+    RULES = [("repo view", [fake_gh.reply("https://github.com/acme/app\n")])]
+
+    def adds(self):
+        return [call for call in fake_gh.calls(self.fake) if call[:2] == ["project", "item-add"]]
+
+    def test_adds_the_issue_then_a_set_status_needs_no_snapshot(self):
+        self.write_board()
+        rules = self.RULES + [("project item-add", [fake_gh.reply('{"id": "ITEM_51"}')]),
+                              ("project item-edit", [fake_gh.reply()])]
+        result = self.run_script(rules, "add", "51")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.adds(), [["project", "item-add", "3", "--owner", "acme",
+                                        "--url", "https://github.com/acme/app/issues/51", "--format", "json"]])
+        self.assertFalse(self.cache.exists())
+        result = self.run_script(rules, "set-status", "51", "Deploying")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.edits()[-1][5], "ITEM_51")
+        self.assertFalse([c for c in fake_gh.calls(self.fake) if c[:2] == ["project", "item-list"]])
+
+    def test_no_snapshot_is_a_stop(self):
+        result = self.run_script(self.RULES, "add", "51")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("no board snapshot", result.stderr)
+
+    def test_a_second_rate_limit_exits_5(self):
+        self.write_board()
+        limited = fake_gh.reply(err="API rate limit exceeded", rc=1)
+        rules = self.RULES + [("project item-add", [limited]), ("api rate_limit", [fake_gh.reply("0\n")])]
+        result = self.run_script(rules, "add", "51")
+        self.assertEqual(result.returncode, 5)
+        self.assertEqual(len(self.adds()), 2)
 
 
 if __name__ == "__main__":

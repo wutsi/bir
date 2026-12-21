@@ -3,7 +3,7 @@
 Read when a gate's timer finishes on a gate still open (`SKILL.md`, *Unattended gates*).
 
 The user's answer first: it goes to the session, as any gate's (*Reports*), and the timer's finish later does
-nothing. A timer that finishes on a gate still open takes the agent's recommendations:
+nothing. A timer that finishes on the gate its label names, still open, takes the agent's recommendations:
 
 - `GATE: question` — every line ends `→ recommended: …`, or is an acceptance-criteria change: resume the session with
   `Unattended: no answer within <n> minutes. Take your recommendations as assumed answers and record them

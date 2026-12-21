@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **Gaps and contradictions fixed across the agents, skills and playbooks.** A review of the kit after the split
+  found 41 rule gaps, contradictions and stale references; this fixes them. The main ones:
+  - Review verdicts and PR comments are read across every page. `--paginate` runs `--jq` once per page, so `ship`,
+    the deployer, the developer and the reviewer now select item by item and take the last line, and "the latest
+    review" means the reviewer's own (`Round <n> — ` / `Final — `), never a human's review or the empty one a thread
+    reply records.
+  - `ship` resumes after a `Final — Changes requested` that has been fixed: the reviewer starts a new count.
+  - A fix pass merges the default branch, as the workflow says. The reviewer works from a detached checkout of the
+    PR's head. The author's own conflict merge gets the both-parents check.
+  - The analyst finds a plan's blockers before it publishes the plan.
+  - `groom PRD-NNN` and a `slice` re-run find the epic, not its stories. A new PRD's number follows the old
+    `docs/prd/` ones. A moved PRD publishes its prototype and images. A slice with no screen is `UI: no`.
+  - `slice` puts issues on the board with the new `gh-board.sh add`.
+  - The presenter passes `demo.py` absolute paths and runs the persona commands through `demo.py exec`. It omits
+    `--ready`/`--timeout` when a step has none, and stops after the tear-down when the set-up fails. `close` now
+    deletes the login state. A viewport needs `device`, or both `width` and `height`.
+  - `ship-sprint` never resumes a silent phase that git cannot watch: it shows it as `stuck`. The retro counts a
+    wake-up's resume as the same phase. Gate timers are labelled. Plan drift runs only on a first dispatch. A stale
+    local sprint folder is a stop.
+  - The deployer stops waiting on a deployment run after `--max-wait` minutes (120 by default) and reads
+    mergeability over REST. It stops on a closed, unmerged PR. Its conflict pass counts on `origin/<branch>` and
+    aborts a clean merge.
 - **The reviewer and the presenter load their steps on demand.** The reviewer's file goes from about 2,800 words to
   1,600: its checklist, its blocking-or-note rules with how to post findings, and its re-run and re-review steps move
   to `kit/playbooks/reviewer/`, so a first-round review with no findings reads only the checklist. The presenter's goes

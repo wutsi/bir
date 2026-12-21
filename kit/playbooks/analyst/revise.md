@@ -24,8 +24,8 @@ ask what to revise. The story's status never changes, and a revision is not a re
    reviewed and tested against. When the revision adds, drops or changes the meaning of an `AC<n>`, or moves the
    `UI:` flag, end with `OUTCOME: gate`, `GATE: question`, listing each change as `AC<n>: <was> → <becomes>`, one per
    line, and edit nothing. On the user's yes — or an `Unattended:` resume taking those changes (record each
-   `AC<n>: <was> → <becomes>` as an assumed answer) — update the body (*1. Enrich*'s rules) and carry on; on a no, edit nothing and
-   report `OUTCOME: done`, `PLAN: -`, `NEXT: plan unchanged` and the refused changes in `NOTES`: the defect stands, so
+   `AC<n>: <was> → <becomes>` as an assumed answer) — update the body (*1. Enrich*'s rules) and carry on; on a no, edit nothing, remove the
+   worktree as step 6 says, and report `OUTCOME: done`, `PLAN: -`, `WORKTREE: -`, `NEXT: plan unchanged` and the refused changes in `NOTES`: the defect stands, so
    the orchestrator treats it as the user's no to the plan gate. A revision that only changes
    steps, constraints or scripts needs no approval.
 3. A story in `tracker.statuses.in_testing` has merged code: revise only its `## QA` section, never an acceptance

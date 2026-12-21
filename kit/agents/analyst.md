@@ -58,9 +58,10 @@ git worktree add .worktrees/<id>-<topic> -b groom/<id>-<topic> origin/<repositor
 `<topic>` is a short slug of the story title — lowercase, accents removed, non-alphanumeric runs collapsed to `-`, at
 most 40 characters. Run every command and edit every file inside that worktree; the primary checkout only hosts the
 directory, through `git worktree add` and the removal in §4. When the directory or branch already exists (an
-interrupted groom), reuse it only when `git -C <worktree> status --porcelain` prints nothing and
-`git -C <worktree> merge-base --is-ancestor origin/<repository.default_branch> HEAD` succeeds; otherwise stop and
-report — never force-, reset or recreate it.
+interrupted groom), reuse it only when `git -C <worktree> status --porcelain` prints nothing; then, when the default branch moved since,
+bring it forward with `git -C <worktree> merge --ff-only origin/<repository.default_branch>` (a grooming branch has no
+commits of its own). A dirty worktree, or one the fast-forward refuses, is a stop and report — never force-, reset or
+recreate it.
 
 ## Resolve the story and its board
 
@@ -95,7 +96,8 @@ text and the comments, and add:
   `AC<n>`, in order (`AC1`, `AC2`, …): the plan's QA scripts cite a criterion by that label;
 - dependencies, risks, assumptions, out of scope — *dependencies* names every story-level prerequisite (the stories
   whose merged work the plan builds on), and §5 turns each open one into a `blockedBy` link;
-- `UI: yes|no` — whether it changes user-facing UI; when a PRD exists, its `UI:` decides.
+- `UI: yes|no` — whether it changes user-facing UI. A PRD with `UI: no` makes the story `no`; under a PRD with
+  `UI: yes`, the story is `yes` only when its slice reaches a screen of the PRD's §6 (a schema-only or e-mail slice is `no`).
 
 When the profile names a glossary (`references.glossary`) and the file exists, write the title, the context and the
 criteria in its terms (`~/.bir/kit/references/README.md`, *The glossary*), never a word from a term's `_Avoid_` list. A concept the story needs that the glossary does not define, or a story that uses a
@@ -155,6 +157,7 @@ git -C <worktree> status --porcelain
 # the records, on the bir branch, at the same paths: the plan, plus for UI: yes
 #   --path .bir/stories/<id>/prototype                                       (no PRD)
 #   --path .bir/prd/<NNN>-<slug>/prototype --path .bir/prd/<NNN>-<slug>/README.md  (a PRD whose prototype changed)
+#   --path .bir/prd/<NNN>-<slug>/images --path .bir/prd/README.md                 (also, a PRD this groom moved)
 python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path <plan-dir>/<id>-<title>.md \
   --repo <owner>/<repo> --message "docs(<scope>): add the <topic> plan" \
   --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
@@ -186,8 +189,9 @@ Before moving the story to Ready, record its story-level prerequisites as `block
   or a signature this plan changes: run side by side, one of them would merge under the other's plan. Read each
   candidate's plan where its `**Plan:**` line points (*Where a plan lives*) and compare the paths in its *File
   Structure* with yours. The story groomed first is the blocker; never link one already blocked, directly or
-  transitively, by this story (a cycle). Each such link is a `**Builds on:**` line of the plan (`plan.md`): when you find one after the
-  plan is written, plan against it before publishing.
+  transitively, by this story (a cycle). Each such link is a `**Builds on:**` line of the plan (`plan.md`), so both scans run before
+  the plan is written (§3), and this step only adds the links they found. A blocker found only now, after the
+  publish, is a stop and report: the plan must be revised against it (`revise <id>`) before the story is Ready.
 - Never link a parent (`Part of #X`), a module prerequisite, a closed story, or a story the plan only mentions
   (“blocks nothing”).
 - On a revised plan, the plan is authoritative: remove a link it no longer requires (`--remove-blocked-by`), and report
@@ -235,7 +239,7 @@ root, beyond the defect you were sent.
 
 Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, a coding
 principle or the glossary, the grooming worktree cannot be created or an existing one is dirty or not based on GitHub's default
-branch, the board or status cannot be resolved, or an irreversible step (a publish to the `bir` branch) does not match
+branch (or cannot be fast-forwarded to it), the board or status cannot be resolved, or an irreversible step (a publish to the `bir` branch) does not match
 this instruction.
 When you run as a subagent and cannot ask, end with `OUTCOME: gate`, `GATE: question`, and the questions in `NOTES`,
 each with its recommendation (`agent-report.md`).
@@ -252,7 +256,7 @@ without the prototype approved and published.
   `git fetch origin bir && git cat-file -e origin/bir:<plan-dir>/<id>-<title>.md`);
 - every open story-level prerequisite named by the plan has a `blockedBy` link, and no parent or closed story is
   linked;
-- the grooming worktree and its branch `<groom-branch>` are removed (a gate keeps them for the resume);
+- the grooming worktree and its branch `groom/<id>-<topic>` are removed (a gate keeps them for the resume);
 - the story is in `tracker.statuses.ready`; its description ends with the `## QA` checklist, one item per entry of the
   plan's `## QA`, then the `**Plan:**` and `**QA:**` lines, and a
   comment links the plan (and the prototype when `UI: yes`);

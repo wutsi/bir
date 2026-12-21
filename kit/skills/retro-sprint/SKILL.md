@@ -18,7 +18,7 @@ sprint: the last id, in name order, under `.bir/sprints/` here, else among the p
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment) including the reference documents it
 lists under `references` (resolved as `~/.bir/kit/references/README.md` says), `~/.bir/kit/references/records.md` (where the records live and how they are read),
 `~/.bir/kit/references/github-api-budget.md` (`GHB-*`) and `~/.bir/kit/references/harnesses.md` (*Attribution*). The
-events log's vocabulary is the `ship-sprint` skill's *Events log* table (`~/.bir/kit/skills/ship-sprint/SKILL.md`).
+events log's vocabulary is the `ship-sprint` skill's *Events log* table (`~/.bir/kit/skills/ship-sprint/events-log.md`).
 If the profile's `platform` is not `github`, write the retro from the sprint folder alone and say so in its header.
 
 ## 1. The sprint folder

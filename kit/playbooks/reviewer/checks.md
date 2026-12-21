@@ -29,6 +29,7 @@ The reviewer checks the diff against this list in *2. Review* of `reviewer.md`, 
 - **Instructions hygiene** — a diff to an `AGENTS.md` that describes one feature's behaviour (an endpoint, a page, a
   message, a field, an error sentence) is an Important finding: move it to a doc comment, a test or the plan (`DOC-3`).
   A file over its size budget after the diff is a finding too (`DOC-7`).
-- **Conflict resolution** — for a `Conflict-Pass` commit, compare the merge commit against both parents: no side's
-  intent is dropped, and every resolved path is on the allowlist of the deployer's conflict playbook
-  (`~/.bir/kit/playbooks/deployer/conflict.md`).
+- **Conflict resolution** — for a `Conflict-Pass` commit, or the author's `chore: merge <default> into <branch>`
+  commit that resolved a conflict, compare the merge commit against both parents: no side's intent is dropped. A
+  `Conflict-Pass` commit's resolved paths are also all on the allowlist of the deployer's conflict playbook
+  (`~/.bir/kit/playbooks/deployer/conflict.md`); the author's merge has no allowlist.

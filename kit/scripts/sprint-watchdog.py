@@ -16,9 +16,10 @@ afresh.
 commit on the phase's branch or a change in its worktree since its last deadline. One line per phase past due:
 
 - `<story> resume <agent> <session>`: it finished without a report, or nothing says it is running and it was silent for
-  two deadlines in a row. Its deadline starts again.
-- `<story> stuck <agent> <session>`: it is running and was silent for two deadlines in a row. Show it to the user; never
-  resume it.
+  two deadlines in a row on the branch or worktree it was started with. Its deadline starts again.
+- `<story> stuck <agent> <session>`: silent for two deadlines in a row, and it is running, or it has no branch or
+  worktree to watch (a reviewer, a deployer, a presenter or an analyst changes nothing git can see, so its silence
+  says nothing). Show it to the user; never resume it.
 - `<story> alive <agent> <session>`: it moved since its last deadline.
 - `<story> wait <agent> <session>`: silent for one deadline. Nothing to do yet.
 
@@ -132,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
                 phase["silent"] += 1
                 if phase["silent"] < 2:
                     verdict = "wait"
-                elif status == "running":
+                elif status == "running" or not (phase["branch"] or phase["worktree"]):
                     verdict = "stuck"
                 else:
                     verdict, phase["silent"] = "resume", 0

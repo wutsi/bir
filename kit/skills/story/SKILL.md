@@ -84,8 +84,8 @@ board, a field id, a status label or a branch.
 
 ## Plan drift
 
-Before a story's first developer dispatch — a story with no pull request and no branch on `origin`, in
-`tracker.statuses.ready` or `tracker.statuses.in_progress` — check that the code its plan stands on has not moved
+Before a story's first developer dispatch — a story with no pull request, no branch on `origin` and no local branch or
+worktree (`git worktree list`), in `tracker.statuses.ready` or `tracker.statuses.in_progress` — check that the code its plan stands on has not moved
 since its `**Base:**`, as `~/.bir/kit/skills/story/plan-drift.md` says. A commit from a `**Builds on:**` blocker merged on its plan is
 expected; any other dispatches `analyst revise <id>` with the defect first. The check runs once per first dispatch.
 

@@ -44,8 +44,9 @@ git fetch origin
 git worktree add .worktrees/prd-<NNN>-stories -b stories/<NNN> origin/<repository.default_branch>
 ```
 
-Reuse an existing one only when `git -C <worktree> status --porcelain` prints nothing and it is based on the default
-branch; otherwise stop and report. A worktree that will not remove cleanly is a stop, never `--force`.
+Reuse an existing one only when `git -C <worktree> status --porcelain` prints nothing; bring it forward with
+`git -C <worktree> merge --ff-only origin/<repository.default_branch>` when the default branch moved. A dirty worktree,
+or one the fast-forward refuses, is a stop and report. A worktree that will not remove cleanly is a stop, never `--force`.
 
 ## 1. Cut the slices
 
@@ -99,7 +100,7 @@ tree). Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef`
 
 ```markdown
 **PRD:** [PRD-NNN — <name>](https://github.com/<owner>/<repo>/blob/bir/.bir/prd/<NNN>-<slug>/README.md)
-**Prototype:** [.bir/prd/<NNN>-<slug>/prototype/](https://github.com/<owner>/<repo>/tree/bir/.bir/prd/<NNN>-<slug>/prototype)
+**Prototype:** [.bir/prd/<NNN>-<slug>/prototype/](https://github.com/<owner>/<repo>/tree/bir/.bir/prd/<NNN>-<slug>/prototype)   ← only for a `UI: yes` PRD
 
 ## Problem
 
@@ -172,14 +173,15 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 ```
 
 1. Create the epic with `gh issue create --title … --body-file … --label <tracker.issue_labels.epic>`, add it to the
-   board, and set Status to `tracker.statuses.backlog`.
+   board (`gh-board.sh add <epic>`), and set Status to `tracker.statuses.backlog` (`gh-board.sh set-status`).
 2. Create the slices in dependency order, each `gh issue create --parent <epic>` and `--blocked-by` its existing
-   blockers, labelled `<tracker.issue_labels.story>`; add each to the board; Backlog.
+   blockers, labelled `<tracker.issue_labels.story>`; add each to the board (`gh-board.sh add`); Backlog.
 3. Edit the epic body once, with the numbers.
 4. Fetch the index and the PRD into the worktree (`python3 ~/.bir/kit/scripts/record.py fetch --root <worktree>
    --path .bir/prd/README.md --repo <owner>/<repo>`, the same for `.bir/prd/<NNN>-<slug>/README.md`; a PRD still
    under `docs/prd/` is moved first, as `records.md` says). Update the index's *Story* column and the PRD's §11
-   *Story* line with the epic, then publish those two files alone, in one call:
+   *Story* line with the epic, then publish those two files alone, in one call — after a move, with the moved
+   PRD's `prototype/` and `images/` too (`--path` each, when it has them):
    `record.py publish --root <worktree> --path .bir/prd/README.md --path .bir/prd/<NNN>-<slug>/README.md --repo
    <owner>/<repo> --message "docs(prd): PRD-NNN epic #<epic>" --trailer <trailers>`, with the attribution trailers of
    `~/.bir/kit/references/harnesses.md`, naming the session's agent (never the skill's name), harness and model. A
@@ -196,7 +198,8 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 
 ## Re-run
 
-The epic is the open issue whose body cites `PRD-NNN`; a slice is matched by its **Slice** block. Update the title,
+The epic is the open issue with no parent whose body starts with a `**PRD:**` line citing `PRD-NNN` (a story cites it
+in its `**Covers:**` line, a QA bug has a parent, and the labels may be the same); a slice is matched by its **Slice** block. Update the title,
 the brief and the blockers that changed; create the slices that are missing; report — never close, delete or
 renumber. A filed slice no longer in the split is reported to the user, who decides.
 

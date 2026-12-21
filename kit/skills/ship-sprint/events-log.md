@@ -39,8 +39,8 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops | `reason` |
 | `story.wait` | `#id` | the first time a free lane passes the story over, per cause | `on` (`lock:<name>` or `#<blocker>`) |
 | `lane.assign` | `#id` | the story takes a lane — first, or again after a gate — and its locks | `lane`, `locks` |
-| `lane.free` | `#id` | the story gives its lane back, and its locks: staged, dropped or gated | `lane`, `reason` (`staged`, `dropped`, `gated`) |
-| `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane`, `round` (a review), `pr` |
+| `lane.free` | `#id` | the story gives its lane back, and its locks: staged, dropped, gated, or sent back to the queue for a lock | `lane`, `reason` (`staged`, `dropped`, `gated`, `requeued`) |
+| `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane` (`-` for a gated phase resumed with every lane full), `round` (a review), `pr` |
 | `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr`, `findings` (the report's `FINDINGS`) |
 | `phase.note` | `#id` | right after its `phase.end`, one per `FRICTION` or `OFF_PLAN` entry of the report (none when it is `-`) | `agent`, `session`, `kind` (a `FRICTION` entry's kind, `off-plan` for an `OFF_PLAN` one), `text` (a `FRICTION` entry after its kind, an `OFF_PLAN` entry whole) |
 | `plan.drift` | `#id` | *Plan drift* found commits on the plan's paths since its base, before the revise or, when every commit was expected, the developer | `base`, `commits` (count), `expected` (the count from a `**Builds on:**` blocker merged on its plan), `revise` (`yes`, or `no` when every commit was expected), `paths` (the paths they touched) |
@@ -52,4 +52,5 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `story.dropped` | `#id` | the story is dropped: blocked itself, or waiting on a dropped story | `reason`, `blocked_by`, `unblock` (the command) |
 
 A `phase.start` that resumes a session — after a gate's answer, a plan revision or a wake-up — carries `resume=yes`.
+After a wake-up there is no `phase.end` before it (the report was lost): the retro counts it as the same phase.
 The deployer's phase is `merge`; the analyst's is `revise`; the presenter's is `demo`.

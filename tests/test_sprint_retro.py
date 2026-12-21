@@ -185,6 +185,28 @@ class PartialRunTest(unittest.TestCase):
         self.assertEqual([10], bad)
         self.assertIn("#1 reviewer session r1 has no phase.end", metrics["anomalies"])
 
+    def test_a_wake_up_resume_continues_the_open_phase(self):
+        events, _ = retro.read_log([
+            '2026-12-19T10:00:00Z event="run.start" lanes="1"',
+            '2026-12-19T10:00:00Z event="story.queued" story="1"',
+            '2026-12-19T10:00:00Z event="phase.start" story="1" agent="reviewer" session="r1" phase="review" lane="A"',
+            '2026-12-19T10:30:00Z event="run.wakeup" recovered="1"',
+            '2026-12-19T10:30:00Z event="phase.start" story="1" agent="reviewer" session="r1" phase="review" lane="A"'
+            ' resume="yes"',
+            '2026-12-19T10:40:00Z event="phase.end" story="1" agent="reviewer" session="r1" outcome="done"'])
+        metrics = retro.metrics(events, "s")
+        self.assertEqual([], [a for a in metrics["anomalies"] if "started twice" in a])
+        self.assertEqual(2400, story(metrics, 1)["agent_seconds"]["reviewer"])
+
+    def test_a_second_start_without_resume_is_an_anomaly(self):
+        events, _ = retro.read_log([
+            '2026-12-19T10:00:00Z event="run.start" lanes="1"',
+            '2026-12-19T10:00:00Z event="story.queued" story="1"',
+            '2026-12-19T10:00:00Z event="phase.start" story="1" agent="reviewer" session="r1" phase="review" lane="A"',
+            '2026-12-19T10:30:00Z event="phase.start" story="1" agent="reviewer" session="r1" phase="review" lane="A"'])
+        self.assertIn("#1 reviewer session r1 started twice without a phase.end",
+                      retro.metrics(events, "s")["anomalies"])
+
     def test_an_unknown_event_is_an_anomaly(self):
         events, _ = retro.read_log(['2026-12-19T10:00:00Z event="run.start" lanes="1"',
                                     '2026-12-19T10:01:00Z event="story.teleport" story="1"'])

@@ -50,7 +50,10 @@ implemented:
 - `**Base:** <sha>` — `git rev-parse origin/<repository.default_branch>` in the grooming worktree: the code the plan
   was written against. The orchestrator compares the paths the plan names against the default branch since that
   commit (the `story` skill's *Plan drift*), and asks for a revision when they moved.
-- `**Builds on:** #<blocker> (<its plan, relative link>)`, one per open blocker (*5. Close the loop*), or `none`. Read each blocker's
+- `**Builds on:** #<blocker> (<its plan, relative link>)`, one per open blocker, or `none`. Find them before writing
+  the plan, with the two scans of *5. Close the loop* (`analyst.md`): the open prerequisites, and the groomed stories
+  whose plans change what yours changes. A blocker with no published plan yet is a `GATE: question` (recommended:
+  groom #<blocker> first). Read each blocker's
   plan before writing yours and plan against the code as that plan leaves it: its new steps, types, signatures and
   copy are the starting point, and none of its steps is planned again. Where yours depends on a detail of its plan,
   say so in that step, so a blocker that merges off its plan shows up as drift.

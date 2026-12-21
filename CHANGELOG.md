@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **No comment says what the code does.** `coding-principles.md`'s DOC-2 asked for a doc comment on every public class
+  and method, which invited comments that restate the code. It is now a MUST against them: a comment that narrates a
+  line or a block is a finding, fixed by naming the thing (extract a function or a variable, or rename); a comment says
+  only *why* or a non-obvious rule. A `kind: library` component's public contract keeps its doc comments. DOC-3, the
+  reviewer checks and the definition of done follow.
+- **The designer's prototypes carry no comments.** HTML, CSS and script comments repeated the design note and made
+  every page heavier. The designer now writes none, names a section or a state by its `id`, class or `data-state`, and
+  removes the comments of any page it touches, a baseline copy included.
 - **An overview deck of the process.** [`docs/artifacts/HOW-BIR-WORKS.html`](docs/artifacts/HOW-BIR-WORKS.html) is a
   22-slide deck of how the agents ship software, in one file with nothing else to load, listed by
   `docs/artifacts/index.html`. GitHub Pages serves `docs/` at `https://wutsi.github.io/bir/`; the README links the deck.

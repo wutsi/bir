@@ -82,6 +82,9 @@ starting over; the design note names that baseline:
   never restyle or re-implement one the system already has; a component or variant the design system does not define is a
   `GATE: question` (DS-2), not a prototype decision — you cannot edit the design system;
 - keep the markup and CSS consistent with the existing prototypes; add no production templates or components;
+- write no comments in the HTML, CSS or scripts (`<!-- … -->`, `/* … */`, `//`): the design note holds the flow, the
+  states and every decision, and a section or state is named by its `id`, its class or a `data-state` attribute, never a
+  comment; remove the comments of a page you touch, a baseline copy included;
 - keep the copy minimal: users are trained and don't read helper text, so no hint by default and never one that
   explains how the feature works — follow the design system's rules for field hints and message length;
 - keep basic accessibility: labels, focus order, and contrast from the project's tokens.

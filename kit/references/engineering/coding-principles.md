@@ -100,14 +100,16 @@ The reader has no memory of your reasoning, and the reader may be an agent worki
 
 - **DOC-1 (MUST).** Rename before you comment. A comment compensating for a bad name is a rename request, not
   documentation.
-- **DOC-2 (MUST).** Public documentation on every public class and public method: what it is for, plus the non-obvious
-  rules (error codes in the order they are checked, why something is deliberately not validated). No comment that
-  restates the code.
+- **DOC-2 (MUST).** No comment says *what* the code does. A comment above a line or a block that narrates it is a
+  finding: name the thing instead — extract a function or a variable, or rename (DOC-1). A comment says only what the
+  code cannot: *why* (a constraint from outside the code, a deliberate non-validation, an issue link) or a non-obvious
+  rule (error codes in the order they are checked). The one exception is the public contract of a `kind: library`
+  component: a doc comment on each public type and method, saying what it is for and what it guarantees.
 - **DOC-3 (MUST).** Documentation updates ship in the same PR as the behaviour change. A stale doc is worse than no doc:
-  delete it rather than leave it wrong. A feature's behaviour is documented where it lives — the doc comment of its
-  class, the names of its tests, its plan — never in the agent instructions files (`AGENTS.md`). Those change only when
-  a convention or a cross-cutting rule changes, and never narrate an endpoint, a page, a message's wording or a field: a
-  paragraph that describes one feature is a finding, moved to its doc comment or test or dropped.
+  delete it rather than leave it wrong. A feature's behaviour is documented where it lives — the names of its tests,
+  its plan, and its doc comment where DOC-2 allows one — never in the agent instructions files (`AGENTS.md`). Those
+  change only when a convention or a cross-cutting rule changes, and never narrate an endpoint, a page, a message's
+  wording or a field: a paragraph that describes one feature is a finding, moved to a test or the plan, or dropped.
 - **DOC-4 (SHOULD).** One language per audience: the product's language for anything a user reads (pages, e-mails,
   contracts), the team's working language for code, comments, logs and docs. Never mix the two inside a file.
 - **DOC-5 (SHOULD).** If a function needs more than two sentences of documentation to be understandable, that is a KISS
@@ -132,7 +134,7 @@ if (customer.isProspect) return true
 
 ### Reviewer checks
 
-- Does any comment describe *what* the next line does?
+- Does any comment describe *what* the next line or block does? That is a finding (DOC-2), not a note.
 - Does the diff change behaviour that a README, the public documentation or a module's instructions describe, without
   touching it?
 - If a README was edited, is every CI-managed block (badges, generated tables) intact?
@@ -363,7 +365,8 @@ Copy into the PR body.
 
 - [ ] Each changed unit has one nameable concern (SOC-1)
 - [ ] No new shared code outside its home module (SOC-3)
-- [ ] Behaviour changes are documented in the same PR, in doc comments/tests/plan — not in the agent instructions (DOC-2, DOC-3, DOC-7)
+- [ ] No comment narrates what the code does; comments say only *why* (DOC-2)
+- [ ] Behaviour changes are documented in the same PR, in tests/plan/doc comments — not in the agent instructions (DOC-3, DOC-7)
 - [ ] Every business rule exists once (DRY-1); no wrong abstraction created (DRY-2)
 - [ ] No abstraction, flag or dependency without a present requirement (KISS-1, YAGNI-1)
 - [ ] No new pass-through module; tests cross the interface its callers use (DEEP-1, DEEP-3)

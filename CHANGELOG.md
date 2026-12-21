@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A sprint catches a lost report sooner, and never resumes a live agent.** `ship-sprint`'s alarm fired every
+  `sprint.watchdog` minutes and resumed any phase still in flight without a report, even one still working. Each phase
+  now has its own deadline, moved by its own signs of progress (a commit, a changed file in its worktree), and one
+  alarm wakes the sprint at the earliest. Every wake-up checks every lane past its deadline: a phase the harness says
+  ended without a report is resumed, a live one is left alone, and one silent for two deadlines is shown to you as
+  stuck (`run.wakeup` gains `stuck`). Older alarms are ignored, not stopped. The default `sprint.watchdog` drops from
+  40 to 15 minutes; `harnesses.md` gains a *Liveness* row.
 - **The README's Install points to the guide.** It no longer repeats the commands: it links
   [`GETTING-STARTED.md`](GETTING-STARTED.md), and a new *Update* section holds `bir update`.
 - **A getting started guide.** [`GETTING-STARTED.md`](GETTING-STARTED.md) takes a first-time user from nothing to a

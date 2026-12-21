@@ -144,6 +144,13 @@ class CheckKitTest(unittest.TestCase):
                       found)
         self.assertFalse(any("steps.md:1:" in f for f in found))
 
+    def test_a_presenter_playbook_runs_no_board_write(self):
+        self.write("kit/agents/presenter.md", AGENT + "NEXT: none\n")
+        self.write("kit/playbooks/presenter/publish.md", "gh issue comment 1\ngh project item-edit --id x\n")
+        found = [f for f in self.findings() if "presenter never runs" in f]
+        self.assertEqual(found, ["kit/playbooks/presenter/publish.md:2: the presenter never runs "
+                                 "'gh project item-edit --id x': a demo ticks, moves and files nothing"])
+
     def test_the_deployer_playbook_keeps_the_pass_counter(self):
         self.write("kit/playbooks/deployer/conflict.md", "Conflict-Pass: <n>/<max>\n")
         self.assertIn("kit/playbooks/deployer/conflict.md: missing the Conflict-Pass counter regex", self.findings())

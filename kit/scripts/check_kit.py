@@ -722,6 +722,12 @@ def check_presenter_only_shows(root: Path) -> list[str]:
         for number, line in enumerate(lines, 1)
         if number > start and PRESENTER_FORBIDDEN.match(line)
     ]
+    for path in sorted(root.glob("kit/playbooks/presenter/*.md")):
+        findings.extend(
+            f"{_rel(path, root)}:{number}: the presenter never runs {line.strip()!r}: a demo ticks, moves and files nothing"
+            for number, line in enumerate(_read(path), 1)
+            if PRESENTER_FORBIDDEN.match(line)
+        )
     if not any("NEXT: none" in line for line in lines):
         findings.append(f"{PRESENTER}: its report must end the chain with `NEXT: none`")
     return findings

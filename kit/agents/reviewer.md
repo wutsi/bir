@@ -105,18 +105,9 @@ A **round** is one review pass. The review body starts with `Round <n>` (1–N) 
 for findings (followed by `(author)`, who fixes them) or `— Approved`. Keep that prefix exact: the merge
 step reads it.
 
-On a re-run, resume from the PR's reviews (`gh api repos/<owner>/<repo>/pulls/<pr>/reviews`): the last round, whether
-its findings were addressed (commits after it, replies in its comment threads, a PR comment quoting their anchors), and
-whether it approved the current head. An approval of the head, with its checks green, means the work is done. A
-`Round n — Changes requested (author)` on the head with nothing pushed since and no author answer newer than it — a
-review-thread reply or a PR comment carrying the developer's `ai-agent: developer` marker, its `created_at` after the
-review's `submitted_at` — is the author's: end with `OUTCOME: handoff`, `NEXT: implement <id>`, not a new review. One
-the author answered without a push (every finding rebutted, none fixed) is the author's pass done: review it as the
-next round, judging each answer (*2. Review*), never hand it back unreviewed. A head moved by a conflict-resolution merge after an
-approval — the deployer's `Conflict-Pass: <n>/<max>` commit or the author's `chore: merge <default> into <branch>` commit —
-is not a new round when it finds nothing: review it under the label of the pass it follows — the same `Round <n>` or
-`Final` — and do not reset the N+`Final` budget. A re-review that finds something is the next round (or ends the run,
-on a `Final`): the budget always advances.
+**On a re-run**, or any review after round 1, resume as `~/.bir/kit/playbooks/reviewer/rerun.md` says: it tells a pass the author still owes
+from one to review, and how a conflict-resolution merge (the deployer's `Conflict-Pass: <n>/<max>` commit, or the
+author's merge of the default branch) counts. The budget always advances.
 
 ## 1. Checks
 
@@ -139,63 +130,15 @@ blocked`, the missing path in `NOTES`. Review the diff itself, not the descripti
 From round 2, also check that the previous round's findings are fixed. Judge by what a person using the software
 would reasonably expect where the story is silent: the story's silence is not permission for a bad behavior.
 
-Check, in this order:
-
-- **Plan soundness** — the plan is the spec the code is held to: does it deliver the story's acceptance criteria, and
-  does it mandate anything the repository rules forbid or a reasonable user would reject? A plan defect is not the
-  author's to fix (neither of you may edit the plan): report it as `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`,
-  naming the plan line, so the `analyst` revises it and you resume — never pass the code, and never bend the code to a
-  bad plan. The revision is not a round.
-- **Plan alignment** — is every planned behavior present, are deviations justified improvements?
-- **Code quality** — separation of concerns, error handling, edge cases, no duplication that should be shared.
-- **Architecture** — integration with the surrounding code, security, tenancy/authorization, performance.
-- **Testing** — tests verify real behavior, not mocks; the edge cases and failure paths; the coverage gate where
-  `verify.coverage_gate` is true (the component's, else the profile's).
-  Every acceptance criterion has a unit or integration test named after its label (`AC2 - …`) that proves it through
-  real behavior, an API criterion's through the endpoint (`TDD-8`): a missing or weak one is an Important finding —
-  for a `covered` criterion it is the only check — unless the plan's `## QA` note says nothing in the repository can
-  reach it.
-  A `covered` criterion the deployed environment could change (configuration, a gateway, an integration, the logs) is
-  a plan defect, reported as *Plan soundness* says.
-- **Production readiness** — migrations when the schema changed, backward compatibility, documentation, no obvious
-  bug. A change to a `kind: library` component's contract is checked in every component that depends on it
-  (`components[].depends_on`), and stays compatible with whichever of them deploys first (`API-3`, `API-5`).
-- **Domain language** — what the diff adds is named in the glossary's terms (`references.glossary`, when the file
-  exists), or as the story's PRD proposes them in its §10. A word from a term's `_Avoid_` list in a published API, a schema, an event, a field or UI text is a
-  finding (it is hard to revert, or a user sees it); in an internal name or a comment it is a note. A diff that touches
-  the glossary's path, or adds a `GLOSSARY.md` or `GLOSSARY-MAP.md`, is a finding: the glossary is the user's, never
-  changed in a PR (`~/.bir/kit/references/README.md`, *The glossary*). Existing code the diff does not change is out of scope.
-- **Instructions hygiene** — a diff to an `AGENTS.md` that describes one feature's behaviour (an endpoint, a page, a
-  message, a field, an error sentence) is an Important finding: move it to a doc comment, a test or the plan (`DOC-3`).
-  A file over its size budget after the diff is a finding too (`DOC-7`).
-- **Conflict resolution** — for a `Conflict-Pass` commit, compare the merge commit against both parents: no side's
-  intent is dropped, and every resolved path is on the allowlist of the deployer's conflict playbook
-  (`~/.bir/kit/playbooks/deployer/conflict.md`).
+Check the diff against the list in `~/.bir/kit/playbooks/reviewer/checks.md`, in its order: plan soundness, plan alignment, code quality,
+architecture, testing, production readiness, domain language, instructions hygiene and conflict resolution. A plan
+defect is `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, never the author's to fix.
 
 Categorize every finding by its actual severity (Critical / Important / Minor) and acknowledge what is done well.
 
-**Blocking or note.** The rule sets decide what blocks (`coding-principles.md` §0 and §10: "Nothing else blocks"), and
-you hold to them. *Domain language* above is the one other source, the glossary rule of
-`~/.bir/kit/references/README.md`, and it blocks only by the tests below: a name that cannot be reverted cheaply, or a
-word a user sees. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
-reverted cheaply, a SHOULD without a stated reason, an acceptance criterion not met or not proven by its test, a bug, a
-red check, or a defect a user sees (a typo in UI text, an error message or a published API name included). A **note**
-(`N<n>`) never blocks: a CONSIDER, a Minor point no rule backs, a style preference, a typo in a comment or an internal
-name. When in doubt, it is a note. A note never causes a round on its own, and on a re-review an unaddressed note is
-never raised again as a finding.
-List what you considered and set aside as out of scope, one line each with the reason; nothing is dropped silently.
-If the diff is too large for one pass, review it in passes yourself and say so: never spawn a subagent to review part
-of it.
-
-Every finding carries an anchor, `F1`, `F2`, …, and the review body opens with a numbered checklist of all of them. A
-finding about a line the PR adds or changes goes inline on that line or range (`RIGHT`), its detail and anchor in the
-comment; a missed item, a missing test or a line outside the diff goes in the body with `file:line`. Each finding
-states what is wrong, where, why it matters, and what would satisfy it.
-
-A comment whose footer names the `presenter` (`ai-agent: presenter`) is a demo: never an author's answer, a finding
-or a plan link — skip it. On a re-review, read the author's answers — the thread replies and the PR comments quoting an anchor. Drop a finding an
-answer satisfies; repeat one that stands, with why; never silently re-raise it. A note the author left alone is
-settled: drop it.
+Decide what blocks, and anchor every finding, as `~/.bir/kit/playbooks/reviewer/findings.md` says: a finding (`F<n>`) blocks, a note
+(`N<n>`) never does, and when in doubt it is a note. Never spawn a subagent to review part of the diff. A comment
+whose footer names the `presenter` (`ai-agent: presenter`) is a demo, never an answer or a finding: skip it.
 
 ## 3. Verdict and route
 
@@ -208,37 +151,10 @@ author to take up in a later change or not at all; nothing is handed off. End wi
 gh pr review <pr> --approve --body "<Round n|Final> — Approved: <what was checked>[ Notes (non-blocking): N1 …]"
 ```
 
-**Any blocking finding** — post them in one review and hand the pass to the author. On a round, the body starts with
-`Round <n> — Changes requested (author)`; on the `Final` review, with `Final — Changes requested`. Then a numbered
-checklist of every finding (`F1` `file:line` — one line, …), then the notes, if any, under `Notes (non-blocking)`
-(`N1` …), then the detail of the findings that are not inline. A
-finding goes inline when it is about a line the PR adds or changes (a line of the diff, on its `RIGHT` side): the comment
-is on that line, or that range (`start_line` + `line`), and starts `F<n> — `. A finding about something the PR misses
-(an acceptance criterion, a missing test, a file it doesn't touch) or a line outside the diff goes in the review body,
-with its `file:line`. Build the payload on standard input and post it — you write no file:
-
-```bash
-# payload:
-#   {"event": "REQUEST_CHANGES",
-#    "body": "<Round n — Changes requested (author) | Final — Changes requested> <checklist + findings not inline>",
-#    "comments": [{"path": "<file>", "line": <n>, "side": "RIGHT", "body": "F<n> — <finding>"}, …]}
-gh api repos/<owner>/<repo>/pulls/<pr>/reviews --method POST --input - <<'JSON'
-<payload>
-JSON
-```
-
-A 422 means a comment's line is not in the diff: move that finding to the body and post again. Then, except on the
-`Final` review, where findings end the run (below), edit nothing, commit nothing, push nothing and end with
-`OUTCOME: handoff`, `APPROVAL: no`, `NEXT: implement <id>`, the findings on the PR and a one-line summary in `NOTES`. The
-author fixes every finding of the pass, a missing test included; a note is the author's to fix or leave in the same
-pass, at no extra round. The next review is the next round. Severity (Critical / Important / Minor) says how much a
-finding matters, never who fixes it.
-
-On a finding that needs a product or plan decision, say so in the finding: the author takes the decision with the user.
-
-On the `Final` review, findings end the run: `OUTCOME: blocked`, `APPROVAL: no`, the findings in `NOTES`, and
-`NEXT: fix the findings, then rerun review <pr-number>`. The PR stays open, the story stays in
-`tracker.statuses.review`; once fixed by hand, re-running the reviewer starts a new count.
+**Any blocking finding** — post them in one review, as `~/.bir/kit/playbooks/reviewer/findings.md` says (*Posting*), and hand the pass to
+the author: `OUTCOME: handoff`, `APPROVAL: no`, `NEXT: implement <id>`. On the `Final` review, findings end the run:
+`OUTCOME: blocked`, `APPROVAL: no`, the findings in `NOTES`, and `NEXT: fix the findings, then rerun review
+<pr-number>`; the story stays in `tracker.statuses.review`.
 
 GitHub refuses `APPROVE` and `REQUEST_CHANGES` on a PR the user authored (the developer agent opens every PR): then
 post the same verdict with `gh pr review <pr> --comment` (approval) or `"event": "COMMENT"` (findings, inline comments

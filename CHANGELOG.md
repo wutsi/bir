@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The reviewer and the presenter load their steps on demand.** The reviewer's file goes from about 2,800 words to
+  1,600: its checklist, its blocking-or-note rules with how to post findings, and its re-run and re-review steps move
+  to `kit/playbooks/reviewer/`, so a first-round review with no findings reads only the checklist. The presenter's goes
+  from 2,800 to 2,100: its personas, the run's manifest and the publish step move to `kit/playbooks/presenter/`, and a
+  `--dry-run` never reads the publish step. `check_kit.py` holds the presenter's playbooks to its show-only rule. No rule
+  changes.
 - **The `story` and `ship-sprint` skills keep their long steps beside them.** `story` goes from about 3,700 words to
   2,300: its *Plan drift* and its `ship` chain (the start-point table, the routing, the demo before testing) move to
   `plan-drift.md` and `ship.md` beside its `SKILL.md`. `ship-sprint` goes from 6,600 to 4,200: the snapshot and the

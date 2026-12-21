@@ -1,16 +1,19 @@
 # Deployer: conflict resolution
 
-The deployer runs this playbook only for a head a review approved (its gate's check), when the PR's merge state is
-`CONFLICTING` or `DIRTY`, or a merge was refused for a conflict with the default branch. A conflict never lets the
+The deployer runs this playbook only for a head a review approved (its gate's check), when the PR is not mergeable
+(`mergeable: false`, or `mergeable_state: "dirty"`), or a merge was refused for a conflict with the default branch. A conflict never lets the
 deployer touch a head no review approved.
 
 ## 1. Count the passes
 
-The branch is the ledger. `<max>` is the profile's `deployment.conflict_passes` (2 when absent).
+The branch on `origin` is the ledger, never the local branch: it may be missing (its worktree removed, a sprint
+resumed elsewhere) or behind, and would count too few. `<max>` is the profile's `deployment.conflict_passes` (2 when
+absent).
 
 ```bash
 git fetch origin
-git log --format=%B origin/<repository.default_branch>..<branch> | grep -c '^Conflict-Pass: [0-9]\+/[0-9]\+' || true
+git rev-parse --verify -q origin/<branch>    # missing → stop and ask: there is nothing to count
+git log --format=%B origin/<repository.default_branch>..origin/<branch> | grep -c '^Conflict-Pass: [0-9]\+/[0-9]\+' || true
 ```
 
 `<max>` passes already on the PR, or `<max>` is 0 → **Hand off**.
@@ -24,7 +27,10 @@ at the path it had or the repository's worktree convention.
 git merge --no-commit origin/<repository.default_branch>
 ```
 
-- No conflict after the fetch (already up to date) → back to the gate. No pass is used.
+- Already up to date → back to the gate. No pass is used.
+- No conflict, but the merge brought changes (GitHub's merge state was stale) → `git merge --abort`, leave the worktree
+  clean, and go back to the gate, which reads the merge state again. No pass is used. GitHub still reporting a
+  conflict the second time → stop and ask.
 - Merge, never rebase: the author's commits are not rewritten, and the push is never forced.
 
 ## 3. Classify every conflicted path

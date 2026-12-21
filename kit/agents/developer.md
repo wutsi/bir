@@ -60,12 +60,15 @@ branch against the fetched `origin/<repository.default_branch>`, never a stale l
 | `tracker.statuses.in_progress`, no branch and no PR (a *1. Start* interrupted before its worktree) | *1. Start* again: its moves are idempotent |
 | `tracker.statuses.in_progress` or `tracker.statuses.review`, its branch exists | the first step not yet done: read the branch's commits, the story's comments, the plan and any open PR |
 | an open PR with no review yet, the story still in `tracker.statuses.in_progress` | *4. Push and open the PR*, at its checks wait, then the move to review |
-| the last review starts `Round n — Changes requested (author)` or `Final — Changes requested` | *Address the review* |
+| the last review starts `Round n — Changes requested (author)` or `Final — Changes requested`, and one of its findings has no answer of yours newer than it | *Address the review*: the findings not yet answered |
+| the last review starts `Round n — Changes requested (author)` or `Final — Changes requested`, and every finding has your answer since | `OUTCOME: done`, `NEXT: review <pr-number>`: the pass is done (the answers are its last step) |
 | the latest review approves the head, and the deployer's handoff comment (its footer names the deployer, it carries `NEXT: implement <id>`) is newer than it | *Address a conflict handoff* |
 | any other reviewed PR | `OUTCOME: blocked`, the review state in `NOTES` |
 
-Compare the handoff comment's `createdAt` with the review's `submittedAt`, read over REST (GHB-2):
-`gh api repos/<owner>/<repo>/pulls/<pr>/reviews` and `gh api repos/<owner>/<repo>/issues/<pr>/comments`.
+The last review is the reviewer's: the last one whose body starts `Round <n> — ` or `Final — `, read over REST (GHB-2)
+with `gh api repos/<owner>/<repo>/pulls/<pr>/reviews --paginate`; a human's review, or the empty one GitHub records for
+a thread reply, is not one. Compare the handoff comment's `createdAt` (`gh api repos/<owner>/<repo>/issues/<pr>/comments
+--paginate`) and your answers' (the comments carrying `ai-agent: developer`) with that review's `submittedAt`.
 
 **First** read `~/.bir/kit/references/agent-contract.md` and follow it. You are `developer`. Also read the reference
 documents the profile lists under `references`: every rule set registered there is a rule this work is held to. The
@@ -74,11 +77,11 @@ branch pattern and the UI language (`product.ui_language`).
 
 ## 1. Start
 
-Read the story and its plan. Assign the story to the current user and move it to the profile's
-`tracker.statuses.in_progress` (*Story tracker*).
+Read the story and its plan. Read the story's parent (`gh issue view <id> --json parent`, GHB-2) and its board status
+(`gh-board.sh item <parent>`) first: the story's own move clears the snapshot. Then assign the story to the current
+user and move it to the profile's `tracker.statuses.in_progress` (*Story tracker*).
 
-Then its epic follows: read the story's parent (`gh issue view <id> --json parent`, GHB-2) and its board status
-(`gh-board.sh item <parent>`) before the story's own move clears the snapshot. When the parent is an epic — not the
+Then its epic follows. When the parent is an epic — not the
 story a QA bug is filed under — and that status is `tracker.statuses.backlog`, `tracker.statuses.triaged` or
 `tracker.statuses.ready`, move the epic to `tracker.statuses.in_progress` too. An epic in any other status, an epic not on the board, and a story with no parent
 are left as they are. On a resume, check it again: the move is idempotent.
@@ -204,8 +207,9 @@ then report `NEXT: review <pr-number>`.
 
 ## Story tracker
 
-The contract's *Story tracker*. The statuses you set are `tracker.statuses.in_progress` and `tracker.statuses.review`
-(`gh-board.sh set-status`, exit 4 → ask for the board's equivalent), on the story and on its epic.
+The contract's *Story tracker*. The statuses you set (`gh-board.sh set-status`, exit 4 → ask for the board's equivalent) are
+`tracker.statuses.in_progress`, on the story and, once, on its epic (*1. Start*), and `tracker.statuses.review`, on the
+story only.
 
 - Assign: `gh issue edit <id> --add-assignee @me`
 - Comment: `gh issue comment <id> --body "<text>"`

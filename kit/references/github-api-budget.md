@@ -28,7 +28,8 @@ bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes/reuses
 bash ~/.bir/kit/scripts/gh-board.sh item <story-id>              # {item_id, status, title}
 bash ~/.bir/kit/scripts/gh-board.sh status <story-id>            # the status name only
 bash ~/.bir/kit/scripts/gh-board.sh ids                          # project id, Status field id, option ids
-bash ~/.bir/kit/scripts/gh-board.sh set-status <id> "<name>"     # the one board write: GHB-3, GHB-5 built in
+bash ~/.bir/kit/scripts/gh-board.sh set-status <id> "<name>"     # a status write: GHB-3, GHB-5 built in
+bash ~/.bir/kit/scripts/gh-board.sh add <issue>                  # put an issue on the board: GHB-3, GHB-5 built in
 bash ~/.bir/kit/scripts/gh-board.sh rate                         # GraphQL worst of 3 samples + REST, with resets
 bash ~/.bir/kit/scripts/gh-board.sh clear                        # invalidate after a board write
 ```
@@ -48,7 +49,9 @@ bash ~/.bir/kit/scripts/gh-board.sh clear                        # invalidate af
 ## GHB-2 (MUST) — REST first for issues and pull requests
 
 Everything GitHub exposes over REST is read over REST, through `gh api`. GraphQL is reserved for the board (GHB-1) and
-the few fields REST does not carry (the issue's `parent`).
+the few fields REST does not carry (the issue's `parent`). One exception: `ship-sprint`'s snapshot enrichment needs
+GraphQL for the parent and the Priority field anyway, so the same call reads the sub-issues and blockers too
+(`skills/ship-sprint/snapshot.md`), rather than adding two REST calls per story.
 
 | Need | Use | Not |
 |---|---|---|
@@ -88,7 +91,8 @@ left, defer the non-essential reads to after the reset rather than spending the 
 
 ## GHB-5 (MUST) — A board write invalidates the cache
 
-A status write is `gh-board.sh set-status`, which clears the cache after a successful `gh project item-edit`. Do not
+A board write is `gh-board.sh set-status` or `gh-board.sh add`, which clear the cache after a successful
+`gh project item-edit` or `item-add`. Do not
 edit the file in place; the next reader snapshots again. A stale cache is how a story is moved twice or skipped.
 
 ## GHB-6 (MUST) — Serialize board writes

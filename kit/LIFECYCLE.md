@@ -160,7 +160,7 @@ merges.
 
 | Artifact                                                                                                        | Where            |
 |-----------------------------------------------------------------------------------------------------------------|------------------|
-| A review per round: `Round n — Approved` or `Round n — Changes requested`, with inline findings citing rule IDs | the pull request |
+| A review per round: `Round n — Approved`, `Round n — Changes requested (author)`, `Final — Approved` or `Final — Changes requested`, with inline findings citing rule IDs | the pull request |
 | The fix commits from the developer, after each pass                                                             | the branch       |
 
 > **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the story

@@ -15,8 +15,9 @@ requested (author)` or `Final — Changes requested`. The story stays in `tracke
    - needs a product decision — stop and ask; `OUTCOME: gate`, `GATE: question`, and resume with the answer;
    - the plan is the defect — `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line; once the
      `analyst` has revised it, re-read the plan where the story's `**Plan:**` line now points and carry on.
-3. Verify (`verify.full` in each touched component) and run *4. Push and open the PR*'s push gate, exactly as for any push.
-4. Push, wait for the checks green (`gh pr checks <pr> --watch`). Answer each finding where it was posted: reply in its
+3. Verify (`verify.full` in each touched component), then run *4. Push and open the PR*'s *Branch* step, exactly as
+   for any push: fetch, merge `origin/<repository.default_branch>` (a conflict is yours), the push gate.
+4. Push (`git push`), wait for the checks green (`gh pr checks <pr> --watch`). Answer each finding where it was posted: reply in its
    thread for an inline one
    (`gh api repos/<owner>/<repo>/pulls/<pr>/comments/<comment-id>/replies --method POST --raw-field body="…"`), a PR
    comment quoting its anchor for a body one (`gh pr comment <pr> --body "F3: …"`), with the commit that fixes it or

@@ -415,7 +415,11 @@
                 "default": 2,
                 "description": "The screenshot's pixel ratio, at most the device's."
               }
-            }
+            },
+            "anyOf": [
+              {"required": ["device"]},
+              {"required": ["width", "height"]}
+            ]
           }
         },
         "default_viewports": {

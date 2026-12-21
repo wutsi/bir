@@ -165,6 +165,8 @@ def metrics(events: list[dict], sprint: str) -> dict:
         elif kind == "phase.start":
             session = e.get("session", f"#{s['id']}:{e.get('agent')}")
             if session in open_phases:
+                if e.get("resume") == "yes":
+                    continue  # a wake-up resumed a session whose report was lost: one phase, timed from its start
                 anomalies.append(f"#{s['id']} {e.get('agent')} session {session} started twice without a phase.end")
             open_phases[session] = {"story": s, "since": at, "agent": e.get("agent"), "phase": e.get("phase"),
                                     "round": int(e["round"]) if e.get("round", "").isdigit() else None,

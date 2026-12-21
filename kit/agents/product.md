@@ -57,12 +57,14 @@ git worktree add .worktrees/prd-<slug> -b prd/<slug> origin/<repository.default_
 
 `<slug>` is the feature's short slug — lowercase, accents removed, non-alphanumeric runs collapsed to `-`, at most 40
 characters. Run every command and write every file inside that worktree. Reuse an existing worktree only when it is
-clean and based on the default branch; otherwise stop and report.
+clean; bring it forward with `git -C <worktree> merge --ff-only origin/<repository.default_branch>` when the default
+branch moved. A dirty worktree, or one the fast-forward refuses, is a stop and report.
 
 Then bring in the records you will change (`records.md`, *Writing*), each with `python3 ~/.bir/kit/scripts/record.py
 fetch --root <worktree> --path <path> --repo <owner>/<repo>`: the index, `.bir/prd/README.md`, and, for a feature that
 already has a PRD, its `README.md`, `prototype/` and `images/`. A PRD still under `docs/prd/` is moved first, as
-`records.md` says. Write the PRD under `<worktree>/.bir/prd/`: ignored there, it never shows in the worktree's status.
+`records.md` says. An index not published yet starts as a copy of `docs/prd/README.md` when that exists, for a new
+PRD too: its number follows the old ones. Write the PRD under `<worktree>/.bir/prd/`: ignored there, it never shows in the worktree's status.
 
 ## 2. PRD
 

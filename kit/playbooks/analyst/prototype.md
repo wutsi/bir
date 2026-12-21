@@ -6,8 +6,8 @@ prototype is approved.
 
 When the story cites a PRD (`PRD-NNN`), resolve it as `~/.bir/kit/references/records.md` says (on the `bir` branch, or
 under `docs/prd/` for a PRD written before the move) and read its `README.md` there: it is the product input, and its
-`prototype/` folder is the design workspace. Take `UI:` from the PRD. A missing or
-ambiguous match is a question.
+`prototype/` folder is the design workspace. Take `UI:` as *1. Enrich* says (`analyst.md`): a PRD's `UI: no` makes the story `no`, and under its `UI: yes` the
+story is `yes` only when its slice reaches a §6 screen. A missing or ambiguous match is a question.
 
 When the PRD index marks it `ready` and its Prototype column is set, the prototype is already approved: use it and
 skip the designer dispatch, provided every acceptance criterion of the story maps to a page and a state that

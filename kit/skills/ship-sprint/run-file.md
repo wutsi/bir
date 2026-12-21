@@ -48,7 +48,10 @@ or gated phase — its story, agent and session id, one clause each — the merg
 with its reason. A re-run reads it first and logs `run.resume`. When the folder is missing on this machine — a sprint stopped
 elsewhere — fetch it from the `bir` branch first (`record.py list --path .bir/sprints --repo <owner>/<repo>` names the
 published sprints, `record.py fetch --path .bir/sprints/<id> --repo <owner>/<repo>` restores one; it never overwrites
-a local folder). Then: skip the stories already shipped, queue the dropped ones again like any
+a local folder). When the folder is on this machine, check it is not older than the published one first: a run
+resumed and published elsewhere has a longer `events.log` on the `bir` branch
+(`git fetch origin bir && git show origin/bir:.bir/sprints/<id>/events.log | wc -l`). A published log longer than the
+local one is a stop and ask — publishing the local folder would replace the newer record. Then: skip the stories already shipped, queue the dropped ones again like any
 other (the start-point table resumes each where it stopped, or skips it while its cause stands), finish or drop the
 merge queue, re-check the blockers and the resource locks, and continue each story from the `story` skill's *Ship* start-point table, which rebuilds the phase from git, the pull
 request and the board — the session ids only serve to resume a gate. A queue head left blocked — a deployment still

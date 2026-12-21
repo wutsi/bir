@@ -3,7 +3,8 @@
 Read before a story's first developer dispatch (`SKILL.md`, *Plan drift*), and by `ship-sprint` for the same check.
 
 A plan is written against the default branch as it was at grooming. Before a story's first developer dispatch — a
-story with no pull request and no branch on `origin`, in `tracker.statuses.ready` or `tracker.statuses.in_progress` —
+story with no pull request, no branch on `origin` and no local branch or worktree (`git worktree list`), in
+`tracker.statuses.ready` or `tracker.statuses.in_progress` —
 check that the code it
 plans on has not moved since:
 
@@ -22,7 +23,7 @@ plans on has not moved since:
    (`gh api repos/<owner>/<repo>/commits/<sha>/pulls --jq '.[] | select(.merged_at) | .head.ref'` is that story's
    branch, `branch.pattern` with its id) and that story merged on its plan: no `OFF_PLAN` entry of its developer
    names a step of the blocker's plan whose files the commit touched. The plan was written against the code as that blocker's plan leaves
-   it (the analyst's *What the plan stands on*), so the blocker landing as planned is the plan's ground arriving, not
+   it (`~/.bir/kit/playbooks/analyst/plan.md`, *What the plan stands on*), so the blocker landing as planned is the plan's ground arriving, not
    moving. Only a sprint keeps a developer's `OFF_PLAN` entries (`ship-sprint`'s events log, its `phase.note` lines of
    `kind=off-plan`); outside one, nothing shows the blocker merged on its plan, and its commits are unexplained.
    - Every commit expected: no revise; dispatch the developer. The plan's base and its `**Builds on:**` lines stay as

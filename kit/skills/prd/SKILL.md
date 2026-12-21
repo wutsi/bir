@@ -60,7 +60,7 @@ Create `.bir/prd/<NNN>-<slug>/` and write its `README.md` from `prd-template.md`
 
 - `NNN` is the next free three-digit number in `.bir/prd/README.md`; never reuse one. The folder is `NNN-<slug>`.
 - The folder is the PRD's home: `README.md` (the PRD), `prototype/` (the HTML the designer builds), `images/` (screenshots and diagrams the PRD embeds), `plans/` (the plans of the epic's stories). Add the artifact folders as their content arrives.
-- Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story link, prototype path. Status is `draft` until the owner approves, then `ready`; the `product` agent fills the prototype column after approving the prototype. When the index does not exist, create it with those columns.
+- Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story link, prototype path. Status is `draft` until the owner approves, then `ready`; the `product` agent fills the prototype column after approving the prototype. When `.bir/prd/README.md` is not published yet, start it as a copy of `docs/prd/README.md` when that exists, so the numbers carry on (`records.md`, *Writing* 3); else create it with those columns.
 - Set the header's `UI: yes|no` during the interview; a `yes` makes §6 and §11 required, on top of §2 and §7 (the template's designer-critical sections).
 - Cite the PRD as `PRD-NNN`, never by its path: the id survives a folder rename. `slice` writes the citation into the epic and stories it files.
 

@@ -132,6 +132,26 @@ class DeployRunsTest(unittest.TestCase):
         self.assertIn("too old", result.stderr)
         self.assertEqual(self.calls("pr", "comment"), [])
 
+    def test_a_run_that_never_finishes_times_out(self):
+        rules = [(LIST, [listing(run(1, status="waiting", conclusion=None))]),
+                 ("run view 1", [view("waiting", None)])]
+        result, verdict = self.watch(rules, "--max-wait", "0")
+        self.assertEqual((result.returncode, verdict), (1, "red https://gh/runs/1 timeout attempt=1 restarts=0"))
+
+    def test_a_restart_that_never_finishes_times_out(self):
+        rules = [(LIST, [listing(run(1, conclusion="failure"))]),
+                 ("run rerun 1", [reply()]),
+                 ("pr comment 7", [reply()]),
+                 ("run view 1", [view("in_progress", None, 2)])]
+        result, verdict = self.watch(rules, "--max-wait", "0")
+        self.assertEqual((result.returncode, verdict), (1, "red https://gh/runs/1 timeout attempt=2 restarts=1"))
+
+    def test_an_unreadable_view_is_a_retry(self):
+        rules = [(LIST, [listing(run(1, status="in_progress", conclusion=None))]),
+                 ("run view 1", [reply("not json"), view()])]
+        result, verdict = self.watch(rules)
+        self.assertEqual(verdict, "green https://gh/runs/1@1")
+
     def test_a_comment_that_fails_is_blocked(self):
         rules = [(LIST, [listing(run(1, conclusion="failure"))]),
                  ("run rerun 1", [reply()]),

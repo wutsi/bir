@@ -68,7 +68,8 @@ The story is the issue `repository.story_ref` names in the PR body. Work from th
 | `tracker.statuses.review` | open | 1. Gate |
 | `tracker.statuses.review` or `tracker.statuses.deploying` | merged | 3. Deploy, with its merge commit: a resume |
 | `tracker.statuses.deploying` | open | Stop: the status and the merge disagree |
-| `tracker.statuses.in_testing` or `tracker.statuses.done` | any | Shipped: run 4.4 when its worktree or local branch is left, then report `done` |
+| `tracker.statuses.in_testing` or `tracker.statuses.done` | any | Shipped: when its worktree or local branch is left, read the branch (`head.ref`) and run 4.4; then report `done` |
+| any | closed, not merged | Stop and ask |
 | any other | any | Stop and ask |
 
 ## 1. Gate
@@ -87,15 +88,18 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate
 3. **Approval.** The latest review approves the current head:
 
    ```bash
-   gh api repos/<owner>/<repo>/pulls/<pr>/reviews --jq '.[-1] | {state, body, commit_id}'
+   gh api repos/<owner>/<repo>/pulls/<pr>/reviews --paginate \
+     --jq '.[] | select(.body | test("^(Round [0-9]+|Final) — ")) | {state, body, commit_id}' | tail -n 1
    gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha
    ```
 
-   Its body starts `Round <n> — Approved` or `Final — Approved`, and its `commit_id` is the head's SHA. Its `state`
+   The latest review is the reviewer's, the last whose body starts `Round <n> — ` or `Final — ` (a human's review, or
+   the empty one GitHub records for a thread reply, is not one). Its body starts `Round <n> — Approved` or `Final — Approved`, and its `commit_id` is the head's SHA. Its `state`
    may be `COMMENTED`: GitHub refuses `APPROVE` on a PR its author opened, so the body is the marker. No approval, or
    a commit after it → hand off with `NEXT: review <pr-number>`. Never merge a head no review approved.
-4. **Mergeable.** `CONFLICTING`, or `mergeStateStatus: DIRTY` → the conflict playbook, before the checks. `UNKNOWN` or
-   `UNSTABLE` → poll about 10 times, 15 seconds apart, then decide.
+4. **Mergeable.** `gh api repos/<owner>/<repo>/pulls/<pr> --jq '{mergeable, mergeable_state}'` (REST, GHB-2).
+   `mergeable: false`, or `mergeable_state: "dirty"` → the conflict playbook, before the checks. `mergeable: null`
+   means GitHub is still computing it: poll about 10 times, 15 seconds apart; still null → stop and ask.
 5. **Checks.** `gh pr checks <pr> --watch`, until all are green. An empty list counts as green only after a second look
    60 seconds later. A red check → `gh run view <run-id> --log-failed`, report it, stop.
 6. **Re-read.** Read the head and the latest review again. If either changed during the wait, start this section
@@ -126,6 +130,8 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
      --footer "<attribution footer>"
    ```
 
+   `--max-wait` (minutes, 120 by default) bounds the wait for one run, its restarts included.
+
    It restarts a `failure` or `timed_out` run within its cap and comments on the PR for each restart. Act on its last
    line:
 
@@ -136,22 +142,27 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
      rather than the environment, say so in `NOTES`: a rerun will not help, and the fix is a new story or a revert PR
      the user decides on.
    - `unstable` → blocked: the set of runs never settled.
+   - `red <url> timeout …` → blocked: the run did not finish in time (a deployment waiting for a manual approval,
+     say). The story stays in `tracker.statuses.deploying`; `merge <pr-number>` resumes here once it has.
    - `blocked comment-failed <url>` → blocked: the restart comment could not be posted.
+   - Any other last line, or a crash → blocked, with the script's output in `NOTES`.
 
 ## 4. Close
 
 Only once every selected run is green. A resume skipped the gate, so read the story's branch first:
 `gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.ref`.
 
-1. Close the issue: `gh issue close <id> --comment "<PR link>\n\nDeployed: <run links>"` (`No deployment run started`
-   when none).
+1. Close the issue: `gh issue close <id> --comment $'<PR link>\n\nDeployed: <run links>\n\n<attribution footer>'`
+   (`No deployment run started` when none). Quote it with `$'…'`, so the `\n` are line breaks.
 2. Tick the covered criteria: `python3 ~/.bir/kit/scripts/qa-checklist.py tick-covered <id>`. It ticks only the
-   `- [ ] AC<n> — <title>` items marked ` (covered by tests)`, whose tests the merged PR carries. A non-zero exit does
-   not stop the close: name the unticked items in `NOTES`, and the user ticks them.
+   `- [ ] AC<n> — <title>` items marked ` (covered by tests)`, whose tests the merged PR carries. A non-zero exit, or
+   any other output, does not stop the close: name the unticked items (its `unticked …` line) in `NOTES`, and the
+   user ticks them.
 3. `gh-board.sh set-status <id> "<tracker.statuses.in_testing>"`. The story is not Done: the user runs the manual QA.
 4. From the main worktree, not from inside the story's:
-   `bash ~/.bir/kit/scripts/story-cleanup.sh <branch>`. Exit 2 (a dirty worktree) or 3 (the branch survives) is a
-   stop: report the branch and the worktree that holds it. Never report `done` while the local branch exists.
+   `bash ~/.bir/kit/scripts/story-cleanup.sh <branch>`. Any non-zero exit is a stop: 2 a dirty worktree, 3 the
+   branch survives, 4 not run from the main worktree. Report the branch and the worktree that holds it. Never report
+   `done` while the local branch exists.
 
 ## Report
 
@@ -160,7 +171,7 @@ Only once every selected run is green. A resume skipped the gate, so read the st
 | Closed and cleaned up | `done` | `tracker.statuses.in_testing` | `yes` | `none` |
 | A head no review approved, or a conflict pass pushed | `handoff` | `tracker.statuses.review` | `no` | `review <pr-number>` |
 | A semantic conflict, or the pass budget spent | `handoff` | `tracker.statuses.review` | `no` | `implement <id>` |
-| A deployment run still red, or a refused rerun | `blocked` | `tracker.statuses.deploying` | `yes` | - |
+| A deployment run still red, a refused rerun, or a run that timed out | `blocked` | `tracker.statuses.deploying` | `yes` | - |
 | Any other error | `blocked` | unchanged | - | - |
 | A decision only the user can make | `gate`, `GATE: question` | unchanged | - | - |
 
@@ -174,5 +185,5 @@ Only once every selected run is green. A resume skipped the gate, so read the st
 
 On top of the contract's: a red check; a base that is not `repository.default_branch`; a missing plan; a status and a
 merge that disagree; a merge refused for a reason other than a conflict; a null merge commit; a deployment run still
-red after its restarts, or a refused rerun; a dirty worktree; a local branch that survives; a board without the
+red after its restarts, a refused rerun, or a run that timed out; a closed, unmerged PR; a dirty worktree; a local branch that survives; a board without the
 review, deploying or testing status; an absent or unknown `repository.merge_method`.

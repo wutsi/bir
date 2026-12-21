@@ -1,9 +1,11 @@
 """Wait for the deployment a merge started, restart a failed run within its cap, and print one verdict line.
 
     python3 ~/.bir/kit/scripts/deploy-runs.py watch --sha <merge-sha> --pr <pr-number> --footer <attribution footer>
-        [--workflows <path>,<path>] [--restarts 2] [--tries 10] [--interval 15]
+        [--workflows <path>,<path>] [--restarts 2] [--tries 10] [--interval 15] [--max-wait 120]
 
 It lists the runs `--tries` times, `--interval` seconds apart, and polls a run or waits before a rerun at twice that.
+A run, its restarts included, is waited on for at most `--max-wait` minutes: one still not done (a deployment waiting
+for a manual approval, a `gh run view` that keeps failing) is reported `red <url> timeout`.
 
 Run it in the repository's clone: `gh` resolves `{owner}/{repo}` from it. The deployment is the set of GitHub Actions
 runs the merge commit started, filtered to `--workflows` when given (the profile's `deployment.workflows`). The last
@@ -12,7 +14,8 @@ line of stdout is the verdict, and the exit code matches it:
 - `green <url>@<attempt> …` (0): every selected run succeeded.
 - `none` (0): the merge started no selected run.
 - `red <url> <conclusion> attempt=<n> restarts=<k>` (1): a run is still red at its cap, ended another way
-  (`cancelled`, `startup_failure`, …), or its rerun was refused (`rerun-refused`, the reason on stderr).
+  (`cancelled`, `startup_failure`, …), its rerun was refused (`rerun-refused`, the reason on stderr), or it did not
+  finish within `--max-wait` (`timeout`).
 - `unstable` (2): the set of runs was still changing after the last try.
 - `blocked comment-failed <url>` (3): the restart comment could not be posted.
 
@@ -30,6 +33,10 @@ import sys
 import time
 
 RESTARTABLE = {"failure", "timed_out"}
+
+
+class TimedOut(Exception):
+    """The run did not finish within --max-wait."""
 
 
 def gh(*args: str) -> subprocess.CompletedProcess:
@@ -64,21 +71,28 @@ def settle(sha: str, workflows: list[str], tries: int, interval: float) -> list[
     return None
 
 
-def view(run_id: int, interval: float) -> dict:
+def view(run_id: int, interval: float, deadline: float) -> dict:
     while True:
         result = gh("run", "view", str(run_id), "--json", "status,conclusion,attempt")
         if not result.returncode:
-            state = json.loads(result.stdout)
-            if state["status"] == "completed":
+            try:
+                state = json.loads(result.stdout)
+            except ValueError:
+                state = {}
+            if state.get("status") == "completed":
                 return state
+        if time.monotonic() >= deadline:
+            raise TimedOut
         time.sleep(interval)
 
 
-def wait_for_attempt(run_id: int, attempt: int, interval: float) -> dict:
+def wait_for_attempt(run_id: int, attempt: int, interval: float, deadline: float) -> dict:
     while True:
-        state = view(run_id, interval)
+        state = view(run_id, interval, deadline)
         if state["attempt"] == attempt:
             return state
+        if time.monotonic() >= deadline:
+            raise TimedOut
         time.sleep(interval)
 
 
@@ -87,9 +101,19 @@ def follow(run: dict, args) -> tuple[int, str]:
     attempt, status, conclusion = run["run_attempt"], run["status"], run["conclusion"]
     restarts = 0
     poll = args.interval * 2
-    if status != "completed":
-        state = view(run["id"], poll)
-        attempt, conclusion = state["attempt"], state["conclusion"]
+    deadline = time.monotonic() + args.max_wait * 60
+    try:
+        if status != "completed":
+            state = view(run["id"], poll, deadline)
+            attempt, conclusion = state["attempt"], state["conclusion"]
+        return restart_until_done(run, args, url, attempt, conclusion, poll, deadline)
+    except TimedOut:
+        return 1, f"red {url} timeout attempt={attempt} restarts={restarts}"
+
+
+def restart_until_done(run: dict, args, url: str, attempt: int, conclusion: str, poll: float,
+                       deadline: float) -> tuple[int, str]:
+    restarts = 0
     while True:
         if conclusion == "success":
             return 0, f"{url}@{attempt}"
@@ -106,7 +130,10 @@ def follow(run: dict, args) -> tuple[int, str]:
                 f"{url}\n\n{args.footer}")
         if gh("pr", "comment", str(args.pr), "--body", body).returncode:
             return 3, f"blocked comment-failed {url}"
-        state = wait_for_attempt(run["id"], attempt + 1, poll)
+        try:
+            state = wait_for_attempt(run["id"], attempt + 1, poll, deadline)
+        except TimedOut:
+            return 1, f"red {url} timeout attempt={attempt + 1} restarts={restarts}"
         attempt, conclusion = state["attempt"], state["conclusion"]
 
 
@@ -141,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--restarts", type=int, default=2)
     w.add_argument("--tries", type=int, default=10)
     w.add_argument("--interval", type=float, default=15)
+    w.add_argument("--max-wait", type=float, default=120, help="minutes to wait for one run, its restarts included")
     return watch(parser.parse_args(argv))
 
 

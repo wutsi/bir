@@ -23,7 +23,7 @@ stories its run file names as running, gated, staged or dropped, each resumed fr
 **Read first:** the repository's agent instructions (`AGENTS.md`), the project profile
 (`.agents/project-profile.yaml`, each `${NAME}` in it read from the environment), including the reference documents it lists under `references` (resolved as `~/.bir/kit/references/README.md` says) — notably the GitHub API
 budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills/story/SKILL.md`): its *Dispatch*, and its *Ship*
-start-point table and routing (`~/.bir/kit/skills/story/ship.md`) are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
+start-point table and routing (`~/.bir/kit/skills/story/ship.md`) are this skill's, except where *Dispatch*, *Before each dispatch* or *Reports* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
 `components` and, optionally, `locks` (none when absent),
 `agent_models` (no model passed when absent), `sprint.lanes` (four when absent), `sprint.watchdog` (15 when absent)
@@ -107,7 +107,8 @@ cannot be read, is a stop and ask.
   paused, occupies no lane and **gives back its story's locks** while it waits: it runs nothing, and a lock it held
   would idle every story that needs it. When its answer comes back, it takes its locks again — waiting, like a first
   phase, while another story holds one — and resumes even when every lane is full: it is short, and its questions live
-  only in its session. Its story takes the next free lane for the phases after it.
+  only in its session. That resumed phase logs `lane=-` and no `lane.assign`; its story takes the next free lane
+  for the phases after it, logging `lane.assign` then.
 - **The demo before the merge**, with `demo.auto` in the profile: the merge slot first dispatches `presenter demo
   <id>` on the queue head's pull request — unless the story already has a presenter comment for that head (the `story`
   skill's *The demo before testing*) — then its deployer, **whatever the presenter reported**. The presenter runs the
@@ -170,10 +171,14 @@ has its own deadline, kept by `sprint-watchdog.py`, and one alarm wakes you at t
 W=~/.bir/kit/scripts/sprint-watchdog.py
 python3 $W reset <sprint-id>                                     # once, before the first dispatch (a re-run too)
 python3 $W start <sprint-id> <id> --agent <agent> --session <session> \
-  --branch <branch> --worktree <worktree> --minutes <sprint.watchdog>   # at every phase.start, resume included
+  [--branch <branch> --worktree <worktree>] --minutes <sprint.watchdog>   # at every phase.start, resume included
 python3 $W end <sprint-id> <id>                                  # its report arrives, or its gate opens
 python3 $W check <sprint-id> --status <id>=running|finished|unknown …   # at every wake-up
 ```
+
+`--branch` and `--worktree` are for a developer phase only: its branch is `branch.pattern` with the story's id, its
+worktree the one its last report named (none on its first phase: omit it). The other agents change nothing git can
+see, so they are started without either, and their silence is shown as `stuck`, never resumed.
 
 - **The alarm** is the harness's background shell (`~/.bir/kit/references/harnesses.md`) running a `sleep` of the
   seconds the last `alarm <seconds>` line printed and nothing else, numbered in its command (`sleep 840 # alarm 7`).
@@ -199,7 +204,9 @@ A phase's own report ends its wait the moment it arrives; the deadlines only cov
 A gate waits for the user only so long. When it opens: log `gate.open`, show its `NOTES` labelled with the story id
 and the agent, send a notification where the harness has one (`~/.bir/kit/references/harnesses.md`, *Notification*:
 `<story> gated (<agent>, <GATE>): <first question>`), publish the run file, and start the gate's timer — a background
-shell running a `sleep` of `sprint.gate_timeout` minutes and nothing else, one per open gate. `0` keeps a gate open
+shell running a `sleep` of `sprint.gate_timeout` minutes and nothing else, one per open gate, labelled in its command
+with the story and the gate's number in the run (`sleep 1800 # gate #42 3`). A timer acts only on the gate its label
+names: when that gate was answered, even if the story has gated again since, its finish does nothing. `0` keeps a gate open
 until the user answers, as before.
 
 The user's answer goes to the session, as any gate's (*Reports*), and the timer's finish later does nothing. A timer
@@ -215,7 +222,9 @@ says. `GATE: approval` never times out: it is the product owner's.
   one), drops the story when it was dropped in this run, and drops it the same way when it is neither closed nor in the
   queue, recording the blocker's id, its state and `ship <blocker>`.
 - An item that gained open sub-issues since the snapshot → skip it and report it as an epic.
-- A story's first phase at the developer: run the `story` skill's *Plan drift* against the default branch as it is
+- A story's first phase at the developer, when it is a first dispatch as *Plan drift* defines it (no pull request, no
+  branch on `origin`, no local branch or worktree — never a re-run's developer resuming a review or a handoff): run
+  the `story` skill's *Plan drift* against the default branch as it is
   now — its blockers merged since the queue was built. Its expected commits are judged from this run's events log:
   a blocker that shipped in this run merged on its plan when its developer's `phase.note` lines of `kind=off-plan`
   name no step of its plan whose files those commits touched; pass the ones that do, as
@@ -223,9 +232,11 @@ says. `GATE: approval` never times out: it is the product owner's.
   Drift logs `plan.drift`; when every commit was expected, dispatch the developer, with no revise. Otherwise it
   dispatches `analyst revise <id>`
   with the defect in the story's lane, under its locks (`phase=revise`); its `done` dispatches the developer in the
-  same lane, its `GATE: question` is any gate, and its `NEXT: plan unchanged` drops the story as blocked, with
+  same lane, its `GATE: question` is any gate, and its `NEXT: plan unchanged` drops the story as blocked (where the
+  `story` skill stops the chain), with
   `revise <id>` as the command that unblocks it. A story whose plan changed re-reads its touched components (*Plan
-  components*): a lock it now needs and does not hold sends it back to the queue, its lane freed.
+  components*): a lock it now needs and does not hold sends it back to the queue, its lane freed (`lane.free` with
+  `reason=requeued`).
 - A story's first phase: re-read every other in-flight story's paths — running or gated — and check that the locks
   this story needs are still free.
 - A board write, by a dispatched agent, is one `bash ~/.bir/kit/scripts/gh-board.sh set-status`, which clears the
@@ -285,6 +296,6 @@ command to resume — or, once `run.end` is logged, `retro-sprint <id>` for its 
 
 ## Done when
 
-Every queued story is `tracker.statuses.in_testing` or dropped with its reason in the run file, the merge queue is
+Every queued story is `tracker.statuses.in_testing`, dropped or skipped, with its reason in the run file, the merge queue is
 empty, `run.end` is logged and the sprint folder published (or the report says why its publish failed), or the run stopped on a gate or a
 block with the run file naming the state of every lane, every gated phase, the merge queue and the exact resume point.

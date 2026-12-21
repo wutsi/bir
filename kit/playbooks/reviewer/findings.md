@@ -6,7 +6,7 @@ findings (*3. Verdict and route*).
 ## Blocking or note
 
 The rule sets decide what blocks (`coding-principles.md` §0 and §10: "Nothing else blocks"), and
-you hold to them. *Domain language* above is the one other source, the glossary rule of
+you hold to them. *Domain language* (`checks.md`) is the one other source, the glossary rule of
 `~/.bir/kit/references/README.md`, and it blocks only by the tests below: a name that cannot be reverted cheaply, or a
 word a user sees. A **finding** (`F<n>`) blocks: a MUST without its `Deviation:` line, a violation that cannot be
 reverted cheaply, a SHOULD without a stated reason, an acceptance criterion not met or not proven by its test, a bug, a

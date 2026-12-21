@@ -95,6 +95,15 @@ class WatchdogTest(unittest.TestCase):
         self.assertEqual(self.check(16 * MIN, "42=unknown")[0], "42 wait developer a-1")
         self.assertEqual(self.check(32 * MIN, "42=unknown")[0], "42 resume developer a-1")
 
+    def test_unknown_and_silent_with_nothing_to_watch_is_stuck_not_resumed(self):
+        self.start(now=0, branch="", worktree="")
+        self.assertEqual(self.check(16 * MIN, "42=unknown")[0], "42 wait developer a-1")
+        self.assertEqual(self.check(32 * MIN, "42=unknown")[0], "42 stuck developer a-1")
+
+    def test_finished_with_nothing_to_watch_is_still_resumed(self):
+        self.start(now=0, branch="", worktree="")
+        self.assertEqual(self.check(16 * MIN, "42=finished")[0], "42 resume developer a-1")
+
     def test_a_status_not_given_is_unknown(self):
         self.start(now=0)
         self.check(16 * MIN)

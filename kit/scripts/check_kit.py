@@ -59,9 +59,11 @@ def _skill_files(root: Path) -> list[Path]:
 
 
 def _playbook_files(root: Path) -> list[Path]:
-    """Agent instructions outside the agent files: the shared contract and the playbooks an agent loads on demand."""
+    """Instructions outside the agent and skill files: the shared contract, the playbooks an agent loads on demand, and
+    the files a skill keeps beside its SKILL.md."""
     contract = root / "kit/references/agent-contract.md"
-    return ([contract] if contract.exists() else []) + sorted(root.glob("kit/playbooks/**/*.md"))
+    beside = [p for p in sorted(root.glob("kit/skills/*/*.md")) if p.name != "SKILL.md"]
+    return ([contract] if contract.exists() else []) + sorted(root.glob("kit/playbooks/**/*.md")) + beside
 
 
 def _scan(root: Path):
@@ -331,7 +333,7 @@ NEXT_HANDLER = ("→", "dispatch", "record it")
 
 
 def _next_handled(root: Path, mode: str) -> bool:
-    for path in (root / "kit/skills/story/SKILL.md", root / "kit/skills/ship-sprint/SKILL.md"):
+    for path in sorted(root.glob("kit/skills/story/*.md")) + sorted(root.glob("kit/skills/ship-sprint/*.md")):
         for line in _read(path):
             if f"NEXT: {mode}" in line and any(marker in line for marker in NEXT_HANDLER):
                 return True

@@ -79,6 +79,11 @@ the same page.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
   in [`templates/project-profile.yaml`](../../templates/project-profile.yaml); the static permissions are bound to the fixed layout
   (`.bir/prd/`, `.bir/stories/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).
+- **Keep an agent's file to what is its own.** What every agent does the same way (the start, untrusted content,
+  attribution, the board, stops, the report) is in [`../references/agent-contract.md`](../references/agent-contract.md):
+  change it there, once. Steps an agent needs only sometimes go in a playbook it loads then
+  (`../playbooks/<agent>/<step>.md`). A rule with thresholds, retries or ids is a script in `../scripts/`, with tests,
+  and the agent acts on its exit code and last line.
 - **Keep the prompt harness-neutral.** A co-author trailer, a footer, a helper subagent's name or a model source
   differs per harness: it lives in [`../references/harnesses.md`](../references/harnesses.md), and the agent says
   "the trailer and footer that file defines". `check_kit.py` fails on a hard-coded one.

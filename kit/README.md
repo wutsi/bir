@@ -19,8 +19,9 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 | [`WORKFLOW.md`](WORKFLOW.md) | the reference: the board, the agents' permissions, the review loop, attribution, which rules win | you |
 | [`agents/`](agents/README.md) | the agent sources: one prompt each, with a harness-neutral frontmatter | no harness directly: rendered at install |
 | [`skills/`](skills/README.md) | the skills (`SKILL.md` folders, the Agent Skills format) | each harness, through a link in its user skills directory |
-| [`references/`](references/README.md) | the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), [`records.md`](references/records.md), and how the profile's `references` resolve, the glossary's rule included | the agents |
-| `scripts/` | `gh-board.sh` (the board snapshot), `sprint-log.sh` (the sprint events log), `sprint-retro.py` (a sprint's facts for its retro), `record.py` (bir's records on the `bir` branch), `demo.py` (the QA demos) and `check_kit.py` | the agents and skills; CI |
+| [`references/`](references/README.md) | [`agent-contract.md`](references/agent-contract.md) (what every agent shares), the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), [`records.md`](references/records.md), and how the profile's `references` resolve, the glossary's rule included | the agents |
+| `playbooks/` | steps an agent loads only when it needs them: [`deployer/conflict.md`](playbooks/deployer/conflict.md) | the agents |
+| `scripts/` | `gh-board.sh` (the board snapshot and its one write), `deploy-runs.py` (a merge's deployment runs and their restarts), `qa-checklist.py` (a story's covered QA items), `story-cleanup.sh` (a shipped story's worktree and branch), `sprint-log.sh` (the sprint events log), `sprint-retro.py` (a sprint's facts for its retro), `record.py` (bir's records on the `bir` branch), `demo.py` (the QA demos) and `check_kit.py` | the agents and skills; CI |
 | `agent-report.md` | the report every agent ends with | the agents and the orchestrator skills |
 | `project-profile.schema.json` | the profile's JSON Schema | your editor, `check_kit.py` |
 | `VERSION` | the kit version a profile's `kit.min_version` is compared with | the agents, `check_kit.py` |

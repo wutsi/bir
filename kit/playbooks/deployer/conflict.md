@@ -1,0 +1,74 @@
+# Deployer: conflict resolution
+
+The deployer runs this playbook only for a head a review approved (its gate's check), when the PR's merge state is
+`CONFLICTING` or `DIRTY`, or a merge was refused for a conflict with the default branch. A conflict never lets the
+deployer touch a head no review approved.
+
+## 1. Count the passes
+
+The branch is the ledger. `<max>` is the profile's `deployment.conflict_passes` (2 when absent).
+
+```bash
+git fetch origin
+git log --format=%B origin/<repository.default_branch>..<branch> | grep -c '^Conflict-Pass: [0-9]\+/[0-9]\+' || true
+```
+
+`<max>` passes already on the PR, or `<max>` is 0 → **Hand off**.
+
+## 2. Try the merge
+
+Work in the story's worktree (`git worktree list`). When it is gone, `git worktree add <story-worktree-path> <branch>`,
+at the path it had or the repository's worktree convention.
+
+```bash
+git merge --no-commit origin/<repository.default_branch>
+```
+
+- No conflict after the fetch (already up to date) → back to the gate. No pass is used.
+- Merge, never rebase: the author's commits are not rewritten, and the push is never forced.
+
+## 3. Classify every conflicted path
+
+The allowlist is closed:
+
+- A path matching the profile's `conflicts.generated` takes `origin/<repository.default_branch>`'s copy: CI regenerates
+  it on the default branch.
+- Nothing else. `AGENTS.md` prose, source, tests, templates, migrations, workflows and build files are semantic, even
+  when the edit looks small.
+
+A path outside the allowlist, or an allowlisted file with a hunk outside its class, is semantic → `git merge --abort`,
+then **Hand off**.
+
+## Resolve
+
+`<n>` is this pass's number: 1 for the first resolution on the PR, 2 for the second.
+
+```bash
+git add <resolved paths>
+git commit -m "chore: merge <repository.default_branch> into <branch>" \
+  -m "Conflict-Pass: <n>/<max>" -m "<co-author trailer>
+AI-Agent: deployer
+AI-Harness: <id>
+AI-Model: <provider/model>"
+git push origin <branch>
+```
+
+Push the story's branch only, never the default branch.
+
+Comment on the PR, with the attribution footer: the resolved files, the pass number and `NEXT: review <pr-number>`.
+Then end the run: the head moved, so the approval no longer covers it. Never merge in this run.
+
+Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: review <pr-number>`.
+
+## Hand off
+
+1. `git merge --abort` if a merge is in progress. Leave the worktree clean.
+2. Comment on the PR, with the attribution footer: the conflicting paths, `git merge
+   origin/<repository.default_branch>` for the author, and `NEXT: implement <id>`.
+3. Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`, with the
+   semantic paths or the spent budget in `NOTES`.
+
+Nothing is pushed and no pass is used.
+
+**A comment that cannot be posted**, in either case, is `OUTCOME: blocked` with the reason: the comment is the handoff
+the orchestrator resumes from.

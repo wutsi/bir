@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The agents share one contract, and the deployer is a third of its size.** Every agent repeated its start, its
+  untrusted-content rule, its attribution and its board commands, each copy edited slightly differently. They now live
+  once in [`kit/references/agent-contract.md`](kit/references/agent-contract.md), and each agent's file keeps only what
+  is its own. The deployer goes from about 3,400 words to 1,300: its conflict resolution moves to a playbook it loads
+  only on a conflict (`kit/playbooks/deployer/conflict.md`), and its mechanical rules move to tested scripts it acts on
+  by exit code and last line. `deploy-runs.py` lists a merge's runs, waits for them and restarts a failed one within
+  its cap. `qa-checklist.py tick-covered` ticks the covered QA items. `story-cleanup.sh` removes the worktree and
+  branch. `gh-board.sh set-status` is the one board write: it resolves the ids, waits once on a rate limit and clears
+  the snapshot, and it keeps the ids, so a second write (the developer's epic) needs no new snapshot. No agent runs
+  `gh project item-edit` itself any more. `check_kit.py` scans the contract and the playbooks like an agent.
 - **`bir --version`.** Prints the kit version (`bir X.Y.Z`), the one `kit/VERSION` holds, and exits.
 - **No comment says what the code does.** `coding-principles.md`'s DOC-2 asked for a doc comment on every public class
   and method, which invited comments that restate the code. It is now a MUST against them: a comment that narrates a

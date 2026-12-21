@@ -131,6 +131,21 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested (author)\n")
         self.assertEqual([], self.findings())
 
+    def test_a_playbook_is_scanned_like_an_agent(self):
+        self.write("kit/playbooks/deployer/conflict.md", "Conflict-Pass: 1/3\nOUTCOME: staged\n")
+        found = self.findings()
+        self.assertTrue(any(f.startswith("kit/playbooks/deployer/conflict.md:1: unexpected Conflict-Pass") for f in found))
+        self.assertTrue(any("kit/playbooks/deployer/conflict.md:2: unknown OUTCOME 'staged'" in f for f in found))
+
+    def test_the_deployer_playbook_keeps_the_pass_counter(self):
+        self.write("kit/playbooks/deployer/conflict.md", "Conflict-Pass: <n>/<max>\n")
+        self.assertIn("kit/playbooks/deployer/conflict.md: missing the Conflict-Pass counter regex", self.findings())
+
+    def test_the_contract_resolves_profile_variables(self):
+        self.write("kit/references/agent-contract.md", "Read `.agents/project-profile.yaml`.\n")
+        self.assertIn("kit/references/agent-contract.md: reads the profile without resolving its ${NAME} values",
+                      self.findings())
+
     def test_conflict_pass_denominator(self):
         self.write("kit/agents/x.md", AGENT + "\nConflict-Pass: 1/3\n")
         self.assertTrue(any("Conflict-Pass" in f for f in self.findings()))
@@ -324,6 +339,11 @@ class CheckKitTest(unittest.TestCase):
     def test_the_deployer_must_name_the_item(self):
         self.write("kit/agents/deployer.md", AGENT + "\nTick the covered items.\n")
         self.assertIn("kit/agents/deployer.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+                      check_kit.main(None, self.bir))
+
+    def test_the_checklist_script_must_name_the_item(self):
+        self.write("kit/scripts/qa-checklist.py", "# ticks covered items\n")
+        self.assertIn("kit/scripts/qa-checklist.py: never names the covered checklist suffix ` (covered by tests)`",
                       check_kit.main(None, self.bir))
 
     def test_checklist_files_naming_the_item_are_clean(self):

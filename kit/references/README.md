@@ -7,6 +7,8 @@ repository) lists under `references`, resolved like this:
   `~/.bir/kit/references/engineering/<id>-principles.md`. The IDs are `coding`, `security`, `tenancy` (multi-tenant
   repositories only), `api-and-data`, `web`, `operations` and `privacy`. A rule set the profile does not list is read
   by nobody.
+- **Every agent** follows [`agent-contract.md`](agent-contract.md) first: the start, untrusted content,
+  attribution, the story tracker, stops and the report, shared so each agent's own file holds only what is its own.
 - **Always read**, whatever the profile says: [`github-api-budget.md`](github-api-budget.md) (`GHB-*`, the shared
   GitHub token's budget), [`harnesses.md`](harnesses.md) (attribution, models and what holds on which harness) and
   [`records.md`](records.md) (bir's records on the `bir` branch: the PRDs, the plans, the sprints, the demos).

@@ -9,8 +9,13 @@
 #   gh-board.sh item <story-id>                        # {item_id, status, title}
 #   gh-board.sh status <story-id>                      # the status name only
 #   gh-board.sh ids                                    # project id, Status field id, option ids
+#   gh-board.sh set-status <story-id> <status-name>    # move the card, then clear the cache (GHB-5, GHB-6); the ids
+#                                                      # stay, so the next write needs no snapshot
 #   gh-board.sh rate                                   # GraphQL worst of 3 samples and REST points, with resets
 #   gh-board.sh clear                                  # invalidate after a board write
+#
+# set-status exits 0 when the card moved or was already there, 1 on another error, 3 when the story is not on the board
+# after one refresh, 4 when the board has no such status, 5 when a rate limit held after one wait and one retry (GHB-3).
 set -euo pipefail
 
 TTL_MIN="${BOARD_TTL_MIN:-10}"
@@ -22,6 +27,12 @@ die() {
 
 cache_path() {
   printf '%s/agent-board.json\n' "$(git rev-parse --path-format=absolute --git-common-dir)"
+}
+
+# The ids of the last snapshot (project, Status field, options, items), kept after a board write clears the cache: they
+# do not change when a card moves, so a second write needs no new snapshot. Never read a status from it.
+ids_path() {
+  printf '%s/agent-board.ids.json\n' "$(git rev-parse --path-format=absolute --git-common-dir)"
 }
 
 is_fresh() {
@@ -86,6 +97,7 @@ snapshot() {
         content: {number: .content.number, type: .content.type}
       }))
     }' >"$dir/board.json"
+  cp "$dir/board.json" "$(ids_path)"
   mv "$dir/board.json" "$cache"
   rm -rf "$dir"
   trap - EXIT
@@ -144,6 +156,57 @@ ids() {
   }' "$cache"
 }
 
+card_id() {
+  jq -er --argjson id "$1" '.items[] | select(.content.number == $id) | .id' "$2" 2>/dev/null
+}
+
+set_status() {
+  local id="${1:-}" name="${2:-}" cache source item option current title err
+  [ -n "$id" ] && [ -n "$name" ] || die "usage: gh-board.sh set-status <story-id> <status-name>"
+  cache="$(cache_path)"
+  source="$cache"
+  [ -f "$source" ] || source="$(ids_path)"
+  [ -f "$source" ] || die "no board snapshot; run: gh-board.sh snapshot <project-title>"
+  if ! item="$(card_id "$id" "$source")"; then
+    title="$(jq -r .project.title "$source")"
+    snapshot "$title" --refresh >/dev/null
+    source="$cache"
+    item="$(card_id "$id" "$source")" || {
+      printf 'gh-board: story #%s is not on the board %s, even after a refresh\n' "$id" "$title" >&2
+      exit 3
+    }
+  fi
+  option="$(jq -er --arg name "$name" '.status_field.options[] | select(.name == $name) | .id' "$source")" || {
+    printf "gh-board: the board has no status '%s'; it has: %s\n" "$name" \
+      "$(jq -r '[.status_field.options[].name] | join(", ")' "$source")" >&2
+    exit 4
+  }
+  current=""
+  [ "$source" = "$cache" ] && current="$(jq -r --argjson id "$id" '.items[] | select(.content.number == $id) | .status' "$cache")"
+  if [ "$current" = "$name" ]; then
+    printf '#%s unchanged: already %s\n' "$id" "$name"
+    return 0
+  fi
+  local edit=(project item-edit --project-id "$(jq -r .project.id "$source")" --id "$item"
+    --field-id "$(jq -r .status_field.id "$source")" --single-select-option-id "$option")
+  if ! err="$(gh "${edit[@]}" 2>&1 >/dev/null)"; then
+    if ! grep -qi 'rate limit' <<<"$err"; then
+      printf 'gh-board: the status write failed: %s\n' "$err" >&2
+      exit 1
+    fi
+    local reset wait
+    reset="$(gh api rate_limit --jq .resources.graphql.reset 2>/dev/null || echo 0)"
+    wait=$((reset - $(date +%s) + 5))
+    [ "$wait" -gt 0 ] && sleep "$wait"
+    err="$(gh "${edit[@]}" 2>&1 >/dev/null)" || {
+      printf 'gh-board: rate limited again after one wait (graphql, reset %s): %s\n' "$reset" "$err" >&2
+      exit 5
+    }
+  fi
+  rm -f "$cache"
+  printf '#%s → %s\n' "$id" "$name"
+}
+
 case "${1:-}" in
 snapshot)
   shift
@@ -160,6 +223,10 @@ status)
 ids)
   ids
   ;;
+set-status)
+  shift
+  set_status "$@"
+  ;;
 rate)
   rate
   ;;
@@ -167,6 +234,6 @@ clear)
   rm -f "$(cache_path)"
   ;;
 *)
-  die "usage: gh-board.sh snapshot|item|status|ids|rate|clear"
+  die "usage: gh-board.sh snapshot|item|status|ids|set-status|rate|clear"
   ;;
 esac

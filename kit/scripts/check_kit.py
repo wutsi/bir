@@ -58,16 +58,22 @@ def _skill_files(root: Path) -> list[Path]:
     return sorted(root.glob("kit/skills/*/SKILL.md"))
 
 
+def _playbook_files(root: Path) -> list[Path]:
+    """Agent instructions outside the agent files: the shared contract and the playbooks an agent loads on demand."""
+    contract = root / "kit/references/agent-contract.md"
+    return ([contract] if contract.exists() else []) + sorted(root.glob("kit/playbooks/**/*.md"))
+
+
 def _scan(root: Path):
-    for path in _agent_files(root) + _skill_files(root):
+    for path in _agent_files(root) + _skill_files(root) + _playbook_files(root):
         for number, line in enumerate(_read(path), 1):
             yield path, number, line
 
 
 def check_outcomes(root: Path) -> list[str]:
     findings = []
-    for path in _agent_files(root) + _skill_files(root):
-        allowed = AGENT_OUTCOMES if "kit/agents/" in path.as_posix() else SKILL_OUTCOMES
+    for path in _agent_files(root) + _skill_files(root) + _playbook_files(root):
+        allowed = SKILL_OUTCOMES if "kit/skills/" in path.as_posix() else AGENT_OUTCOMES
         for number, line in enumerate(_read(path), 1):
             for match in re.finditer(r"OUTCOME:\s*([A-Za-z]+(?:\|[A-Za-z]+)*)", line):
                 for token in match.group(1).split("|"):
@@ -243,6 +249,10 @@ def check_rounds(root: Path) -> list[str]:
     return findings
 
 
+# The deployer resolves a conflict, and counts its passes, in the playbook it loads for one.
+DEPLOYER_CONFLICT = "kit/playbooks/deployer/conflict.md"
+
+
 def check_conflict_passes(root: Path) -> list[str]:
     findings = []
     for path, number, line in _scan(root):
@@ -252,13 +262,13 @@ def check_conflict_passes(root: Path) -> list[str]:
                 findings.append(
                     f"{_rel(path, root)}:{number}: unexpected Conflict-Pass value {value!r} (use <n>/<max>)"
                 )
-    for required in ("kit/agents/deployer.md", "kit/agents/reviewer.md"):
+    for required in (DEPLOYER_CONFLICT, "kit/agents/reviewer.md"):
         path = root / required
         if path.exists() and "Conflict-Pass: " not in path.read_text():
             findings.append(f"{required}: missing the Conflict-Pass trailer")
-    deployer = root / "kit/agents/deployer.md"
-    if deployer.exists() and r"[0-9]\+/[0-9]\+" not in deployer.read_text():
-        findings.append("kit/agents/deployer.md: missing the Conflict-Pass counter regex")
+    playbook = root / DEPLOYER_CONFLICT
+    if playbook.exists() and r"[0-9]\+/[0-9]\+" not in playbook.read_text():
+        findings.append(f"{DEPLOYER_CONFLICT}: missing the Conflict-Pass counter regex")
     return findings
 
 
@@ -609,7 +619,7 @@ PROFILE_VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 
 
 def _profile_readers(root: Path) -> list[Path]:
-    return [p for p in _agent_files(root) + _skill_files(root) if p.name != "README.md"]
+    return [p for p in _agent_files(root) + _skill_files(root) + _playbook_files(root) if p.name != "README.md"]
 
 
 def check_profile_variable_readers(root: Path) -> list[str]:
@@ -642,11 +652,11 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
     return findings
 
 
-# The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones by their `AC<n>`, and
-# a person ticks the manual ones. A file naming another shape would write items the other cannot find.
+# The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones by their `AC<n>`
+# through qa-checklist.py, and a person ticks the manual ones. A file naming another shape would write items the other cannot find.
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
 QA_COVERED_SUFFIX = "` (covered by tests)`"
-QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md")
+QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md", "kit/scripts/qa-checklist.py")
 
 
 def check_qa_checklist(root: Path) -> list[str]:

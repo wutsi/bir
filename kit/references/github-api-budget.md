@@ -28,12 +28,15 @@ bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes/reuses
 bash ~/.bir/kit/scripts/gh-board.sh item <story-id>              # {item_id, status, title}
 bash ~/.bir/kit/scripts/gh-board.sh status <story-id>            # the status name only
 bash ~/.bir/kit/scripts/gh-board.sh ids                          # project id, Status field id, option ids
+bash ~/.bir/kit/scripts/gh-board.sh set-status <id> "<name>"     # the one board write: GHB-3, GHB-5 built in
 bash ~/.bir/kit/scripts/gh-board.sh rate                         # GraphQL worst of 3 samples + REST, with resets
 bash ~/.bir/kit/scripts/gh-board.sh clear                        # invalidate after a board write
 ```
 
 - The cache is `<git-common-dir>/agent-board.json` — shared by every worktree of the clone, outside the tracked tree.
   It holds `project`, `status_field` (id, name, options) and `items` (`id`, `status`, `title`, `content.number`).
+  Each snapshot also writes `agent-board.ids.json`, which a board write leaves in place: `set-status` takes the ids
+  from it when the cache is cleared, so a second write needs no new snapshot. No status is ever read from it.
 - `snapshot` reuses a cache younger than `BOARD_TTL_MIN` minutes (10 by default) and **rebuilds** an older or missing
   one. The rebuild is the only place the workflow runs `gh project list`, `item-list` or `field-list`: agents never run
   them themselves, and never a second time when the snapshot already answered.
@@ -85,8 +88,8 @@ left, defer the non-essential reads to after the reset rather than spending the 
 
 ## GHB-5 (MUST) — A board write invalidates the cache
 
-After a successful `gh project item-edit`, run `gh-board.sh clear`. Do not edit the file in place; the next reader
-snapshots again. A stale cache is how a story is moved twice or skipped.
+A status write is `gh-board.sh set-status`, which clears the cache after a successful `gh project item-edit`. Do not
+edit the file in place; the next reader snapshots again. A stale cache is how a story is moved twice or skipped.
 
 ## GHB-6 (MUST) — Serialize board writes
 

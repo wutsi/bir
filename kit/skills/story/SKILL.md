@@ -84,43 +84,10 @@ board, a field id, a status label or a branch.
 
 ## Plan drift
 
-A plan is written against the default branch as it was at grooming. Before a story's first developer dispatch — a
-story with no pull request and no branch on `origin`, in `tracker.statuses.ready` or `tracker.statuses.in_progress` —
-check that the code it
-plans on has not moved since:
-
-1. Read the plan where its `**Plan:**` line points (`git fetch origin <branch>`, `git show origin/<branch>:<path>`).
-   Its **base** is the `**Base:** <sha>` line; a plan without one (groomed before it existed) takes the default
-   branch's last commit before the plan's last commit on its branch:
-   `git rev-list -1 --before="$(git log -1 --format=%cI origin/<branch> -- <path>)" origin/<repository.default_branch>`.
-   Its **paths** are the paths the plan changes or stands on: every path in *File Structure*, files it creates
-   included, and a path *Global Constraints* names as one the plan reads or relies on. A path the plan names only to
-   keep it unchanged — an **Untouched** or out-of-scope list, "no other … changes" — is not one of its paths: a commit
-   there moves nothing the plan stands on.
-2. `git fetch origin <repository.default_branch>`, then
-   `git log --format='%h %s' <base>..origin/<repository.default_branch> -- <paths>`.
-3. Nothing printed: no drift; dispatch the developer. A commit printed is drift. Sort each commit first: it is
-   **expected** when it came from the merged pull request of a story one of the plan's `**Builds on:**` lines names
-   (`gh api repos/<owner>/<repo>/commits/<sha>/pulls --jq '.[] | select(.merged_at) | .head.ref'` is that story's
-   branch, `branch.pattern` with its id) and that story merged on its plan: no `OFF_PLAN` entry of its developer
-   names a step of the blocker's plan whose files the commit touched. The plan was written against the code as that blocker's plan leaves
-   it (the analyst's *What the plan stands on*), so the blocker landing as planned is the plan's ground arriving, not
-   moving. Only a sprint keeps a developer's `OFF_PLAN` entries (`ship-sprint`'s events log, its `phase.note` lines of
-   `kind=off-plan`); outside one, nothing shows the blocker merged on its plan, and its commits are unexplained.
-   - Every commit expected: no revise; dispatch the developer. The plan's base and its `**Builds on:**` lines stay as
-     they are: the check runs once, and the blocker is still what the plan builds on.
-   - Any other: dispatch `analyst revise <id>` with the defect `The default branch moved under the plan since <base>:`
-     and the unexplained commits, one per line, then, for a blocker that merged off its plan, `#<blocker> merged off
-     its plan:` and each of those `OFF_PLAN` entries, one per line — what it built instead is what the plan's steps
-     may no longer fit. Leave the expected commits out: the analyst need not re-plan what its blocker's plan already
-     said. Drift needs no yes from the user: the plan's intent stands and only its ground moved, and the analyst
-     gates on its own when the revision would change an acceptance criterion. Relay that gate; on its `done`,
-     dispatch the developer; on `NEXT: plan unchanged` (the user refused the criteria change), stop and report: the
-     plan no longer fits the code.
-
-A base that is not an ancestor of the default branch, or a plan whose paths cannot be read, is a stop and ask. The
-check runs once per first dispatch: a resumed developer, a review round or a conflict handoff never repeats it — a
-conflict at merge is the developer's to resolve (its *Address a conflict handoff*).
+Before a story's first developer dispatch — a story with no pull request and no branch on `origin`, in
+`tracker.statuses.ready` or `tracker.statuses.in_progress` — check that the code its plan stands on has not moved
+since its `**Base:**`, as `~/.bir/kit/skills/story/plan-drift.md` says. A commit from a `**Builds on:**` blocker merged on its plan is
+expected; any other dispatches `analyst revise <id>` with the defect first. The check runs once per first dispatch.
 
 ## Modes
 
@@ -192,96 +159,15 @@ item is ticked, the user moves the story to `tracker.statuses.done`.
 
 ## Ship
 
-`ship <story-id>` runs the phases in sequence, each in a fresh agent session. Resolve the start point first.
-
-`--to-review` ends the chain at the reviewer's approval: where the routing below would dispatch the `deployer`, stop
-instead and report `OUTCOME: staged` with `PR` and `STATUS: <tracker.statuses.review>`. Nothing else changes — the
-routing, the review rounds and the gates are the same. A pull request already merged under `--to-review` is reported
-staged too, without dispatching anyone, but with the story's actual `STATUS`: one in `tracker.statuses.deploying` has a
-deployment left, so its `NEXT` is `merge <pr>`, which resumes it.
-
-Read the story's status once, through the shared board snapshot (GHB-1), and the issue and pull request over REST
-(GHB-2):
-
-```bash
-bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes the cache, prints its path
-bash ~/.bir/kit/scripts/gh-board.sh status <id>
-gh api -X GET search/issues -f q='repo:<owner>/<repo> is:pr "<repository.story_ref with the id>" in:body' \
-  --jq '.items[] | {number, state, merged_at}'
-gh api repos/<owner>/<repo>/pulls/<pr>/reviews --jq '.[-1] | {body, commit_id, submitted_at}'
-gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha
-gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate \
-  --jq '[.[] | select(.body | contains("ai-agent: deployer"))] | last | {body, createdAt: .created_at}'
-```
-
-A deployer handoff is the newest PR comment carrying the deployer's footer. It wins over a review only when its
-`createdAt` is later than the review's `submitted_at` and the head has not moved since; with no review row, the handoff
-cannot win. Otherwise the review rows below decide.
-
-Replace the id in `repository.story_ref`. If the issue has no project item or more than one, or the search returns
-several pull requests, stop and ask.
-
-Route on the latest review's body and `commit_id`: `<Round n|Final> — Approved` on the head → deployer; `Final —
-Changes requested` → stop, the cap is reached; `Round n — Changes requested (author)` on the head → developer, unless
-the author already answered it (below) → reviewer; any other review whose head has moved since → reviewer.
-The head is `gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha`.
-
-The author answered a review without a push when a review-thread reply or a PR comment carrying the developer's
-footer (`ai-agent: developer`) is newer than the review's `submitted_at`:
-
-```bash
-gh api repos/<owner>/<repo>/pulls/<pr>/comments --paginate \
-  --jq '[.[] | select(.body | contains("ai-agent: developer")) | .created_at] | max'
-gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate \
-  --jq '[.[] | select(.body | contains("ai-agent: developer")) | .created_at] | max'
-```
-
-Resolve the start point in this order; the first row that matches wins:
-
-| State | Start with |
-|---|---|
-| `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (*Your QA*); the move to `tracker.statuses.done` is the user's |
-| `tracker.statuses.done` | report done and stop |
-| an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories (a shipped story's open sub-issue is a QA bug: the rows above report it first) |
-| a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
-| a merged pull request in any other status | stop; the status and the merge disagree |
-| `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `groom <id>` |
-| a closed pull request that is not merged | stop and ask |
-| an open pull request whose latest review is `Final — Changes requested` | stop; the `review.rounds` rounds are spent, the user fixes and reruns `review <pr>` |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head, answered by the author since (every finding rebutted, nothing pushed) | `reviewer` (the next round) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` (with `demo.auto`, the `presenter` first: *The demo before testing*) |
-| an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
-| an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
-| an open pull request in any other status | stop; the status and the pull request disagree |
-| no pull request, with the story in `tracker.statuses.ready` or `tracker.statuses.in_progress` | `developer`, after *Plan drift* |
-| no pull request, with the story in `tracker.statuses.review` | `developer` (resume the push) |
-| anything else | stop and ask |
-
-Then follow each report's `NEXT`: developer `NEXT: review <pr>` → reviewer; reviewer `NEXT: implement <id>` →
-developer; reviewer `NEXT: merge <pr>` → deployer (the demo first, below); deployer `NEXT: review <pr>` → reviewer; deployer
-`NEXT: implement <id>` → developer (the conflict handoff); deployer `NEXT: none` ends the chain with the story in
-`tracker.statuses.in_testing` and the QA left to the user (*Your QA*), provided the deployer's report shows the story's
-worktree and local branch removed. A gate is relayed and the same session resumed; `blocked` stops the chain.
+`ship <story-id>` runs the phases in sequence, each in a fresh agent session: resolve the start point from the
+start-point table, then follow each report's `NEXT`, as `~/.bir/kit/skills/story/ship.md` says. `--to-review` stops at the reviewer's
+approval with `OUTCOME: staged`. A gate is relayed and the same session resumed; `blocked` stops the chain.
 
 ### The demo before testing
 
-With `demo.auto: true` in the profile, the chain runs the demo on the approved head right before the merge, so the
-story reaches testing with its screenshots: wherever the routing dispatches the `deployer` (a reviewer's `NEXT: merge
-<pr>`, or the start-point table's approved head), dispatch `presenter demo <id>` first — unless the story already has
-a presenter comment for this head:
-
-```bash
-gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
-  --jq '[.[] | select(.body | contains("ai-agent: presenter")) | select(.body | contains(" head=<head> -->"))] | length'
-```
-
-Then dispatch the deployer, **whatever the presenter reported**: a demo never blocks the merge. Its comment URL, or
-its `blocked` reason, goes in the report beside the QA left to the user. A new head (a conflict resolved, a new
-round) approved again gets a new demo the same way: its comment supersedes the earlier one. `--to-review` stops before
-the deployer, so it runs no demo. Without `demo.auto`, nothing here applies.
+With `demo.auto: true` in the profile, `presenter demo <id>` runs on the approved head right before every deployer
+dispatch, unless the story already has a presenter comment for that head, and the deployer follows **whatever the
+presenter reported** (`~/.bir/kit/skills/story/ship.md`, *The demo before testing*).
 
 The main thread only orchestrates: no code, commit, push, review, merge or board edit.
 

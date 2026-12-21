@@ -137,6 +137,13 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any(f.startswith("kit/playbooks/deployer/conflict.md:1: unexpected Conflict-Pass") for f in found))
         self.assertTrue(any("kit/playbooks/deployer/conflict.md:2: unknown OUTCOME 'staged'" in f for f in found))
 
+    def test_a_file_beside_a_skill_is_scanned_like_the_skill(self):
+        self.write("kit/skills/s/steps.md", "OUTCOME: staged\nOUTCOME: shipped\n")
+        found = self.findings()
+        self.assertIn("kit/skills/s/steps.md:2: unknown OUTCOME 'shipped' (allowed: blocked, done, gate, handoff, staged)",
+                      found)
+        self.assertFalse(any("steps.md:1:" in f for f in found))
+
     def test_the_deployer_playbook_keeps_the_pass_counter(self):
         self.write("kit/playbooks/deployer/conflict.md", "Conflict-Pass: <n>/<max>\n")
         self.assertIn("kit/playbooks/deployer/conflict.md: missing the Conflict-Pass counter regex", self.findings())

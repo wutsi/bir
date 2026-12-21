@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The `story` and `ship-sprint` skills keep their long steps beside them.** `story` goes from about 3,700 words to
+  2,300: its *Plan drift* and its `ship` chain (the start-point table, the routing, the demo before testing) move to
+  `plan-drift.md` and `ship.md` beside its `SKILL.md`. `ship-sprint` goes from 6,600 to 4,200: the snapshot and the
+  plan components, adding a story mid-run, the run file, the events log and the gate a timer takes move to files beside
+  its `SKILL.md`. Each keeps a short pointer under its old heading, so references to it still hold. `check_kit.py`
+  scans a skill's other files like the skill.
+- **A sprint's wake-up is a script.** `sprint-watchdog.py` keeps each phase's deadline in the clone's git directory,
+  reads its progress from its branch and worktree, and prints one verdict per phase past due (`resume`, `stuck`,
+  `alive`, `wait`) and the seconds to the next alarm. The rules are the same as the prose they replace: a phase the
+  harness says finished is resumed, one running and silent for two deadlines is shown as stuck, and one nobody can
+  vouch for is resumed after two silent deadlines.
 - **The analyst and the developer load their steps on demand.** The analyst's file goes from about 5,600 words to
   2,500: its prototype (read only for a `UI: yes` story), its plan rules, its QA rules (the plan's `## QA` and the
   story's checklist) and its `revise` mode move to playbooks in `kit/playbooks/analyst/`. The developer's goes from

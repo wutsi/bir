@@ -132,31 +132,9 @@ with other arguments or start the app another way.
 
 ## 2. Personas
 
-An entry's `as` is a key of `demo.personas`; text that is not a key (an older plan) is matched against each persona's
-`description`; no match, or several, is a stop and ask. A persona is a **role**, and its credentials are the demo's own
-accounts: never the account the person uses for their QA, and never one you make up.
-
-Each entry, in each viewport, gets its own browser session, named `<ac>-<viewport>` in lower case (`ac2-mobile`), with
-`--device` or `--size` from the viewport, and `--origin` for every other URL in `demo.urls`, every URL in
-`demo.origins` (the app's API, CDN or identity provider), and the persona's login origin. The persona's `auth` decides
-the rest:
-
-| `auth.type` | Open with | Then |
-|---|---|---|
-| `none` | nothing more | — |
-| `link` | `--origin <the link's origin>` | open `url` in the session before `start`, and go on once it has redirected: the demo backend signed the persona in |
-| `form` | `--secret <username variable> --secret <password variable>` (the *names* `username` and `password` give, without `${}`) | open `login` on its `component`, fill each field with the **variable name** (`playwright-cli fill <ref> DEMO_ADMIN_PASSWORD`): `playwright-cli` types its value and hides it in every output; submit, and go on once the login page is gone |
-| `token` | `--cookie <name>=<variable>` or `--header <name>=<variable>` | — |
-| `command` | `--state .bir/demos/…/<run>/.private/<session>.state.json` after running `auth.run` with `{state}` set to that path | — |
-
-`fresh`, when the persona has it, runs first, with `{state}` set the same way, and makes a new user for that session: a
-script whose precondition is a new user replays only with it. A persona command that exits non-zero, or leaves no state
-file, stops that entry in that viewport: report it as *couldn't replay* with the command's last lines of output.
-
-```bash
-python3 ~/.bir/kit/scripts/demo.py open --run <run> --session ac2-mobile --url <demo.urls.<component>><path> \
-  --device "iPhone 13" --origin <other origins> --secret DEMO_ADMIN_USER --secret DEMO_ADMIN_PASSWORD
-```
+Open each entry's session, one per entry and viewport (`<ac>-<viewport>`), as `~/.bir/kit/playbooks/presenter/personas.md` says. An entry's
+`as` is a key of `demo.personas`, a **role** whose credentials are the demo's own accounts. Pass a credential's
+*name*, never its value. A persona that matches no key, or several, is a stop and ask.
 
 ## 3. Replay
 
@@ -205,69 +183,17 @@ python3 ~/.bir/kit/scripts/demo.py exec --run <run> --name after-1 --cwd <worktr
 rm -rf <worktree> && git worktree prune   # the build left files a plain remove refuses
 ```
 
-An `after` step that fails is a line in `NOTES`, never a stop: the run is written all the same. Then write
-`manifest.json` and render:
-
-```bash
-python3 ~/.bir/kit/scripts/demo.py render --run <run>
-```
-
-```json
-{
-  "story": 123, "title": "<the story's title>", "target": "local", "run": "20261218T101500Z",
-  "url": "<demo.urls of the primary entry's component>", "commit": "<the pull request's head>", "pr": 45,
-  "mocked": "<demo.mocked, default false>",
-  "viewports": [{"name": "mobile", "width": 390}, {"name": "desktop", "width": 1440}],
-  "entries": [{
-    "ac": "AC2", "title": "<the entry's title>", "as": "admin",
-    "steps": [{"text": "Click \"Save search\"", "shots": {"mobile": "AC2-1-mobile.webp"}}],
-    "expect": ["A toast reads \"Search saved\""],
-    "final": {"mobile": "AC2-end-mobile.webp"},
-    "prototype": {"mobile": "AC2-prototype-mobile.webp"},
-    "replay_failures": {"desktop": "step 2 (\"Hover the card\"): no hover on a touch device"}
-  }],
-  "skipped": ["AC5 starts on api"],
-  "footer": "<the footer harnesses.md defines, with your agent, model and harness>"
-}
-```
-
-`steps` and `expect` are the plan's words, verbatim; `viewports` in run order, the primary first, each `width` its CSS
-width. `render` writes `comment.md` and `index.html` (the contact sheet) and refuses a manifest naming an image that
-is not there.
+An `after` step that fails is a line in `NOTES`, never a stop. Then write `manifest.json` and render the run, as
+`~/.bir/kit/playbooks/presenter/manifest.md` says: the plan's words verbatim, and every image it names on disk.
 
 With `--dry-run`, stop here: report the `index.html` path for the user to open, and that `demo <id> --publish` posts
 this run as it is.
 
 ## 5. Publish
 
-A run is a record (`~/.bir/kit/references/records.md`): it is published at its own path,
-`.bir/demos/<story>/local/<run>/`, on the repository's `bir` branch, an orphan branch never merged and never
-rewritten. Only `record.py` writes it; run these from the repository root, `<run>` that relative path:
-
-```bash
-python3 ~/.bir/kit/scripts/demo.py render --run <run> --repo <owner>/<repo>   # links the images to the bir branch
-python3 ~/.bir/kit/scripts/record.py publish --path <run> --repo <owner>/<repo> \
-  --message "demo: #<id> <run id> @ <head>" --trailer "<trailer>"
-gh issue comment <id> --body-file <run>/comment.md
-touch <run>/published
-```
-
-Everything in the run folder but `.private/` is published. A run replaces the story's older run on the branch's tip;
-the branch's history keeps it, and demos are never pruned. `record.py` refuses a `bir` branch bir did not write: a
-stop and ask, never a push elsewhere. The comment's marker, `<!-- bir-demo story=<id> target=local run=<run>
-head=<head> -->`, is how `ship` and `ship-sprint` know the head already has its demo. Then the presenter's earlier
-demo comment on the story — its body holds `<!-- bir-demo story=<id> target=local` and the `ai-agent: presenter`
-marker — has lost its images: replace its body with one line, `Superseded by <link to the new comment>.`, and your
-footer:
-
-```bash
-gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
-  --jq '[.[] | select(.body | contains("ai-agent: presenter")) | select(.body | contains("bir-demo story=<id> target=local "))] | .[:-1][] | .id'
-gh api -X PATCH repos/<owner>/<repo>/issues/comments/<comment-id> -f body="<one line and footer>"
-```
-
-A comment posted before demos moved links to the retired `demo` branch: it keeps its images, since that branch is
-left as it is.
+Publish the run on the `bir` branch through `record.py` only, post its `comment.md` on the story, mark it
+`published`, and supersede the presenter's earlier demo comment, as `~/.bir/kit/playbooks/presenter/publish.md` says. A `bir` branch bir did not
+write is a stop and ask.
 
 ## Report
 

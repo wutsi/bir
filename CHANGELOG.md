@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The coding rule set is a folder: an index, and one file per principle.** `engineering/coding/README.md` lists
+  each of its 45 rules in one line (ID, level, sentence), grouped under the file that holds it in full, and keeps the
+  collisions, the definition of done and the reviewer protocol. `modularity.md`, `clarity.md`, `unification.md`,
+  `simplicity.md`, `confidence.md`, `focus.md` and `depth.md` hold the rules with their examples, anti-patterns and
+  reviewer checks. What every rule set shares — the levels, the deviation protocol, `BIND-1`, plan defects and
+  precedence — moves to `engineering/README.md`, with which files to read when: the indexes always, a principle file
+  before a decision, a deviation or a finding that turns on it, and for the reviewer every principle file the diff
+  touches. Rule IDs and `references.rules` are unchanged; `coding-principles.md` is a pointer for one release.
+  `check_kit.py` checks that an index lists every rule its files define, once and at the same level, and that no file
+  copies the shared text. The other rule sets follow.
 - **Gaps and contradictions fixed across the agents, skills and playbooks.** A review of the kit after the split
   found 41 rule gaps, contradictions and stale references; this fixes them. The main ones:
   - Review verdicts and PR comments are read across every page. `--paginate` runs `--jq` once per page, so `ship`,

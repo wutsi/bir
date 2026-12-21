@@ -521,13 +521,63 @@ def _flow_list(value: str) -> list[str]:
 
 
 def check_rule_ids(root: Path, project: Path) -> list[str]:
-    """Every rule set the profile lists in `references.rules` is a kit file (references/README.md)."""
+    """Every rule set the profile lists in `references.rules` is a kit rule set (references/README.md): a folder with
+    its index, or a set not split yet, one file."""
     rules = _flow_list(_profile_scalars(project).get("references.rules", ""))
+    engineering = root / "kit/references/engineering"
     return [
-        f"{PROFILE}: references.rules names {rule!r}, but kit/references/engineering/{rule}-principles.md does not exist"
+        f"{PROFILE}: references.rules names {rule!r}, but neither kit/references/engineering/{rule}/README.md nor "
+        f"kit/references/engineering/{rule}-principles.md exists"
         for rule in rules
-        if not (root / f"kit/references/engineering/{rule}-principles.md").exists()
+        if not (engineering / rule / "README.md").exists() and not (engineering / f"{rule}-principles.md").exists()
     ]
+
+
+RULE_DEFINED = re.compile(r"^- \*\*([A-Z]+-\d+) \((MUST|SHOULD|CONSIDER)\)\.\*\*", re.M)
+RULE_INDEXED = re.compile(r"^- \*\*([A-Z]+-\d+)\*\* \((MUST|SHOULD|CONSIDER)\) — ", re.M)
+RULE_GROUP = re.compile(r"^### .*\]\(([\w-]+\.md)\)\s*$", re.M)
+# The shared text of engineering/README.md that a rule set's own files must not copy.
+SHARED_RULE_TEXT = ("| **MUST** | Do it, or stop and ask.", "You may break a MUST. You may not break it silently.",
+                    "**BIND-1 (MUST).**")
+
+
+def check_rule_sets(root: Path) -> list[str]:
+    """A split rule set's index lists every rule its principle files define, once, at the same level and under the
+    file that defines it; no rule is defined twice or indexed without a definition; no file of the set copies the
+    levels, the deviation protocol or BIND-1 from engineering/README.md (references/engineering/README.md)."""
+    findings: list[str] = []
+    engineering = root / "kit/references/engineering"
+    for index in sorted(engineering.glob("*/README.md")) if engineering.is_dir() else []:
+        folder = index.parent
+        defined: dict[str, tuple[str, str]] = {}
+        for principle in sorted(folder.glob("*.md")):
+            text = principle.read_text()
+            for needle in SHARED_RULE_TEXT:
+                if needle in text:
+                    findings.append(f"{_rel(principle, root)}: copies {needle!r} from engineering/README.md")
+            if principle.name == "README.md":
+                continue
+            for rule, level in RULE_DEFINED.findall(text):
+                if rule in defined:
+                    findings.append(f"{_rel(principle, root)}: {rule} is also defined in {defined[rule][1]}")
+                defined[rule] = (level, principle.name)
+        indexed: dict[str, tuple[str, str]] = {}
+        text = index.read_text()
+        groups = [(m.start(), m.group(1)) for m in RULE_GROUP.finditer(text)]
+        for m in RULE_INDEXED.finditer(text):
+            group = next((name for start, name in reversed(groups) if start < m.start()), "-")
+            if m.group(1) in indexed:
+                findings.append(f"{_rel(index, root)}: {m.group(1)} is indexed twice")
+            indexed[m.group(1)] = (m.group(2), group)
+        for rule, (level, name) in sorted(defined.items()):
+            if rule not in indexed:
+                findings.append(f"{_rel(index, root)}: {rule} ({name}) has no line in the index")
+            elif indexed[rule] != (level, name):
+                findings.append(f"{_rel(index, root)}: {rule} is indexed as {indexed[rule][0]} under "
+                                f"{indexed[rule][1]}, but {name} defines it as {level}")
+        for rule in sorted(set(indexed) - set(defined)):
+            findings.append(f"{_rel(index, root)}: {rule} is indexed but no principle file defines it")
+    return findings
 
 
 def _version(text: str) -> tuple[int, ...]:
@@ -751,6 +801,7 @@ KIT_CHECKS = (
     check_profile_variable_readers,
     check_qa_checklist,
     check_presenter_only_shows,
+    check_rule_sets,
 )
 PROJECT_CHECKS = (
     check_obsolete_qa_block,

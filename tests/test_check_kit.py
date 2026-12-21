@@ -268,6 +268,35 @@ class CheckKitTest(unittest.TestCase):
         self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding]\n")
         self.assertEqual([], self.findings())
 
+    def test_a_split_rule_set_resolves_by_its_folder(self):
+        self.write("kit/references/engineering/web/README.md", "# web\n")
+        self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding, web]\n")
+        self.assertEqual([], self.findings())
+
+    def write_rule_set(self, index_lines, principle_lines):
+        self.write("kit/references/engineering/demo/README.md",
+                   "# Demo\n\n### Simplicity: [`simple.md`](simple.md)\n\n" + "\n".join(index_lines) + "\n")
+        self.write("kit/references/engineering/demo/simple.md", "# Simple\n\n" + "\n".join(principle_lines) + "\n")
+
+    def test_a_rule_set_whose_index_matches_its_files_is_clean(self):
+        self.write_rule_set(["- **KISS-1** (MUST) — Simple.", "- **KISS-2** (SHOULD) — Clear."],
+                            ["- **KISS-1 (MUST).** Do the simple thing.", "- **KISS-2 (SHOULD).** Be clear."])
+        self.assertEqual([], self.findings())
+
+    def test_a_rule_missing_from_the_index_or_at_another_level(self):
+        self.write_rule_set(["- **KISS-1** (SHOULD) — Simple.", "- **KISS-9** (MUST) — Ghost."],
+                            ["- **KISS-1 (MUST).** Do the simple thing.", "- **KISS-2 (SHOULD).** Be clear."])
+        findings = self.findings()
+        self.assertTrue(any("KISS-2 (simple.md) has no line in the index" in f for f in findings), findings)
+        self.assertTrue(any("KISS-1 is indexed as SHOULD under simple.md, but simple.md defines it as MUST" in f
+                            for f in findings), findings)
+        self.assertTrue(any("KISS-9 is indexed but no principle file defines it" in f for f in findings), findings)
+
+    def test_a_rule_set_file_copying_the_shared_text(self):
+        self.write_rule_set(["- **KISS-1** (MUST) — Simple."],
+                            ["- **KISS-1 (MUST).** Do it.", "", "You may break a MUST. You may not break it silently."])
+        self.assertTrue(any("copies" in f and "simple.md" in f for f in self.findings()))
+
     def test_kit_older_than_the_profile_requires(self):
         self.write(".agents/project-profile.yaml", PROFILE + '\nkit:\n  min_version: "0.3.0"\n')
         self.assertTrue(any("requires bir 0.3.0" in f for f in self.findings()))

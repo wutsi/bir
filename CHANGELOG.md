@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.9
 
 - **Plan drift revises only what moved.** A blocker merging was always drift for the stories built on it, though
   their plans were written against the code as its plan leaves it, and a path a plan named only to keep it unchanged

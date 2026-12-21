@@ -26,7 +26,7 @@ budget (`GHB-*`) and the harnesses — and the `story` skill (`~/.bir/kit/skills
 start-point table and its routing are this skill's, except where *Dispatch* below says otherwise. Their rules win. The
 profile supplies `tracker.project`, `tracker.statuses.*`, `repository.story_ref`, `repository.default_branch`,
 `components` and, optionally, `locks` (none when absent),
-`agent_models` (no model passed when absent), `sprint.lanes` (four when absent), `sprint.watchdog` (40 when absent)
+`agent_models` (no model passed when absent), `sprint.lanes` (four when absent), `sprint.watchdog` (15 when absent)
 and `sprint.gate_timeout` (30 when absent). If the profile is missing or its `platform` is not `github`,
 stop and ask.
 
@@ -275,7 +275,7 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 |---|---|---|---|
 | `run.start` | `-` | the run file is written, before the first dispatch | `lanes`, `cap`, `queued` |
 | `run.resume` | `-` | a re-run has read the run file | `running`, `gated`, `merges` (counts) |
-| `run.wakeup` | `-` | an alarm found a phase in flight without a report (not on a quiet alarm) | `recovered` (the story ids) |
+| `run.wakeup` | `-` | a wake-up found a phase past its deadline that finished without a report, or is stuck (not on a quiet sweep) | `recovered`, `stuck` (the story ids) |
 | `run.stop` | `-` | before stopping on a block every lane shares, a disagreement or a stop and ask | `reason` |
 | `run.end` | `-` | *Done when* is met | `shipped`, `dropped`, `skipped`, `left` (counts) |
 | `story.queued` | `#id` | the queue is built, one per queued story, in queue order; or the user adds a story to the running sprint (`reason=added`) | `position`, `reason`, `components` |
@@ -324,14 +324,41 @@ it or free its locks.
 
 ## Wake-up
 
-A background completion is a notification, and a lost one must cost latency, never silence. Before the first
-dispatch, and again each time an alarm fires, start one alarm: the harness's background shell
-(`~/.bir/kit/references/harnesses.md`) running a `sleep` of `sprint.watchdog` minutes (40 when absent) and nothing else.
-Its finish is a wake-up — re-read the run file and the board, resume any phase still in flight without a report (log
-`run.wakeup`, then its `phase.start` with `resume=yes`), show every gate still open again, labelled, with its
-notification (a question shown once can be lost), start a timer for an open gate that has none (*Unattended gates*),
-then start the next alarm. One alarm pending at a time, and none once the run is finished. A phase's own report ends its
-wait the moment it arrives; the alarm only covers the case where none does.
+A background completion is a notification, and a lost one must cost latency, never silence. Each phase in flight has
+its own **deadline**, and one alarm wakes you at the earliest of them — so a lane whose report was lost is caught on
+its own clock, however busy the other lanes are.
+
+- **A deadline per phase.** When you dispatch or resume a phase (its `phase.start`), set its deadline to now plus
+  `sprint.watchdog` minutes (15 when absent). A sign of its progress (below) moves that phase's deadline to now plus
+  `sprint.watchdog`; nothing else moves it, and another lane's report never does. Its report ends it. Keep the
+  deadlines in the session, not in the run file: a re-run rebuilds each phase from the start-point table and sets
+  fresh ones.
+- **One alarm, at the earliest deadline.** The alarm is the harness's background shell
+  (`~/.bir/kit/references/harnesses.md`) running a `sleep` until the earliest deadline (at least one minute) and
+  nothing else, numbered in its command (`sleep 840 # alarm 7`). Start one before the first dispatch, and again after
+  every wake-up. Never stop an older alarm: when one finishes that is not the newest, it does nothing. None once the
+  run is finished.
+- **Every wake-up sweeps every lane.** A wake-up is the alarm's finish, or any report or answer that wakes you. Re-read
+  the run file and the board, then look at each phase whose deadline has passed — not only the one that woke you:
+  - **Finished without a report** (the harness says it ended, and no report came): its notification was lost. Resume
+    it: log `run.wakeup`, then its `phase.start` with `resume=yes`.
+  - **Alive**, and not stuck (next) — the harness says it is running, or a sign of progress came since its last deadline: move its
+    deadline. Never resume a live session: two sessions on one branch is a conflict, not a recovery.
+  - **Alive but silent for two deadlines in a row** — still running, and no sign of progress over both: it is stuck (a
+    permission prompt, a hung command), and resuming will not free it. Show it to the user, labelled with the story
+    and the agent, with a notification where the harness has one, log `run.wakeup` with it under `stuck`, and move its
+    deadline; never resume it or free its locks.
+  - **Unknown** — the harness cannot say: a sign of progress is alive and progressing; none for two deadlines in a
+    row is finished without a report (resume it, as above); none for one, move its deadline.
+
+  Then show every gate still open again, labelled, with its notification (a question shown once can be lost), start a
+  timer for an open gate that has none (*Unattended gates*), and start the next alarm.
+- **Signs of progress** are read locally, never from the GitHub API (`GHB-*`): a new commit on the story's branch, or
+  a file changed in its worktree, since the phase's last deadline. The harness's own status of the session, where it
+  has one (`~/.bir/kit/references/harnesses.md`, *Liveness*), says whether it is running; the signs say whether it
+  moves.
+
+A phase's own report ends its wait the moment it arrives; the deadlines only cover the case where none does.
 
 ## Unattended gates
 

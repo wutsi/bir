@@ -131,8 +131,8 @@
         "watchdog": {
           "type": "integer",
           "minimum": 1,
-          "default": 40,
-          "description": "Minutes before ship-sprint's alarm."
+          "default": 15,
+          "description": "Minutes a ship-sprint phase may go without a report or a sign of progress before a wake-up checks it."
         },
         "gate_timeout": {
           "type": "integer",

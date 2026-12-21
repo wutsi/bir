@@ -409,8 +409,8 @@ QA like any other.
   components*): a lock it now needs and does not hold sends it back to the queue, its lane freed.
 - A story's first phase: re-read every other in-flight story's paths — running or gated — and check that the locks
   this story needs are still free.
-- A board write, by a dispatched agent, is one `item-edit` followed by `bash ~/.bir/kit/scripts/gh-board.sh clear`, never a retry loop across
-  lanes (GHB-3, GHB-6).
+- A board write, by a dispatched agent, is one `bash ~/.bir/kit/scripts/gh-board.sh set-status`, which clears the
+  snapshot itself, never a retry loop across lanes (GHB-3, GHB-6).
 
 ## Reports
 

@@ -134,7 +134,7 @@ where*](references/harnesses.md#what-holds-where) says which limits are enforced
 ## The review loop
 
 At most `review.rounds` review rounds (3 by default), then one final review. The reviewer approves the pull request's head when it finds
-nothing that blocks — what blocks is the rule sets' to say (`coding-principles.md` §10: a CONSIDER never does); the
+nothing that blocks — what blocks is the rule sets' to say (the coding set's *Reviewer protocol*, `references/engineering/coding/README.md`: a CONSIDER never does); the
 rest goes in the approval as notes. A pass with any blocking finding is handed to the developer, who fixes the whole
 pass, its notes optional: the reviewer
 never edits, commits or pushes, so the developer is the only one who writes the branch, and a handed-off pass costs a

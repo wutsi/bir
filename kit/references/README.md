@@ -3,8 +3,11 @@
 Every agent and skill reads, before acting, the documents the project profile (`.agents/project-profile.yaml`, in the
 repository) lists under `references`, resolved like this:
 
-- **`references.rules`** — the kit rule sets the project opts into, by ID. Each ID is a file of this directory:
-  `~/.bir/kit/references/engineering/<id>-principles.md`. The IDs are `coding`, `security`, `tenancy` (multi-tenant
+- **`references.rules`** — the kit rule sets the project opts into, by ID. Each ID is a folder,
+  `~/.bir/kit/references/engineering/<id>/`, whose `README.md` is its index; a set not split yet is one file,
+  `~/.bir/kit/references/engineering/<id>-principles.md`. Read
+  [`engineering/README.md`](engineering/README.md) first: what every set shares, and which of a set's files to read
+  when. The IDs are `coding`, `security`, `tenancy` (multi-tenant
   repositories only), `api-and-data`, `web`, `operations` and `privacy`. A rule set the profile does not list is read
   by nobody.
 - **Every agent** follows [`agent-contract.md`](agent-contract.md) first: the start, untrusted content,

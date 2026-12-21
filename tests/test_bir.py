@@ -53,6 +53,11 @@ class ScratchHome(unittest.TestCase):
 
 
 class BirTest(ScratchHome):
+    def test_version_prints_the_kit_version(self):
+        result = self.bir("--version")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(f"bir {(BIR / 'kit/VERSION').read_text().strip()}\n", result.stdout)
+
     def test_install_renders_agents_and_links_skills_for_both_harnesses(self):
         result = self.bir("install")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)

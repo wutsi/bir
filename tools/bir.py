@@ -1,6 +1,6 @@
 """Install the bir kit once per machine, shared by every repository: python3 ~/.bir/tools/bir.py <command>.
 
-Commands:
+Commands (`--version` prints the kit version, `bir X.Y.Z`):
 
 - `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent once, into
   `~/.agents/agents/<agent>.md`, a file every harness reads, and links each harness's agents folder to it
@@ -827,6 +827,7 @@ def prepare_demos(project: Path) -> list[str]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Install the bir agent kit once per machine.")
+    parser.add_argument("--version", action="version", version=f"bir {kit_version()}")
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("install", "update"):
         command = sub.add_parser(name)

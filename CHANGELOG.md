@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **`bir --version`.** Prints the kit version (`bir X.Y.Z`), the one `kit/VERSION` holds, and exits.
 - **No comment says what the code does.** `coding-principles.md`'s DOC-2 asked for a doc comment on every public class
   and method, which invited comments that restate the code. It is now a MUST against them: a comment that narrates a
   line or a block is a finding, fixed by naming the thing (extract a function or a variable, or rename); a comment says

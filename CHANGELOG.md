@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **An overview deck of the process.** [`docs/artifacts/HOW-BIR-WORKS.html`](docs/artifacts/HOW-BIR-WORKS.html) is a
+  22-slide deck of how the agents ship software, in one file with nothing else to load, listed by
+  `docs/artifacts/index.html`. GitHub Pages serves `docs/` at `https://wutsi.github.io/bir/`; the README links the deck.
+
 ## v0.4.9
 
 - **Plan drift revises only what moved.** A blocker merging was always drift for the stories built on it, though

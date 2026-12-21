@@ -6,6 +6,9 @@
 
 You file the idea. The squad takes it to production.
 
+New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artifacts/HOW-BIR-WORKS.html) is a
+22-slide overview of the squad, the board and the flow. More in [the artifacts](https://wutsi.github.io/bir/artifacts/).
+
 ## The squad
 
 | Agent | Mission |
@@ -82,6 +85,7 @@ bir/
 ├── tools/                    bir.py (the bir CLI) and release.py (the release check and tag)
 ├── tests/                    the tests of the CLI, the kit checks and the release check
 ├── docs/superpowers/         design specs and plans for changes to bir itself
+├── docs/artifacts/           overviews to read or present (HOW-BIR-WORKS.html), served by GitHub Pages from docs/
 ├── assets/                   the README's banner and logos
 ├── .github/workflows/        test.yml (shared), pr.yml (every PR), main.yml (a merge: tests, then the tag), release.yml (opens the release PR, by hand)
 ├── install.sh                the install line's script

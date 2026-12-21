@@ -387,17 +387,20 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",
                       check_kit.main(None, self.bir))
 
+    @staticmethod
+    def analyst(name):
+        return (BIR / ("kit/agents/analyst.md" if name == "hub" else f"kit/playbooks/analyst/{name}.md")).read_text()
+
     def test_revise_keeps_the_bug_links_the_user_added(self):
-        text = (BIR / "kit/agents/analyst.md").read_text()
-        self.assertEqual(2, text.count("never remove a link to an open bug"), "both §5 and Revise must say it")
+        for name in ("hub", "revise"):
+            self.assertIn("never remove a link to an open bug", self.analyst(name), "both §5 and Revise must say it")
 
     def test_a_rebuilt_checklist_item_takes_its_suffix_from_the_type(self):
-        text = (BIR / "kit/agents/analyst.md").read_text()
-        self.assertEqual(2, text.count("its suffix rebuilt from the entry's `type`"), "both §5 and Revise must say it")
+        for name in ("qa", "revise"):
+            self.assertIn("its suffix rebuilt from the entry's `type`", self.analyst(name), "the checklist and Revise")
 
     def test_a_bug_reuses_the_script_under_its_own_label(self):
-        text = (BIR / "kit/agents/analyst.md").read_text()
-        self.assertIn("under the bug's own `AC<n>`", text)
+        self.assertIn("under the bug's own `AC<n>`", self.analyst("qa"))
         self.assertIn("## Failing QA", (BIR / "kit/LIFECYCLE.md").read_text())
 
     def test_the_retired_qa_mode_is_in_the_story_skill_description(self):

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The analyst and the developer load their steps on demand.** The analyst's file goes from about 5,600 words to
+  2,500: its prototype (read only for a `UI: yes` story), its plan rules, its QA rules (the plan's `## QA` and the
+  story's checklist) and its `revise` mode move to playbooks in `kit/playbooks/analyst/`. The developer's goes from
+  2,700 to 2,300: addressing a review and a conflict handoff move to `kit/playbooks/developer/`, and its resume cases
+  become one table. Each moved section keeps a short pointer under its old heading, so the skills' references to it
+  still hold. No rule changes.
 - **The agents share one contract, and the deployer is a third of its size.** Every agent repeated its start, its
   untrusted-content rule, its attribution and its board commands, each copy edited slightly differently. They now live
   once in [`kit/references/agent-contract.md`](kit/references/agent-contract.md), and each agent's file keeps only what

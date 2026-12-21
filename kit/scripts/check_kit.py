@@ -600,7 +600,7 @@ def check_plan_link(root: Path) -> list[str]:
 
 # The QA entry type the code's tests prove. The analyst writes it, and the deployer ticks its checklist items: a writer
 # that dropped it would leave every criterion to a person.
-QA_COVERED_FILES = ("kit/agents/analyst.md",)
+QA_COVERED_FILES = ("kit/agents/analyst.md", "kit/playbooks/analyst/qa.md")
 
 
 def check_qa_covered(root: Path) -> list[str]:
@@ -656,7 +656,9 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
 # through qa-checklist.py, and a person ticks the manual ones. A file naming another shape would write items the other cannot find.
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
 QA_COVERED_SUFFIX = "` (covered by tests)`"
-QA_CHECKLIST_FILES = ("kit/agents/analyst.md", "kit/agents/deployer.md", "kit/scripts/qa-checklist.py")
+QA_CHECKLIST_FILES = (
+    "kit/agents/analyst.md", "kit/playbooks/analyst/qa.md", "kit/agents/deployer.md", "kit/scripts/qa-checklist.py",
+)
 
 
 def check_qa_checklist(root: Path) -> list[str]:

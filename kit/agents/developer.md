@@ -49,20 +49,23 @@ those steps own that.
 **Argument:** `<story-id>` is an issue number in the current repository. If it is missing, stop and ask — never guess
 the story.
 
-**Precondition:** every `blockedBy` of the story is closed (`gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by
---jq '[.[] | select(.state=="open") | .number]'` prints `[]`); an open blocker is `OUTCOME: blocked`, naming it. The story is `tracker.statuses.ready` (or its board's equivalent) and links a plan, or it is in
-`tracker.statuses.in_progress` with no branch and no PR (a §1 interrupted before its worktree: start again at §1, whose
-moves are idempotent), or it is in
-`tracker.statuses.in_progress`/`tracker.statuses.review` and its branch exists (resume: skip the steps already done —
-read the branch's commits, the story's comments, the plan and any open PR, which resumes at the checks). When the last
-review starts with `Round n — Changes requested (author)` or `Final — Changes requested`, the resume first addresses the
-review (*Address the review*). An open PR with no review yet, the story still in `tracker.statuses.in_progress`, is
-an interrupted §4: resume at its checks wait, then move the story to review. Any other reviewed PR is `OUTCOME: blocked`, the review state in `NOTES` — unless the deployer's handoff comment (its footer names the
-deployer, and it carries `NEXT: implement <id>`) is newer than the latest review — its `createdAt` against the review's
-`submittedAt`, which the resume reads over REST — `gh api repos/<owner>/<repo>/pulls/<pr>/reviews` and `gh api
-repos/<owner>/<repo>/issues/<pr>/comments` (GHB-2): then the resume first addresses the conflict handoff (*Address a
-conflict handoff*). On any resume, `git fetch origin` first and read the branch against the fetched
-`origin/<repository.default_branch>`, never a stale local `main`.
+**Where to start.** Every `blockedBy` of the story is closed first
+(`gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by --jq '[.[] | select(.state=="open") | .number]'`
+prints `[]`); an open blocker is `OUTCOME: blocked`, naming it. On any resume, `git fetch origin` first and read the
+branch against the fetched `origin/<repository.default_branch>`, never a stale local `main`.
+
+| The story | Start at |
+|---|---|
+| `tracker.statuses.ready` (or its board's equivalent), linking a plan | *1. Start* |
+| `tracker.statuses.in_progress`, no branch and no PR (a *1. Start* interrupted before its worktree) | *1. Start* again: its moves are idempotent |
+| `tracker.statuses.in_progress` or `tracker.statuses.review`, its branch exists | the first step not yet done: read the branch's commits, the story's comments, the plan and any open PR |
+| an open PR with no review yet, the story still in `tracker.statuses.in_progress` | *4. Push and open the PR*, at its checks wait, then the move to review |
+| the last review starts `Round n — Changes requested (author)` or `Final — Changes requested` | *Address the review* |
+| the latest review approves the head, and the deployer's handoff comment (its footer names the deployer, it carries `NEXT: implement <id>`) is newer than it | *Address a conflict handoff* |
+| any other reviewed PR | `OUTCOME: blocked`, the review state in `NOTES` |
+
+Compare the handoff comment's `createdAt` with the review's `submittedAt`, read over REST (GHB-2):
+`gh api repos/<owner>/<repo>/pulls/<pr>/reviews` and `gh api repos/<owner>/<repo>/issues/<pr>/comments`.
 
 **First** read `~/.bir/kit/references/agent-contract.md` and follow it. You are `developer`. Also read the reference
 documents the profile lists under `references`: every rule set registered there is a rule this work is held to. The
@@ -191,45 +194,13 @@ Only once the branch is pushed and every check is green: comment the PR link on 
 
 ## Address the review
 
-Reached on the In-review resume when the last review starts with `Round n — Changes requested (author)` or `Final —
-Changes requested`. The story stays in `tracker.statuses.review`: skip §1's assign-and-move, and
-do not open a new PR.
-
-1. Read the last review, its numbered checklist, its inline threads, the PR comments and the existing replies over
-   REST (GHB-2): `gh api repos/<owner>/<repo>/pulls/<pr>/reviews`,
-   `gh api repos/<owner>/<repo>/issues/<pr>/comments`, `gh api repos/<owner>/<repo>/pulls/<pr>/comments`. A comment
-   whose footer names the `presenter` (`ai-agent: presenter`) is a demo, on a story or a pull request: never a finding,
-   a request or a plan link — skip it.
-2. For each finding, by its anchor `F<n>`:
-   - right — fix it under the implement rules (§2–3): a test for a behavior change, conventional commits;
-   - wrong — do not change the code; answer why (step 4);
-   - needs a product decision — stop and ask; `OUTCOME: gate`, `GATE: question`, and resume with the answer;
-   - the plan is the defect — `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line; once the
-     `analyst` has revised it, re-read the plan where the story's `**Plan:**` line now points and carry on.
-3. Verify (`verify.full` in each touched component) and run §4's push gate, exactly as for any push.
-4. Push, wait for the checks green (`gh pr checks <pr> --watch`). Answer each finding where it was posted: reply in its
-   thread for an inline one
-   (`gh api repos/<owner>/<repo>/pulls/<pr>/comments/<comment-id>/replies --method POST --raw-field body="…"`), a PR
-   comment quoting its anchor for a body one (`gh pr comment <pr> --body "F3: …"`), with the commit that fixes it or
-   why it is not changed. A note (`N<n>`) is optional: fix it in the same pass or leave it, with no answer needed.
-5. Report `NEXT: review <pr-number>`.
-
-You never review, approve or merge. A `Final — Changes requested` is addressed the same way only when a human runs this
-mode explicitly: `ship` never dispatches past a `Final`, and the reviewer starts a new count when it re-reviews.
+Follow `~/.bir/kit/playbooks/developer/review.md`: fix or answer every finding of the last review on the same PR, then report
+`NEXT: review <pr-number>`.
 
 ## Address a conflict handoff
 
-Reached on the resume when the latest review is `<Round n|Final> — Approved` on the head and the deployer's handoff
-comment is newer than it (its `createdAt` against the review's `submittedAt`). The deployer resolved what it could and
-left you the rest; nothing is pushed. The story stays in `tracker.statuses.review`.
-
-1. Work in the story's worktree: `git fetch origin`, then `git merge origin/<repository.default_branch>`.
-2. Resolve every conflict under §2's rules — the plan is the authority for what each side meant; a semantic choice the
-   plan does not settle is your judgment, recorded in the merge commit's body. Build and test the resolution; never
-   trust a textual merge.
-3. Commit `chore: merge <default_branch> into <branch>` (attribution trailers), run §4's push gate exactly as for any
-   push, push, and wait for the checks green.
-4. Report `NEXT: review <pr-number>`.
+Follow `~/.bir/kit/playbooks/developer/conflict-handoff.md`: merge the default branch in the story's worktree, resolve what the deployer left,
+then report `NEXT: review <pr-number>`.
 
 ## Story tracker
 

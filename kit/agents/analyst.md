@@ -218,7 +218,10 @@ location.
 The plan treats the approved prototype as the baseline: for `UI: yes`, its first implementation step ports the approved
 prototype into the production templates/components and updates the component's standing prototype
 (`docs/prototype/<component>/`) from the story's prototype — the PRD's `prototype/`, or the story's
-`.bir/stories/<id>/prototype/` — in the story's pull request; it does not design it again. Links in the
+`.bir/stories/<id>/prototype/` — in the story's pull request; it does not design it again. A PRD's `prototype/` is
+shared by its stories, and carries the delta of every story groomed from it, merged or not: the step names this
+story's delta — its pages, its states, the PRD's §9 delta row — and brings only that into the standing prototype,
+never a whole-file copy of the PRD's, which would ship a sibling's unmerged design with this story. Links in the
 plan are absolute `blob/<repository.default_branch>/...` URLs for repository files; linked records on the `bir` branch (another
 plan) are relative. Never a relative link to a repository file: the `bir` branch holds no code. Every step is
 small enough for one coding agent, names the package/module it touches, and carries its tests: each acceptance
@@ -229,6 +232,22 @@ WEB-1, A11Y-4, OPS-1, PRIV-2 …), never the rule text — and its **Review Focu
 this change. A step that adds or reshapes a module's interface states it — what callers must know, the kind of each
 dependency behind it and how its tests cross the seam (`DEEP-5`) — and the design it was weighed against (`DEEP-7`).
 A plan that would require breaking a MUST is a plan defect: change the plan, never the rule.
+
+**Check what the plan prescribes before it is Ready.** A developer runs the plan's snippets, test names and commands as
+written, so each one is checked before publishing, against the code it lands on — the base, or for a step that
+builds on a `**Builds on:**` blocker's code, which does not exist yet, that blocker's plan:
+
+- A snippet compiles there: apply the plan's snippets together in the grooming worktree, run `verify.compile` for
+  their components, then restore every file it changed and delete every file it created, so the tree is clean again
+  before §4. A snippet that lands only on a blocker's code is read against that plan's signatures instead.
+- A test name is a valid name in the module's language and test framework (a Kotlin backtick name takes no `:`), and
+  a test that calls a helper calls it the way the helper's own code allows.
+- A `grep`, verify or other command the plan expects a result of gives that result on the code as the plan leaves
+  it — the plan's own new lines included.
+- A test names its intent and its `AC<n>` label (`AC2 - the callback appends the chosen answer`): spell an exact test
+  name, fixture or literal only where the criterion, the approved copy or a repository convention pins it.
+- A mention of another story (its blocker, an overlap) says what this plan needs from it, so it stays true once that
+  story merges.
 The plan names the new types, tables, endpoints, events and fields after the glossary's terms, and where the code it
 touches already uses an avoided word, says so in its **Review Focus** rather than planning a rename the story does not
 ask for. No plan step edits the glossary.
@@ -396,7 +415,11 @@ ask what to revise. The story's status never changes, and a revision is not a re
    the next number. A drift defect (the `story` skill's *Plan drift*: the commits that touched the plan's paths since
    its `**Base:**`) means reading those commits and every plan the `**Builds on:**` lines name, then re-planning
    each step they invalidate — its files, signatures, copy, tests and the *File Structure* — against the default
-   branch as it is now. Every revision sets `**Base:**` to `origin/<repository.default_branch>` as fetched in its
+   branch as it is now. The defect may name a blocker that merged off its plan, with its developer's `OFF_PLAN`
+   entries: what it built instead is the ground the steps now stand on. Re-plan what changed — files, signatures,
+   behaviour, approved copy — and leave what still holds as it is; every step you rewrite meets §3's *Check what the
+   plan prescribes* and agrees with the acceptance criteria and the copy *Global Constraints* approves. Every
+   revision sets `**Base:**` to `origin/<repository.default_branch>` as fetched in its
    worktree, even when drift left nothing else to change: the plan is then confirmed, published and commented
    `Plan revised: <plan URL>` — `base moved to <sha>, no step changed`.
 2. **A change to the acceptance criteria needs the user's approval first.** The story body is the contract the code is

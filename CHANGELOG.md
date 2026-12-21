@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Plan drift revises only what moved.** A blocker merging was always drift for the stories built on it, though
+  their plans were written against the code as its plan leaves it, and a path a plan named only to keep it unchanged
+  (an **Untouched** list) counted as one of its paths. *Plan drift* now reads only the paths a plan changes or stands
+  on, and a commit from the merged pull request of a `**Builds on:**` blocker that merged on its plan is expected: when
+  every commit is, the developer starts with no revise. A blocker that merged off its plan sends its developer's
+  `OFF_PLAN` entries to the analyst with the other commits. `plan.drift` gains `expected` and `revise`. *Plan
+  components* reads a plan's paths the same way, so an untouched path no longer locks every component.
+- **A plan is checked before it is Ready.** The analyst compiles the plan's snippets in the grooming worktree, checks
+  its test names are valid in their language, that its commands give the result the plan expects, and names tests by
+  intent and `AC<n>` unless something pins the exact name; a revision checks every step it rewrites the same way. A
+  UI step brings only the story's own delta from a PRD's shared prototype, never a sibling's unmerged one.
+
 - **A sprint catches a lost report sooner, and never resumes a live agent.** `ship-sprint`'s alarm fired every
   `sprint.watchdog` minutes and resumed any phase still in flight without a report, even one still working. Each phase
   now has its own deadline, moved by its own signs of progress (a commit, a changed file in its worktree), and one

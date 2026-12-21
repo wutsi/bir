@@ -132,7 +132,8 @@ Dispatch each implementation agent in the foreground — independent steps in on
   before that folder existed the component's `docs/prototype/<component>/`) into the production templates. A PRD's or a
   story's prototype is a record on the `bir` branch: read it there (`git fetch origin bir`, then `git ls-tree` and `git show
   origin/bir:<path>`, `~/.bir/kit/references/records.md`), never check the branch out, and copy what the plan says
-  into the component's standing prototype, `docs/prototype/<component>/`, in the story's pull request. It does not design it again, and the prototype tree is never served or edited.
+  into the component's standing prototype, `docs/prototype/<component>/`, in the story's pull request — this story's
+  delta only: a PRD's `prototype/` also carries its sibling stories' deltas, which their own pull requests bring. It does not design it again, and the prototype tree is never served or edited.
 - Follow the touched module's instructions: code organization, test patterns, documentation, UI language, formatting
   helpers and assertion library. Document a feature in its doc comments, tests and plan, not in the module's
   instructions file: that file changes only with a convention or a cross-cutting rule, within its size budget

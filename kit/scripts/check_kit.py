@@ -764,6 +764,10 @@ TIGHT_FILES = (
     "kit/playbooks/deployer/conflict.md",
     "kit/agents/product.md",
     "kit/skills/prd/SKILL.md",
+    "kit/skills/slice/SKILL.md",
+    "kit/skills/retro-sprint/SKILL.md",
+    "kit/skills/ship/SKILL.md",
+    "kit/skills/groom/SKILL.md",
 )
 TIGHT_MAX_WORDS = 30
 

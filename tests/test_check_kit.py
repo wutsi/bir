@@ -297,6 +297,20 @@ class CheckKitTest(unittest.TestCase):
                             ["- **KISS-1 (MUST).** Do it.", "", "You may break a MUST. You may not break it silently."])
         self.assertTrue(any("copies" in f and "simple.md" in f for f in self.findings()))
 
+    def test_a_tight_file_with_a_long_sentence_or_a_dash_clause(self):
+        long = " ".join(["word"] * 31) + "."
+        self.write("kit/playbooks/analyst/qa.md", f"# QA\n\n{long}\n\nA rule — and its aside.\n")
+        found = check_kit.check_tight_style(self.bir)
+        self.assertTrue(any("a sentence of 31 words" in f for f in found), found)
+        self.assertTrue(any("a clause joined by ' — '" in f for f in found), found)
+
+    def test_a_tight_file_skips_code_tables_and_counts_list_items_apart(self):
+        twenty = " ".join(["word"] * 20)
+        self.write("kit/playbooks/analyst/qa.md",
+                   f"# QA\n\n- {twenty}\n- {twenty}\n\n| a — b | {twenty} {twenty} |\n\n```\n{twenty} {twenty}\n```\n\n"
+                   "Use `- [ ] AC<n> — <title>` items.\n")
+        self.assertEqual([], check_kit.check_tight_style(self.bir))
+
     def test_kit_older_than_the_profile_requires(self):
         self.write(".agents/project-profile.yaml", PROFILE + '\nkit:\n  min_version: "0.3.0"\n')
         self.assertTrue(any("requires bir 0.3.0" in f for f in self.findings()))

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The analyst's files are written in the tight style.** `analyst.md` and its four playbooks now state one rule
+  per sentence, with no clause joined by a dash and at most one condition per sentence. Each set of cases is a list or
+  a small table: the story's status when grooming or revising, `UI:`, the plan's folder, the designer's report, the
+  resume that counts as an approval, the answer to a criteria change. Average sentence length falls from about 28
+  words to 14, and the files grow about 7% (6,100 to 6,500 words), the tables' cost. No rule changes: a separate
+  rule-by-rule check of the old and new files found six drifts, all fixed. `check_kit.py` keeps a rewritten file in
+  the style (`TIGHT_FILES`): no prose sentence over 30 words, no clause joined by " — ".
 - **The coding rule set is a folder: an index, and one file per principle.** `engineering/coding/README.md` lists
   each of its 45 rules in one line (ID, level, sentence), grouped under the file that holds it in full, and keeps the
   collisions, the definition of done and the reviewer protocol. `modularity.md`, `clarity.md`, `unification.md`,

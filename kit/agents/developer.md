@@ -229,7 +229,9 @@ copy.
 **Touched components** are:
 
 - the profile's `components` whose `path` holds a changed file;
-- all of them, when a changed file is outside every component;
+- the component a standing prototype belongs to, for a changed file in `docs/prototype/<component>/`;
+- none, for any other file in `docs/` outside every component. Why: no component's checks cover it;
+- all of them, when any other changed file is outside every component, such as a root build file;
 - every component that depends on one of those (`depends_on`, transitively). Why: a library change is verified where
   it is used.
 

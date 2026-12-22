@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A path in `docs/` no longer touches every component.** A UI story then takes only its own components' locks, and
+  can run beside a story that holds another lock.
+  - `docs/prototype/<component>/` touches that component.
+  - Any other path in `docs/` outside every component touches none.
+  - A root build file or a workflow still touches them all.
+  - `ship-sprint` and the developer read the same rule, so a story never runs a suite whose lock it does not hold.
 - **Two rules catch what cost a sprint its extra review rounds.**
   - A plan step that adds an action, an outcome or a refusal names a test for each one. It also says what the user
     sees when an action is refused.

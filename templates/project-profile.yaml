@@ -104,7 +104,8 @@ verify:
   notes: ""                              # anything a verify run needs that the commands do not say
 
 components:
-  # CHANGE ME: every deployable or shared unit. A path outside every component touches them all.
+  # CHANGE ME: every deployable or shared unit. A path outside every component touches them all,
+  # except in `docs/`: `docs/prototype/<component>/` touches that component, and the rest of `docs/` touches none.
   # `kind`: library | service | web | cli. `depends_on`: components it builds against. `locks`: resources its
   # verification holds (see `locks`).
   - name: app

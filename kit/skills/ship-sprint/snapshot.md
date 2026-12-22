@@ -77,7 +77,9 @@ Map each path to the profile's `components` by `path`.
 Its **touched components** are the developer's (§2). They are:
 
 - the components those paths fall in;
-- every component, when a path is outside all of them, such as a root build file or `.github/workflows/`;
+- the component a standing prototype belongs to, for a path in `docs/prototype/<component>/`;
+- none, for any other path in `docs/` outside every component. Why: no component's checks cover it;
+- every component, when any other path is outside all of them, such as a root build file or `.github/workflows/`;
 - every component that depends on one of those (`components[].depends_on`, transitively). Why: their verification
   runs too.
 

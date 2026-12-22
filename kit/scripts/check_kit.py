@@ -749,6 +749,9 @@ TIGHT_FILES = (
     "kit/skills/ship-sprint/run-file.md",
     "kit/skills/ship-sprint/events-log.md",
     "kit/skills/ship-sprint/unattended-gates.md",
+    "kit/agents/developer.md",
+    "kit/playbooks/developer/review.md",
+    "kit/playbooks/developer/conflict-handoff.md",
 )
 TIGHT_MAX_WORDS = 30
 

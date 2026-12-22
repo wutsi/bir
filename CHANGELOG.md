@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The developer is written in the tight style.** `developer.md` and its two playbooks (`review.md`,
+  `conflict-handoff.md`) now state one rule per sentence, with each set of cases in a list or a small table. The new
+  tables cover the statuses it sets, its report shapes, how it sorts a finding and where it answers one. The
+  where-to-start table and every command are unchanged. No rule is added or dropped. `check_kit` holds the three
+  files to the style.
+
 - **The `ship-sprint` skill is written in the tight style.** Its `SKILL.md` and its five side files (`snapshot.md`,
   `adding-a-story.md`, `run-file.md`, `events-log.md`, `unattended-gates.md`) now state one rule per sentence, with
   each set of cases in a list or a small table. The new tables cover:

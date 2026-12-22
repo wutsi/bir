@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`CLAUDE.md` sets the tight style for the repository.** Every prose file in `kit/`, every `CHANGELOG.md` entry and
+  every pull request body states one rule per sentence, with no dash-joined clauses, at most one condition per
+  sentence, and cases in a list or a small table. A new prose file joins `check_kit`'s `TIGHT_FILES`, and a rewrite
+  into the style adds and drops no rule.
+
 - **The product agent and the `prd` skill are written in the tight style.** `product.md` and `skills/prd/SKILL.md`
   now state one rule per sentence, with each set of cases in a list or a small table. The new tables cover the
   designer's gates, the report shapes, the PRD folder's contents and the owner's verdict. Every command and the red

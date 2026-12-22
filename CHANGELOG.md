@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **`CLAUDE.md` sets the tight style for the repository.** Every prose file in `kit/`, every `CHANGELOG.md` entry and
+- **`AGENTS.md` sets the tight style for the repository.** Every prose file in `kit/`, every `CHANGELOG.md` entry and
   every pull request body states one rule per sentence, with no dash-joined clauses, at most one condition per
   sentence, and cases in a list or a small table. A new prose file joins `check_kit`'s `TIGHT_FILES`, and a rewrite
   into the style adds and drops no rule.

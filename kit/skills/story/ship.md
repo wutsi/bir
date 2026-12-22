@@ -1,18 +1,28 @@
 # Story: the `ship` chain
 
-Read for `ship <story-id>`, and by `ship-sprint` for a story's start point and its routing. Section names are
-`SKILL.md`'s.
+Read for `ship <story-id>`. `ship-sprint` reads it for a story's start point and its routing. A section name in
+*italics* is `SKILL.md`'s, unless it is a heading here.
 
 `ship <story-id>` runs the phases in sequence, each in a fresh agent session. Resolve the start point first.
 
-`--to-review` ends the chain at the reviewer's approval: where the routing below would dispatch the `deployer`, stop
-instead and report `OUTCOME: staged` with `PR` and `STATUS: <tracker.statuses.review>`. Nothing else changes — the
-routing, the review rounds and the gates are the same. A pull request already merged under `--to-review` is reported
-staged too, without dispatching anyone, but with the story's actual `STATUS`: one in `tracker.statuses.deploying` has a
-deployment left, so its `NEXT` is `merge <pr>`, which resumes it.
+## `--to-review`
 
-Read the story's status once, through the shared board snapshot (GHB-1), and the issue and pull request over REST
-(GHB-2):
+`--to-review` ends the chain at the reviewer's approval.
+
+- Where the routing below would dispatch the `deployer`, stop instead.
+- Report `OUTCOME: staged`, with `PR` and `STATUS: <tracker.statuses.review>`.
+- Nothing else changes: the routing, the review rounds and the gates are the same.
+
+A pull request already merged under `--to-review` is reported staged too.
+
+- Dispatch no one.
+- Report the story's actual `STATUS`.
+- A story in `tracker.statuses.deploying` has a deployment left. Its `NEXT` is `merge <pr>`, which resumes it.
+
+## Read the state
+
+Read the story's status once, through the shared board snapshot (GHB-1). Read the issue and the pull request over
+REST (GHB-2):
 
 ```bash
 bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>   # writes the cache, prints its path
@@ -26,24 +36,41 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate \
   --jq '.[] | select(.body | contains("ai-agent: deployer")) | {body, createdAt: .created_at}' | tail -n 1
 ```
 
-The latest review is the reviewer's: the last one whose body starts `Round <n> — ` or `Final — `. A human's review,
-or the empty review GitHub records for a thread reply, is not one. `--paginate` runs `--jq` once per page, so every
-command here selects item by item and takes the last line, never `.[-1]`, `last` or `max` inside `--jq`.
+**The latest review** is the reviewer's: the last one whose body starts `Round <n> — ` or `Final — `.
 
-A deployer handoff is the newest PR comment carrying the deployer's footer. It wins over a review only when its
-`createdAt` is later than the review's `submitted_at` and the head has not moved since; with no review row, the handoff
-cannot win. Otherwise the review rows below decide.
+- A human's review is not one.
+- The empty review GitHub records for a thread reply is not one.
+- `--paginate` runs `--jq` once per page. So every command here selects item by item and takes the last line.
+  Never use `.[-1]`, `last` or `max` inside `--jq`.
 
-Replace the id in `repository.story_ref`. If the issue has no project item or more than one, or the search returns
-several pull requests, stop and ask.
+**A deployer handoff** is the newest pull request comment carrying the deployer's footer.
 
-Route on the latest review's body and `commit_id`: `<Round n|Final> — Approved` on the head → deployer; `Final —
-Changes requested` on the head → stop, the cap is reached; `Round n — Changes requested (author)` on the head → developer, unless
-the author already answered it (below) → reviewer; any other review whose head has moved since → reviewer (after a `Final`, it starts a new count).
-The head is `gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha`.
+- It wins over a review only when its `createdAt` is later than the review's `submitted_at`, and the head has not
+  moved since.
+- With no review row, the handoff cannot win.
+- Otherwise the review rows below decide.
 
-The author answered a review without a push when a review-thread reply or a PR comment carrying the developer's
-footer (`ai-agent: developer`) is newer than the review's `submitted_at`:
+Replace the id in `repository.story_ref`. Stop and ask when:
+
+- the issue has no project item, or more than one;
+- the search returns several pull requests.
+
+## Route on the latest review
+
+Route on the latest review's body and `commit_id`. The head is `gh api repos/<owner>/<repo>/pulls/<pr> --jq .head.sha`.
+
+| The latest review | Dispatch |
+|---|---|
+| `<Round n|Final> — Approved` on the head | the deployer |
+| `Final — Changes requested` on the head | none: stop, the cap is reached |
+| `Round n — Changes requested (author)` on the head | the developer; the reviewer when the author already answered it (below) |
+| any other review whose head has moved since | the reviewer (after a `Final`, it starts a new count) |
+
+**The author answered a review without a push** when one of these, carrying the developer's footer
+(`ai-agent: developer`), is newer than the review's `submitted_at`:
+
+- a review-thread reply;
+- a pull request comment.
 
 ```bash
 gh api repos/<owner>/<repo>/pulls/<pr>/comments --paginate \
@@ -52,7 +79,9 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate \
   --jq '.[] | select(.body | contains("ai-agent: developer")) | .created_at' | sort | tail -n 1
 ```
 
-Resolve the start point in this order; the first row that matches wins:
+## The start point
+
+Resolve the start point in this order. The first row that matches wins.
 
 | State | Start with |
 |---|---|
@@ -76,26 +105,42 @@ Resolve the start point in this order; the first row that matches wins:
 | no pull request, with the story in `tracker.statuses.review` | `developer` (resume the push) |
 | anything else | stop and ask |
 
-Then follow each report's `NEXT`: developer `NEXT: review <pr>` → reviewer; reviewer `NEXT: implement <id>` →
-developer; reviewer `NEXT: merge <pr>` → deployer (the demo first, below); deployer `NEXT: review <pr>` → reviewer; deployer
-`NEXT: implement <id>` → developer (the conflict handoff); deployer `NEXT: none` ends the chain with the story in
-`tracker.statuses.in_testing` and the QA left to the user (*Your QA*), provided the deployer's report shows the story's
-worktree and local branch removed. A gate is relayed and the same session resumed; `blocked` stops the chain. The presenter is the exception: its
-gate and its `blocked` are reported, never relayed or waited on (*The demo before testing*).
+## Follow each report's `NEXT`
+
+- developer `NEXT: review <pr>` → reviewer.
+- reviewer `NEXT: implement <id>` → developer.
+- reviewer `NEXT: merge <pr>` → deployer (the demo first, below).
+- deployer `NEXT: review <pr>` → reviewer.
+- deployer `NEXT: implement <id>` → developer (the conflict handoff).
+- deployer `NEXT: none` → the chain ends, with the story in `tracker.statuses.in_testing` and the QA left to the user
+  (*Your QA*). This holds only when the deployer's report shows the story's worktree and local branch removed.
+
+A gate is relayed, and the same session resumed. `blocked` stops the chain.
+
+The presenter is the exception. Its gate and its `blocked` are reported, never relayed or waited on (*The demo before
+testing*).
 
 ### The demo before testing
 
-With `demo.auto: true` in the profile, the chain runs the demo on the approved head right before the merge, so the
-story reaches testing with its screenshots: wherever the routing dispatches the `deployer` (a reviewer's `NEXT: merge
-<pr>`, or the start-point table's approved head), dispatch `presenter demo <id>` first — unless the story already has
-a presenter comment for this head:
+With `demo.auto: true` in the profile, the chain runs the demo on the approved head right before the merge. So the
+story reaches testing with its screenshots.
+
+Wherever the routing dispatches the `deployer`, dispatch `presenter demo <id>` first. Those places are:
+
+- a reviewer's `NEXT: merge <pr>`;
+- the start-point table's approved head.
+
+Skip the demo when the story already has a presenter comment for this head:
 
 ```bash
 gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
   --jq '.[] | select(.body | contains("ai-agent: presenter")) | select(.body | contains(" head=<head> -->")) | .id' | wc -l
 ```
 
-Then dispatch the deployer, **whatever the presenter reported**: a demo never blocks the merge. Its comment URL, or
-its `blocked` reason or its gate's question, goes in the report beside the QA left to the user. A new head (a conflict resolved, a new
-round) approved again gets a new demo the same way: its comment supersedes the earlier one. `--to-review` stops before
-the deployer, so it runs no demo. Without `demo.auto`, nothing here applies.
+Then dispatch the deployer, **whatever the presenter reported**. A demo never blocks the merge.
+
+- Its comment URL, its `blocked` reason or its gate's question goes in the report, beside the QA left to the user.
+- A new head approved again (a conflict resolved, a new round) gets a new demo the same way. Its comment supersedes the
+  earlier one.
+- `--to-review` stops before the deployer, so it runs no demo.
+- Without `demo.auto`, nothing here applies.

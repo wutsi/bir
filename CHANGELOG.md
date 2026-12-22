@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The `story` skill is written in the tight style.** Its `SKILL.md`, `ship.md` and `plan-drift.md` now state one
+  rule per sentence, with each set of cases in a list or a small table. The new tables and lists cover:
+  - the modes and their arguments, and what to do with each `OUTCOME`;
+  - the review routing, the deployer handoffs and the demo runs;
+  - the `ship` chain's `NEXT` routing, and the plan-drift outcomes.
+
+  The start-point table and every command are unchanged. No rule is added or dropped. `check_kit` holds the three
+  files to the style.
+
 - **The designer and the presenter are written in the tight style.** `designer.md`, `presenter.md` and the
   presenter's three playbooks now state one rule per sentence, with each set of cases in a list or a small table. The
   tables cover:

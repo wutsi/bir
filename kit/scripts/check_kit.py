@@ -740,6 +740,9 @@ TIGHT_FILES = (
     "kit/playbooks/presenter/manifest.md",
     "kit/playbooks/presenter/personas.md",
     "kit/playbooks/presenter/publish.md",
+    "kit/skills/story/SKILL.md",
+    "kit/skills/story/ship.md",
+    "kit/skills/story/plan-drift.md",
 )
 TIGHT_MAX_WORDS = 30
 

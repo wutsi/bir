@@ -62,6 +62,8 @@ workflows. You read:
 - `repository.story_ref` and `repository.default_branch`;
 - `repository.merge_method`: `merge`, `squash` or `rebase`. Absent or another value → stop and ask.
 - `deployment.workflows`: every run when absent or empty;
+  - every workflow it lists must run on every merge to the default branch;
+  - a workflow with path filters belongs out of it. Why: one that never starts leaves the runs `unstable`.
 - `deployment.restarts`: 2 when absent;
 - `deployment.conflict_passes`: 2 when absent;
 - `conflicts.generated`;
@@ -92,11 +94,18 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate
 ```
 
 1. **Base.** The PR's base is `repository.default_branch`, where the deployment runs start. Another base → stop.
-2. **Plan.** Read the story's comments, and the plan it links, where its link points.
+2. **Plan.** Read the story's body and comments, and the plan it links, where its link points.
+
+   ```bash
+   gh api repos/<owner>/<repo>/issues/<id>
+   gh api repos/<owner>/<repo>/issues/<id>/comments --paginate
+   ```
+
+   - The body holds the `**Plan:**` line and the acceptance criteria.
    - The link is `…/blob/<branch>/<path>`. The branch is the `bir` branch, or the retired design branch for an older
      plan.
    - Run `git fetch origin <branch>`, then `git show origin/<branch>:<path>`.
-   - Read any spec it links, on the same branch.
+   - When the plan has a `Spec:` line, read the spec it names, on the same branch.
    - A plan absent from the branch → stop.
 3. **Approval.** The latest review approves the current head:
 
@@ -168,7 +177,7 @@ gh api repos/<owner>/<repo>/pulls/<pr> --jq .merge_commit_sha
    | `green <links>` | → 4. Close |
    | `none` | → 4. Close, with "No deployment run started": the merge started no workflow |
    | `red <url> <conclusion> attempt=<n> restarts=<k>` | blocked: *A red run*, below |
-   | `unstable` | blocked: the set of runs never settled |
+   | `unstable` | blocked: the set of runs never settled, or a workflow in `deployment.workflows` never started (it must run on every merge) |
    | `red <url> timeout …` | blocked: the run did not finish in time (a deployment waiting for a manual approval, say); the story stays in `tracker.statuses.deploying`, and `merge <pr-number>` resumes here once it has |
    | `blocked comment-failed <url>` | blocked: the restart comment could not be posted |
    | any other last line, or a crash | blocked, with the script's output in `NOTES` |
@@ -214,6 +223,7 @@ A resume skipped the gate. So read the story's branch first: `gh api repos/<owne
 | A head no review approved, or a conflict pass pushed | `handoff` | `tracker.statuses.review` | `no` | `review <pr-number>` |
 | A semantic conflict, or the pass budget spent | `handoff` | `tracker.statuses.review` | `no` | `implement <id>` |
 | A deployment run still red, a refused rerun, or a run that timed out | `blocked` | `tracker.statuses.deploying` | `yes` | - |
+| Cleanup failed after the close | `blocked` | `tracker.statuses.in_testing` | `yes` | `merge <pr-number>` |
 | Any other error | `blocked` | unchanged | - | - |
 | A decision only the user can make | `gate`, `GATE: question` | unchanged | - | - |
 

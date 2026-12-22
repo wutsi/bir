@@ -20,6 +20,9 @@ A release is a pull request that bumps `kit/VERSION` and renames `## Unreleased`
 section as its notes; never tag by hand. `python3 tools/release.py check` runs on every pull request and fails when the
 two disagree or the version is not newer than the newest tag.
 
+A release that changes the profile or the records layout raises the template's `kit.min_version`
+(`templates/project-profile.yaml`) to its own version.
+
 The `release` workflow opens that pull request for you: Actions tab → release → Run workflow, choosing `patch`,
 `minor` or `major` (it fails when `## Unreleased` is empty). It needs Settings → Actions → General → "Allow GitHub
 Actions to create and approve pull requests". Review the pull request and merge it. Pull requests opened by the

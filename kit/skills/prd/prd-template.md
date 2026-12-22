@@ -1,6 +1,7 @@
 # <Feature name>
 
-**PRD:** PRD-NNN · **Status:** draft · ready for design
+**PRD:** PRD-NNN · **Status:** draft
+<!-- Status becomes `ready` when the owner approves the PRD, together with its index row. -->
 **UI:** yes|no
 **Created:** YYYY-MM-DD
 **Sources:** <product document> · <issue> · <files / prior art>

@@ -113,11 +113,13 @@ gh pr diff <pr>
 
 The story id is the profile's `repository.story_ref` in the PR body.
 
-1. Read the story with `gh api repos/<owner>/<repo>/issues/<id>/comments --paginate`.
+1. Read the story's body with `gh api repos/<owner>/<repo>/issues/<id>`. It holds the `**Plan:**` line and the
+   acceptance criteria.
+   - Read its comments with `gh api repos/<owner>/<repo>/issues/<id>/comments --paginate`.
 2. Resolve the plan it links, where its link points. The link is `…/blob/<branch>/<path>`. The branch is the `bir`
    branch, or the retired design branch for an older plan.
 3. Fetch `origin <branch>`. Read the plan by path, with `git show origin/<branch>:<path>`.
-4. Read any spec the plan's `Spec:` line names the same way, on the same branch.
+4. When the plan has a `Spec:` line, read the spec it names the same way, on the same branch.
 5. Read the story's status as the contract's *Story tracker* says (`gh-board.sh item <id>`).
 
 You only read the status to check the precondition. You never move the story. It stays in `tracker.statuses.review`
@@ -148,7 +150,10 @@ A **round** is one review pass.
 - how a conflict-resolution merge counts: the deployer's `Conflict-Pass: <n>/<max>` commit, or the author's merge of
   the default branch.
 
-The budget always advances.
+The budget never resets.
+
+- A clean conflict re-review does not consume a round.
+- A re-review that finds something is the next round.
 
 ## 1. Checks
 

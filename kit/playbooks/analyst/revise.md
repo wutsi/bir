@@ -100,5 +100,6 @@ that was waiting:
 |---|---|
 | a gated agent is waiting on the revision | `re-read the plan, then resume` |
 | it is in `tracker.statuses.in_testing` | `your QA: the revised ## QA checklist` |
+| not in testing, and no agent is waiting: a drift revise, or the user's own | `implement <id>` |
 
-A stop that groom would make is a stop here too: an ambiguous requirement, a dirty worktree, a rejected push.
+A stop that groom would make is a stop here too: an ambiguous requirement, a dirty worktree, a refused publish.

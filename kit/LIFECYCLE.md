@@ -86,7 +86,7 @@ caught it.
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
 | The implementation plan, `<id>-<title>.md`                  | the `bir` branch, under `.bir/prd/<NNN>-<slug>/plans/` or `.bir/plans/`        |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
-| The approved prototype (UI stories)                         the `bir` branch: a PRD story's in its PRD's `prototype/`, otherwise `.bir/stories/<id>/prototype/` |
+| The approved prototype (UI stories)                         | the `bir` branch: a PRD story's in its PRD's `prototype/`, otherwise `.bir/stories/<id>/prototype/` |
 | The card moved to **ready**                                 | the board                                                                  |
 
 > **Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the
@@ -106,6 +106,9 @@ defect in your words.
    story's `## QA` checklist, keeping the ticks of the items that did not change.
 2. A change to an acceptance criterion (`AC<n>`) or to the `UI:` flag comes to you first, as
    `AC<n>: <was> → <becomes>`, and nothing is edited until you approve.
+   Under `ship-sprint`, an unanswered change takes the agent's recommendation after `sprint.gate_timeout` minutes.
+   A `gate_timeout` of 0 disables this.
+   It lands in the story's `## QA` checklist as an `Assumed — …` item for you to confirm.
 3. It comments the revised plan on the story. The story keeps its status; a revision is not a review round.
 4. The agent that gated re-reads the plan and carries on.
 

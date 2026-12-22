@@ -44,7 +44,7 @@ The brief's prototype directory wins:
 | has none | the story's own `.bir/stories/<id>/prototype/` |
 
 You never write the component's standing prototype, `docs/prototype/<component>/`. It is the baseline a story's
-prototype starts from, and the developer updates it when the story ships.
+prototype, or a new PRD's, starts from, and the developer updates it when the story ships.
 
 Return `OUTCOME: gate`, `GATE: question`, with the questions in `NOTES`, one per line, when:
 
@@ -60,8 +60,11 @@ commit or comment. You never ask, so every stop is `OUTCOME: gate`, `GATE: quest
 Before writing, also read:
 
 - the PRD, when the brief names one;
-- the reference documents the profile lists under `references`. The `web` rule set governs what you build. The
-  `privacy` rule set governs what data a prototype may show.
+- the reference documents the profile lists under `references`. The `privacy` rule set governs what data a prototype
+  may show.
+- the `web` rule set's §1 *Prototype design process* and §4 *Design system and content*
+  (`~/.bir/kit/references/engineering/web-principles.md`), whether or not the profile lists `web`. They govern what you
+  build.
 - the design system those references name (`references.design_system`). Its components and display rules are the
   inventory you reuse.
 - the existing prototype pages and styles.
@@ -97,8 +100,9 @@ not vendored in this repository. A skill that is not available is a `GATE: quest
 
 Build or update only what the story needs, in the prototype directory the brief names.
 
-A story's folder that is still empty starts as a copy of the component's `docs/prototype/<component>/`, when there is
-one. The story then extends the current design instead of starting over. The design note names that baseline.
+An empty prototype folder starts as a copy of the component's `docs/prototype/<component>/`, when there is one.
+This holds for a story's folder and for a new PRD `prototype/`. The work then extends the current design instead of
+starting over. The design note names that baseline.
 
 - **Flow and states.** Record in the design note the flow, the audience, its emotional risk points and the states the
   story implies (UX-1, UX-2). Cover them: default, empty, error, loading, denied, and a narrow or mobile viewport.
@@ -141,7 +145,7 @@ edit or overwrite it.
 | The state | Report |
 |---|---|
 | the prototype is ready | `OUTCOME: gate`, `GATE: prototype`, `PROTOTYPE: <paths>`, the design note in `NOTES`, `NEXT: approve the prototype` |
-| you need an answer, or a UI decision blocks you | `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; the analyst relays them and resumes you |
+| you need an answer, or a UI decision blocks you | `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; your dispatcher relays them and resumes you |
 
 `PROTOTYPE` lists the changed and created paths. The design note is short. It holds:
 

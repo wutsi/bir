@@ -48,7 +48,7 @@ Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_re
 | Mode | Agent | The agent's done |
 |---|---|---|
 | `groom <story-id>` | `analyst` | `STATUS: <tracker.statuses.ready>`, `NEXT: implement <id>` |
-| `revise <story-id>` | `analyst` | `PLAN: <URL>`, `STATUS` unchanged, `NEXT: re-read the plan, then resume` (or `your QA: …` for a story in testing) |
+| `revise <story-id>` | `analyst` | `PLAN: <URL>`, `STATUS` unchanged, `NEXT: re-read the plan, then resume` (or `your QA: …` for a story in testing); `NEXT: implement <id>` when no gated agent waits |
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>`; or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none`; or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
@@ -159,6 +159,8 @@ It changes the plan of a story already groomed. Dispatch `analyst revise <story-
 - A change to an acceptance criterion comes back as a `GATE: question`. Relay it, and resume with the answer.
 - On done, report `PLAN` and what changed. The next action is the step that was waiting (`NEXT`). For a story in
   testing, it is the user's QA against the revised checklist.
+- With no gated agent waiting, the analyst reports `NEXT: implement <id>` → report `implement <id>` as the next
+  action. Under `ship`, follow it (*Plan drift*).
 - Under `ship`, a revision is part of a plan gate, not a start point.
 
 ### `implement <story-id>` and `push <story-id>`

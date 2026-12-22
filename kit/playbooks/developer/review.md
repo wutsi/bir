@@ -10,9 +10,9 @@ The story stays in `tracker.statuses.review`.
 
 1. **Read the review** over REST (GHB-2): the last review, its numbered checklist, its inline threads, the PR comments
    and the existing replies.
-   - `gh api repos/<owner>/<repo>/pulls/<pr>/reviews`
-   - `gh api repos/<owner>/<repo>/issues/<pr>/comments`
-   - `gh api repos/<owner>/<repo>/pulls/<pr>/comments`
+   - `gh api repos/<owner>/<repo>/pulls/<pr>/reviews --paginate`
+   - `gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate`
+   - `gh api repos/<owner>/<repo>/pulls/<pr>/comments --paginate`
 
    A comment whose footer names the `presenter` (`ai-agent: presenter`) is a demo, on a story or a pull request. It is
    never a finding, a request or a plan link: skip it.

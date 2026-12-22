@@ -57,7 +57,7 @@ Pass the raw value. Never escape or quote it yourself.
 | `run.stop` | `-` | before stopping on a block every lane shares, a disagreement or a stop and ask | `reason` |
 | `run.end` | `-` | *Done when* is met | `shipped`, `dropped`, `skipped`, `left` (counts) |
 | `story.queued` | `#id` | the queue is built, one per queued story, in queue order; or the user adds a story to the running sprint (`reason=added`) | `position`, `reason`, `components` |
-| `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops | `reason` |
+| `story.skipped` | `#id` | an epic, a story already shipped, or a start point that stops; a story the user adds that is not in Ready or is behind a blocker | `reason` |
 | `story.wait` | `#id` | the first time a free lane passes the story over, per cause | `on` (`lock:<name>` or `#<blocker>`) |
 | `lane.assign` | `#id` | the story takes a lane — first, or again after a gate — and its locks | `lane`, `locks` |
 | `lane.free` | `#id` | the story gives its lane back, and its locks: staged, dropped, gated, or sent back to the queue for a lock | `lane`, `reason` (`staged`, `dropped`, `gated`, `requeued`) |
@@ -70,7 +70,7 @@ Pass the raw value. Never escape or quote it yourself.
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
 | `merge.handoff` | `#id` | a deployer hands the pull request back: a conflict, or a head no review approved | `pr`, `kind` (`mechanical`, `semantic` or `unapproved`), `next` |
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
-| `story.dropped` | `#id` | the story is dropped: blocked itself, or waiting on a dropped story | `reason`, `blocked_by`, `unblock` (the command) |
+| `story.dropped` | `#id` | the story is dropped: blocked itself, waiting on a dropped story, or a stuck phase the user dropped (`reason=stuck`) | `reason`, `blocked_by`, `unblock` (the command) |
 
 A `phase.start` that resumes a session carries `resume=yes`. That is after a gate's answer, a plan revision or a
 wake-up.
@@ -79,6 +79,8 @@ After a wake-up there is no `phase.end` before it, because the report was lost. 
 
 | Agent | Phase |
 |---|---|
+| developer | `implement` |
+| reviewer | `review` |
 | deployer | `merge` |
 | analyst | `revise` |
 | presenter | `demo` |

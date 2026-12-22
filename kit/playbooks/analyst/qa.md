@@ -41,7 +41,7 @@ A `manual` entry has these fields:
 | --- | --- |
 | `ac`, `type`, `title` | the criterion's label, `manual`, and one line shown in the story's checklist |
 | `as` | which test account to use: when the profile has `demo.personas`, one of its keys (`admin`), the role whose `description` fits; otherwise in words (`a first-time user`, `an admin of tenant 1`). Never a credential |
-| `start` | where the person starts, naming the component whose TEST deployment it is: `web: /orders/new`, or `api: POST /v1/orders` with its body |
+| `start` | where the person starts, as `<components[].name>: <path>`: the name of the component whose TEST deployment it is, never its `kind`. For example `app: /orders/new`, or `app: POST /v1/orders` with its body |
 | `steps` | what to do, one action per line, in the product's words (`Click "Pay"`), never a selector |
 | `expect` | what the person must see, one observable result per line: text visible, an element present or absent, a URL, a count, a status, a response field. Never an implementation detail, never a judgement ("looks good") |
 | `prototype` | when the criterion ends on a screen the approved prototype shows: that page's repo-root path, to compare with |
@@ -80,8 +80,8 @@ body, under `## Failing QA`, with what they observed.
 
 ## The story's checklist
 
-The story's description ends with this checklist and the two link lines. Its `**PRD:**` line, when it has one, stays
-where it is. `**QA:**` opens the plan at its `## QA` section, the story's test plan:
+The story's description ends with this checklist and the link lines. Its `**PRD:**` line, when it has one, stays
+where it is. A `UI: yes` story's `**Prototype:**` line (`prototype.md`, *After approval*) comes just before `**Plan:**`. `**QA:**` opens the plan at its `## QA` section, the story's test plan:
 
 ```text
 ## QA
@@ -89,6 +89,7 @@ where it is. `**QA:**` opens the plan at its `## QA` section, the story's test p
 - [ ] AC1 — <title> (manual)
 - [ ] AC2 — <title> (covered by tests)
 
+**Prototype:** <paths>; delta: <what the delta adds, or none>
 **Plan:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md
 **QA:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md#qa
 ```

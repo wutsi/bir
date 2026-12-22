@@ -302,6 +302,10 @@ OPTIONAL_ROOTS: set[str] = set()
 OPTIONAL_KEYS = {
     "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts",
     "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout", "references.product_doc", "references.design_system", "references.glossary",
+    # Optional in the schema: a schema-valid profile may omit every one of them.
+    "tracker.story_title", "tracker.story_title.separator", "plans.naming.pattern", "plans.naming.title",
+    "plans.naming.max_title_length", "deployment.workflows", "conflicts.generated", "kit.min_version",
+    "verify.full", "verify.fast", "verify.compile", "verify.format", "verify.coverage_gate", "verify.notes",
 }
 
 
@@ -533,8 +537,8 @@ def check_rule_ids(root: Path, project: Path) -> list[str]:
     ]
 
 
-RULE_DEFINED = re.compile(r"^- \*\*([A-Z]+-\d+) \((MUST|SHOULD|CONSIDER)\)\.\*\*", re.M)
-RULE_INDEXED = re.compile(r"^- \*\*([A-Z]+-\d+)\*\* \((MUST|SHOULD|CONSIDER)\) — ", re.M)
+RULE_DEFINED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+) \((MUST|SHOULD|CONSIDER)\)\.\*\*", re.M)
+RULE_INDEXED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+)\*\* \((MUST|SHOULD|CONSIDER)\) — ", re.M)
 RULE_GROUP = re.compile(r"^### .*\]\(([\w-]+\.md)\)\s*$", re.M)
 # The shared text of engineering/README.md that a rule set's own files must not copy.
 SHARED_RULE_TEXT = ("| **MUST** | Do it, or stop and ask.", "You may break a MUST. You may not break it silently.",

@@ -5,7 +5,7 @@ Read at the start of a run, before the queue is built (`SKILL.md`, *Queue*). Rea
 ## The board snapshot
 
 Before the first board read, check `bash ~/.bir/kit/scripts/gh-board.sh rate`. Below 500 GraphQL points left, wait for
-the reset (GHB-4).
+the reset. Why: GHB-4 defers only the non-essential reads, and the snapshot is the run's one essential read.
 
 Then take the board snapshot once.
 

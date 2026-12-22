@@ -39,7 +39,7 @@ EVENTS = {
 # A note's kind: a FRICTION kind of agent-report.md, or `off-plan` (its OFF_PLAN).
 NOTE_KINDS = {"plan", "repo", "kit", "env", "tooling", "off-plan"}
 # A FINDINGS category of agent-report.md.
-FINDING_CATEGORIES = {"acceptance", "plan", "quality", "architecture", "testing", "readiness", "hygiene", "conflict"}
+FINDING_CATEGORIES = {"acceptance", "plan", "quality", "architecture", "testing", "readiness", "hygiene", "domain", "conflict"}
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)((?: [a-z][a-z_]*=\"(?:[^\"\\]|\\.)*\")+)$")
 FIELD = re.compile(r" ([a-z][a-z_]*)=\"((?:[^\"\\]|\\.)*)\"")
 ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "r": "\r", "t": "\t"}

@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **A review of the agents, skills and references closes 55 gaps and contradictions.** The ones that change behaviour:
+  - `ship-sprint --resume [<sprint-id>]` resumes a stopped sprint. It also queues the stories still waiting, keeps the
+    run's explicit ids, and re-dispatches a gated phase whose session is gone.
+  - A `stuck` phase ends when the user stops its session and sends `drop #<id>`.
+  - A story that needs a lane again takes the next free one, ahead of the waiting stories.
+  - A plan-gate revise recomputes the story's locks. A presenter's gate is recorded, never timed.
+  - `ship` sends every `Changes requested` review to the developer, which reports its pass done when every finding has
+    its answer.
+  - A deployer cleanup failure after the close is `blocked` with `NEXT: merge <pr>`, and `ship` resumes it.
+  - The deployer checks the worktree's head before a conflict pass, so it never pushes unreviewed commits.
+  - A clean conflict re-review uses no review round. Conflict merges use `--no-commit`.
+  - A reviewer raises a plan defect as `GATE: plan`, never as a finding. `FINDINGS` gains a `domain` category.
+  - A backlog story with a stale plan link is a question, not a dead end. A revise with no waiting agent reports
+    `NEXT: implement <id>`.
+  - The story body gains a `**Prototype:**` line, which the developer reads. A QA script's `start` names a component,
+    never its kind.
+  - A reused worktree keeps the records an interrupted run left under `.bir/`.
+  - Every agent always reads the three core references. The designer always reads the `web` set's §1 and §4.
+  - The template's `sprint.watchdog` is 15 and its `kit.min_version` is 0.4.9. `check_kit` accepts every
+    schema-optional key and `A11Y-*` rule IDs.
+  - The repository gets its `CLAUDE.md` stub (`@AGENTS.md`).
+
 - **`AGENTS.md` sets the tight style for the repository.** Every prose file in `kit/`, every `CHANGELOG.md` entry and
   every pull request body states one rule per sentence, with no dash-joined clauses, at most one condition per
   sentence, and cases in a list or a small table. A new prose file joins `check_kit`'s `TIGHT_FILES`, and a rewrite

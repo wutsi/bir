@@ -173,6 +173,17 @@ class CheckKitTest(unittest.TestCase):
                    "`references.design_system` when the file exists.\n")
         self.assertEqual([], [f for f in self.findings() if "references." in f])
 
+    def test_schema_optional_keys_are_optional_profile_keys(self):
+        optional = ["deployment.workflows", "conflicts.generated", "verify.full", "verify.fast", "verify.compile",
+                    "verify.format", "verify.notes", "verify.coverage_gate", "plans.naming.pattern",
+                    "plans.naming.title", "plans.naming.max_title_length", "tracker.story_title.separator",
+                    "kit.min_version"]
+        self.write("kit/skills/s/SKILL.md", SKILL + "\n" + "".join(f"Read `{key}`.\n" for key in optional)
+                   + "Read `tracker.project`.\n")
+        undefined = [f for f in self.findings() if "is not defined" in f]
+        self.assertEqual([], [f for f in undefined if any(key + " " in f for key in optional)])
+        self.assertTrue(any("tracker.project is not defined" in f for f in undefined))
+
     def test_model_in_agent_frontmatter(self):
         self.write("kit/agents/x.md", "---\nname: x\nmodel: m/1\n---\n\nOUTCOME: done\n")
         self.assertTrue(any("model:" in f for f in self.findings()))

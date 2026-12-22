@@ -14,7 +14,7 @@ repository, module or framework, and its code samples are illustrative. The plac
 
 ## 0. How to read this
 
-Every rule carries an ID and one of three levels, the same as the coding principles:
+Every rule carries an ID and one of three levels, as [`README.md`](README.md) *Levels* defines them:
 
 | Level | Meaning for the developer agent | Meaning for the reviewer |
 | --- | --- | --- |

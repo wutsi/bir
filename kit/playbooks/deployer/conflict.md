@@ -27,13 +27,27 @@ git log --format=%B origin/<repository.default_branch>..origin/<branch> | grep -
 Work in the story's worktree (`git worktree list`). When it is gone, run
 `git worktree add <story-worktree-path> <branch>`, at the path it had or the repository's worktree convention.
 
+Check the worktree's head before the merge:
+
+```bash
+git rev-parse HEAD origin/<branch>
+```
+
+| The worktree's `HEAD` | Do |
+|---|---|
+| equals `origin/<branch>` and the approved head SHA | merge |
+| only behind `origin/<branch>`, which equals the approved head SHA | `git merge --ff-only origin/<branch>`, then merge |
+| anything else | stop and ask |
+
+Why: a worktree behind gets its push rejected, and one ahead would push unreviewed commits.
+
 ```bash
 git merge --no-commit origin/<repository.default_branch>
 ```
 
 | The merge | Do |
 |---|---|
-| already up to date | back to the gate; no pass is used |
+| already up to date | back to the gate; no pass is used; GitHub still reporting a conflict the second time → stop and ask |
 | no conflict, but it brought changes (GitHub's merge state was stale) | `git merge --abort`, leave the worktree clean, and go back to the gate, which reads the merge state again; no pass is used; GitHub still reporting a conflict the second time → stop and ask |
 
 Merge, never rebase. The author's commits are not rewritten, and the push is never forced.
@@ -82,8 +96,8 @@ Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, 
 
 1. Run `git merge --abort` if a merge is in progress. Leave the worktree clean.
 2. Comment on the PR, with the attribution footer:
-   - the conflicting paths;
-   - `git merge origin/<repository.default_branch>`, for the author;
+   - the conflicting paths, or `budget spent: <n>/<max>`;
+   - `git merge --no-commit origin/<repository.default_branch>`, for the author;
    - `NEXT: implement <id>`.
 3. Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`. Put the
    semantic paths, or the spent budget, in `NOTES`.

@@ -79,10 +79,10 @@ On any resume, run `git fetch origin` first. Read the branch against the fetched
 - A human's review is not one.
 - The empty review GitHub records for a thread reply is not one.
 
-Compare these with that review's `submittedAt`:
+Compare these with that review's `submitted_at`:
 
-- the handoff comment's `createdAt` (`gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate`);
-- your answers' `createdAt`: the comments carrying `ai-agent: developer`.
+- the handoff comment's `created_at` (`gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate`);
+- your answers' `created_at`: the comments carrying `ai-agent: developer`.
 
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it. You are `developer`.
 
@@ -92,7 +92,6 @@ this work is held to.
 The profile overrides your defaults, notably:
 
 - the components and their `verify` commands;
-- the prototype directory;
 - the branch pattern;
 - the UI language (`product.ui_language`).
 
@@ -158,7 +157,7 @@ The plan the story links is one of these:
 The link is `…/blob/<branch>/<path>`. The branch is the `bir` branch, or the retired design branch for an older plan.
 
 1. Run `git fetch origin <branch>`, then `git show origin/<branch>:<path>`.
-2. Read the path the plan's `Spec:` line names the same way, on the same branch.
+2. When the plan has a `Spec:` line, read the path it names the same way, on the same branch.
 
 The records are not in your worktree. They are never edited or committed. The PR body links the plan by that same
 URL.
@@ -176,7 +175,7 @@ Never use the background flag. Why: your report ends the phase, so no report may
 **A UI story.** For a story that changes user-facing UI, the plan's first step ports the approved prototype into the
 production templates.
 
-The story names the prototype directory. It is one of these:
+The story's `**Prototype:**` line names the prototype directory, with its delta. That line points at one of these:
 
 - its PRD's `prototype/`;
 - its own `.bir/stories/<id>/prototype/`;

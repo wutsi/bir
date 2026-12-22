@@ -1,7 +1,10 @@
 # References: how the profile's `references` resolve
 
-Every agent and skill reads, before acting, the documents the project profile (`.agents/project-profile.yaml`, in the
-repository) lists under `references`, resolved like this:
+Every agent and skill reads the three always-read references below before acting.
+It reads the rule sets and project documents the profile (`.agents/project-profile.yaml`) lists under `references`
+when its own file says they hold its work.
+The designer always reads the `web` rule set's §1 *Prototype design process* and §4 *Design system and content*, listed or not.
+The profile's `references` resolve like this:
 
 - **`references.rules`** — the kit rule sets the project opts into, by ID. Each ID is a folder,
   `~/.bir/kit/references/engineering/<id>/`, whose `README.md` is its index; a set not split yet is one file,

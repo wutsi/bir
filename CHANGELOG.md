@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The `ship-sprint` skill is written in the tight style.** Its `SKILL.md` and its five side files (`snapshot.md`,
+  `adding-a-story.md`, `run-file.md`, `events-log.md`, `unattended-gates.md`) now state one rule per sentence, with
+  each set of cases in a list or a small table. The new tables cover:
+  - the profile's defaults, the blocker cases and the wake-up's `check` lines;
+  - the plan gate, the drift revise and where a blocked deployer leaves the story;
+  - the unattended gates, the log's escapes and each agent's phase name.
+
+  The events table and every command are unchanged. No rule is added or dropped. `check_kit` holds the six files to
+  the style.
+
 - **The `story` skill is written in the tight style.** Its `SKILL.md`, `ship.md` and `plan-drift.md` now state one
   rule per sentence, with each set of cases in a list or a small table. The new tables and lists cover:
   - the modes and their arguments, and what to do with each `OUTCOME`;

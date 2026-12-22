@@ -12,6 +12,12 @@
   - An index line now reads `- **ID** (LEVEL): rule.`, and `check_kit` expects that form. The `coding` index follows it.
   - The designer reads `web/prototype-design-process.md` and `web/design-system-and-content.md`.
   - The reviewer still reads every principle file whose subject the diff touches.
+- **The `slice`, `retro-sprint`, `ship` and `groom` skills are written in the tight style.** Each states one rule per
+  sentence, with each set of cases in a list or a small table. The new tables cover the PRD sections a slice answers
+  to, the retro's folder cases, cause labels, proposal targets and note kinds. Every command, template block and red
+  flags table is unchanged. No rule is added or dropped. `check_kit` holds the four files to the style, so every
+  agent, playbook and skill is now in it (the PRD template aside).
+
 - **A review of the agents, skills and references closes 55 gaps and contradictions.** The ones that change behaviour:
   - `ship-sprint --resume [<sprint-id>]` resumes a stopped sprint. It also queues the stories still waiting, keeps the
     run's explicit ids, and re-dispatches a gated phase whose session is gone.

@@ -538,7 +538,7 @@ def check_rule_ids(root: Path, project: Path) -> list[str]:
 
 
 RULE_DEFINED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+) \((MUST|SHOULD|CONSIDER)\)\.\*\*", re.M)
-RULE_INDEXED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+)\*\* \((MUST|SHOULD|CONSIDER)\) — ", re.M)
+RULE_INDEXED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+)\*\* \((MUST|SHOULD|CONSIDER)\): ", re.M)
 RULE_GROUP = re.compile(r"^### .*\]\(([\w-]+\.md)\)\s*$", re.M)
 # The shared text of engineering/README.md that a rule set's own files must not copy.
 SHARED_RULE_TEXT = ("| **MUST** | Do it, or stop and ask.", "You may break a MUST. You may not break it silently.",

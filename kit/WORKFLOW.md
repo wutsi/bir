@@ -101,7 +101,7 @@ sources: OpenCode's in the project's `opencode.jsonc` (`agents.<id>.model`), Cla
 
 The `designer` runs three design skills in sequence — the journey, the visual language, then its own critique; the
 skills each agent needs are in [`agents/README.md`](agents/README.md#required-skills). Their output is governed by the
-prototype process (`UX-1`–`UX-5`) in [`references/engineering/web-principles.md`](references/engineering/web-principles.md):
+prototype process (`UX-1`–`UX-5`) in [`references/engineering/web/prototype-design-process.md`](references/engineering/web/prototype-design-process.md):
 the journey, the states and the critique are part of the gate, not a suggestion.
 
 ## Requirements

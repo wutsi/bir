@@ -51,7 +51,7 @@ The critique renders each viewport in a real browser: Chrome, or the Chromium of
 to install `playwright-cli` and its Chromium.
 
 Their output is governed by the prototype process (`UX-1`–`UX-5`) in
-[`../references/engineering/web-principles.md`](../references/engineering/web-principles.md).
+[`../references/engineering/web/prototype-design-process.md`](../references/engineering/web/prototype-design-process.md).
 
 ### Skills in this repository
 

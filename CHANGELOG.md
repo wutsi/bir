@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Every rule set is now a folder, like `coding/`.** The split covers `security`, `tenancy`, `web`, `api-and-data`,
+  `privacy` and `operations`.
+  - Each folder has a `README.md` index and one file per principle.
+  - The index lists every rule in one line, then the collisions, the definition of done and the reviewer protocol.
+  - The principle text moved word for word. The rule IDs and levels are unchanged.
+  - The shared levels, deviation protocol, `BIND-1` and plan-defect text are dropped. `engineering/README.md` holds them.
+  - Each old `<id>-principles.md` is now a pointer to its folder.
+  - An index line now reads `- **ID** (LEVEL): rule.`, and `check_kit` expects that form. The `coding` index follows it.
+  - The designer reads `web/prototype-design-process.md` and `web/design-system-and-content.md`.
+  - The reviewer still reads every principle file whose subject the diff touches.
 - **A review of the agents, skills and references closes 55 gaps and contradictions.** The ones that change behaviour:
   - `ship-sprint --resume [<sprint-id>]` resumes a stopped sprint. It also queues the stories still waiting, keeps the
     run's explicit ids, and re-dispatches a gated phase whose session is gone.

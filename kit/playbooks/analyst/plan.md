@@ -32,6 +32,11 @@ Never link a repository file relatively: the `bir` branch holds no code.
 - carries its tests, including each acceptance criterion's `AC<n>` test at its level: a unit test, or an integration
   test through the endpoint for what an API answers (`TDD-8`).
 
+**A new code path.** A step that adds an action, an outcome or a refusal names a test for each one.
+
+- That test fails when its code path is removed. Why: an `AC<n>` test can pass while a path behind it has no test.
+- For a refusal a user can meet, the step says what the user sees. No refused action is silent.
+
 **Global Constraints** cite the rule IDs this change commits to, never the rule text. Choose them from the reference
 rule sets the change touches. They are the subset a plan can decide: SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, DEEP-1,
 DEEP-5, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3, WEB-1, A11Y-4, OPS-1, PRIV-2 …

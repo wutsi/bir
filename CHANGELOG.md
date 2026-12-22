@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The reviewer is written in the tight style.** `reviewer.md` and its three playbooks (`checks.md`, `findings.md`,
+  `rerun.md`) now state one rule per sentence, with each set of cases in a list or a small table. Each check in
+  `checks.md` is now its own section. The new tables cover the review loop, the red checks, the verdicts, the report
+  shapes, what blocks and what is a note, where a finding goes and where a re-run stands. Every command and every
+  review-body prefix is unchanged. No rule is added or dropped. `check_kit` holds the four files to the style.
+
 - **The developer is written in the tight style.** `developer.md` and its two playbooks (`review.md`,
   `conflict-handoff.md`) now state one rule per sentence, with each set of cases in a list or a small table. The new
   tables cover the statuses it sets, its report shapes, how it sorts a finding and where it answers one. The

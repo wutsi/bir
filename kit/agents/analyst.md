@@ -78,6 +78,9 @@ The directory or branch may already exist, from an interrupted groom:
 
 Never force, reset or recreate it.
 
+A record already under `.bir/` in a reused worktree is the interrupted run's work. Keep it, and skip its fetch
+(`records.md`, *Writing*).
+
 ## Resolve the story and its board
 
 Read the repository, the issue and the board as the contract's *Story tracker* says. The statuses you check or set are
@@ -93,8 +96,9 @@ When grooming:
 |---|---|
 | in `tracker.statuses.backlog` or `tracker.statuses.triaged`, with no plan | groom it |
 | in another status | stop and report its status |
-| in backlog or triaged, linking a plan that is not published where its link points (*Where a plan lives*) | stop and report that `revise <id>` changes a plan; never create a second plan |
-| in backlog or triaged, its plan published | a §5 interrupted before its status move: finish §5 (its comment and the move to `tracker.statuses.ready`) and report |
+| in backlog or triaged, linking a plan that is not published where its link points (*Where a plan lives*) | `GATE: question`, recommending: move the story to `tracker.statuses.ready`, then run `revise <id>`; or say what to do with the stale link; never create a second plan |
+| in backlog or triaged, its plan published, and its §5 visibly incomplete (no `**Plan:**` line in its body, or only the status move left) | a §5 interrupted: finish every step of *5. Close the loop* still undone, and report |
+| in backlog or triaged, its plan published, and its §5 complete | `GATE: question`: the user may have moved it back on purpose; ask whether to move it to `tracker.statuses.ready` |
 
 Ask when the board has no backlog or triaged option.
 
@@ -211,7 +215,7 @@ Publish the records to the `bir` branch through `record.py` only, in one call:
 - for a `UI: yes` story with no PRD, its prototype: `.bir/stories/<id>/prototype/`;
 - for a PRD story whose prototype changed, the PRD's `prototype/` and its `README.md`, for its §9 delta row
   (`~/.bir/kit/references/records.md`);
-- for a PRD this groom moved, also its `images/` and the index `.bir/prd/README.md`.
+- for a PRD this groom moved, also the index `.bir/prd/README.md`, and its `images/` when it has one.
 
 ```bash
 git -C <worktree> status --porcelain
@@ -219,7 +223,7 @@ git -C <worktree> status --porcelain
 # the records, on the bir branch, at the same paths: the plan, plus for UI: yes
 #   --path .bir/stories/<id>/prototype                                       (no PRD)
 #   --path .bir/prd/<NNN>-<slug>/prototype --path .bir/prd/<NNN>-<slug>/README.md  (a PRD whose prototype changed)
-#   --path .bir/prd/<NNN>-<slug>/images --path .bir/prd/README.md                 (also, a PRD this groom moved)
+#   --path .bir/prd/README.md [--path .bir/prd/<NNN>-<slug>/images]             (also, a PRD this groom moved; images when it has one)
 python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path <plan-dir>/<id>-<title>.md \
   --repo <owner>/<repo> --message "docs(<scope>): add the <topic> plan" \
   --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
@@ -279,9 +283,11 @@ On a revised plan, the plan is authoritative:
 
 Link the plan from the story's description, where every agent after you looks for it. Add, or on a revised plan
 replace, the `## QA` checklist that `~/.bir/kit/playbooks/analyst/qa.md` describes: one `- [ ] AC<n> — <title>` item
-per `## QA` entry, with ` (covered by tests)` or ` (manual)`. Then add the `**Plan:**` and `**QA:**` lines:
+per `## QA` entry, with ` (covered by tests)` or ` (manual)`. Then add the `**Plan:**` and `**QA:**` lines. For
+`UI: yes`, keep the `**Prototype:**` line (`prototype.md`, *After approval*) just above them:
 
 ```text
+**Prototype:** <prototype-paths>; delta: <what the delta adds, or none>
 **Plan:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md
 **QA:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md#qa
 ```
@@ -290,7 +296,7 @@ Then comment the plan's URL on the story, so its history shows when the plan was
 prototype paths to the comment. Set the story's Status to the profile's `tracker.statuses.ready`:
 
 ```bash
-gh api repos/<owner>/<repo>/issues/<id> --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the two lines
+gh api repos/<owner>/<repo>/issues/<id> --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the link lines
 gh issue edit <id> --body-file /tmp/analyst-<owner>-<repo>-<id>.md
 gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md
 Prototype: <prototype-paths>"
@@ -352,11 +358,12 @@ A groom is done when:
 - the grooming worktree and its branch `groom/<id>-<topic>` are removed (a gate keeps them for the resume);
 - the story is in `tracker.statuses.ready`;
 - its description ends with the `## QA` checklist, one item per entry of the plan's `## QA`, then the `**Plan:**` and
-  `**QA:**` lines;
+  `**QA:**` lines, after the `**Prototype:**` line when `UI: yes`;
 - a comment links the plan, and the prototype when `UI: yes`;
 - no production code was implemented.
 
-A `revise` is done when:
+A `revise` is done when the user refused its criteria change (`NEXT: plan unchanged`), with the worktree removed.
+Otherwise it is done when:
 
 - the revised plan is on the `bir` branch at its path (the same `git cat-file -e` check);
 - the `## QA` checklist matches it;

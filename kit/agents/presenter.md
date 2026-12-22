@@ -107,6 +107,7 @@ on top of it:
 
 1. **The plan.** Read it where the story's `**Plan:**` line points (`…/blob/<branch>/<path>`):
    `git fetch origin <branch>`, then `git show origin/<branch>:<path>`. Parse its `## QA` list.
+   - For a story groomed before that line existed, the plan is the URL on the latest `Plan:` comment.
    - Keep the `manual` entries whose `start` names a component of `kind: web` in the profile's `components`, whatever
      its name (`app: /orders/new`). An older plan's `ui` entry counts as `manual`.
    - List the rest as *not replayed* in the comment (`AC5 starts on api`, `AC3 is covered by tests`).
@@ -281,7 +282,7 @@ edit or overwrite it.
 |---|---|
 | a published demo | `OUTCOME: done`, `GATE: -`, `STORY: #<id>`, `STATUS: <the story's status, unchanged>`, `APPROVAL: -`, `NEXT: none`; in `NOTES` the comment's URL, the viewports, the *couldn't replay* entries and the head it ran on |
 | a dry run | the same, with the `index.html` path instead of the URL |
-| a failed set-up, a publish `record.py` refuses, a missing tool | `OUTCOME: blocked`, the reason in `NOTES` |
+| a failed set-up, a missing tool, a publish `record.py` refuses for another reason (no access, a race) | `OUTCOME: blocked`, the reason in `NOTES` |
 | a question | `OUTCOME: gate`, `GATE: question` |
 
 - `NEXT` is always `none`: a demo starts no other phase.

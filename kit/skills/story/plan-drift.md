@@ -86,8 +86,8 @@ when the revision would change an acceptance criterion.
 | The analyst | Do |
 |---|---|
 | a gate | relay it |
-| `done` | dispatch the developer |
-| `NEXT: plan unchanged` (the user refused the criteria change) | stop and report: the plan no longer fits the code |
+| `done` with `NEXT: plan unchanged` (the user refused the criteria change) | stop and report: the plan no longer fits the code |
+| `done` with any other `NEXT` (`NEXT: implement <id>` included) | → dispatch the developer |
 
 ## Stop and ask
 

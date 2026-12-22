@@ -33,7 +33,10 @@ Read these:
 | finds nothing | not a new round: review it under the label of the pass it follows (the same `Round <n>` or `Final`), and do not reset the N+`Final` budget |
 | finds something | the next round, or the end of the run on a `Final` |
 
-The budget always advances.
+The budget never resets.
+
+- A clean conflict re-review does not consume a round.
+- A re-review that finds something is the next round.
 
 **After a `Final — Changes requested`, fixed since,** the next review starts a new count. It is `Round 1`. Rounds are
 counted from that latest `Final` on.

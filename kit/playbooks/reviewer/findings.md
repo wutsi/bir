@@ -10,8 +10,17 @@ The reviewer follows this playbook for two things:
 The rule sets decide what blocks, and you hold to them. They are the levels of `engineering/README.md`, and the
 coding set's *Reviewer protocol* ("Nothing else blocks").
 
+The protocol's tiers map onto this playbook's two kinds:
+
+- its *Blocking* tier becomes an `F<n>`;
+- its *Finding* tier becomes an `F<n>` too;
+- its *Suggestion* tier becomes an `N<n>`.
+
 *Domain language* (`checks.md`) is the one other source: the glossary rule of `~/.bir/kit/references/README.md`. It
 blocks only by the tests below: a name that cannot be reverted cheaply, or a word a user sees.
+
+The table's last four blocking rows are the kit's own blockers, beyond the rule sets. They are an acceptance criterion,
+a bug, a red check and a defect a user sees.
 
 | A **finding** (`F<n>`) blocks | A **note** (`N<n>`) never blocks |
 |---|---|
@@ -101,8 +110,8 @@ The author fixes every finding of the pass, a missing test included.
 - The next review is the next round.
 - Severity (Critical / Important / Minor) says how much a finding matters, never who fixes it.
 
-On a finding that needs a product or plan decision, say so in the finding. The author takes the decision with the
-user.
+On a finding that needs a product decision, say so in the finding. The author takes the decision with the user.
+A plan defect is never a finding: report it as *Plan soundness* (`checks.md`) says.
 
 **On the `Final` review**, findings end the run.
 

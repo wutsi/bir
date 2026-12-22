@@ -9,8 +9,9 @@ Do not write the plan or move the story forward before the prototype is approved
 
 ## The PRD
 
-When the story cites a PRD (`PRD-NNN`), resolve it as `~/.bir/kit/references/records.md` says: on the `bir` branch, or
-under `docs/prd/` for a PRD written before the move. Read its `README.md` there.
+Resolve the story's PRD exactly as *Where a plan lives* in `analyst.md` does: its epic's `**PRD:**` link, or a QA
+bug's own `**PRD:**` line. Then find that `PRD-NNN` as `~/.bir/kit/references/records.md` says. That is on the `bir`
+branch, or under `docs/prd/` for a PRD written before the move. Read its `README.md` there.
 
 - The PRD's `README.md` is the product input.
 - Its `prototype/` folder is the design workspace.
@@ -40,8 +41,11 @@ The brief contains:
 
   | The story | Its prototype directory |
   |---|---|
-  | cites a PRD (`PRD-NNN`) | that PRD's `.bir/prd/<NNN>-<slug>/prototype/`, brought in first with its `README.md` (`record.py fetch`, *Writing* in `records.md`, which also moves a PRD written before the move) |
-  | cites no PRD | the story's own `.bir/stories/<id>/prototype/`, a record like a PRD's (`records.md`); a revision that extends it brings it in first with `record.py fetch` |
+  | has a PRD (*The PRD*) | that PRD's `.bir/prd/<NNN>-<slug>/prototype/`, brought in first with its `README.md` (`record.py fetch`, *Writing* in `records.md`, which also moves a PRD written before the move) |
+  | has no PRD | the story's own `.bir/stories/<id>/prototype/`, a record like a PRD's (`records.md`); a revision that extends it brings it in first with `record.py fetch` |
+
+  A record already under `.bir/` in a reused worktree is the interrupted run's work. Keep it, and skip its fetch
+  (`records.md`, *Writing*).
 
 - for a story with no PRD, its baseline: the affected component's standing prototype, `docs/prototype/<component>/`,
   where `<component>` is the component's `name`. The designer copies it into the story's folder before extending it,
@@ -83,8 +87,12 @@ gate open: report `OUTCOME: gate`, `GATE: prototype` again.
 ## After approval
 
 - Add the prototype paths and a short "Prototype approved" note to the story.
+- Write the story body's `**Prototype:**` line: `**Prototype:** <paths>; delta: <what the delta adds>`. It sits with
+  the `**Plan:**` and `**QA:**` lines (*5. Close the loop*). A revision replaces it.
+- A recorded skip writes it too: the reused PRD prototype path, and `delta: none`.
 - Make the acceptance criteria match the approved prototype. For a PRD story, add the delta's paths on top of the
   mapping already recorded.
+- Under `revise`, a criteria change goes through `revise.md`'s criteria gate (its §2) first.
 - When a PRD story's delta added or changed a screen, add one row to the Decisions table of the PRD's `## 9`.
   The row reads `Prototype delta, #<id>` · what the delta adds · the story's `AC<n>` · `-`. The PRD then still names every screen
   the prototype holds.

@@ -82,6 +82,9 @@ Run every command, and write every file, inside that worktree.
 - the index, `.bir/prd/README.md`;
 - for a feature that already has a PRD, its `README.md`, `prototype/` and `images/`.
 
+A record already under `.bir/` in a reused worktree is the interrupted run's work. Keep it, and skip its fetch
+(`records.md`, *Writing*).
+
 A PRD still under `docs/prd/` is moved first, as `records.md` says.
 
 An index not published yet starts as a copy of `docs/prd/README.md`, when that exists. This holds for a new PRD too:
@@ -114,7 +117,7 @@ Do not reimplement it, or shortcut a decision.
 
 - Ask the product owner the skill's questions one round at a time, and wait for the answers.
 - The gate is met when every slot is filled or N/A, no question is blocking, and the owner has approved the document.
-- Then set the index row's Status to `ready`, and keep the folder in the worktree. It stays `draft` until then.
+- Then set the index row's Status and the PRD header's `**Status:**` to `ready`, and keep the folder in the worktree. It stays `draft` until then.
 - Do not publish yet. Why: the prototype, when there is one, is published with it.
 
 ## 3. Prototype (when the PRD says `UI: yes`)
@@ -123,6 +126,8 @@ Dispatch the `designer` (the `subagent` tool, `agent: designer`) with:
 
 - the PRD's absolute path, and its §6, §7 and §11;
 - the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the worktree;
+- for a new `prototype/`, its baseline: the affected component's standing prototype, `docs/prototype/<component>/`,
+  when it exists. `<component>` is the component's `name`.
 - the absolute worktree path;
 - the module(s), screens, states and sample data the PRD carries.
 
@@ -140,7 +145,7 @@ For `UI: no`, skip this step.
 
 After the prototype approval, or the PRD approval for `UI: no`:
 
-1. Set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`), and its Status to `ready`.
+1. Set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`). Its Status and the header's `**Status:**` read `ready`.
 2. Publish the index and the PRD's own paths, in one call. Never publish its whole folder. Why: its `plans/` are the
    analyst's.
 
@@ -166,7 +171,7 @@ never edit or overwrite it.
 | The run | The report |
 |---|---|
 | success | `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>\|-`, `APPROVAL: yes`, `NEXT: slice PRD-NNN` |
-| you need the owner | `OUTCOME: gate`, with `GATE: question` or `GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE` |
+| you need the owner | `OUTCOME: gate`, with `GATE: question`, `GATE: approval` or `GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE` |
 
 ## Stop and ask
 

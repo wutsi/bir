@@ -68,8 +68,9 @@ The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
 relay the agent's gates. `prd` dispatches the `product`. Every agent's `description` says so, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
-own. Starting one by hand (not the `designer`, which is subagent-only) is possible and degraded: its work is attributed to `unknown`, it runs on the harness's
-default model, and nothing relays its gates.
+own. Starting one by hand (not the `designer`, which is subagent-only) is possible and degraded.
+It attributes its work to the harness and model it is certain of, otherwise `unknown` (`references/harnesses.md`).
+It runs on the harness's default model, and nothing relays its gates.
 
 ### How the limits hold
 
@@ -84,7 +85,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
-| The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `record.py`) | enforced on the edit path and on the command text; `gh api` writes and `demo.py`'s own pushes: instruction only | instruction only |
+| The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `record.py`) | enforced on the edit path and on the command text; `record.py`'s push and `gh api` writes: instruction only | instruction only |
 | No agent writes the glossary (`references.glossary`), nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
@@ -154,7 +155,9 @@ Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator asks the user, dispatches `analyst revise <id>`,
 and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
-criterion needs the user's approval before the story body is edited. A revision is not a review round and does not
+criterion needs the user's approval before the story body is edited. Under `ship-sprint`, an unanswered criterion change
+takes the recommendation after `sprint.gate_timeout` minutes (0 disables), listed as an `Assumed — …` QA item
+(`skills/ship-sprint/unattended-gates.md`). A revision is not a review round and does not
 reset the count.
 
 ## Attribution

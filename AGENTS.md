@@ -4,7 +4,8 @@ Read `CONTRIBUTING.md` for the layout, the release steps and CI.
 
 ## Writing style
 
-Every prose file in `kit/` is written in the tight style: the agents, the playbooks, the skills and the references.
+Every prose file in `kit/` follows the tight style: the agents, the playbooks, the skills and the references.
+The files rewritten so far are listed in `TIGHT_FILES`, and `check_kit.py` enforces the style on them.
 `CHANGELOG.md` entries and pull request bodies follow it too.
 
 - One rule per sentence.

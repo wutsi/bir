@@ -75,5 +75,5 @@ keep a `;` out of an entry; each thing goes under one key only.
   instead.
 - `FINDINGS` — the reviewer's: this pass's blocking findings (`F<n>`, never the notes) counted by what they are about —
   `acceptance` (a criterion not met or not proven), `plan` (plan alignment), `quality`, `architecture` (security and
-  tenancy included), `testing`, `readiness`, `hygiene` (instructions hygiene) or `conflict` (a conflict resolution),
-  e.g. `testing:2,quality:1`. `-` when the pass has none.
+  tenancy included), `testing`, `readiness`, `hygiene` (instructions hygiene), `domain` (domain language, the glossary
+  path included) or `conflict` (a conflict resolution), e.g. `testing:2,quality:1`. `-` when the pass has none.

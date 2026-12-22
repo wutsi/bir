@@ -45,6 +45,8 @@ posted before the move keeps its links to the retired `demo` branch, which bir n
    refused publish is a line in its report, retried at the next checkpoint, never a stop).
 2. Fetch each record you will change: `record.py fetch --root <worktree> --path <path> --repo <owner>/<repo>`. One not
    published yet is new: create it.
+   - `fetch` never overwrites a local record.
+   - A record already under `.bir/` in a reused worktree is the interrupted run's work: keep it, and skip its fetch.
 3. A PRD written before the move is moved on its first write: copy `docs/prd/<NNN>-<slug>/` (the worktree has it) to
    `.bir/prd/<NNN>-<slug>/`, and when `.bir/prd/README.md` is not published yet, start it as a copy of
    `docs/prd/README.md`, so the numbers carry on. From then on `PRD-NNN` resolves to the `bir` branch. Leave the old

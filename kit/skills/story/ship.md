@@ -63,21 +63,14 @@ Route on the latest review's body and `commit_id`. The head is `gh api repos/<ow
 |---|---|
 | `<Round n|Final> — Approved` on the head | the deployer |
 | `Final — Changes requested` on the head | none: stop, the cap is reached |
-| `Round n — Changes requested (author)` on the head | the developer; the reviewer when the author already answered it (below) |
+| `Round n — Changes requested (author)` on the head | the developer, always (below) |
 | any other review whose head has moved since | the reviewer (after a `Final`, it starts a new count) |
 
-**The author answered a review without a push** when one of these, carrying the developer's footer
-(`ai-agent: developer`), is newer than the review's `submitted_at`:
+The developer judges whether its pass is done. Its own start table checks that every finding has its answer.
 
-- a review-thread reply;
-- a pull request comment.
-
-```bash
-gh api repos/<owner>/<repo>/pulls/<pr>/comments --paginate \
-  --jq '.[] | select(.body | contains("ai-agent: developer")) | .created_at' | sort | tail -n 1
-gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate \
-  --jq '.[] | select(.body | contains("ai-agent: developer")) | .created_at' | sort | tail -n 1
-```
+- Every finding answered: it reports `OUTCOME: done`, `NEXT: review <pr-number>`, and the chain goes to the reviewer.
+- Any finding unanswered: it addresses those findings.
+- Why: an interrupted rebuttal pass must not reach the reviewer with findings unanswered.
 
 ## The start point
 
@@ -85,6 +78,7 @@ Resolve the start point in this order. The first row that matches wins.
 
 | State | Start with |
 |---|---|
+| `tracker.statuses.in_testing`, the story's local branch or worktree still there (`git worktree list`, `git branch --list <branch>`) | `deployer` (`merge <pr>`): its own route retries the cleanup |
 | `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (`SKILL.md`, *Your QA*); the move to `tracker.statuses.done` is the user's |
 | `tracker.statuses.done` | report done and stop |
 | an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories (a shipped story's open sub-issue is a QA bug: the rows above report it first) |
@@ -95,14 +89,14 @@ Resolve the start point in this order. The first row that matches wins.
 | an open pull request whose latest review is `Final — Changes requested` on its head | stop; the `review.rounds` rounds are spent, the user fixes and reruns `review <pr>` |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head, answered by the author since (every finding rebutted, nothing pushed) | `reviewer` (the next round) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review, or report its pass done) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` (with `demo.auto`, the `presenter` first: *The demo before testing*) |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
 | no pull request, with the story in `tracker.statuses.ready` or `tracker.statuses.in_progress` | `developer`, after *Plan drift* |
-| no pull request, with the story in `tracker.statuses.review` | `developer` (resume the push) |
+| no pull request, with the story in `tracker.statuses.review`, its branch on `origin` | `developer` (resume the push) |
+| no pull request, with the story in `tracker.statuses.review`, no branch on `origin` | stop and ask |
 | anything else | stop and ask |
 
 ## Follow each report's `NEXT`

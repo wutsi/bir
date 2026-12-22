@@ -30,8 +30,9 @@ You dispatch no agent.
 - Preconditions — stop and say which one fails: the profile's `platform` is `github`; the PRD folder is committed on
   the `bir` branch (`git cat-file -e origin/bir:.bir/prd/<NNN>-<slug>/README.md`), or, written before the move,
   committed on the default branch — a story that cites an unpublished PRD sends the analyst to a file nobody can read;
-  the PRD has its index row; §9 has no blocking open question. A PRD still
-  marked `draft` is fileable: the split's approval is the gate.
+  the PRD has its index row; §9 has no blocking open question. A PRD whose
+  index row's Status still reads `draft` is fileable: the split's approval is the gate. Its header's `**Status:**`
+  carries the same value.
 
 ## Worktree
 

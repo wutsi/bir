@@ -19,8 +19,8 @@ to what the repository's agent instructions designate.
 ## 0. How to read this
 
 The levels (**MUST**, **SHOULD**, **CONSIDER**), the deviation protocol (a `Deviation:` line in the PR for every MUST
-not followed) and the binding rule (BIND-1: a missing mechanism is reported, never invented) are the security
-principles' §0, and hold here unchanged.
+not followed) and the binding rule (BIND-1: a missing mechanism is reported, never invented) are defined in
+[`README.md`](README.md) *Levels*, *Deviation protocol* and *Binding*. They hold here unchanged.
 
 ---
 

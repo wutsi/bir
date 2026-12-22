@@ -136,6 +136,7 @@ Add the artifact folders as their content arrives.
 path.
 
 - Status is `draft` until the owner approves, then `ready`.
+- The header's `**Status:**` always carries the same value as the index row's Status. Set both together.
 - The `product` agent fills the prototype column after approving the prototype.
 - When `.bir/prd/README.md` is not published yet:
   - start it as a copy of `docs/prd/README.md`, when that exists, so the numbers carry on (`records.md`, *Writing* 3);
@@ -165,7 +166,7 @@ the citation into the epic and stories it files.
 
 | The owner | Do |
 |---|---|
-| approves | set the index row to `ready`; when the PRD was written for an existing issue, cite `PRD-NNN` in it; then stop: never write the plan, a prototype, or code |
+| approves | set the index row's Status and the header's `**Status:**` to `ready`; when the PRD was written for an existing issue, cite `PRD-NNN` in it; then stop: never write the plan, a prototype, or code |
 | does not approve | back to §2 |
 
 Publishing is the `product` agent's: it publishes after the prototype.

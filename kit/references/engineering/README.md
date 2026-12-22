@@ -63,8 +63,10 @@ an unrelated story.
 ## Plan defect
 
 A plan that requires a MUST violation is a plan defect, not an override: the plan is authoritative only where it does
-not contradict a MUST. Raise it — the developer before starting, the reviewer as a finding against the plan — and
-never inherit it.
+not contradict a MUST. Raise it, and never inherit it.
+
+- The developer raises it before starting.
+- The reviewer raises it as `GATE: plan` (`checks.md` *Plan soundness*), never as a finding.
 
 ## Precedence and portability
 

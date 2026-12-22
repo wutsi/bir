@@ -15,6 +15,7 @@ A step of the workflow: `prd` → `slice` → `groom` → **`ship`**.
 | `ship <story-id> --to-review` | the same mode with `--to-review`: it stops at the approved pull request |
 | `ship sprint` | the `ship-sprint` skill (`~/.bir/kit/skills/ship-sprint/SKILL.md`), every story in Ready |
 | `ship sprint <id> <id>…` | the `ship-sprint` skill for those stories only |
+| `ship sprint --resume [<sprint-id>]` | the `ship-sprint` skill's re-run of that sprint, or of the newest unfinished one |
 
 Several story ids without `sprint` (`ship 42 43`) mean the sprint for those ids. Nothing after `ship` means: ask
 whether to ship one story or the sprint; never guess.

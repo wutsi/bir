@@ -290,12 +290,12 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/references/engineering/demo/simple.md", "# Simple\n\n" + "\n".join(principle_lines) + "\n")
 
     def test_a_rule_set_whose_index_matches_its_files_is_clean(self):
-        self.write_rule_set(["- **KISS-1** (MUST) — Simple.", "- **KISS-2** (SHOULD) — Clear."],
+        self.write_rule_set(["- **KISS-1** (MUST): Simple.", "- **KISS-2** (SHOULD): Clear."],
                             ["- **KISS-1 (MUST).** Do the simple thing.", "- **KISS-2 (SHOULD).** Be clear."])
         self.assertEqual([], self.findings())
 
     def test_a_rule_missing_from_the_index_or_at_another_level(self):
-        self.write_rule_set(["- **KISS-1** (SHOULD) — Simple.", "- **KISS-9** (MUST) — Ghost."],
+        self.write_rule_set(["- **KISS-1** (SHOULD): Simple.", "- **KISS-9** (MUST): Ghost."],
                             ["- **KISS-1 (MUST).** Do the simple thing.", "- **KISS-2 (SHOULD).** Be clear."])
         findings = self.findings()
         self.assertTrue(any("KISS-2 (simple.md) has no line in the index" in f for f in findings), findings)
@@ -304,7 +304,7 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("KISS-9 is indexed but no principle file defines it" in f for f in findings), findings)
 
     def test_a_rule_set_file_copying_the_shared_text(self):
-        self.write_rule_set(["- **KISS-1** (MUST) — Simple."],
+        self.write_rule_set(["- **KISS-1** (MUST): Simple."],
                             ["- **KISS-1 (MUST).** Do it.", "", "You may break a MUST. You may not break it silently."])
         self.assertTrue(any("copies" in f and "simple.md" in f for f in self.findings()))
 

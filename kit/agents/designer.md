@@ -62,9 +62,9 @@ Before writing, also read:
 - the PRD, when the brief names one;
 - the reference documents the profile lists under `references`. The `privacy` rule set governs what data a prototype
   may show.
-- the `web` rule set's §1 *Prototype design process* and §4 *Design system and content*
-  (`~/.bir/kit/references/engineering/web-principles.md`), whether or not the profile lists `web`. They govern what you
-  build.
+- the `web` rule set's principles *Prototype design process* and *Design system and content*
+  (`prototype-design-process.md` and `design-system-and-content.md` in `~/.bir/kit/references/engineering/web/`),
+  whether or not the profile lists `web`. They govern what you build.
 - the design system those references name (`references.design_system`). Its components and display rules are the
   inventory you reuse.
 - the existing prototype pages and styles.

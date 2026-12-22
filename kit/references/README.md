@@ -3,12 +3,11 @@
 Every agent and skill reads the three always-read references below before acting.
 It reads the rule sets and project documents the profile (`.agents/project-profile.yaml`) lists under `references`
 when its own file says they hold its work.
-The designer always reads the `web` rule set's §1 *Prototype design process* and §4 *Design system and content*, listed or not.
+The designer always reads the `web` rule set's principles *Prototype design process* and *Design system and content*, listed or not.
 The profile's `references` resolve like this:
 
 - **`references.rules`** — the kit rule sets the project opts into, by ID. Each ID is a folder,
-  `~/.bir/kit/references/engineering/<id>/`, whose `README.md` is its index; a set not split yet is one file,
-  `~/.bir/kit/references/engineering/<id>-principles.md`. Read
+  `~/.bir/kit/references/engineering/<id>/`, whose `README.md` is its index. Read
   [`engineering/README.md`](engineering/README.md) first: what every set shares, and which of a set's files to read
   when. The IDs are `coding`, `security`, `tenancy` (multi-tenant
   repositories only), `api-and-data`, `web`, `operations` and `privacy`. A rule set the profile does not list is read

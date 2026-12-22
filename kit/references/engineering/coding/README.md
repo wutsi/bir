@@ -17,84 +17,84 @@ wins where the two differ.
 
 ### Modularity — Separation of Concerns: [`modularity.md`](modularity.md)
 
-- **SOC-1** (MUST) — A class or function has one concern, nameable as a single noun phrase with no "and" in it.
-- **SOC-2** (MUST) — Follow the module's existing layering; no layer reaches past the one behind it.
-- **SOC-3** (MUST) — Shared infrastructure lives in the module the repository designates for it, never copied into a
+- **SOC-1** (MUST): A class or function has one concern, nameable as a single noun phrase with no "and" in it.
+- **SOC-2** (MUST): Follow the module's existing layering; no layer reaches past the one behind it.
+- **SOC-3** (MUST): Shared infrastructure lives in the module the repository designates for it, never copied into a
   second module.
-- **SOC-4** (SHOULD) — A change to one concern touches one package; a seam in the wrong place is said in the PR, not
+- **SOC-4** (SHOULD): A change to one concern touches one package; a seam in the wrong place is said in the PR, not
   quietly widened.
-- **SOC-5** (CONSIDER) — Colocate tightly coupled parts of one component: conceptual separation, physical colocation.
+- **SOC-5** (CONSIDER): Colocate tightly coupled parts of one component: conceptual separation, physical colocation.
 
 ### Clarity — Document your code: [`clarity.md`](clarity.md)
 
-- **DOC-1** (MUST) — Rename before you comment.
-- **DOC-2** (MUST) — No comment says *what* the code does, only *why* or a non-obvious rule; a library's public
+- **DOC-1** (MUST): Rename before you comment.
+- **DOC-2** (MUST): No comment says *what* the code does, only *why* or a non-obvious rule; a library's public
   contract is the one exception.
-- **DOC-3** (MUST) — Documentation ships in the PR that changes the behaviour, where the feature lives (tests, plan,
+- **DOC-3** (MUST): Documentation ships in the PR that changes the behaviour, where the feature lives (tests, plan,
   doc comment), never in the agent instructions files.
-- **DOC-4** (SHOULD) — One language per audience: the product's for what a user reads, the team's for code and docs,
+- **DOC-4** (SHOULD): One language per audience: the product's for what a user reads, the team's for code and docs,
   never mixed in a file.
-- **DOC-5** (SHOULD) — A function that needs more than two sentences of documentation is a KISS finding: split it.
-- **DOC-6** (SHOULD) — Prefer executable documentation, such as a test name that states the behaviour.
-- **DOC-7** (MUST) — An agent instructions file stays within its byte budget; a line survives only if no test, gate
+- **DOC-5** (SHOULD): A function that needs more than two sentences of documentation is a KISS finding: split it.
+- **DOC-6** (SHOULD): Prefer executable documentation, such as a test name that states the behaviour.
+- **DOC-7** (MUST): An agent instructions file stays within its byte budget; a line survives only if no test, gate
   or code settles it.
 
 ### Unification — Don't Repeat Yourself: [`unification.md`](unification.md)
 
-- **DRY-1** (MUST) — Every piece of knowledge (a business rule, threshold, error code, format, user-visible string,
+- **DRY-1** (MUST): Every piece of knowledge (a business rule, threshold, error code, format, user-visible string,
   status mapping) exists in exactly one place.
-- **DRY-2** (MUST) — Two identical blocks that change for different reasons stay separate.
-- **DRY-3** (SHOULD) — Rule of three: tolerate the second occurrence, abstract on the third.
-- **DRY-4** (MUST) — Contracts and shared infrastructure live in released modules; a change there is a release, never
+- **DRY-2** (MUST): Two identical blocks that change for different reasons stay separate.
+- **DRY-3** (SHOULD): Rule of three: tolerate the second occurrence, abstract on the third.
+- **DRY-4** (MUST): Contracts and shared infrastructure live in released modules; a change there is a release, never
   routed around.
-- **DRY-5** (MUST) — A shared abstraction must also pass SOC-1.
-- **DRY-6** (SHOULD) — Tests share fixtures and builders, not a private framework.
+- **DRY-5** (MUST): A shared abstraction must also pass SOC-1.
+- **DRY-6** (SHOULD): Tests share fixtures and builders, not a private framework.
 
 ### Simplicity — Keep It Simple: [`simplicity.md`](simplicity.md)
 
-- **KISS-1** (MUST) — Implement the simplest thing that satisfies the plan and its tests; no layer, flag, one-adapter
+- **KISS-1** (MUST): Implement the simplest thing that satisfies the plan and its tests; no layer, flag, one-adapter
   seam or dependency it does not need.
-- **KISS-2** (MUST) — Readability beats cleverness.
-- **KISS-3** (SHOULD) — Every new abstraction is justified by a requirement that exists now.
-- **KISS-4** (SHOULD) — Add no accidental complexity on top of the essential.
-- **KISS-5** (SHOULD) — Prefer the pattern the module already uses over a better one you know.
-- **KISS-6** (CONSIDER) — Of two designs that pass, choose the one you can explain in a paragraph, and say why in the
+- **KISS-2** (MUST): Readability beats cleverness.
+- **KISS-3** (SHOULD): Every new abstraction is justified by a requirement that exists now.
+- **KISS-4** (SHOULD): Add no accidental complexity on top of the essential.
+- **KISS-5** (SHOULD): Prefer the pattern the module already uses over a better one you know.
+- **KISS-6** (CONSIDER): Of two designs that pass, choose the one you can explain in a paragraph, and say why in the
   PR.
 
 ### Confidence — Tests first: [`confidence.md`](confidence.md)
 
-- **TDD-1** (MUST) — For new behaviour, write the failing test first and report red → green in the PR.
-- **TDD-2** (MUST) — Tests assert observable behaviour through the public surface, not internals.
-- **TDD-3** (MUST) — Use the repository's test framework, assertion and mocking libraries and fixture conventions,
+- **TDD-1** (MUST): For new behaviour, write the failing test first and report red → green in the PR.
+- **TDD-2** (MUST): Tests assert observable behaviour through the public surface, not internals.
+- **TDD-3** (MUST): Use the repository's test framework, assertion and mocking libraries and fixture conventions,
   never a second one.
-- **TDD-4** (MUST) — Every bug fix starts with a regression test that fails before the fix.
-- **TDD-5** (MUST) — Coverage is a gate, not a goal: no test only to touch a line.
-- **TDD-6** (SHOULD) — A refactor is its own step, only when the story or plan calls for one, with the tests green
+- **TDD-4** (MUST): Every bug fix starts with a regression test that fails before the fix.
+- **TDD-5** (MUST): Coverage is a gate, not a goal: no test only to touch a line.
+- **TDD-6** (SHOULD): A refactor is its own step, only when the story or plan calls for one, with the tests green
   before and after.
-- **TDD-7** (SHOULD) — Test names state the behaviour and the condition.
-- **TDD-8** (MUST) — Every acceptance criterion has a unit or integration test named after its `AC<n>`, at the level
+- **TDD-7** (SHOULD): Test names state the behaviour and the condition.
+- **TDD-8** (MUST): Every acceptance criterion has a unit or integration test named after its `AC<n>`, at the level
   it is about; an API criterion's goes through the endpoint.
 
 ### Focus — You Ain't Gonna Need It: [`focus.md`](focus.md)
 
-- **YAGNI-1** (MUST) — The story and its plan are the scope contract: nothing speculative.
-- **YAGNI-2** (MUST) — No dead, commented-out or "for future use" code.
-- **YAGNI-3** (SHOULD) — Extension points arrive with the second real case.
-- **YAGNI-4** (SHOULD) — Invent no backward compatibility nobody asked for.
-- **YAGNI-5** (MUST) — YAGNI is no excuse for a design that cannot be extended.
-- **YAGNI-6** (SHOULD) — No gold-plating: polish, validation, logging, metrics or refactors the plan did not ask for
+- **YAGNI-1** (MUST): The story and its plan are the scope contract: nothing speculative.
+- **YAGNI-2** (MUST): No dead, commented-out or "for future use" code.
+- **YAGNI-3** (SHOULD): Extension points arrive with the second real case.
+- **YAGNI-4** (SHOULD): Invent no backward compatibility nobody asked for.
+- **YAGNI-5** (MUST): YAGNI is no excuse for a design that cannot be extended.
+- **YAGNI-6** (SHOULD): No gold-plating: polish, validation, logging, metrics or refactors the plan did not ask for
   are follow-ups.
 
 ### Depth — Deep modules: [`depth.md`](depth.md)
 
-- **DEEP-1** (SHOULD) — A new module earns its interface by the deletion test; a pass-through wrapper is a finding.
-- **DEEP-2** (SHOULD) — Hide what callers need not know: fewer entry points, simpler parameters.
-- **DEEP-3** (SHOULD) — Small parts stay inside; never widen an interface only so a test can reach past it.
-- **DEEP-4** (SHOULD) — Accept dependencies rather than create them, and return results rather than mutate inputs.
-- **DEEP-5** (SHOULD) — Test across the seam by the dependency's kind: in-process, local stand-in, owned remote or
+- **DEEP-1** (SHOULD): A new module earns its interface by the deletion test; a pass-through wrapper is a finding.
+- **DEEP-2** (SHOULD): Hide what callers need not know: fewer entry points, simpler parameters.
+- **DEEP-3** (SHOULD): Small parts stay inside; never widen an interface only so a test can reach past it.
+- **DEEP-4** (SHOULD): Accept dependencies rather than create them, and return results rather than mutate inputs.
+- **DEEP-5** (SHOULD): Test across the seam by the dependency's kind: in-process, local stand-in, owned remote or
   third party.
-- **DEEP-6** (SHOULD) — Replace, don't layer: tests at a deepened interface replace those on the parts it absorbed.
-- **DEEP-7** (CONSIDER) — Design an interface twice, and say in the plan which won and why.
+- **DEEP-6** (SHOULD): Replace, don't layer: tests at a deepened interface replace those on the parts it absorbed.
+- **DEEP-7** (CONSIDER): Design an interface twice, and say in the plan which won and why.
 
 ## When the principles collide
 

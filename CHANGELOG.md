@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Every rule set is now a folder, like `coding/`.** The split covers `security`, `tenancy`, `web`, `api-and-data`,
+  `privacy` and `operations`.
+  - Each folder has a `README.md` index and one file per principle.
+  - The index lists every rule in one line, then the collisions, the definition of done and the reviewer protocol.
+  - The principle text moved word for word. The rule IDs and levels are unchanged.
+  - The shared levels, deviation protocol, `BIND-1` and plan-defect text are dropped. `engineering/README.md` holds them.
+  - Each old `<id>-principles.md` is now a pointer to its folder.
+  - An index line now reads `- **ID** (LEVEL): rule.`, and `check_kit` expects that form. The `coding` index follows it.
+  - The designer reads `web/prototype-design-process.md` and `web/design-system-and-content.md`.
+  - The reviewer still reads every principle file whose subject the diff touches.
 - **The `slice`, `retro-sprint`, `ship` and `groom` skills are written in the tight style.** Each states one rule per
   sentence, with each set of cases in a list or a small table. The new tables cover the PRD sections a slice answers
   to, the retro's folder cases, cause labels, proposal targets and note kinds. Every command, template block and red

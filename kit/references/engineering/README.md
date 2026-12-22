@@ -15,8 +15,7 @@ A rule set is a folder, `engineering/<id>/`:
 - **One file per principle.** The principle's rules in full, with their examples, its anti-patterns and its reviewer
   checks.
 
-A set not split yet is one file, `engineering/<id>-principles.md`: read it whole. Its own *How to read this* section
-says what this file says.
+Every set is split this way. An old `engineering/<id>-principles.md` is only a pointer to its folder.
 
 ## What to read, and when
 

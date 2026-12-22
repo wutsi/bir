@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The deployer is written in the tight style.** `deployer.md` and its conflict playbook (`conflict.md`) now state one
+  rule per sentence, with each set of cases in a list or a small table. The new tables cover the merge state, the
+  deployment script's last line, the cleanup's exit codes and the merge attempt. Every command, the route table and
+  the report table are unchanged. No rule is added or dropped. `check_kit` holds both files to the style.
+
 - **The reviewer is written in the tight style.** `reviewer.md` and its three playbooks (`checks.md`, `findings.md`,
   `rerun.md`) now state one rule per sentence, with each set of cases in a list or a small table. Each check in
   `checks.md` is now its own section. The new tables cover the review loop, the red checks, the verdicts, the report

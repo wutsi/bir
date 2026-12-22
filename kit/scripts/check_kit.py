@@ -756,6 +756,8 @@ TIGHT_FILES = (
     "kit/playbooks/reviewer/checks.md",
     "kit/playbooks/reviewer/findings.md",
     "kit/playbooks/reviewer/rerun.md",
+    "kit/agents/deployer.md",
+    "kit/playbooks/deployer/conflict.md",
 )
 TIGHT_MAX_WORDS = 30
 

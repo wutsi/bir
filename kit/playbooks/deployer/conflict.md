@@ -1,14 +1,18 @@
 # Deployer: conflict resolution
 
-The deployer runs this playbook only for a head a review approved (its gate's check), when the PR is not mergeable
-(`mergeable: false`, or `mergeable_state: "dirty"`), or a merge was refused for a conflict with the default branch. A conflict never lets the
-deployer touch a head no review approved.
+The deployer runs this playbook only for a head a review approved (its gate's check), in one of these cases:
+
+- the PR is not mergeable (`mergeable: false`, or `mergeable_state: "dirty"`);
+- a merge was refused for a conflict with the default branch.
+
+A conflict never lets the deployer touch a head no review approved.
 
 ## 1. Count the passes
 
-The branch on `origin` is the ledger, never the local branch: it may be missing (its worktree removed, a sprint
-resumed elsewhere) or behind, and would count too few. `<max>` is the profile's `deployment.conflict_passes` (2 when
-absent).
+The branch on `origin` is the ledger, never the local branch. Why: the local branch may be missing (its worktree
+removed, a sprint resumed elsewhere) or behind, and would count too few.
+
+`<max>` is the profile's `deployment.conflict_passes` (2 when absent).
 
 ```bash
 git fetch origin
@@ -20,30 +24,33 @@ git log --format=%B origin/<repository.default_branch>..origin/<branch> | grep -
 
 ## 2. Try the merge
 
-Work in the story's worktree (`git worktree list`). When it is gone, `git worktree add <story-worktree-path> <branch>`,
-at the path it had or the repository's worktree convention.
+Work in the story's worktree (`git worktree list`). When it is gone, run
+`git worktree add <story-worktree-path> <branch>`, at the path it had or the repository's worktree convention.
 
 ```bash
 git merge --no-commit origin/<repository.default_branch>
 ```
 
-- Already up to date → back to the gate. No pass is used.
-- No conflict, but the merge brought changes (GitHub's merge state was stale) → `git merge --abort`, leave the worktree
-  clean, and go back to the gate, which reads the merge state again. No pass is used. GitHub still reporting a
-  conflict the second time → stop and ask.
-- Merge, never rebase: the author's commits are not rewritten, and the push is never forced.
+| The merge | Do |
+|---|---|
+| already up to date | back to the gate; no pass is used |
+| no conflict, but it brought changes (GitHub's merge state was stale) | `git merge --abort`, leave the worktree clean, and go back to the gate, which reads the merge state again; no pass is used; GitHub still reporting a conflict the second time → stop and ask |
+
+Merge, never rebase. The author's commits are not rewritten, and the push is never forced.
 
 ## 3. Classify every conflicted path
 
 The allowlist is closed:
 
-- A path matching the profile's `conflicts.generated` takes `origin/<repository.default_branch>`'s copy: CI regenerates
-  it on the default branch.
+- A path matching the profile's `conflicts.generated` takes `origin/<repository.default_branch>`'s copy. Why: CI
+  regenerates it on the default branch.
 - Nothing else. `AGENTS.md` prose, source, tests, templates, migrations, workflows and build files are semantic, even
   when the edit looks small.
 
-A path outside the allowlist, or an allowlisted file with a hunk outside its class, is semantic → `git merge --abort`,
-then **Hand off**.
+These are semantic → `git merge --abort`, then **Hand off**:
+
+- a path outside the allowlist;
+- an allowlisted file with a hunk outside its class.
 
 ## Resolve
 
@@ -61,20 +68,27 @@ git push origin <branch>
 
 Push the story's branch only, never the default branch.
 
-Comment on the PR, with the attribution footer: the resolved files, the pass number and `NEXT: review <pr-number>`.
-Then end the run: the head moved, so the approval no longer covers it. Never merge in this run.
+Comment on the PR, with the attribution footer:
+
+- the resolved files;
+- the pass number;
+- `NEXT: review <pr-number>`.
+
+Then end the run. Why: the head moved, so the approval no longer covers it. Never merge in this run.
 
 Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: review <pr-number>`.
 
 ## Hand off
 
-1. `git merge --abort` if a merge is in progress. Leave the worktree clean.
-2. Comment on the PR, with the attribution footer: the conflicting paths, `git merge
-   origin/<repository.default_branch>` for the author, and `NEXT: implement <id>`.
-3. Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`, with the
-   semantic paths or the spent budget in `NOTES`.
+1. Run `git merge --abort` if a merge is in progress. Leave the worktree clean.
+2. Comment on the PR, with the attribution footer:
+   - the conflicting paths;
+   - `git merge origin/<repository.default_branch>`, for the author;
+   - `NEXT: implement <id>`.
+3. Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`. Put the
+   semantic paths, or the spent budget, in `NOTES`.
 
-Nothing is pushed and no pass is used.
+Nothing is pushed, and no pass is used.
 
-**A comment that cannot be posted**, in either case, is `OUTCOME: blocked` with the reason: the comment is the handoff
-the orchestrator resumes from.
+**A comment that cannot be posted**, in either case, is `OUTCOME: blocked`, with the reason. Why: the comment is the
+handoff the orchestrator resumes from.

@@ -743,6 +743,12 @@ TIGHT_FILES = (
     "kit/skills/story/SKILL.md",
     "kit/skills/story/ship.md",
     "kit/skills/story/plan-drift.md",
+    "kit/skills/ship-sprint/SKILL.md",
+    "kit/skills/ship-sprint/snapshot.md",
+    "kit/skills/ship-sprint/adding-a-story.md",
+    "kit/skills/ship-sprint/run-file.md",
+    "kit/skills/ship-sprint/events-log.md",
+    "kit/skills/ship-sprint/unattended-gates.md",
 )
 TIGHT_MAX_WORDS = 30
 

@@ -1,32 +1,53 @@
 # Ship sprint: the events log
 
-Every event of a run, written with `sprint-log.sh`, for the sprint's retro. Read at the start of a run: you log as
-you go. Section names are `SKILL.md`'s.
+Every event of a run, written with `sprint-log.sh`, for the sprint's retro. Read at the start of a run: you log as you
+go. Section names are `SKILL.md`'s.
 
-In the sprint folder, beside the run file, keep the events log, `.bir/sprints/<id>/events.log`: one line per
-event, so that a retro can tell how long each story took and where the time went (the agents' work, your gates, a
-held lock, the merge queue). Write every line with the script, never by hand or with an editor:
+In the sprint folder, beside the run file, keep the events log, `.bir/sprints/<id>/events.log`. It has one line per
+event. So a retro can tell how long each story took, and where the time went: the agents' work, your gates, a held
+lock, the merge queue.
+
+Write every line with the script, never by hand or with an editor:
 
 ```bash
 bash ~/.bir/kit/scripts/sprint-log.sh .bir/sprints/<id> <event> <#id|-> [key=value ...]
 ```
 
-It appends one line per event: the UTC time, which it stamps itself, then every field as `key="value"` — the event,
-the story (absent for a run-level event) and the keys you pass:
+It appends one line per event. The line starts with the UTC time, which the script stamps itself. Then comes every
+field as `key="value"`:
+
+- the event;
+- the story (absent for a run-level event);
+- the keys you pass.
 
 ```
 2026-12-19T10:58:21Z event="phase.start" story="42" lane="A" agent="reviewer" session="s-3c4d" phase="review" round="1"
 ```
 
-Every value is quoted, and the script escapes what would break it: a `"` as `\"`, a `\` as `\\`, a line break or a
-tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
+Every value is quoted. The script escapes what would break it:
 
-- **Only append.** Never edit, reorder or delete a line, and never rewrite the file on a re-run: a re-run appends to
-  it. The run file is where things stand; the log is how they got there.
-- **Log before you act.** Write the line, then dispatch, ask or stop: a run that stops right after leaves the line
+| Character | Written as |
+|---|---|
+| `"` | `\"` |
+| `\` | `\\` |
+| a line break | `\n` |
+| a carriage return | `\r` |
+| a tab | `\t` |
+
+Pass the raw value. Never escape or quote it yourself.
+
+## The rules
+
+- **Only append.** Never edit, reorder or delete a line. Never rewrite the file on a re-run: a re-run appends to it.
+  The run file is where things stand. The log is how they got there.
+- **Log before you act.** Write the line, then dispatch, ask or stop. Why: a run that stops right after leaves the line
   behind. A report is logged the moment you read it, before you route it.
-- **Only the events below, only their keys** (and `resume=yes`, below). Keep a value to one short clause; the full text stays in the report
-  and the run file. `session` is the session id you keep for the phase; `-` stands for no story.
+- **Only the events below, and only their keys** (and `resume=yes`, below).
+  - Keep a value to one short clause. The full text stays in the report and the run file.
+  - `session` is the session id you keep for the phase.
+  - `-` stands for no story.
+
+## The events
 
 | Event | Story | When | Keys |
 |---|---|---|---|
@@ -51,6 +72,13 @@ tab as `\n`, `\r`, `\t`. Pass the raw value; never escape or quote it yourself.
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
 | `story.dropped` | `#id` | the story is dropped: blocked itself, or waiting on a dropped story | `reason`, `blocked_by`, `unblock` (the command) |
 
-A `phase.start` that resumes a session — after a gate's answer, a plan revision or a wake-up — carries `resume=yes`.
-After a wake-up there is no `phase.end` before it (the report was lost): the retro counts it as the same phase.
-The deployer's phase is `merge`; the analyst's is `revise`; the presenter's is `demo`.
+A `phase.start` that resumes a session carries `resume=yes`. That is after a gate's answer, a plan revision or a
+wake-up.
+
+After a wake-up there is no `phase.end` before it, because the report was lost. The retro counts it as the same phase.
+
+| Agent | Phase |
+|---|---|
+| deployer | `merge` |
+| analyst | `revise` |
+| presenter | `demo` |

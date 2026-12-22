@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.10
 
 - **A path in `docs/` no longer touches every component.** A UI story then takes only its own components' locks, and
   can run beside a story that holds another lock.

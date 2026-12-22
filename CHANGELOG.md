@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The designer and the presenter are written in the tight style.** `designer.md`, `presenter.md` and the
+  presenter's three playbooks now state one rule per sentence, with each set of cases in a list or a small table. The
+  tables cover:
+  - the designer's prototype folder, its gate cases and who owns which record;
+  - the presenter's flags and its pull-request search, the set-up steps and the prototype's `--ref`;
+  - what follows the tear-down, the report and the `FRICTION` kinds.
+
+  Average sentence length falls from about 22 words to 10, and the files grow 7% (4,300 to 4,600 words). No rule
+  changes: a separate rule-by-rule check found four small drifts, all fixed. The five files join `check_kit.py`'s
+  `TIGHT_FILES`.
 - **The analyst's files are written in the tight style.** `analyst.md` and its four playbooks now state one rule
   per sentence, with no clause joined by a dash and at most one condition per sentence. Each set of cases is a list or
   a small table: the story's status when grooming or revising, `UI:`, the plan's folder, the designer's report, the

@@ -256,9 +256,15 @@ A `GATE: plan` (below) is the answer to these, not a workaround and not a silent
 
 Use conventional commits (`feat(<scope>): …`, `test(…)`, `fix(…)`), with nothing unrelated: `git status` is clean.
 
-1. When `verify.format` is set, run it in each touched component first. It applies the formatter's fixes, which
-   `verify.full` would otherwise fail on.
-2. Then use `superpowers:verification-before-completion`. `verify.full` is green in each touched component, with its
+1. When the change moves, renames or removes something, search the whole repository for what it left behind (`DOC-3`).
+   It may be a field, a rule or a page.
+   - Search for its code name and its UI label.
+   - Fix every comment and doc the change made wrong, stylesheets and templates included.
+   - Leave the user's own documents, and any prototype page outside this story's delta. List those in the PR body.
+   - Why: each leftover the reviewer finds costs a review round.
+2. When `verify.format` is set, run it in each touched component before `verify.full`. It applies the formatter's
+   fixes, which `verify.full` would otherwise fail on.
+3. Then use `superpowers:verification-before-completion`. `verify.full` is green in each touched component, with its
    coverage gate where `verify.coverage_gate` is true.
 
 ## 4. Push and open the PR

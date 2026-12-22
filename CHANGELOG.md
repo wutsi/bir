@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Two rules catch what cost a sprint its extra review rounds.**
+  - A plan step that adds an action, an outcome or a refusal names a test for each one. It also says what the user
+    sees when an action is refused.
+  - The developer searches the repository for leftovers before the push, when a change moves, renames or removes
+    something. It fixes every comment and doc the change made wrong.
 - **Every rule set is now a folder, like `coding/`.** The split covers `security`, `tenancy`, `web`, `api-and-data`,
   `privacy` and `operations`.
   - Each folder has a `README.md` index and one file per principle.

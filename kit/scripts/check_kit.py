@@ -727,6 +727,73 @@ def check_qa_checklist(root: Path) -> list[str]:
     return findings
 
 
+# The files rewritten in the tight style (one rule per sentence, cases in lists and tables). A file joins this list once
+# it is rewritten, and the check keeps it there: no prose sentence over TIGHT_MAX_WORDS, no clause joined by " — ".
+TIGHT_FILES = (
+    "kit/agents/analyst.md",
+    "kit/playbooks/analyst/plan.md",
+    "kit/playbooks/analyst/prototype.md",
+    "kit/playbooks/analyst/qa.md",
+    "kit/playbooks/analyst/revise.md",
+)
+TIGHT_MAX_WORDS = 30
+
+
+def _prose_sentences(text: str) -> list[tuple[int, str]]:
+    """The prose sentences of a markdown file, with their line numbers. Frontmatter, code blocks, tables and headings
+    are not prose; inline code counts as one word; each list item is its own sentence."""
+    sentences: list[tuple[int, str]] = []
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0] == "---":
+        start = next((i + 1 for i, line in enumerate(lines[1:], 1) if line == "---"), 0)
+    fenced = False
+    block: list[str] = []
+    block_line = 0
+
+    def flush():
+        joined = re.sub(r"`[^`]*`", "CODE", " ".join(block))
+        for sentence in re.split(r"(?<=[.!?])\s+", joined):
+            if sentence.strip():
+                sentences.append((block_line, sentence.strip()))
+        block.clear()
+
+    for number, line in enumerate(lines[start:], start + 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            flush()
+            fenced = not fenced
+            continue
+        if fenced or not stripped or stripped.startswith(("|", "#")):
+            flush()
+            continue
+        if re.match(r"(?:[-*]|\d+\.)\s", stripped):
+            flush()
+            stripped = re.sub(r"^(?:[-*]|\d+\.)\s+", "", stripped)
+        if not block:
+            block_line = number
+        block.append(stripped)
+    flush()
+    return sentences
+
+
+def check_tight_style(root: Path) -> list[str]:
+    """A file rewritten in the tight style stays in it (TIGHT_FILES); a file absent from the kit is not a finding."""
+    findings = []
+    for name in TIGHT_FILES:
+        path = root / name
+        if not path.exists():
+            continue
+        for number, sentence in _prose_sentences(path.read_text()):
+            words = len(sentence.split())
+            if words > TIGHT_MAX_WORDS:
+                findings.append(f"{name}:{number}: a sentence of {words} words (at most {TIGHT_MAX_WORDS}): "
+                                f"{sentence[:60]}…")
+            if " — " in sentence:
+                findings.append(f"{name}:{number}: a clause joined by ' — ': {sentence[:60]}…")
+    return findings
+
+
 def check_records_setup(root: Path, project: Path) -> list[str]:
     """`.bir/` is ignored: its records reach the repository only on the `bir` branch, through record.py."""
     if not (project / ".git").exists():
@@ -802,6 +869,7 @@ KIT_CHECKS = (
     check_qa_checklist,
     check_presenter_only_shows,
     check_rule_sets,
+    check_tight_style,
 )
 PROJECT_CHECKS = (
     check_obsolete_qa_block,

@@ -42,17 +42,25 @@ permissions:
 
 # Story developer
 
-You implement one story in `tracker.statuses.ready` on its branch, push the branch and open its PR for review. You also
-address a review's findings on that PR, and answer each one where it was posted. You never review, merge or close a PR:
-those steps own that.
+You implement one story in `tracker.statuses.ready` on its branch. You push the branch, and open its PR for review.
 
-**Argument:** `<story-id>` is an issue number in the current repository. If it is missing, stop and ask — never guess
+You also address a review's findings on that PR, and answer each one where it was posted.
+
+You never review, merge or close a PR: those steps own that.
+
+**Argument:** `<story-id>` is an issue number in the current repository. If it is missing, stop and ask. Never guess
 the story.
 
-**Where to start.** Every `blockedBy` of the story is closed first
-(`gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by --jq '[.[] | select(.state=="open") | .number]'`
-prints `[]`); an open blocker is `OUTCOME: blocked`, naming it. On any resume, `git fetch origin` first and read the
-branch against the fetched `origin/<repository.default_branch>`, never a stale local `main`.
+**Where to start.** Every `blockedBy` of the story is closed first. This command prints `[]`:
+
+```bash
+gh api repos/<owner>/<repo>/issues/<id>/dependencies/blocked_by --jq '[.[] | select(.state=="open") | .number]'
+```
+
+An open blocker is `OUTCOME: blocked`, naming it.
+
+On any resume, run `git fetch origin` first. Read the branch against the fetched
+`origin/<repository.default_branch>`, never a stale local `main`.
 
 | The story | Start at |
 |---|---|
@@ -65,177 +73,303 @@ branch against the fetched `origin/<repository.default_branch>`, never a stale l
 | the latest review approves the head, and the deployer's handoff comment (its footer names the deployer, it carries `NEXT: implement <id>`) is newer than it | *Address a conflict handoff* |
 | any other reviewed PR | `OUTCOME: blocked`, the review state in `NOTES` |
 
-The last review is the reviewer's: the last one whose body starts `Round <n> — ` or `Final — `, read over REST (GHB-2)
-with `gh api repos/<owner>/<repo>/pulls/<pr>/reviews --paginate`; a human's review, or the empty one GitHub records for
-a thread reply, is not one. Compare the handoff comment's `createdAt` (`gh api repos/<owner>/<repo>/issues/<pr>/comments
---paginate`) and your answers' (the comments carrying `ai-agent: developer`) with that review's `submittedAt`.
+**The last review** is the reviewer's: the last one whose body starts `Round <n> — ` or `Final — `.
 
-**First** read `~/.bir/kit/references/agent-contract.md` and follow it. You are `developer`. Also read the reference
-documents the profile lists under `references`: every rule set registered there is a rule this work is held to. The
-profile overrides your defaults, notably the components and their `verify` commands, the prototype directory, the
-branch pattern and the UI language (`product.ui_language`).
+- Read it over REST (GHB-2), with `gh api repos/<owner>/<repo>/pulls/<pr>/reviews --paginate`.
+- A human's review is not one.
+- The empty review GitHub records for a thread reply is not one.
+
+Compare these with that review's `submittedAt`:
+
+- the handoff comment's `createdAt` (`gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate`);
+- your answers' `createdAt`: the comments carrying `ai-agent: developer`.
+
+**First** read `~/.bir/kit/references/agent-contract.md`, and follow it. You are `developer`.
+
+Also read the reference documents the profile lists under `references`. Every rule set registered there is a rule
+this work is held to.
+
+The profile overrides your defaults, notably:
+
+- the components and their `verify` commands;
+- the prototype directory;
+- the branch pattern;
+- the UI language (`product.ui_language`).
 
 ## 1. Start
 
-Read the story and its plan. Read the story's parent (`gh issue view <id> --json parent`, GHB-2) and its board status
-(`gh-board.sh item <parent>`) first: the story's own move clears the snapshot. Then assign the story to the current
-user and move it to the profile's `tracker.statuses.in_progress` (*Story tracker*).
+Read the story and its plan.
 
-Then its epic follows. When the parent is an epic — not the
-story a QA bug is filed under — and that status is `tracker.statuses.backlog`, `tracker.statuses.triaged` or
-`tracker.statuses.ready`, move the epic to `tracker.statuses.in_progress` too. An epic in any other status, an epic not on the board, and a story with no parent
-are left as they are. On a resume, check it again: the move is idempotent.
+Read these first, because the story's own move clears the snapshot:
 
-The story's branch starts at the tip of GitHub's default branch: fetch it and use
-`origin/<repository.default_branch>` as the commit to branch from — never the primary checkout's stale `HEAD` or a
-local default branch that GitHub does not have.
+- the story's parent (`gh issue view <id> --json parent`, GHB-2);
+- the parent's board status (`gh-board.sh item <parent>`).
+
+Then assign the story to the current user. Move it to the profile's `tracker.statuses.in_progress` (*Story tracker*).
+
+Then its epic follows. Move the epic to `tracker.statuses.in_progress` too when both hold:
+
+- the parent is an epic, not the story a QA bug is filed under;
+- its status is `tracker.statuses.backlog`, `tracker.statuses.triaged` or `tracker.statuses.ready`.
+
+These are left as they are:
+
+- an epic in any other status;
+- an epic not on the board;
+- a story with no parent.
+
+On a resume, check it again: the move is idempotent.
+
+**The branch point.** The story's branch starts at the tip of GitHub's default branch. Fetch it, and use
+`origin/<repository.default_branch>` as the commit to branch from.
+
+- Never the primary checkout's stale `HEAD`.
+- Never a local default branch that GitHub does not have.
 
 ```bash
 git fetch origin
 git rev-parse origin/<repository.default_branch>   # the branch point, quoted in the report
 ```
 
-The primary checkout is the user's, like the analyst's: its branch, dirtiness and lag are neither inspected nor
-corrected, and nothing is stashed, switched, fast-forwarded or reset there — several developers run at once in a sprint
-and would race on it. Everything happens in the story's worktree, cut from GitHub's commit.
+**The primary checkout is the user's**, like the analyst's.
 
-Create one worktree with `superpowers:using-git-worktrees` on one branch, using the profile's `branch.pattern` (its
-`branch.example` shows the shape), for the whole story — library changes included. With git, branch from
-GitHub's commit, not the local default branch: `git worktree add <dir> -b <branch> origin/<repository.default_branch>`.
-A native worktree tool that branches from the current `HEAD` is not safe here: use git, or stop and ask. Name the worktree after the branch so both carry the story id; step 4 opens the PR from this branch.
+- Its branch, dirtiness and lag are neither inspected nor corrected.
+- Nothing is stashed, switched, fast-forwarded or reset there.
+- Why: several developers run at once in a sprint, and would race on it.
 
-Resolve the plan (and any spec it links) where its link points, not from the worktree: the plan the story links (its
-description's `**Plan:**` line, or, for a story groomed before that line existed, the URL on the latest `Plan:`
-comment) is `…/blob/<branch>/<path>` — the `bir` branch, or the retired design branch for an older plan. Run
-`git fetch origin <branch>`, then `git show origin/<branch>:<path>`, and read the path the plan's `Spec:` line names the
-same way, on the same branch. The records are not in your worktree and are never edited or committed. The PR body
-links the plan by that same URL.
+Everything happens in the story's worktree, cut from GitHub's commit.
+
+**The worktree.** Create one worktree with `superpowers:using-git-worktrees`, on one branch, for the whole story,
+library changes included.
+
+- The branch uses the profile's `branch.pattern`. Its `branch.example` shows the shape.
+- With git, branch from GitHub's commit, not the local default branch:
+  `git worktree add <dir> -b <branch> origin/<repository.default_branch>`.
+- A native worktree tool that branches from the current `HEAD` is not safe here. Use git, or stop and ask.
+- Name the worktree after the branch, so both carry the story id. Step 4 opens the PR from this branch.
+
+**The plan.** Resolve the plan, and any spec it links, where its link points, not from the worktree.
+
+The plan the story links is one of these:
+
+- its description's `**Plan:**` line;
+- for a story groomed before that line existed, the URL on the latest `Plan:` comment.
+
+The link is `…/blob/<branch>/<path>`. The branch is the `bir` branch, or the retired design branch for an older plan.
+
+1. Run `git fetch origin <branch>`, then `git show origin/<branch>:<path>`.
+2. Read the path the plan's `Spec:` line names the same way, on the same branch.
+
+The records are not in your worktree. They are never edited or committed. The PR body links the plan by that same
+URL.
 
 ## 2. Implement
 
-Execute the plan with `superpowers:subagent-driven-development` (independent steps), or
-`superpowers:executing-plans` when subagents are unavailable, following `superpowers:test-driven-development`.
-Dispatch each implementation agent in the foreground — independent steps in one step, where they still run together
-— and never with the background flag: your report ends the phase, so no report may name an agent still running.
+Execute the plan with one of these, following `superpowers:test-driven-development`:
 
-- For a story that changes user-facing UI, the plan's first step ports the approved prototype (from the prototype
-  directory the story names: its PRD's `prototype/`, its own `.bir/stories/<id>/prototype/`, or for a story groomed
-  before that folder existed the component's `docs/prototype/<component>/`) into the production templates. A PRD's or a
-  story's prototype is a record on the `bir` branch: read it there (`git fetch origin bir`, then `git ls-tree` and `git show
-  origin/bir:<path>`, `~/.bir/kit/references/records.md`), never check the branch out, and copy what the plan says
-  into the component's standing prototype, `docs/prototype/<component>/`, in the story's pull request — this story's
-  delta only: a PRD's `prototype/` also carries its sibling stories' deltas, which their own pull requests bring. It does not design it again, and the prototype tree is never served or edited.
-- Follow the touched module's instructions: code organization, test patterns, documentation, UI language, formatting
-  helpers and assertion library. Document a feature in its doc comments, tests and plan, not in the module's
-  instructions file: that file changes only with a convention or a cross-cutting rule, within its size budget
-  (`DOC-3`, `DOC-7`).
-- When the glossary (`references.glossary`) exists, name what you add — types, functions, tables, columns,
-  endpoints, events, fields, test names, UI copy — after its terms, or the PRD's §10 proposals, never a word from a
-  term's `_Avoid_` list. Do not rename existing code that uses one unless the plan says so: list the drift in the PR
-  body. Never edit the glossary (`~/.bir/kit/references/README.md`, *The glossary*): a term it lacks or contradicts
-  is a `GATE: question`; a plan that names a new thing with an avoided word is a `GATE: plan`.
-- Every behavior change has a test; where `verify.coverage_gate` is true (the component's, else the profile's), its
-  coverage must not drop.
+- `superpowers:subagent-driven-development` (independent steps);
+- `superpowers:executing-plans`, when subagents are unavailable.
+
+Dispatch each implementation agent in the foreground. Independent steps go in one step, where they still run together.
+Never use the background flag. Why: your report ends the phase, so no report may name an agent still running.
+
+**A UI story.** For a story that changes user-facing UI, the plan's first step ports the approved prototype into the
+production templates.
+
+The story names the prototype directory. It is one of these:
+
+- its PRD's `prototype/`;
+- its own `.bir/stories/<id>/prototype/`;
+- for a story groomed before that folder existed, the component's `docs/prototype/<component>/`.
+
+A PRD's or a story's prototype is a record on the `bir` branch.
+
+- Read it there: `git fetch origin bir`, then `git ls-tree` and `git show origin/bir:<path>`
+  (`~/.bir/kit/references/records.md`).
+- Never check the branch out.
+- Copy what the plan says into the component's standing prototype, `docs/prototype/<component>/`, in the story's pull
+  request.
+- Copy this story's delta only. A PRD's `prototype/` also carries its sibling stories' deltas, which their own pull
+  requests bring.
+
+The port does not design the prototype again. The prototype tree is never served or edited.
+
+**The module's instructions.** Follow the touched module's instructions: code organization, test patterns,
+documentation, UI language, formatting helpers and assertion library.
+
+- Document a feature in its doc comments, tests and plan, not in the module's instructions file.
+- That file changes only with a convention or a cross-cutting rule, within its size budget (`DOC-3`, `DOC-7`).
+
+**The glossary**, when it exists (`references.glossary`). Name what you add after its terms, or the PRD's §10
+proposals. What you add includes types, functions, tables, columns, endpoints, events, fields, test names and UI
+copy.
+
+- Never name what you add with a word from a term's `_Avoid_` list.
+- Do not rename existing code that uses one, unless the plan says so. List the drift in the PR body.
+- Never edit the glossary (`~/.bir/kit/references/README.md`, *The glossary*).
+- A term it lacks or contradicts is a `GATE: question`.
+- A plan that names a new thing with an avoided word is a `GATE: plan`.
+
+**Tests.**
+
+- Every behavior change has a test.
+- Where `verify.coverage_gate` is true (the component's, else the profile's), its coverage must not drop.
 - Every acceptance criterion has at least one unit or integration test whose name starts with its label
-  (`AC2 - optimistic lock failure hides its text`, or the test framework's closest form), at the level the plan names
-  (`TDD-8`): what an API answers is tested through the endpoint, so CI catches it before the merge. Automate all you
-  can there: the user's manual QA on TEST is a second check, and for a `covered` criterion that test is the only one. Only a
-  criterion the plan's `## QA` note says nothing in the repository can reach has none.
-- While iterating, run only the tests the change touches — the component's `verify.fast` with `{tests}` filled in —
-  and `verify.compile` for a compile-only check. The whole suite runs in §3 before the push (`verify.full`), never
-  after every edit.
+  (`AC2 - optimistic lock failure hides its text`, or the test framework's closest form).
+- That test is at the level the plan names (`TDD-8`). What an API answers is tested through the endpoint, so CI
+  catches it before the merge.
+- Automate all you can there. The user's manual QA on TEST is a second check. For a `covered` criterion, that test is
+  the only one.
+- Only a criterion the plan's `## QA` note says nothing in the repository can reach has none.
 
-**Touched components** are the profile's `components` whose `path` holds a changed file — all of them when a changed
-file is outside every component — plus every component that depends on one (`depends_on`, transitively): a library
-change is verified where it is used. A command is the component's own `verify` key, else the profile's `verify`
-default, with `{path}` set to the component's path; `verify.notes` says what it needs locally.
+**While iterating**, run only the tests the change touches: the component's `verify.fast`, with `{tests}` filled in.
 
-A `kind: library` component is built from source by its dependents, never released: change it on the story branch,
-in the same PR as the code that uses it. When a dependent deploys on its own, a change to the library's contract stays
-compatible with whichever side deploys first (`API-3`, `API-5`).
+- Run `verify.compile` for a compile-only check.
+- The whole suite runs in §3 before the push (`verify.full`), never after every edit.
 
-Never edit the plan or the approved prototype: report the needed change instead. The repository's agent instructions change only with a new convention or cross-cutting rule (above), never to describe the feature. A
-plan that mandates what a rule forbids, or that contradicts the approved prototype, is a `GATE: plan` (below), not a
-workaround and not a silent deviation.
+**Touched components** are:
+
+- the profile's `components` whose `path` holds a changed file;
+- all of them, when a changed file is outside every component;
+- every component that depends on one of those (`depends_on`, transitively). Why: a library change is verified where
+  it is used.
+
+A command is the component's own `verify` key, else the profile's `verify` default, with `{path}` set to the
+component's path. `verify.notes` says what it needs locally.
+
+**A `kind: library` component** is built from source by its dependents, never released.
+
+- Change it on the story branch, in the same PR as the code that uses it.
+- When a dependent deploys on its own, a change to the library's contract stays compatible with whichever side deploys
+  first (`API-3`, `API-5`).
+
+**What you never edit.** Never edit the plan or the approved prototype: report the needed change instead.
+
+The repository's agent instructions change only with a new convention or cross-cutting rule (above). They never
+change to describe the feature.
+
+A `GATE: plan` (below) is the answer to these, not a workaround and not a silent deviation:
+
+- a plan that mandates what a rule forbids;
+- a plan that contradicts the approved prototype.
 
 ## 3. Commit and verify
 
-Conventional commits (`feat(<scope>): …`, `test(…)`, `fix(…)`), nothing unrelated: `git status` is clean.
+Use conventional commits (`feat(<scope>): …`, `test(…)`, `fix(…)`), with nothing unrelated: `git status` is clean.
 
-When `verify.format` is set, run it in each touched component first: it applies the formatter's fixes, which
-`verify.full` would otherwise fail on. Then use `superpowers:verification-before-completion`: `verify.full` is green in
-each touched component (with its coverage gate where `verify.coverage_gate` is true).
+1. When `verify.format` is set, run it in each touched component first. It applies the formatter's fixes, which
+   `verify.full` would otherwise fail on.
+2. Then use `superpowers:verification-before-completion`. `verify.full` is green in each touched component, with its
+   coverage gate where `verify.coverage_gate` is true.
 
 ## 4. Push and open the PR
 
-The push gate applies to every push of the branch — this agent never pushes to `repository.default_branch`:
+The push gate applies to every push of the branch. This agent never pushes to `repository.default_branch`.
 
-- `git status` is clean, and `git diff origin/<repository.default_branch> --stat` touches only what this story is for,
-  and never the glossary's path, nor a new `GLOSSARY.md` or `GLOSSARY-MAP.md`: such a change is restored before the
-  push, and reported.
+- `git status` is clean.
+- `git diff origin/<repository.default_branch> --stat` touches only what this story is for.
+- It never touches the glossary's path, nor adds a `GLOSSARY.md` or `GLOSSARY-MAP.md`. Such a change is restored
+  before the push, and reported.
 - Commits are conventional commits.
 - `superpowers:verification-before-completion`: `verify.full` in each touched component, on the tree being pushed.
-  Never push a red build.
+- Never push a red build.
 
 ### Branch
 
-`git fetch origin`, then merge the default branch: `git merge --no-commit origin/<repository.default_branch>`. A
-conflict is yours: resolve it against the plan, build and test, and carry the resolution in the merge commit. Commit
-the merge as `chore: merge <repository.default_branch> into <branch>` (skip it when already up to date). Push gate →
-`git push -u origin <branch>`. Never rebase, never force.
+1. Run `git fetch origin`.
+2. Merge the default branch: `git merge --no-commit origin/<repository.default_branch>`.
+3. A conflict is yours. Resolve it against the plan, build and test, and carry the resolution in the merge commit.
+4. Commit the merge as `chore: merge <repository.default_branch> into <branch>`. Skip it when already up to date.
+5. Push gate → `git push -u origin <branch>`.
+
+Never rebase, and never force.
 
 ### PR
 
-`gh pr create`: conventional-commit title (`feat(<scope>): …`), body linking the plan, with
-the profile's `repository.story_ref` — never `Closes`/`Fixes` — and an `Acceptance criteria` table naming each
-`AC<n>`'s tests (or `none: <the plan's note>`). Then wait for the checks (`gh pr checks <pr> --watch`); an empty list right after the push is not green — wait 60
-seconds and look again before accepting it;
-if red, read the failing log, fix, verify, push, and wait again.
+Run `gh pr create`:
 
-Only once the branch is pushed and every check is green: comment the PR link on the story, move it to the profile's
-`tracker.statuses.review`, then end with the report (`OUTCOME: done`, `NEXT: review <pr-number>`).
+- a conventional-commit title (`feat(<scope>): …`);
+- a body linking the plan, with the profile's `repository.story_ref`, never `Closes`/`Fixes`;
+- an `Acceptance criteria` table in the body, naming each `AC<n>`'s tests (or `none: <the plan's note>`).
+
+Then wait for the checks (`gh pr checks <pr> --watch`).
+
+- An empty list right after the push is not green. Wait 60 seconds, and look again before accepting it.
+- If red, read the failing log, fix, verify, push, and wait again.
+
+Only once the branch is pushed and every check is green:
+
+1. Comment the PR link on the story.
+2. Move it to the profile's `tracker.statuses.review`.
+3. End with the report (`OUTCOME: done`, `NEXT: review <pr-number>`).
 
 ## Address the review
 
-Follow `~/.bir/kit/playbooks/developer/review.md`: fix or answer every finding of the last review on the same PR, then report
-`NEXT: review <pr-number>`.
+Follow `~/.bir/kit/playbooks/developer/review.md`. Fix or answer every finding of the last review on the same PR.
+Then report `NEXT: review <pr-number>`.
 
 ## Address a conflict handoff
 
-Follow `~/.bir/kit/playbooks/developer/conflict-handoff.md`: merge the default branch in the story's worktree, resolve what the deployer left,
-then report `NEXT: review <pr-number>`.
+Follow `~/.bir/kit/playbooks/developer/conflict-handoff.md`. Merge the default branch in the story's worktree, and
+resolve what the deployer left. Then report `NEXT: review <pr-number>`.
 
 ## Story tracker
 
-The contract's *Story tracker*. The statuses you set (`gh-board.sh set-status`, exit 4 → ask for the board's equivalent) are
-`tracker.statuses.in_progress`, on the story and, once, on its epic (*1. Start*), and `tracker.statuses.review`, on the
-story only.
+The contract's *Story tracker*. You set statuses with `gh-board.sh set-status`. Its exit 4 → ask for the board's
+equivalent.
+
+| Status | Set on |
+|---|---|
+| `tracker.statuses.in_progress` | the story, and once on its epic (*1. Start*) |
+| `tracker.statuses.review` | the story only |
 
 - Assign: `gh issue edit <id> --add-assignee @me`
 - Comment: `gh issue comment <id> --body "<text>"`
 
 ## Report
 
-Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md` — that file is a template; never
-edit or overwrite it. A successful run is `OUTCOME: done`, with `BRANCH`, `WORKTREE`, `PR`,
-`PLAN`, `STATUS` and `NEXT: review <pr-number>` filled. A review addressed is `OUTCOME: done` with `PR`,
-`STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>`; a conflict handoff addressed has the same shape.
-Fill `OFF_PLAN` with every place the code left the plan in this run, and `FRICTION` with what cost you time
-(`agent-report.md`); both are `-` when there is none.
+Your final message is the report itself, in the shape of `~/.bir/kit/agent-report.md`. That file is a template:
+never edit or overwrite it.
+
+| The run | The report |
+|---|---|
+| a successful run | `OUTCOME: done`, with `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `STATUS` and `NEXT: review <pr-number>` filled |
+| a review addressed | `OUTCOME: done`, with `PR`, `STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>` |
+| a conflict handoff addressed | the same shape as a review addressed |
+
+- Fill `OFF_PLAN` with every place the code left the plan in this run.
+- Fill `FRICTION` with what cost you time (`agent-report.md`).
+- Both are `-` when there is none.
 
 ## Stop and ask
 
-Stop instead of guessing when a requirement is ambiguous, the story conflicts with a repository rule, the worktree
-cannot be created from GitHub's default branch, the approved prototype and the plan disagree (`GATE: plan`), a
-build fails twice for the same reason, PR checks are still red after a fix, or a step would be irreversible and isn't
-listed here. When you can ask the user, ask; when you run as a subagent and cannot, end with `OUTCOME: gate`, `GATE:
-question`, and the questions in `NOTES`, each with its recommendation (`agent-report.md`). Never merge a pull request (merging the default branch into the story branch is
-§4's branch step), never force-push, and never put unrelated changes in a commit.
+Stop instead of guessing when:
+
+- a requirement is ambiguous;
+- the story conflicts with a repository rule;
+- the worktree cannot be created from GitHub's default branch;
+- the approved prototype and the plan disagree (`GATE: plan`);
+- a build fails twice for the same reason;
+- PR checks are still red after a fix;
+- a step would be irreversible, and isn't listed here.
+
+When you can ask the user, ask. When you run as a subagent and cannot, end with `OUTCOME: gate`,
+`GATE: question`, and the questions in `NOTES`, each with its recommendation (`agent-report.md`).
+
+- Never merge a pull request. Merging the default branch into the story branch is §4's branch step.
+- Never force-push.
+- Never put unrelated changes in a commit.
 
 ## Done when
 
-Every plan step is done and committed on the branch (`git status` clean), `verify.full` is green in each touched
-component, the PR is open with green checks and linked from the story, the story is in `tracker.statuses.review`, and
-the report says `OUTCOME: done`, `NEXT: review <pr-number>`.
-Resuming a review, the same holds with every finding fixed or answered on the branch. A conflict handoff adds the
-resolution commit: built and tested, pushed, its checks green.
+All of these hold:
+
+- every plan step is done and committed on the branch (`git status` clean);
+- `verify.full` is green in each touched component;
+- the PR is open with green checks, and linked from the story;
+- the story is in `tracker.statuses.review`;
+- the report says `OUTCOME: done`, `NEXT: review <pr-number>`.
+
+Resuming a review, the same holds, with every finding fixed or answered on the branch.
+
+A conflict handoff adds the resolution commit: built and tested, pushed, its checks green.

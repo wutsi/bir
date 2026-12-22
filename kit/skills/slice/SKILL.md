@@ -7,97 +7,164 @@ description: Use when the user says `slice <PRD-NNN>`, or a PRD must become boar
 
 Step 2 of the workflow: `prd` → **`slice`** → `groom` → `ship`.
 
-One PRD becomes one epic and its sub-issues: each sub-issue a vertical slice, all filed in
-`tracker.statuses.backlog`. You file; you never groom, plan or implement. Enriching a story — acceptance criteria,
-the `UI:` flag, blockers, the plan — is the `analyst`'s job at grooming.
+One PRD becomes one epic and its sub-issues.
+
+- Each sub-issue is a vertical slice.
+- All are filed in `tracker.statuses.backlog`.
+
+You file. You never groom, plan or implement. Enriching a story is the `analyst`'s job at grooming: the acceptance
+criteria, the `UI:` flag, the blockers, the plan.
 
 You dispatch no agent.
 
 ## Inputs
 
-- Read the repository's agent instructions (`AGENTS.md`) and the project profile. Their rules win; the
-  profile supplies every board value.
-- The argument is `PRD-NNN` or a path. Resolve it as `~/.bir/kit/references/records.md` says: the folder
-  `.bir/prd/<NNN>-<slug>/` on the `bir` branch, or a PRD written before the move under `docs/prd/` on the default
-  branch; missing or ambiguous → ask. Read it there (`git show origin/bir:<path>`), never from a local copy.
-- Read the PRD's `README.md` in full, the PRD index, the glossary (`references.glossary`, when the file exists), and
-  `references.product_doc` / `references.design_system` when a slice touches a screen. Do not re-ask what they answer.
-  The glossary is the user's: read it, never write it (`~/.bir/kit/references/README.md`, *The glossary*).
-- Read what already cites it: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`, and, after
-  `git fetch origin bir`, `git grep -l "PRD-NNN" origin/bir -- .bir/plans .bir/prd/<NNN>-<slug>/plans` (the same on
-  the retired design branch, when the repository still has one, for the plans groomed before) — then the plans and open stories on the same domain, by the PRD's feature word and
-  glossary terms. A story or plan that contradicts the PRD is reported to the user, never followed and never forked.
-- Preconditions — stop and say which one fails: the profile's `platform` is `github`; the PRD folder is committed on
-  the `bir` branch (`git cat-file -e origin/bir:.bir/prd/<NNN>-<slug>/README.md`), or, written before the move,
-  committed on the default branch — a story that cites an unpublished PRD sends the analyst to a file nobody can read;
-  the PRD has its index row; §9 has no blocking open question. A PRD whose
-  index row's Status still reads `draft` is fileable: the split's approval is the gate. Its header's `**Status:**`
-  carries the same value.
+**The rules.** Read the repository's agent instructions (`AGENTS.md`) and the project profile. Their rules win. The
+profile supplies every board value.
+
+**The PRD.** The argument is `PRD-NNN` or a path. Resolve it as `~/.bir/kit/references/records.md` says:
+
+- the folder `.bir/prd/<NNN>-<slug>/` on the `bir` branch;
+- or a PRD written before the move, under `docs/prd/` on the default branch.
+
+Missing or ambiguous → ask. Read it there (`git show origin/bir:<path>`), never from a local copy.
+
+**What to read.**
+
+- the PRD's `README.md`, in full;
+- the PRD index;
+- the glossary (`references.glossary`, when the file exists);
+- `references.product_doc` and `references.design_system`, when a slice touches a screen.
+
+Do not re-ask what they answer. The glossary is the user's: read it, never write it
+(`~/.bir/kit/references/README.md`, *The glossary*).
+
+**What already cites it.**
+
+1. The issues: `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`.
+2. The plans, after `git fetch origin bir`:
+   `git grep -l "PRD-NNN" origin/bir -- .bir/plans .bir/prd/<NNN>-<slug>/plans`.
+3. The same on the retired design branch, when the repository still has one, for the plans groomed before.
+4. Then the plans and open stories on the same domain, by the PRD's feature word and glossary terms.
+
+A story or plan that contradicts the PRD is reported to the user. It is never followed, and never forked.
+
+**Preconditions.** Stop, and say which one fails:
+
+- the profile's `platform` is `github`;
+- the PRD folder is committed on the `bir` branch (`git cat-file -e origin/bir:.bir/prd/<NNN>-<slug>/README.md`), or,
+  written before the move, committed on the default branch;
+- the PRD has its index row;
+- §9 has no blocking open question.
+
+Why the commit matters: a story that cites an unpublished PRD sends the analyst to a file nobody can read.
+
+A PRD whose index row's Status still reads `draft` is fileable. Why: the split's approval is the gate. Its header's
+`**Status:**` carries the same value.
 
 ## Worktree
 
 Work in a throwaway worktree cut from GitHub's default branch, like the `product` agent, so the primary checkout's
-branch, dirtiness and lag are never touched. Run every command inside it, and remove it and its branch after the publish
-in §4. Its `.bir/` starts empty: §4 fetches the two records it changes.
+branch, dirtiness and lag are never touched.
+
+- Run every command inside it.
+- Remove it and its branch after the publish in §4.
+- Its `.bir/` starts empty. §4 fetches the two records it changes.
 
 ```bash
 git fetch origin
 git worktree add .worktrees/prd-<NNN>-stories -b stories/<NNN> origin/<repository.default_branch>
 ```
 
-Reuse an existing one only when `git -C <worktree> status --porcelain` prints nothing; bring it forward with
-`git -C <worktree> merge --ff-only origin/<repository.default_branch>` when the default branch moved. A dirty worktree,
-or one the fast-forward refuses, is a stop and report. A worktree that will not remove cleanly is a stop, never `--force`.
+**An existing worktree.** Reuse it only when `git -C <worktree> status --porcelain` prints nothing.
+
+- When the default branch moved, bring it forward with
+  `git -C <worktree> merge --ff-only origin/<repository.default_branch>`.
+- A dirty worktree, or one the fast-forward refuses, is a stop and report.
+- A worktree that will not remove cleanly is a stop. Never use `--force`.
 
 ## 1. Cut the slices
 
 **Seeds are the PRD §6 flows.** A flow already ends in something a persona does or sees, which is what makes it
-vertical. Supporting work — a migration, a contract, a job — folds into the first slice that makes it visible.
+vertical. Supporting work (a migration, a contract, a job) folds into the first slice that makes it visible.
 
-**One exception:** a migration that several slices need before any of them can show anything is the first slice, and
-it is schema/domain only. Every other slice carries its own schema/domain change, its backend/API and the UI (or
-delivery) that shows it, and its verification. A slice shipping only one of those is horizontal: fold it.
+**One exception:** a migration that several slices need before any of them can show anything is the first slice. It
+is schema/domain only.
+
+Every other slice carries:
+
+- its own schema/domain change;
+- its backend/API;
+- the UI (or delivery) that shows it;
+- its verification.
+
+A slice shipping only one of those is horizontal: fold it.
 
 **The other PRD sections hold you to it:**
 
-- §5's numbered capabilities are the completeness list: every one is delivered, and the slice that completes it cites
-  it. A capability whose surface genuinely spans two slices is cited by each slice that completes a part, and the
-  epic names the split.
-- §6's screens and states are the surface each slice must reach.
-- §2's "must be able to" is the outcome test: name the persona and what they can now do.
-- §3's non-goals and anti-goals bind every slice; §5's *Out of scope* appears in none.
-- §7's roles and tenancy constrain each slice, and are constraints, not story content.
+| Section | Role |
+|---|---|
+| §5's numbered capabilities | the completeness list: every one is delivered, and the slice that completes it cites it |
+| §6's screens and states | the surface each slice must reach |
+| §2's "must be able to" | the outcome test: name the persona, and what they can now do |
+| §3's non-goals and anti-goals | bind every slice |
+| §5's *Out of scope* | appears in none |
+| §7's roles and tenancy | constrain each slice; they are constraints, not story content |
 
-**Size: one slice = one `writing-plans` session.** Split when the slice needs more than one capability a persona can
-name in a sentence, a set of screens, or a request paragraph that needs a third "and". Module count is a smell, not a
-rule: `dto` and `web-core` are contracts, and one persona outcome that spans four apps is still one slice — but a
-slice that would need two plans is two slices, and there is no "slightly too big".
+A capability whose surface genuinely spans two slices is cited by each slice that completes a part. The epic names
+the split.
 
-**Vertical test:** at the end of the slice a persona from §2 can see or do something they could not before, and the
-product is coherent without the next slice. Reject "the server side of X", "the screen for X", "support for Y" — fold
-them. A slice with no screen is allowed when the outcome is not a screen (an e-mailed document, a PDF, a public
-page): the outcome is still the persona's. A slice whose persona is reached only through another slice's outcome (the
-public page after an acceptance) is vertical when it carries the read or the delivery that feeds its own surface.
+**Size: one slice = one `writing-plans` session.** Split when the slice needs any of these:
 
-**Order:** only real dependencies order the slices — a slice whose work needs another's merged work comes after it,
-and so does a slice that changes the same flow as an earlier one (the same steps, screen or rule, where both would edit
-one piece of code): run side by side, the second one's plan is written against code the first one is about to change.
-Nothing else.
+- more than one capability a persona can name in a sentence;
+- a set of screens;
+- a request paragraph that needs a third "and".
 
-Before writing, prove: every §5 capability is delivered and cited by the slice that completes it; every §6 screen in
-at least one; the dependency graph is acyclic; no slice fails the size or vertical test; nothing out of scope
-appears.
+Module count is a smell, not a rule.
+
+- `dto` and `web-core` are contracts.
+- One persona outcome that spans four apps is still one slice.
+- But a slice that would need two plans is two slices. There is no "slightly too big".
+
+**Vertical test:** at the end of the slice, a persona from §2 can see or do something they could not before. The
+product is coherent without the next slice.
+
+- Reject "the server side of X", "the screen for X", "support for Y": fold them.
+- A slice with no screen is allowed when the outcome is not a screen (an e-mailed document, a PDF, a public page). The
+  outcome is still the persona's.
+- A slice may reach its persona only through another slice's outcome, such as the public page after an acceptance.
+  It is vertical when it carries the read or the delivery that feeds its own surface.
+
+**Order:** only real dependencies order the slices. A slice comes after another when either holds:
+
+- its work needs the other's merged work;
+- it changes the same flow as an earlier one: the same steps, screen or rule, where both would edit one piece of code.
+
+Why: run side by side, the second one's plan is written against code the first one is about to change.
+
+Nothing else orders them.
+
+**Before writing, prove:**
+
+- every §5 capability is delivered, and cited by the slice that completes it;
+- every §6 screen is in at least one slice;
+- the dependency graph is acyclic;
+- no slice fails the size or vertical test;
+- nothing out of scope appears.
 
 ## 2. Write
 
-**Epic title:** `<feature>: <what the customer gets>` — the domain, not a module.
+**Epic title:** `<feature>: <what the customer gets>`. It names the domain, not a module.
 
-**Words.** Titles and bodies use the glossary's canonical terms, never a word from a term's `_Avoid_` list. A term the
-PRD's §10 proposes and the glossary still lacks is used as §10 spells it, and the approval in §3 names it as not yet in
-the glossary.
+**Words.** Titles and bodies use the glossary's canonical terms. Never use a word from a term's `_Avoid_` list.
 
-**Epic body** — the PRD and its prototype are linked at the top, absolutely (an issue body renders outside the repo
-tree). Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef` and the resolved paths:
+A term the PRD's §10 proposes, and the glossary still lacks, is used as §10 spells it. The approval in §3 names it as
+not yet in the glossary.
+
+**Epic body.** The PRD and its prototype are linked at the top, absolutely. Why: an issue body renders outside the
+repo tree.
+
+Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef` and the resolved paths:
 
 ```markdown
 **PRD:** [PRD-NNN — <name>](https://github.com/<owner>/<repo>/blob/bir/.bir/prd/<NNN>-<slug>/README.md)
@@ -124,10 +191,13 @@ tree). Build both URLs from `gh repo view --json nameWithOwner,defaultBranchRef`
 <§5 Out of scope, and anything this split deferred>
 ```
 
-**Story title:** `<scope>: <capability>`, where scope is the profile's `components[].title_prefix` for the components
-the slice touches, joined with `tracker.story_title.separator`. The prefix is **derived after** the slice is settled,
-from its `Components:` line — never a seed — and the capability never names a layer. A user-facing slice that renders as
-a single `server` prefix is a fragment: fold it.
+**Story title:** `<scope>: <capability>`.
+
+- The scope is the profile's `components[].title_prefix` for the components the slice touches, joined with
+  `tracker.story_title.separator`.
+- The prefix is **derived after** the slice is settled, from its `Components:` line. It is never a seed.
+- The capability never names a layer.
+- A user-facing slice that renders as a single `server` prefix is a fragment: fold it.
 
 **Story body:**
 
@@ -147,24 +217,34 @@ a single `server` prefix is a fragment: fold it.
 Part of #<epic>
 ```
 
-**Never in a story body:** acceptance criteria or Given/When/Then; a data model, endpoints, file paths or status
-enums; estimates; a test plan; the `UI:` flag; a question to the user. Those are the analyst's at
-grooming — a body that pre-empts them is groomed twice, by two authors.
+**Never in a story body:**
 
-**No forward issue numbers.** Name a sibling by its capability ("the buyer's signature"), never by number; the epic's
-checklist carries the numbers.
+- acceptance criteria, or Given/When/Then;
+- a data model, endpoints, file paths or status enums;
+- estimates;
+- a test plan;
+- the `UI:` flag;
+- a question to the user.
+
+Those are the analyst's at grooming. Why: a body that pre-empts them is groomed twice, by two authors.
+
+**No forward issue numbers.** Name a sibling by its capability ("the buyer's signature"), never by number. The
+epic's checklist carries the numbers.
 
 English; UI copy examples in `product.ui_language`.
 
 ## 3. Gate
 
-Show the epic title and one table — *Story | Modules | Ends when | Depends on* — then how many issues will be
-created, and that the PRD index and §11 will be updated and published. Ask for approval. Nothing is created before it,
-and a revised split revises the table.
+1. Show the epic title, and one table: *Story | Modules | Ends when | Depends on*.
+2. Show how many issues will be created.
+3. Say that the PRD index and §11 will be updated and published.
+4. Ask for approval.
+
+Nothing is created before it. A revised split revises the table.
 
 ## 4. File
 
-Read the board once, through the shared snapshot (GHB-1), and the repository over REST; never carry an id from an
+Read the board once, through the shared snapshot (GHB-1), and the repository over REST. Never carry an id from an
 earlier run or a document:
 
 ```bash
@@ -173,25 +253,33 @@ bash ~/.bir/kit/scripts/gh-board.sh ids                          # project id, S
 gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD links
 ```
 
-1. Create the epic with `gh issue create --title … --body-file … --label <tracker.issue_labels.epic>`, add it to the
-   board (`gh-board.sh add <epic>`), and set Status to `tracker.statuses.backlog` (`gh-board.sh set-status`).
-2. Create the slices in dependency order, each `gh issue create --parent <epic>` and `--blocked-by` its existing
-   blockers, labelled `<tracker.issue_labels.story>`; add each to the board (`gh-board.sh add`); Backlog.
-3. Edit the epic body once, with the numbers.
-4. Fetch the index and the PRD into the worktree (`python3 ~/.bir/kit/scripts/record.py fetch --root <worktree>
-   --path .bir/prd/README.md --repo <owner>/<repo>`, the same for `.bir/prd/<NNN>-<slug>/README.md`; a PRD still
-   under `docs/prd/` is moved first, as `records.md` says). Update the index's *Story* column and the PRD's §11
-   *Story* line with the epic, then publish those two files alone, in one call — after a move, with the moved
-   PRD's `prototype/` and `images/` too (`--path` each, when it has them):
-   `record.py publish --root <worktree> --path .bir/prd/README.md --path .bir/prd/<NNN>-<slug>/README.md --repo
-   <owner>/<repo> --message "docs(prd): PRD-NNN epic #<epic>" --trailer <trailers>`, with the attribution trailers of
-   `~/.bir/kit/references/harnesses.md`, naming the session's agent (never the skill's name), harness and model. A
-   publish `record.py` refuses is a stop. Remove the worktree and its branch afterwards; a worktree that will not
-   remove cleanly is a stop.
-5. Verify over REST (GHB-2): `gh api repos/<owner>/<repo>/issues/<epic>/sub_issues --jq 'length'` counts the slices,
-   `gh api repos/<owner>/<repo>/issues/<slice>/dependencies/blocked_by --jq '[.[].number]'` matches the plan, and every
-   item reads Backlog in a refreshed snapshot (`bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project> --refresh`).
-6. Report the table with the numbers, then the next command:
+1. **The epic.** Create it with `gh issue create --title … --body-file … --label <tracker.issue_labels.epic>`. Add it
+   to the board (`gh-board.sh add <epic>`), and set Status to `tracker.statuses.backlog` (`gh-board.sh set-status`).
+2. **The slices.** Create them in dependency order.
+   - Each is `gh issue create --parent <epic>`, `--blocked-by` its existing blockers.
+   - Each is labelled `<tracker.issue_labels.story>`.
+   - Add each to the board (`gh-board.sh add`), in Backlog.
+3. **The epic body.** Edit it once, with the numbers.
+4. **The records.**
+   1. A PRD still under `docs/prd/` is moved first, as `records.md` says.
+   2. Fetch the index into the worktree:
+      `python3 ~/.bir/kit/scripts/record.py fetch --root <worktree> --path .bir/prd/README.md --repo <owner>/<repo>`.
+      Fetch `.bir/prd/<NNN>-<slug>/README.md` the same way.
+   3. Update the index's *Story* column, and the PRD's §11 *Story* line, with the epic.
+   4. Publish those two files alone, in one call. After a move, add the moved PRD's `prototype/` and `images/`
+      (`--path` each, when it has them):
+      `record.py publish --root <worktree> --path .bir/prd/README.md --path .bir/prd/<NNN>-<slug>/README.md --repo
+      <owner>/<repo> --message "docs(prd): PRD-NNN epic #<epic>" --trailer <trailers>`.
+   5. Use the attribution trailers of `~/.bir/kit/references/harnesses.md`. They name the session's agent (never the
+      skill's name), harness and model.
+   6. A publish `record.py` refuses is a stop.
+   7. Remove the worktree and its branch afterwards. A worktree that will not remove cleanly is a stop.
+5. **Verify** over REST (GHB-2):
+   - `gh api repos/<owner>/<repo>/issues/<epic>/sub_issues --jq 'length'` counts the slices;
+   - `gh api repos/<owner>/<repo>/issues/<slice>/dependencies/blocked_by --jq '[.[].number]'` matches the plan;
+   - every item reads Backlog in a refreshed snapshot
+     (`bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project> --refresh`).
+6. **Report** the table with the numbers, then the next command:
 
    ```text
    Next: groom <story-id>   (one story at a time, in the table's order)
@@ -199,17 +287,26 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 
 ## Re-run
 
-The epic is the open issue with no parent whose body starts with a `**PRD:**` line citing `PRD-NNN` (a story cites it
-in its `**Covers:**` line, a QA bug has a parent, and the labels may be the same); a slice is matched by its **Slice** block. Update the title,
-the brief and the blockers that changed; create the slices that are missing; report — never close, delete or
-renumber. A filed slice no longer in the split is reported to the user, who decides.
+**The epic** is the open issue with no parent whose body starts with a `**PRD:**` line citing `PRD-NNN`.
+
+- A story cites the PRD in its `**Covers:**` line.
+- A QA bug has a parent.
+- The labels may be the same.
+
+**A slice** is matched by its **Slice** block.
+
+1. Update the title, the brief and the blockers that changed.
+2. Create the slices that are missing.
+3. Report.
+
+Never close, delete or renumber. A filed slice no longer in the split is reported to the user, who decides.
 
 ## Stop and ask
 
 - the argument resolves to no PRD, or several;
 - the PRD is not published, or §9 has a blocking open question;
 - a §5 capability has no slice, a §6 screen has no slice, or the graph cycles;
-- a slice fails the size or vertical test and cannot be split;
+- a slice fails the size or vertical test, and cannot be split;
 - an existing story or plan contradicts the PRD;
 - the board, the project or a status option cannot be resolved;
 - the user has not approved the table.
@@ -230,6 +327,13 @@ renumber. A filed slice no longer in the split is reported to the user, who deci
 
 ## Done when
 
-One epic and its slices are filed — every §5 capability covered exactly once, every slice vertical and sized for one
-plan — each in Backlog, parented and blocked in order, the epic's checklist naming them, the epic linking the PRD and
-its prototype, the PRD index and §11 naming the epic, and the user holding the table.
+All of these hold:
+
+- one epic and its slices are filed;
+- every §5 capability is covered exactly once;
+- every slice is vertical, and sized for one plan;
+- each is in Backlog, parented and blocked in order;
+- the epic's checklist names them;
+- the epic links the PRD and its prototype;
+- the PRD index and §11 name the epic;
+- the user holds the table.

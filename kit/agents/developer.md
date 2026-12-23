@@ -286,10 +286,38 @@ The push gate applies to every push of the branch. This agent never pushes to `r
 1. Run `git fetch origin`.
 2. Merge the default branch: `git merge --no-commit origin/<repository.default_branch>`.
 3. A conflict is yours. Resolve it against the plan, build and test, and carry the resolution in the merge commit.
-4. Commit the merge as `chore: merge <repository.default_branch> into <branch>`. Skip it when already up to date.
-5. Push gate → `git push -u origin <branch>`.
+4. Check the ordered files, before the merge is committed (*Ordered files*, below).
+5. Commit the merge as `chore: merge <repository.default_branch> into <branch>`. Skip it when already up to date.
+6. Push gate → `git push -u origin <branch>`.
 
 Never rebase, and never force.
+
+**Ordered files.** The profile's `conflicts.ordered` names files whose version two branches must not both take. Skip
+this when it is absent or empty. Git reports no conflict for them. Run this for each entry, with the merge staged:
+
+```bash
+python3 ~/.bir/kit/scripts/ordered-files.py check --base origin/<repository.default_branch> --index \
+  --paths '<glob>' --version '<version>'
+```
+
+- Repeat `--paths` for each glob of the entry.
+- Add `--any-order` when the entry has `increasing: false`.
+
+| The last line | Do |
+|---|---|
+| `clear` | carry on |
+| `collision` | renumber, below, then run it again until it prints `clear` |
+| nothing, or a crash | stop and ask, with the script's output |
+
+To renumber:
+
+1. Rename the file this branch adds to the next free version, with `git mv`. Never rename the default branch's file.
+   Why: it may already be applied (`DATA-2`).
+2. Keep the order of this branch's own files. When one moves, move the ones after it too.
+3. Fix every reference to the old version, in code, tests and docs.
+4. Stage it all, so the renumbering is part of the merge commit. When the branch was already up to date, commit it as
+   `fix: renumber <file>`.
+5. Name the old and new files in the report's `NOTES`. Why: a database that ran the old file must be reset.
 
 ### PR
 

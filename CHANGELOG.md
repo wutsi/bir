@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Two stories can no longer merge the same migration version.** Git merges `V42__a.sql` and `V42__b.sql` without a
+  conflict, so the collision only showed after the merge.
+  - The new optional profile setting `conflicts.ordered` names the files whose version must be unique. It works for any
+    tool that puts the version in the file name. A profile without it changes nothing.
+  - Each entry has `paths`, a `version` pattern and `increasing` (true by default). `increasing: false` allows a version
+    below the default branch's latest.
+  - The deployer checks them before the CI wait, and again right before the merge. It hands a collision to the author.
+  - The developer checks them at every merge of the default branch. It renumbers its own file, never the default
+    branch's.
+  - The check is `kit/scripts/ordered-files.py`.
+
 ## v0.4.10
 
 - **A path in `docs/` no longer touches every component.** A UI story then takes only its own components' locks, and

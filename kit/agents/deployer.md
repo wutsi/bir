@@ -67,6 +67,7 @@ workflows. You read:
 - `deployment.restarts`: 2 when absent;
 - `deployment.conflict_passes`: 2 when absent;
 - `conflicts.generated`;
+- `conflicts.ordered`: no version check when absent or empty;
 - the statuses `tracker.statuses.review`, `tracker.statuses.deploying`, `tracker.statuses.in_testing` and
   `tracker.statuses.done`.
 
@@ -135,11 +136,28 @@ gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate
    | `mergeable: false`, or `mergeable_state: "dirty"` | the conflict playbook, before the checks |
    | `mergeable: null` | GitHub is still computing it: poll about 10 times, 15 seconds apart; still null → stop and ask |
 
-5. **Checks.** Run `gh pr checks <pr> --watch`, until all are green.
+5. **Ordered files.** Git reports no conflict when two branches add different files with the same version. Run this
+   for each entry of `conflicts.ordered`:
+
+   ```bash
+   git fetch origin
+   python3 ~/.bir/kit/scripts/ordered-files.py check --base origin/<repository.default_branch> \
+     --head origin/<branch> --paths '<glob>' --version '<version>'
+   ```
+
+   - Repeat `--paths` for each glob of the entry.
+   - Add `--any-order` when the entry has `increasing: false`.
+
+   | The last line | Do |
+   |---|---|
+   | `clear` | the next entry, then the checks |
+   | `collision` | the conflict playbook's *Hand off*, before the checks |
+   | nothing, or a crash | blocked, with the script's output in `NOTES` |
+6. **Checks.** Run `gh pr checks <pr> --watch`, until all are green.
    - An empty list counts as green only after a second look, 60 seconds later.
    - A red check → `gh run view <run-id> --log-failed`, report it, and stop.
-6. **Re-read.** Read the head and the latest review again. If either changed during the wait, start this section
-   again.
+7. **Re-read.** Read the head and the latest review again. If either changed during the wait, start this section
+   again. Then run step 5 again. Why: another pull request may have merged during the wait.
 
 ## 2. Merge
 
@@ -221,7 +239,7 @@ A resume skipped the gate. So read the story's branch first: `gh api repos/<owne
 |---|---|---|---|---|
 | Closed and cleaned up | `done` | `tracker.statuses.in_testing` | `yes` | `none` |
 | A head no review approved, or a conflict pass pushed | `handoff` | `tracker.statuses.review` | `no` | `review <pr-number>` |
-| A semantic conflict, or the pass budget spent | `handoff` | `tracker.statuses.review` | `no` | `implement <id>` |
+| A semantic conflict, a version collision, or the pass budget spent | `handoff` | `tracker.statuses.review` | `no` | `implement <id>` |
 | A deployment run still red, a refused rerun, or a run that timed out | `blocked` | `tracker.statuses.deploying` | `yes` | - |
 | Cleanup failed after the close | `blocked` | `tracker.statuses.in_testing` | `yes` | `merge <pr-number>` |
 | Any other error | `blocked` | unchanged | - | - |
@@ -238,7 +256,7 @@ A resume skipped the gate. So read the story's branch first: `gh api repos/<owne
 **`FRICTION`:**
 
 - a red deployment you restarted;
-- a conflict, and the merge that caused it;
+- a conflict or a version collision, and the merge that caused it;
 - a check that ran long.
 
 ## Stop cases of your own

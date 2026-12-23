@@ -5,6 +5,8 @@ The deployer runs this playbook only for a head a review approved (its gate's ch
 - the PR is not mergeable (`mergeable: false`, or `mergeable_state: "dirty"`);
 - a merge was refused for a conflict with the default branch.
 
+A version collision (the gate's *Ordered files*) goes straight to **Hand off**. The deployer never renumbers a file.
+
 A conflict never lets the deployer touch a head no review approved.
 
 ## 1. Count the passes
@@ -96,11 +98,11 @@ Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, 
 
 1. Run `git merge --abort` if a merge is in progress. Leave the worktree clean.
 2. Comment on the PR, with the attribution footer:
-   - the conflicting paths, or `budget spent: <n>/<max>`;
+   - the conflicting paths, the script's `taken` and `behind` lines, or `budget spent: <n>/<max>`;
    - `git merge --no-commit origin/<repository.default_branch>`, for the author;
    - `NEXT: implement <id>`.
 3. Report `OUTCOME: handoff`, `APPROVAL: no`, `STATUS: <tracker.statuses.review>`, `NEXT: implement <id>`. Put the
-   semantic paths, or the spent budget, in `NOTES`.
+   semantic paths, the colliding files, or the spent budget, in `NOTES`.
 
 Nothing is pushed, and no pass is used.
 

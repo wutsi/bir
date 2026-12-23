@@ -68,7 +68,7 @@ Pass the raw value. Never escape or quote it yourself.
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
 | `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`, or `assumed`: the timer took the recommendations) |
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
-| `merge.handoff` | `#id` | a deployer hands the pull request back: a conflict, or a head no review approved | `pr`, `kind` (`mechanical`, `semantic` or `unapproved`), `next` |
+| `merge.handoff` | `#id` | a deployer hands the pull request back: a conflict, or a head no review approved | `pr`, `kind` (`mechanical`, `semantic` for a conflict or a version collision, or `unapproved`), `next` |
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
 | `story.dropped` | `#id` | the story is dropped: blocked itself, waiting on a dropped story, or a stuck phase the user dropped (`reason=stuck`) | `reason`, `blocked_by`, `unblock` (the command) |
 

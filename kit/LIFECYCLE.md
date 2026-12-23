@@ -175,7 +175,7 @@ merges.
 1. The `deployer` merges the approved pull request. It never merges a head that no review approved: it sends that one
 back to review.
 2. If the merge conflicts, it resolves a mechanical conflict and sends the pull request back to review; it leaves a
-real conflict to the developer.
+real conflict to the developer. A file whose version another story took (`conflicts.ordered`) goes to the developer too.
 3. It waits for the deployment workflows, restarting a failed run up to `deployment.restarts` times (2 by default).
 4. It closes the story, ticks its `(covered by tests)` QA items (their tests passed before the merge) and moves it to
 testing.

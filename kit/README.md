@@ -24,6 +24,7 @@ project's copy over the shared one, so a copy would silently win; `check_kit.py`
 | `scripts/` | `gh-board.sh` (the board snapshot and its one write), `deploy-runs.py` (a merge's deployment runs and their restarts), `ordered-files.py` (a file version two branches both took), `qa-checklist.py` (a story's covered QA items), `story-cleanup.sh` (a shipped story's worktree and branch), `sprint-watchdog.py` (a sprint's phase deadlines and their progress), `sprint-log.sh` (the sprint events log), `sprint-retro.py` (a sprint's facts for its retro), `record.py` (bir's records on the `bir` branch), `demo.py` (the QA demos) and `check_kit.py` | the agents and skills; CI |
 | `agent-report.md` | the report every agent ends with | the agents and the orchestrator skills |
 | `project-profile.schema.json` | the profile's JSON Schema | your editor, `check_kit.py` |
+| [`PROFILE.md`](PROFILE.md) | every setting of the profile: its type, its default and what it does | you, when you fill in the profile |
 | `VERSION` | the kit version a profile's `kit.min_version` is compared with | the agents, `check_kit.py` |
 
 ## What the install puts where

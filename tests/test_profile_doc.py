@@ -1,0 +1,94 @@
+"""kit/PROFILE.md names every setting of the project profile's schema, so the reference cannot fall behind it."""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCHEMA = ROOT / "kit/project-profile.schema.json"
+PAGE = ROOT / "kit/PROFILE.md"
+
+
+def _resolve(node: dict, schema: dict) -> dict:
+    """The node with its `$ref` (`#/$defs/...`) and its `oneOf` / `anyOf` / `allOf` branches merged in."""
+    merged = dict(node)
+    ref = node.get("$ref")
+    if ref:
+        target = schema
+        for part in ref.lstrip("#/").split("/"):
+            target = target[part]
+        merged = {**_resolve(target, schema), **{k: v for k, v in node.items() if k != "$ref"}}
+    for key in ("oneOf", "anyOf", "allOf"):
+        for branch in node.get(key, []):
+            branch = _resolve(branch, schema)
+            merged.setdefault("properties", {})
+            merged["properties"] = {**branch.get("properties", {}), **merged["properties"]}
+            if isinstance(branch.get("items"), dict) and "items" not in merged:
+                merged["items"] = branch["items"]
+            if isinstance(branch.get("additionalProperties"), dict) and "additionalProperties" not in merged:
+                merged["additionalProperties"] = branch["additionalProperties"]
+    return merged
+
+
+def _walk(node: dict, path: str, schema: dict, out: set[str]) -> None:
+    node = _resolve(node, schema)
+    for key, child in (node.get("properties") or {}).items():
+        child_path = f"{path}.{key}" if path else key
+        out.add(child_path)
+        _walk(child, child_path, schema, out)
+    items = node.get("items")
+    if isinstance(items, dict):
+        _walk(items, f"{path}[]", schema, out)
+    value = node.get("additionalProperties")
+    if isinstance(value, dict):
+        if node.get("required") and not node.get("properties"):
+            out.update(f"{path}.{key}" for key in node["required"])
+        else:
+            out.add(f"{path}.<name>")
+            _walk(value, f"{path}.<name>", schema, out)
+
+
+def schema_paths(schema: dict) -> set[str]:
+    """Every setting's dotted path: `tracker.statuses.backlog`, `components[].verify`, `demo.personas.<name>.auth`."""
+    out: set[str] = set()
+    _walk(schema, "", schema, out)
+    return out
+
+
+def documented(text: str) -> set[str]:
+    """Every whole backticked token of the page."""
+    return set(re.findall(r"`([^`\n]+)`", text))
+
+
+class ProfileDocTest(unittest.TestCase):
+    def test_schema_paths_follow_the_rules(self):
+        schema = {
+            "$defs": {"cmds": {"type": "object", "properties": {"full": {"type": "string"}}}},
+            "properties": {
+                "top": {"type": "string"},
+                "verify": {"$ref": "#/$defs/cmds"},
+                "list": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"},
+                                                                                       "verify": {"oneOf": [{"$ref": "#/$defs/cmds"}, {"type": "string"}]}}}},
+                "map": {"type": "object", "additionalProperties": {"type": "object", "properties": {"auth": {"type": "string"}}}},
+                "statuses": {"type": "object", "required": ["backlog", "done"], "additionalProperties": {"type": "string"}},
+            },
+        }
+        self.assertEqual(schema_paths(schema), {
+            "top", "verify", "verify.full", "list", "list[].name", "list[].verify", "list[].verify.full",
+            "map", "map.<name>", "map.<name>.auth", "statuses", "statuses.backlog", "statuses.done",
+        })
+
+    def test_whole_tokens_only(self):
+        self.assertNotIn("demo.before", documented("set `demo.before[].run` first"))
+        self.assertIn("demo.before[].run", documented("set `demo.before[].run` first"))
+
+    def test_every_setting_is_documented(self):
+        paths = schema_paths(json.loads(SCHEMA.read_text()))
+        page = PAGE.read_text() if PAGE.exists() else ""
+        missing = sorted(paths - documented(page))
+        self.assertEqual(missing, [], f"{PAGE.relative_to(ROOT)} does not name: " + ", ".join(missing))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -47,7 +47,8 @@ Do not re-ask what they answer. The glossary is the user's: read it, never write
 3. The same on the retired design branch, when the repository still has one, for the plans groomed before.
 4. Then the plans and open stories on the same domain, by the PRD's feature word and glossary terms.
 
-A story or plan that contradicts the PRD is reported to the user. It is never followed, and never forked.
+When a story or a plan contradicts the PRD, stop and ask the user before you file anything. Never follow it, and never
+fork it.
 
 **Preconditions.** Stop, and say which one fails:
 
@@ -68,8 +69,8 @@ Work in a throwaway worktree cut from GitHub's default branch, like the `product
 branch, dirtiness and lag are never touched.
 
 - Run every command inside it.
-- Remove it and its branch after the publish in §4.
-- Its `.bir/` starts empty. §4 fetches the two records it changes.
+- Remove it and its branch after the publish in *File*.
+- Its `.bir/` starts empty. *File* fetches the two records it changes.
 
 ```bash
 git fetch origin
@@ -104,7 +105,7 @@ A slice shipping only one of those is horizontal: fold it.
 
 | Section | Role |
 |---|---|
-| §5's numbered capabilities | the completeness list: every one is delivered, and the slice that completes it cites it |
+| §5's numbered capabilities | the completeness list: every one is delivered, and each slice that completes it or a part of it cites it |
 | §6's screens and states | the surface each slice must reach |
 | §2's "must be able to" | the outcome test: name the persona, and what they can now do |
 | §3's non-goals and anti-goals | bind every slice |
@@ -122,7 +123,7 @@ the split.
 
 Module count is a smell, not a rule.
 
-- `dto` and `web-core` are contracts.
+- A component of `kind: library` in the profile does not make a slice too big.
 - One persona outcome that spans four apps is still one slice.
 - But a slice that would need two plans is two slices. There is no "slightly too big".
 
@@ -134,6 +135,7 @@ product is coherent without the next slice.
   outcome is still the persona's.
 - A slice may reach its persona only through another slice's outcome, such as the public page after an acceptance.
   It is vertical when it carries the read or the delivery that feeds its own surface.
+- The migration slice of *One exception* is exempt from this test.
 
 **Order:** only real dependencies order the slices. A slice comes after another when either holds:
 
@@ -146,10 +148,10 @@ Nothing else orders them.
 
 **Before writing, prove:**
 
-- every §5 capability is delivered, and cited by the slice that completes it;
+- every §5 capability is delivered, and cited by each slice that completes it or a part of it;
 - every §6 screen is in at least one slice;
 - the dependency graph is acyclic;
-- no slice fails the size or vertical test;
+- no slice fails the size or vertical test, the migration slice's exemption aside;
 - nothing out of scope appears.
 
 ## 2. Write
@@ -158,8 +160,8 @@ Nothing else orders them.
 
 **Words.** Titles and bodies use the glossary's canonical terms. Never use a word from a term's `_Avoid_` list.
 
-A term the PRD's §10 proposes, and the glossary still lacks, is used as §10 spells it. The approval in §3 names it as
-not yet in the glossary.
+A term the PRD's §10 proposes, and the glossary still lacks, is used as §10 spells it. The approval in *Gate* names it
+as not yet in the glossary.
 
 **Epic body.** The PRD and its prototype are linked at the top, absolutely. Why: an issue body renders outside the
 repo tree.
@@ -322,7 +324,7 @@ Never close, delete or renumber. A filed slice no longer in the split is reporte
 | "I'll number the siblings now" | Forward numbers rewrite every body; name capabilities. |
 | "These board ids worked last run" | Ids change; read them. |
 | "The PRD is only local but I'll file anyway" | The story cites a PRD the `bir` branch does not have; nobody else can open it. |
-| "The old plans say otherwise" | The PRD wins; report the contradiction. |
+| "The old plans say otherwise" | Do not follow them. Stop, and ask the user about the contradiction. |
 | "One more story won't hurt" | Every slice fits one plan; small is the point. |
 
 ## Done when
@@ -330,8 +332,8 @@ Never close, delete or renumber. A filed slice no longer in the split is reporte
 All of these hold:
 
 - one epic and its slices are filed;
-- every §5 capability is covered exactly once;
-- every slice is vertical, and sized for one plan;
+- every §5 capability is covered, and the epic names each split;
+- every slice is vertical (the migration slice aside), and sized for one plan;
 - each is in Backlog, parented and blocked in order;
 - the epic's checklist names them;
 - the epic links the PRD and its prototype;

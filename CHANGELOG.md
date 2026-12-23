@@ -21,6 +21,12 @@
   - `AGENTS.md` keeps the tight style and points to the skill.
   - The 30-word limit stays the maximum. The new targets are 20 words for an instruction and 25 for any other sentence.
   - `check_kit.py` does not check the new rules. The author does.
+- **The `slice` skill no longer contradicts itself.** Five rules now read one way:
+  - Two slices may share a PRD capability. Each one cites it, and the epic names the split.
+  - The migration slice that several slices need is exempt from the vertical test, in every check.
+  - A story or plan that contradicts the PRD stops the run before anything is filed. The skill asks the user.
+  - A component of `kind: library` does not make a slice too big. This replaces two module names of one project.
+  - "§" now names a PRD section only. The skill's own sections go by their names.
 
 ## v0.4.10
 

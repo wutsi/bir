@@ -14,6 +14,11 @@
   - The check is `kit/scripts/ordered-files.py`.
 - **`kit/PROFILE.md` documents every setting of the project profile.** It gives each one's type, default and effect. A
   test fails when the schema has a setting the page does not name.
+- **`AGENTS.md` says how to write a skill.** The rules cover the content, the sentences and the words, and are adapted
+  from pstack.
+  - They apply to new or changed prose in a skill, an agent, a playbook or a reference.
+  - The 30-word limit stays the maximum. The new targets are 20 words for an instruction and 25 for any other sentence.
+  - `check_kit.py` does not check the new rules. The author does.
 
 ## v0.4.10
 

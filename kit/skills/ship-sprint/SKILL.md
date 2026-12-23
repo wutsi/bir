@@ -268,7 +268,7 @@ branch with `record.py` only.
 Write, update, publish and resume it as `~/.bir/kit/skills/ship-sprint/run-file.md` says.
 
 - Update it after each report, and before stopping on a gate or a block.
-- Publish it after `run.start`, before every stop and after `run.end`.
+- Publish it at the points *Publish* lists in that file.
 
 ## Events log
 
@@ -444,9 +444,8 @@ When a timer finishes on a gate still open, take the agent's recommendations, as
 
 **An epic.** If an item gained open sub-issues since the snapshot, skip it, and report it as an epic.
 
-**Plan drift.** Check it for a story's first phase at the developer, when that is a first dispatch as *Plan drift*
-defines it. That is no pull request, no branch on `origin`, and no local branch or worktree. Never check it for a
-re-run's developer that resumes a review or a handoff.
+**Plan drift.** Check it for a story's first phase at the developer, when that is a first developer dispatch as the
+`story` skill's *Plan drift* defines it. Never check it for a re-run's developer that resumes a review or a handoff.
 
 Run the `story` skill's *Plan drift* against the default branch as it is now, its blockers merged since the queue was
 built.
@@ -472,8 +471,9 @@ The drift `revise`:
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | dispatch the developer in its lane, or the next free one (*A story that needs a lane again*) |
 | `GATE: question` | treat it as any gate |
 
-When a story's plan changed, re-read its touched components (*Plan components*). If the story now needs a lock it does
-not hold, send it back to the queue, and free its lane (`lane.free` with `reason=requeued`).
+When a story's plan changed, re-read its touched components (*Plan components*) before you dispatch the developer. If the
+story now needs a lock it does not hold, do not dispatch. Send the story back to the queue, and free its lane
+(`lane.free` with `reason=requeued`).
 
 **A story's first phase: the locks.** Re-read every running story's paths. A gated story holds no lock. Check that the
 locks this story needs are still free.
@@ -507,7 +507,7 @@ session. Log in this order:
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict, a version collision or the exhausted cap, nothing pushed | *A deployer handoff*, below, to the developer |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES`, labelled with the story id and the agent; then *A plan gate*, below |
 | analyst `OUTCOME: done`, `NEXT: plan unchanged` on a drift `revise` (*Before each dispatch*) | drop the story as blocked, with `revise <id>` to unblock it |
-| analyst `OUTCOME: done` with any other `NEXT` (`NEXT: implement <id>` included) on a drift `revise` | the plan is current: re-read its touched components; dispatch the developer in its lane, or the next free one |
+| analyst `OUTCOME: done` with any other `NEXT` (`NEXT: implement <id>` included) on a drift `revise` | the plan is current: check its locks, then dispatch the developer or requeue the story, as *Before each dispatch* says |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change, or a term the glossary lacks) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | *Any other gate*, below |
 | a developer, reviewer or analyst `OUTCOME: blocked` | *A blocked phase*, below |
@@ -583,7 +583,7 @@ refusal. Where the story stays:
 | a refused merge, before any deployment | `tracker.statuses.review` |
 | a surviving worktree or branch, after the close | `tracker.statuses.in_testing`; `merge <pr>` removes them once their cause is fixed |
 
-If the harness cannot resume a session, stop and ask (*Dispatch*).
+If the harness cannot resume a session, follow *Dispatch*.
 
 Never dispatch a new agent to answer a gate. The questions and the answers live only in the session that asked.
 
@@ -622,7 +622,7 @@ Do not repeat the agents' tool output.
 - a deployer is blocked;
 - a report and the board disagree;
 - a phase agent is blocked by the GitHub rate limit after its one wait (GHB-3);
-- an agent session cannot be resumed.
+- an agent session cannot be resumed, except a re-run's gated phase (*Dispatch*).
 
 ## Done when
 

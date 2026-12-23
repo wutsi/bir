@@ -1,0 +1,298 @@
+# The project profile
+
+`.agents/project-profile.yaml`, in your repository, tells the shared bir agents what they cannot work out for
+themselves. That is the board, how to build and test, and what the repository is made of. This page describes every
+setting.
+
+- `bir init` creates it from [`templates/project-profile.yaml`](../templates/project-profile.yaml). Its first line
+  names [`project-profile.schema.json`](project-profile.schema.json), so an editor with a YAML language server
+  validates it as you type, and `bir doctor <project>` checks it.
+- **On day one** you only need `tracker.project`, `verify` and `components`; everything else works at the template's
+  values. [`GETTING-STARTED.md`](../GETTING-STARTED.md#4--set-up-your-project) walks through them.
+- **Environment variables:** any value may name one as `${NAME}` (upper case), read when an agent runs, for a value
+  that differs per machine. An unset one makes the agent stop and ask. Never put a credential in the profile.
+- **Which rules win** (your `AGENTS.md` over the profile, the profile over the agents' defaults), the minimum kit
+  version and the fixed layout of bir's records: [`README.md`](README.md#the-profile), *The profile*.
+
+**Required** below means the schema rejects a profile without it, when its block is present. A setting with no
+default and not required is simply not used when absent.
+
+---
+
+## `platform`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `platform` | `github` | yes | — | The only supported platform. |
+
+## `kit`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `kit` | object | no | — | The shared kit this project needs. |
+| `kit.min_version` | `X.Y.Z` | no | — | The oldest kit (`~/.bir/kit/VERSION`) the agents may run on. On an older one they stop and ask you to run `bir update`. Raise it when the project starts relying on a newer kit. |
+
+## `repository`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `repository` | object | yes | — | The code repository. |
+| `repository.default_branch` | string | yes | — | The branch pull requests target and the deployer merges into, e.g. `main`. |
+| `repository.story_ref` | string, contains `<id>` | yes | — | How a pull request references its story; `<id>` is replaced, e.g. `Refs #<id>`. |
+| `repository.merge_method` | `merge` · `squash` · `rebase` | yes | — | How the deployer merges an approved pull request. Must be allowed in the repository's settings. |
+
+## `tracker`
+
+The board every step reads and moves. See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `tracker` | object | yes | — | The board. |
+| `tracker.provider` | `github-projects` | yes | — | The only supported tracker. |
+| `tracker.project` | string | yes | — | The board's title, matched exactly against `gh project list`. The board must belong to the repository's owner or to you. |
+| `tracker.statuses` | map | yes | — | The board's *Status* option for each step, spelled exactly as on the board, capitals included. All eight are required. |
+| `tracker.statuses.backlog` | string | yes | — | A story is filed. |
+| `tracker.statuses.triaged` | string | yes | — | You decided it is worth grooming. |
+| `tracker.statuses.ready` | string | yes | — | Groomed: criteria, approved prototype, plan. |
+| `tracker.statuses.in_progress` | string | yes | — | The developer is working on it. |
+| `tracker.statuses.review` | string | yes | — | Its pull request is open. |
+| `tracker.statuses.deploying` | string | yes | — | Merged, waiting for the deployment. |
+| `tracker.statuses.in_testing` | string | yes | — | Deployed, waiting for your QA. |
+| `tracker.statuses.done` | string | yes | — | Your QA passed. |
+| `tracker.issue_labels` | object | yes | — | The labels bir files issues with. |
+| `tracker.issue_labels.epic` | string | yes | — | The label of an epic `slice` files. |
+| `tracker.issue_labels.story` | string | yes | — | The label of a story `slice` files. |
+| `tracker.issue_labels.bug` | string | no | `bug` | The label of a bug you file when a QA check fails; grooming a bug reuses the failing script in its body. |
+| `tracker.story_title` | object | no | — | How `slice` titles stories: `<scope>: <capability>`, the scope being the `components[].title_prefix` of what the story touches. |
+| `tracker.story_title.separator` | string | no | — | Joins the prefixes when a story touches several components, e.g. `", "` gives `api, web: …`. |
+
+## `product`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `product` | object | yes | — | The product. |
+| `product.ui_language` | BCP 47 tag | yes | — | The language of UI copy, e-mails and contracts, e.g. `en`, `fr-CA`. Code, comments, logs and docs stay in English. |
+
+## `sprint`
+
+Used by `ship sprint`, which ships every Ready story in parallel lanes.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `sprint` | object | no | — | The sprint runner. |
+| `sprint.lanes` | integer ≥ 1 | no | `4` | Stories shipped at once. Each lane is a full agent session, so this also multiplies the spend. `locks` still serialize the stories that share a resource. |
+| `sprint.watchdog` | integer ≥ 1, minutes | no | `15` | How long a phase may go without a report or a sign of progress (a commit, a changed file) before the sprint checks it: a finished one is resumed, a live one left alone, one silent twice in a row shown to you as stuck. |
+| `sprint.gate_timeout` | integer ≥ 0, minutes | no | `30` | How long a question, a prototype or a plan defect waits for you before the sprint takes the agent's recommendation as the answer, each listed in the story's QA checklist for you to confirm. `0` waits for you. |
+
+## `review`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `review` | object | no | — | The review loop ([`WORKFLOW.md`](WORKFLOW.md#the-review-loop)). |
+| `review.rounds` | integer ≥ 1 | no | `3` | Review rounds the reviewer may hand back to the developer before its one Final review. Only a blocking finding costs a round; a Final that still finds one stops the story for you. |
+
+## `plans`
+
+Plans are records on the `bir` branch: a story whose epic cites a PRD files its plan in `.bir/prd/<NNN>-<slug>/plans/`,
+any other in `.bir/plans/`.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `plans` | object | yes | — | Plan files. |
+| `plans.naming` | object | yes | — | How a plan's file is named. |
+| `plans.naming.pattern` | string | no | — | The file name, e.g. `<id>-<title>.md`. |
+| `plans.naming.title` | string | no | — | How `<title>` is built from the story's title, in words, e.g. lowercase, accents removed, non-alphanumeric runs collapsed to `-`. |
+| `plans.naming.max_title_length` | integer | no | — | The longest `<title>`, e.g. `60`. |
+
+## `references`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `references` | object | yes | — | The rules the project is held to and your own documents. |
+| `references.rules` | list of IDs | yes | — | The kit's engineering rule sets the agents apply: `coding`, `security`, `api-and-data`, `web`, `operations`, `privacy`, `tenancy` (add it for a multi-tenant system). An unlisted rule set is read by nobody. See [`references/README.md`](references/README.md). |
+| `references.product_doc` | path | no | — | Your product document, `PRODUCT.md`: what the product is, its users, the problems it solves. The product agent reads it first. |
+| `references.design_system` | path | no | — | Your design system, `DESIGN.md`. The designer builds prototypes from it. |
+| `references.glossary` | path | no | — | Your domain language, `GLOSSARY.md`: one term per entry, with the words to avoid. Every agent names things with it. |
+| `references.<name>` | path | no | — | Any other project document you want the agents to know of. |
+
+These documents are yours: no agent ever writes them, and a file that does not exist yet is skipped.
+
+## `deployment`
+
+What the deployer waits for after a merge.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `deployment` | object | no | — | The deployment. |
+| `deployment.workflows` | list of paths | no | `[]` | The workflow files to wait for, e.g. `.github/workflows/deploy.yml`. Empty: every run the merge commit starts. |
+| `deployment.conflict_passes` | integer ≥ 0 | no | `2` | Mechanical conflict resolutions (`conflicts.generated`) the deployer may make on one pull request before handing the conflict to its author. `0`: every conflict goes to the author. |
+| `deployment.restarts` | integer ≥ 0 | no | `2` | Reruns the deployer may start for a failed deployment run before it stops and reports. `0`: stop on the first failure. |
+
+## `branch`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `branch` | object | yes | — | Story branches. |
+| `branch.pattern` | string | yes | — | The developer's branch name, e.g. `<type>/<story-id>-<scope>-<topic>`. |
+| `branch.example` | string | no | — | One branch name the pattern gives, e.g. `feat/123-add-csv-export`, so the agents read the pattern the way you mean it. |
+
+## `verify`
+
+The commands the developer and the reviewer run to build and test. A component's own `components[].verify`
+overrides them key by key.
+
+Placeholders: `{path}` is the component's path, `{tests}` the tests the change touches.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `verify` | object | yes | — | The default commands, for every component. |
+| `verify.full` | string | yes | — | The whole suite, the formatter check and the coverage gate. Must pass before a pull request opens. |
+| `verify.fast` | string | yes | — | Only the tests a change touches (`{tests}`), run while working. |
+| `verify.compile` | string | yes | — | Builds without testing. |
+| `verify.format` | string | no | — | The formatter's fix. `full` fails on what it leaves. |
+| `verify.coverage_gate` | boolean | no | — | `true` when `full` enforces a coverage threshold. |
+| `verify.notes` | string | no | — | Anything a run needs that the commands do not say (a service to start, a variable to set). |
+
+```yaml
+verify:
+  full: "make -C {path} verify"
+  fast: "make -C {path} test TESTS='{tests}'"
+  compile: "make -C {path} build"
+  format: "make -C {path} format"
+  coverage_gate: false
+  notes: ""
+```
+
+## `components`
+
+Every part of the repository that builds, deploys or is shared on its own.
+
+A file outside every component's `path` counts as touching them all, except in `docs/`:
+
+- `docs/prototype/<component>/` touches that component;
+- any other file in `docs/` touches none.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `components` | list, at least one | yes | — | The components. |
+| `components[].name` | string | yes | — | Its name. A `web` component's standing prototype lives in `docs/prototype/<name>/`. |
+| `components[].path` | string | yes | — | Its folder, from the repository root (`.` for the whole repository). |
+| `components[].kind` | `library` · `service` · `web` · `cli` | yes | — | What it is. `web` components get prototypes and demos. |
+| `components[].title_prefix` | string | yes | — | The scope its stories' titles start with (`tracker.story_title`). |
+| `components[].depends_on` | list of names | no | — | The components it builds against: a change to one of them touches this one too. |
+| `components[].locks` | list of names | no | — | The `locks` its verification holds. |
+| `components[].verify` | object | no | — | Its own commands, overriding `verify` key by key. |
+| `components[].verify.full` | string | no | — | As `verify.full`. |
+| `components[].verify.fast` | string | no | — | As `verify.fast`. |
+| `components[].verify.compile` | string | no | — | As `verify.compile`. |
+| `components[].verify.format` | string | no | — | As `verify.format`. |
+| `components[].verify.coverage_gate` | boolean | no | — | As `verify.coverage_gate`. |
+| `components[].verify.notes` | string | no | — | As `verify.notes`. |
+
+```yaml
+components:
+  - name: api
+    path: services/api
+    kind: service
+    title_prefix: api
+    locks: [db]
+  - name: web
+    path: apps/web
+    kind: web
+    title_prefix: web
+    depends_on: [api]
+    verify:
+      full: "npm --prefix {path} run verify"
+      fast: "npm --prefix {path} test -- {tests}"
+      compile: "npm --prefix {path} run build"
+```
+
+## `locks`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `locks` | map | no | `{}` | Resources two verifications cannot use at once. `ship sprint` runs only one story at a time per lock, among the stories whose components hold it (`components[].locks`). |
+| `locks.<name>` | string | — | — | Why it cannot be shared, e.g. `db: "the endpoint tests share one database schema"`. |
+
+## `conflicts`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `conflicts` | object | no | — | Merge conflicts the deployer may resolve itself, and the versions it checks before a merge. |
+| `conflicts.generated` | list of paths or globs | no | `[]` | Files CI regenerates on the default branch (a lock file, generated clients). In a conflict, the deployer takes the default branch's copy. |
+| `conflicts.ordered` | list | no | `[]` | Files whose name carries a version two branches must not both take, such as database migrations. Git sees no conflict there, so the deployer checks them before the merge and the developer renumbers its own file. Each folder is its own sequence. |
+| `conflicts.ordered[].paths` | list of globs | yes | — | The files, from the repository's root, e.g. `["**/db/migration/V*__*.sql"]`. |
+| `conflicts.ordered[].version` | regular expression | yes | — | Searched in the file's name; its first group is the version, e.g. `'^V([0-9._]+)__'`. |
+| `conflicts.ordered[].increasing` | boolean | no | `true` | `false`: a version below the default branch's latest is allowed; only a taken one is not. |
+
+## `demo`
+
+Opt-in. Without it, `demo` is not available.
+
+With it, `demo <story-id>` has the presenter ([`agents/presenter.md`](agents/presenter.md)):
+
+- start the app on this machine, from the story's pull request;
+- replay the story's manual UI QA scripts;
+- post a screenshot of each step on the story.
+
+It is a walkthrough for whoever runs QA, never a verification.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `demo` | object | no | — | The demo. |
+| `demo.auto` | boolean | no | `false` | `true`: `ship` and `ship sprint` run the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
+| `demo.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
+| `demo.urls` | map | no | — | Each `web` component's URL on this machine. |
+| `demo.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
+| `demo.before` | list | no | — | The set-up steps, in order: start the app (and its demo backend). Each runs in the pull request's worktree. |
+| `demo.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |
+| `demo.before[].background` | boolean | no | `false` | `true`: a server, kept running until the demo ends. Otherwise the command must exit 0. |
+| `demo.before[].ready` | string | no | — | For a background step: an `http(s)` URL that answers, or `tcp:PORT`, once it is up. |
+| `demo.before[].timeout` | integer ≥ 1, seconds | no | `120` / `600` | How long to wait for `ready` (120), or for a one-shot step to exit (600). |
+| `demo.after` | list | no | — | Clean-up steps, always run, once the background steps are stopped. |
+| `demo.after[].run` | string | yes | — | A shell command; same placeholders as `demo.before[].run`. |
+| `demo.after[].timeout` | integer ≥ 1, seconds | no | `600` | How long it may run. |
+| `demo.origins` | list of origins | no | — | Other origins the app loads from (its API, a CDN, an identity provider). The browser reaches only these and `demo.urls`. |
+| `demo.personas` | map | no | — | The roles a plan's QA scripts act as. Each uses the demo's own account, never a person's. |
+| `demo.personas.<name>` | object | — | — | One role, named as the scripts name it (`guest`, `member`, `admin`). |
+| `demo.personas.<name>.description` | string | no | — | Who this is, e.g. `a member signed in by the demo backend's sign-in link`. |
+| `demo.personas.<name>.fresh` | string | no | — | A command that creates a new user per script and viewport, writing its Playwright storageState to `{state}`. |
+| `demo.personas.<name>.auth` | object | yes | — | How the role signs in. |
+| `demo.personas.<name>.auth.type` | `none` · `link` · `form` · `token` · `command` | yes | — | `none`: not signed in. `link`: open a sign-in URL. `form`: fill a login page. `token`: set a cookie or header. `command`: run your own script (SSO, OAuth, MFA). |
+| `demo.personas.<name>.auth.url` | URL | for `link` | — | A sign-in URL that holds no secret, opened before the script starts. |
+| `demo.personas.<name>.auth.component` | name | for `form` | — | The component whose login page it is. |
+| `demo.personas.<name>.auth.login` | path | for `form` | — | The login page's path, e.g. `/login`. |
+| `demo.personas.<name>.auth.username` | `${NAME}` | for `form` | — | The variable holding the user name. |
+| `demo.personas.<name>.auth.password` | `${NAME}` | for `form` | — | The variable holding the password. |
+| `demo.personas.<name>.auth.cookie` | `<name>=${NAME}` | for `token` | — | The cookie to set. |
+| `demo.personas.<name>.auth.header` | `<name>=${NAME}` | for `token` | — | The header to send. |
+| `demo.personas.<name>.auth.run` | string | for `command` | — | A command that writes a Playwright storageState to `{state}`. |
+| `demo.personas.<name>.auth.origin` | origin | no | — | The login page's origin when it is not a component's (an identity provider). |
+| `demo.viewports` | map | no | — | The screen sizes screenshots are taken at. |
+| `demo.viewports.<name>` | object | — | — | One viewport: a `device`, or a `width` and `height`. |
+| `demo.viewports.<name>.device` | string | no | — | A Playwright device name, e.g. `iPhone 13`: size, touch, user agent and pixel ratio. |
+| `demo.viewports.<name>.width` | integer ≥ 1 | no | — | Width in pixels. |
+| `demo.viewports.<name>.height` | integer ≥ 1 | no | — | Height in pixels. |
+| `demo.viewports.<name>.scale` | number ≥ 1 | no | `2` | The screenshot's pixel ratio, at most the device's. |
+| `demo.default_viewports` | list of names | no | `[mobile, desktop]` | The viewports used when a script names none. The first is the primary. |
+| `demo.mask` | list of CSS selectors | no | — | Blurred out of every screenshot (personal data, live prices). |
+| `demo.image` | object | no | — | The screenshots' files. |
+| `demo.image.format` | `webp` · `jpeg` | no | `webp` | The image format. |
+| `demo.image.quality` | integer 1–100 | no | `75` | The compression quality. |
+| `demo.image.max_per_run` | integer ≥ 1 | no | `40` | The most screenshots one demo posts. |
+
+The template's commented `demo` block is a complete example.
+
+## `agent_models`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `agent_models` | object | no | — | The model each agent runs on. Absent: no model is passed, and each agent runs on the session's. |
+| `agent_models.claude` | map | no | — | Under Claude Code. OpenCode reads its models from the project's `opencode.jsonc` instead. |
+| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`, `presenter`): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
+
+## `qa`
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `qa` | object | no | — | **Obsolete.** QA is manual and nothing reads this block: delete it. |

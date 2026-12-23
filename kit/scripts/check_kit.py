@@ -769,6 +769,7 @@ TIGHT_FILES = (
     "kit/skills/retro-sprint/SKILL.md",
     "kit/skills/ship/SKILL.md",
     "kit/skills/groom/SKILL.md",
+    "kit/PROFILE.md",
 )
 TIGHT_MAX_WORDS = 30
 

@@ -12,6 +12,8 @@
   - The developer checks them at every merge of the default branch. It renumbers its own file, never the default
     branch's.
   - The check is `kit/scripts/ordered-files.py`.
+- **`kit/PROFILE.md` documents every setting of the project profile.** It gives each one's type, default and effect. A
+  test fails when the schema has a setting the page does not name.
 
 ## v0.4.10
 

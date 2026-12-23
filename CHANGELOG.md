@@ -14,6 +14,13 @@
   - The check is `kit/scripts/ordered-files.py`.
 - **`kit/PROFILE.md` documents every setting of the project profile.** It gives each one's type, default and effect. A
   test fails when the schema has a setting the page does not name.
+- **The new `skill-style` skill says how to write a skill.** Its rules cover the content, the sentences and the words,
+  and are adapted from pstack.
+  - It is for work on bir itself. It lives in `.agents/skills/`, so `bir` does not install it in other repositories.
+  - `.claude/skills` is a symlink to `.agents/skills`, so the skill is not tied to one coding agent.
+  - `AGENTS.md` keeps the tight style and points to the skill.
+  - The 30-word limit stays the maximum. The new targets are 20 words for an instruction and 25 for any other sentence.
+  - `check_kit.py` does not check the new rules. The author does.
 
 ## v0.4.10
 

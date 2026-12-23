@@ -38,6 +38,7 @@ workflow do not start the `pr` checks, but `main` runs the same tests on the mer
 | [`tools/bir.py`](tools/bir.py) | `install`, `update`, `uninstall`, `doctor`, `init`, `skills` — the `bir` command |
 | [`tools/release.py`](tools/release.py) | the release checks and notes CI runs |
 | [`tests/`](tests) | the checks and the installer, end to end |
+| [`.agents/skills/`](.agents/skills) | the skills for work on bir itself, never installed elsewhere; `.claude/skills` is a symlink to it |
 
 ## CI
 

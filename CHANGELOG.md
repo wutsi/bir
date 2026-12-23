@@ -38,6 +38,11 @@
     both out.
   - A re-run may dispatch a gated phase again when its session cannot be resumed. The stop list left the exception out.
   - The `story` skill alone defines a first developer dispatch, the story's status included.
+- **Each rule of the skills now has one owner.** The other places link to it. No rule changes.
+  - `story/ship.md` owns the demo before testing, `--to-review` and the routing.
+  - `story/plan-drift.md` owns the drift check.
+  - One table in `ship-sprint` says what an open blocker does. It replaces three copies.
+  - `groom` finds a PRD's epic as `slice` does.
 
 ## v0.4.10
 

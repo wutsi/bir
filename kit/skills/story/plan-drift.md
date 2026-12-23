@@ -5,13 +5,6 @@ Read before a story's first developer dispatch (`SKILL.md`, *Plan drift*). `ship
 A plan is written against the default branch as it was at grooming. Check that the code it plans on has not changed
 since.
 
-**When.** Before a story's first developer dispatch. That is a story with all of these:
-
-- no pull request;
-- no branch on `origin`;
-- no local branch or worktree (`git worktree list`);
-- a status of `tracker.statuses.ready` or `tracker.statuses.in_progress`.
-
 ## 1. Read the plan
 
 Read the plan where its `**Plan:**` line points (`git fetch origin <branch>`, `git show origin/<branch>:<path>`).

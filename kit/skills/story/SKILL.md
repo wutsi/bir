@@ -54,7 +54,7 @@ Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_re
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none`; or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
 | `ship <story-id>` | `developer` → `reviewer` → (`presenter`, with `demo.auto`) → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
-| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES`; `ship` also dispatches it before the deployer, with `demo.auto` (*The demo before testing*) |
+| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES`; `ship` also dispatches it before the deployer, with `demo.auto` (`ship.md`, *The demo before testing*) |
 
 - `analyst` is dispatched for `groom` and `revise` only.
 - `designer` is a child of the analyst (a story) or of the `product` agent (a PRD). Never dispatch it from this skill.
@@ -133,10 +133,6 @@ A first developer dispatch is one for a story with all of these:
 
 Before it, check that the code the plan stands on has not moved since its `**Base:**`, as
 `~/.bir/kit/skills/story/plan-drift.md` says.
-
-- A commit from a `**Builds on:**` blocker that merged on its plan is expected.
-- For any other commit, dispatch `analyst revise <id>` with the defect first.
-- The check runs once per first dispatch.
 
 ## Modes
 
@@ -262,20 +258,6 @@ says:
 
 1. Resolve the start point from the start-point table.
 2. Follow each report's `NEXT`.
-
-- With `--to-review`, stop at the reviewer's approval, with `OUTCOME: staged`.
-- Relay each gate, and resume the same session.
-- On `blocked`, stop the chain.
-
-### The demo before testing
-
-With `demo.auto: true` in the profile, `presenter demo <id>` runs on the approved head right before every deployer
-dispatch (`~/.bir/kit/skills/story/ship.md`, *The demo before testing*).
-
-- It does not run when the story already has a presenter comment for that head.
-- The deployer follows **whatever the presenter reported**.
-
-The main thread only orchestrates. It never codes, commits, pushes, reviews, merges or edits the board.
 
 ## Report
 

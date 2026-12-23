@@ -14,8 +14,7 @@ A step of the workflow: `prd` → `slice` → **`groom`** → `ship`.
 1. List the epic's stories still in Backlog or Triaged, in the epic's order.
 2. Ask the user which one to start with.
 
-A PRD's epic is the open issue with no parent whose body starts with a `**PRD:**` line citing `PRD-NNN`. `slice`
-finds it the same way (`~/.bir/kit/skills/slice/SKILL.md`, *Re-run*). If you find none, or several, ask the user.
+Find a PRD's epic as `~/.bir/kit/skills/slice/SKILL.md`, *Re-run*, says. If you find none, or several, ask the user.
 
 Read `~/.bir/kit/skills/story/SKILL.md`, and run its `groom <story-id>` mode to its *Done when*.
 

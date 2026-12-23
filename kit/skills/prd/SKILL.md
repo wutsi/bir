@@ -5,8 +5,8 @@ description: Use when the user says `prd <feature>`, or a feature needs a produc
 
 # PRD
 
-A PRD is the product truth a designer and a planner build from. It is written **after** the questions are answered,
-never instead of them.
+A designer and a planner build from the PRD. Write it **after** the user answers the questions, never instead of asking
+them.
 
 ## Entry — `prd <feature>`
 
@@ -14,8 +14,8 @@ Step 1 of the workflow: **`prd`** → `slice` → `groom` → `ship`.
 
 When you are **not** the `product` agent, you are the entry point. Do not write the PRD yourself.
 
-- A missing feature is a question for the user.
-- A missing agent is a block, never a reason to do it yourself.
+- If the feature is missing, ask the user for it.
+- If the agent is missing, report a block. Never write the PRD yourself instead.
 
 1. Dispatch the `product` agent in the foreground, with the feature in the user's words. Dispatch it as the `story`
    skill's *Dispatch* says (`~/.bir/kit/skills/story/SKILL.md`): the agent ID, the repository path, the harness and
@@ -46,7 +46,7 @@ first question.
 question too.
 
 - It is the domain language every PRD speaks (`~/.bir/kit/references/README.md`, *The glossary*).
-- It is the user's. Never create, edit or overwrite it, nor let a skill you load do so.
+- The user owns the glossary. Never create, edit or overwrite it, and never let a skill you load do so.
 
 **The issue.** Read the issue when one exists, and every file it references. Do not ask what they answer.
 
@@ -62,13 +62,14 @@ Invoke the `brainstorming` skill for the what and the why. It covers, in order:
 1. the open questions, in the user's own words;
 2. the approaches, with their trade-offs.
 
-Its design doc is not written, and `writing-plans` is not invoked. Why: the PRD is the design artifact.
+Do not write its design doc, and do not invoke `writing-plans`. Why: the PRD is the design artifact.
 
 Keep its material for §1–§4 of the template.
 
 ## 2. Decisions — `grilling`
 
-Invoke the `grilling` skill. The template is the frontier: every empty slot is an open decision.
+Invoke the `grilling` skill. Every empty slot of the template is an open decision. Together they are the skill's
+frontier.
 
 - Ask the whole frontier in numbered rounds, each with your recommended answer.
 - Settle §2, §5–§8 and §10 slot by slot.
@@ -82,14 +83,14 @@ Hold the language to the glossary yourself, read-only:
 - **Challenge a conflict.** A word the user uses against its glossary meaning is a question in the next round. So is
   a word from a term's `_Avoid_` list. For example: "The glossary defines *cancellation* as X; you seem to mean Y.
   Which is it?"
-- **Sharpen a fuzzy word.** An overloaded word (`account`: the customer or the user?) gets a canonical term proposed,
+- **Sharpen a fuzzy word.** For an overloaded word (`account`: the customer or the user?), propose a canonical term,
   with your recommendation.
 - **Probe with scenarios.** Settle where one concept ends and the next begins with a concrete edge case, not a
   definition.
-- **Propose, never write.** Every new or changed term goes in §10, as a proposed glossary change, for the user to
-  make. A feature that contradicts a definition is put to the user, like a contradiction of the product document.
+- **Propose, never write.** Put every new or changed term in §10, as a proposed glossary change, for the user to
+  make. If the feature contradicts a definition, put it to the user, like a contradiction of the product document.
 
-No ADR is written: a decision lives in §9.
+Write no ADR. Record a decision in §9.
 
 Never fill a slot with a guess.
 
@@ -98,7 +99,7 @@ Some decisions change what gets built, and the user cannot answer them. Such a d
 - mark it blocking in §9;
 - do not hand the PRD to design.
 
-Neither phase re-asks what the product document or the other phase settled.
+In either phase, do not re-ask what the product document or the other phase settled.
 
 ## 3. Write
 
@@ -108,7 +109,7 @@ Neither phase re-asks what the product document or the other phase settled.
 git status --porcelain --ignored -- <references.glossary> ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' ':(glob)**/docs/adr/**'
 ```
 
-Anything it prints is a skill's write.
+Anything the command prints was written by a skill.
 
 1. Undo it: `git restore` a tracked file, delete an untracked one.
 2. Tell the user what was written.
@@ -150,9 +151,9 @@ the citation into the epic and stories it files.
 
 **The writing.**
 
-- English; UI copy examples in the profile's `product.ui_language`.
-- One screen per row; one line per fact.
-- Aim for 1,000–1,500 words. If the feature does not fit, it is several PRDs: split.
+- Write in English. Write the UI copy examples in the profile's `product.ui_language`.
+- Write one screen per row, and one line per fact.
+- Aim for 1,000–1,500 words. If the feature does not fit, split it into several PRDs.
 - Product level only: no requirement IDs, data schema, endpoints, status enums, estimates or test plans. The plan
   owns implementation.
 - Name the metrics to instrument. Never invent a target, baseline or figure. The anti-fabrication rules in the
@@ -166,10 +167,16 @@ the citation into the epic and stories it files.
 
 | The owner | Do |
 |---|---|
-| approves | set the index row's Status and the header's `**Status:**` to `ready`; when the PRD was written for an existing issue, cite `PRD-NNN` in it; then stop: never write the plan, a prototype, or code |
-| does not approve | back to §2 |
+| approves | *After the approval*, below |
+| does not approve | go back to §2 |
 
-Publishing is the `product` agent's: it publishes after the prototype.
+**After the approval:**
+
+1. Set the index row's Status and the header's `**Status:**` to `ready`.
+2. When the PRD was written for an existing issue, cite `PRD-NNN` in that issue.
+3. Stop. Never write the plan, a prototype, or code.
+
+The `product` agent publishes the PRD, after the prototype.
 
 ## Red flags
 
@@ -177,10 +184,10 @@ Publishing is the `product` agent's: it publishes after the prototype.
 |---|---|
 | "I'll make reasonable assumptions" | That is a decision the user never made. Ask, or mark it blocking. |
 | "A PRD is stronger with FR IDs and a data model" | That is the plan. The PRD states what users get and why. |
-| "More detail helps the designer" | The designer needs screens, states, roles and data — not forty requirements. |
-| "I'll add a prototype brief at the end too" | §6 is the brief; §11 only adds the module, directory and sample data. |
-| "I know the target metric" | Name it; never invent a number. |
+| "More detail helps the designer" | The designer needs screens, states, roles and data. Forty requirements do not help. |
+| "I'll add a prototype brief at the end too" | §6 is the brief. §11 only adds the module, directory and sample data. |
+| "I know the target metric" | Name the metric. Never invent a number. |
 | "The product document is stale, I'll fix it" | Put the contradiction to the user. The product document has its own owner. |
-| "I'll add the new term to the glossary now" | Propose it in §10. The glossary is the user's; no agent writes it. |
+| "I'll add the new term to the glossary now" | Propose it in §10. The user owns the glossary, and no agent writes it. |
 | "`grill-with-docs` asks better questions" | It also writes the glossary and ADRs. Use `grilling` and hold the language yourself. |
-| "The prototype belongs in the module tree" | The PRD is the home: the designer builds in its `prototype/`; the implementation ports it to the module. |
+| "The prototype belongs in the module tree" | The designer builds in the PRD's `prototype/`. The implementation ports the prototype to the module. |

@@ -13,7 +13,7 @@ Read for `ship <story-id>`. `ship-sprint` reads it for a story's start point and
 - Report `OUTCOME: staged`, with `PR` and `STATUS: <tracker.statuses.review>`.
 - Nothing else changes: the routing, the review rounds and the gates are the same.
 
-A pull request already merged under `--to-review` is reported staged too.
+If the pull request is already merged under `--to-review`, report it as staged too.
 
 - Dispatch no one.
 - Report the story's actual `STATUS`.
@@ -68,8 +68,8 @@ Route on the latest review's body and `commit_id`. The head is `gh api repos/<ow
 
 The developer judges whether its pass is done. Its own start table checks that every finding has its answer.
 
-- Every finding answered: it reports `OUTCOME: done`, `NEXT: review <pr-number>`, and the chain goes to the reviewer.
-- Any finding unanswered: it addresses those findings.
+- If every finding has an answer, it reports `OUTCOME: done`, `NEXT: review <pr-number>`. The chain goes to the reviewer.
+- If a finding has no answer, it addresses that finding.
 - Why: an interrupted rebuttal pass must not reach the reviewer with findings unanswered.
 
 ## The start point
@@ -101,18 +101,22 @@ Resolve the start point in this order. The first row that matches wins.
 
 ## Follow each report's `NEXT`
 
-- developer `NEXT: review <pr>` → reviewer.
-- reviewer `NEXT: implement <id>` → developer.
-- reviewer `NEXT: merge <pr>` → deployer (the demo first, below).
-- deployer `NEXT: review <pr>` → reviewer.
-- deployer `NEXT: implement <id>` → developer (the conflict handoff).
-- deployer `NEXT: none` → the chain ends, with the story in `tracker.statuses.in_testing` and the QA left to the user
-  (*Your QA*). This holds only when the deployer's report shows the story's worktree and local branch removed.
+| The report | Do |
+|---|---|
+| developer `NEXT: review <pr>` | dispatch the reviewer |
+| reviewer `NEXT: implement <id>` | dispatch the developer |
+| reviewer `NEXT: merge <pr>` | dispatch the deployer (the demo first, below) |
+| deployer `NEXT: review <pr>` | dispatch the reviewer |
+| deployer `NEXT: implement <id>` | dispatch the developer (the conflict handoff) |
+| deployer `NEXT: none` | end the chain, as below |
 
-A gate is relayed, and the same session resumed. `blocked` stops the chain.
+**The chain ends** with the story in `tracker.statuses.in_testing` and the QA left to the user (*Your QA*). This holds
+only when the deployer's report shows the story's worktree and local branch removed.
 
-The presenter is the exception. Its gate and its `blocked` are reported, never relayed or waited on (*The demo before
-testing*).
+Relay each gate, and resume the same session. On `blocked`, stop the chain.
+
+The presenter is the exception. Report its gate and its `blocked`, but never relay them or wait on them (*The demo
+before testing*).
 
 ### The demo before testing
 
@@ -133,7 +137,7 @@ gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
 
 Then dispatch the deployer, **whatever the presenter reported**. A demo never blocks the merge.
 
-- Its comment URL, its `blocked` reason or its gate's question goes in the report, beside the QA left to the user.
+- Put its comment URL, its `blocked` reason or its gate's question in the report, beside the QA left to the user.
 - A new head approved again (a conflict resolved, a new round) gets a new demo the same way. Its comment supersedes the
   earlier one.
 - `--to-review` stops before the deployer, so it runs no demo.

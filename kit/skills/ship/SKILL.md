@@ -18,12 +18,12 @@ A step of the workflow: `prd` → `slice` → `groom` → **`ship`**.
 | `ship sprint --resume [<sprint-id>]` | the `ship-sprint` skill's re-run of that sprint, or of the newest unfinished one |
 
 - Several story ids without `sprint` (`ship 42 43`) mean the sprint for those ids.
-- Nothing after `ship` means: ask whether to ship one story or the sprint. Never guess.
+- If nothing follows `ship`, ask whether to ship one story or the sprint. Never guess.
 
 Read the skill the table names, and follow it to its *Done when*. Pass it the arguments after `ship`, or after
 `ship sprint` for the sprint.
 
-That skill owns the dispatch, the routing, the gates and the report. This one only chooses it.
+The skill you read owns the dispatch, the routing, the gates and the report. This skill only chooses it.
 
 ## Report
 

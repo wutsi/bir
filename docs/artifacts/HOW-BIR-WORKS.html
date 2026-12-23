@@ -397,7 +397,7 @@ body.shownotes #notes{display:block}
 <div class="set legend rise d3" style="background:#2b4bd8;border-color:#2b4bd8"><p class="eyebrow" style="color:#f7f6f2">Three levels</p><p><b>MUST</b> blocks the review</p><p><b>SHOULD</b> blocks unless the PR says why</p><p><b>CONSIDER</b> is a suggestion</p></div>
 </div>
 <p class="small rise d4">A project picks its sets in references.rules. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
-<aside>The rule IDs are the vocabulary of every review: "KISS-3", not "I'd prefer it without the interface". The repository's own AGENTS.md and the story's plan win over these, except where a plan would force a MUST violation: that is a plan defect. The coding set now holds DEEP: deep modules, a small interface over a lot of behaviour.</aside>
+<aside>The rule IDs are the vocabulary of every review: "KISS-3", not "I'd prefer it without the interface". The repository's own AGENTS.md and the story's plan win over these, except where a plan would force a MUST violation: that is a plan defect. The coding set holds DEEP: deep modules, a small interface over a lot of behaviour.</aside>
 </section>
 <section id="tests">
 <p class="eyebrow">Tests first</p>
@@ -496,7 +496,7 @@ body.shownotes #notes{display:block}
 </div>
 <div class="quote rise d2">
 <p class="big">The cheapest moment to change course.</p>
-<p class="small">The analyst asks the questions a developer would otherwise get stuck on. Only the analyst edits a plan; a wrong plan, or one whose files changed on main since, goes back for a revise.</p>
+<p class="small">The analyst asks the questions a developer would otherwise get stuck on. Only the analyst edits a plan; a wrong plan, or one whose files changed unexpectedly on main, goes back for a revise.</p>
 </div>
 </div>
 <aside>groom is where the analyst turns a one-paragraph story into something buildable. Read the plan here if you want to steer the implementation. The plan records its Base, the main commit it was written against, and the plans of its open blockers; stories that touch the same files are ordered one after the other.</aside>
@@ -515,7 +515,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you.</p></div>
 <div class="card rise d5"><h3>QA happens beside the sprint, by you</h3><p class="small">A deployed story waits in In testing for you. A failure is a bug you file.</p></div>
 </div>
-<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane.</aside>
+<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again with ship-sprint --resume. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
 </section>
 <section id="phases" class="tint">
 <p class="eyebrow">One story, five phases</p>
@@ -528,7 +528,7 @@ body.shownotes #notes{display:block}
 <div class="phase you rise d4"><p class="who">you</p><h3>QA</h3><p class="small">Read the demo’s screenshots, then follow the scripts on TEST, tick and file any bug.</p><p class="moves">→ Done</p></div>
 </div>
 <div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands.</p></div>
-<aside>ship runs the four agent phases one after another and stops at the deployment. With demo.auto, the presenter runs the demo on the approved head right before the merge, so the story reaches testing with its screenshots. Each starts clean, so no agent carries another one's assumptions. QA is manual on purpose: the deployer ticks the covered items, the rest are yours, with any recommendation a sprint assumed for you to confirm. Before the first implement, the plan is checked against main: commits on its paths since its Base send it back to the analyst for a revise.</aside>
+<aside>ship runs the four agent phases one after another and stops at the deployment. With demo.auto, the presenter runs the demo on the approved head right before the merge, so the story reaches testing with its screenshots. Each starts clean, so no agent carries another one's assumptions. QA is manual on purpose: the deployer ticks the covered items, the rest are yours, with any recommendation a sprint assumed for you to confirm. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
 </section>
 <section id="events">
 <p class="eyebrow">The events log</p>
@@ -590,7 +590,7 @@ body.shownotes #notes{display:block}
 <div class="s rise d4"><p class="code">PRODUCT.md<br>DESIGN.md<br>GLOSSARY.md</p><p class="small">Your product, design system and domain language.</p></div>
 <div class="s rise d5"><p class="code">bir doctor .<br>groom &lt;id&gt;<br>ship &lt;id&gt;</p><p class="small">Check, then ship a small story first.</p></div>
 </div>
-<aside>GETTING-STARTED.md walks through each step in about half an hour: the one-line install, the project scope gh auth login leaves out (gh auth refresh -s project), the board's eight statuses spelled exactly, the three profile values that matter on day one, starters for PRODUCT.md and GLOSSARY.md, bir doctor, a first groom and ship, and a troubleshooting table. Later, bir update moves you to the newest release. A whole feature then starts with prd &lt;feature&gt;. Walkthrough: kit/LIFECYCLE.md.</aside>
+<aside>GETTING-STARTED.md walks through each step in about half an hour: the one-line install, the project scope gh auth login leaves out (gh auth refresh -s project), the board's eight statuses spelled exactly, the three profile values that matter on day one, starters for PRODUCT.md and GLOSSARY.md, bir doctor, a first groom and ship, and a troubleshooting table. kit/PROFILE.md documents every profile setting. Later, bir update moves you to the newest release. A whole feature then starts with prd &lt;feature&gt;. Walkthrough: kit/LIFECYCLE.md.</aside>
 </section>
 </div>
 <div id="notes"></div>

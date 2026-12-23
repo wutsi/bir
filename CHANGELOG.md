@@ -43,6 +43,10 @@
   - `story/plan-drift.md` owns the drift check.
   - One table in `ship-sprint` says what an open blocker does. It replaces three copies.
   - `groom` finds a PRD's epic as `slice` does.
+- **The overview deck matches the kit again.** `docs/artifacts/HOW-BIR-WORKS.html` changes in three places:
+  - Only unexpected commits on a plan's files send the plan back for a revise.
+  - The notes name the migration version check and `ship-sprint --resume`.
+  - The notes point to `kit/PROFILE.md` for the profile settings.
 
 ## v0.4.10
 

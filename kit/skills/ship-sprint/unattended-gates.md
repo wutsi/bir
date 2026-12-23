@@ -2,9 +2,6 @@
 
 Read when a gate's timer finishes on a gate still open (`SKILL.md`, *Unattended gates*).
 
-The user's answer comes first. Send it to the session, as for any gate (*Reports*). The timer's finish later does
-nothing.
-
 When a timer finishes and the gate its label names is still open, take the agent's recommendations:
 
 | The gate | Do |

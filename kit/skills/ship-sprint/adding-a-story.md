@@ -3,11 +3,6 @@
 Read only when the user asks this session to add a story to the run. Section names are `SKILL.md`'s. The snapshot
 call and the plan components are in `snapshot.md`.
 
-The queue grows only when the user tells this session to add a story (`add #793`, "also ship 793").
-
-A story reaching Ready on the board while the run goes on is not picked up. Say so if the user asks why it is not
-running.
-
 Take an added story through all of the queue's own steps:
 
 1. **Check whether it is already in the run** (queued, in a lane, staged, shipped or dropped). If it is, say where it

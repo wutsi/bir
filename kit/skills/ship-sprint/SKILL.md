@@ -121,9 +121,7 @@ sprint*). Build it in this order:
    - The deployer closes a story when it ships, at `tracker.statuses.in_testing`. Its pending manual QA does not gate
      a dependent.
    - A blocker in the queue is ordered before its dependent.
-   - When a blocker is neither closed nor in the queue, drop the story before the first dispatch. Drop its waiting
-     dependents too (*A blocked story is dropped*, below). Record in the run file `blocked by #<blocker>`, and the
-     `ship <blocker>` command to run first.
+   - For any other blocker, apply *An open blocker*, below, before the first dispatch.
 5. **Sort** topologically on `blockedBy`. If there is a cycle, stop the run.
 6. **Break ties** by Priority (`P0`, `P1`, `P2`, unset), then by issue number ascending.
 7. **Explicit ids order the result**, when given. The order you were given wins among the selected stories, except
@@ -132,17 +130,29 @@ sprint*). Build it in this order:
 Hierarchy says "child before parent", never "sibling 1 before sibling 2". Dependencies come only from `blockedBy`.
 Ignore prose such as "Part of #294" or "after #297".
 
+**An open blocker** has the same effect when you build the queue, fill a lane or dispatch a story's first phase:
+
+| The blocker | Do |
+|---|---|
+| in the queue | leave the story waiting, and try the next one |
+| dropped in this run | drop the story (*A blocked story is dropped*) |
+| neither closed nor in the queue | drop the story the same way, with its waiting dependents |
+
+In the last case, record in the run file `blocked by #<blocker>`, the blocker's state, and the `ship <blocker>` command
+to run first.
+
 ### Adding a story to a running sprint
 
 Follow `~/.bir/kit/skills/ship-sprint/adding-a-story.md` only when the user tells this session to add a story
-(`add #793`). A story reaching Ready on the board while the run goes on is not picked up.
+(`add #793`, "also ship 793").
+
+Never pick up a story that reaches Ready on the board while the run goes on. If the user asks why it is not running, say
+so.
 
 ### Plan components
 
-Read each queued story's **touched components** from its plan (`~/.bir/kit/skills/ship-sprint/snapshot.md`,
-*Plan components*). They are the *Components* column of the run file, and the input of the resource locks.
-
-If a plan is missing, or you cannot read its paths, stop and ask.
+Read each queued story's **touched components** from its plan, as `~/.bir/kit/skills/ship-sprint/snapshot.md`,
+*Plan components*, says.
 
 ## Lanes and resource locks
 
@@ -159,13 +169,7 @@ When a story's lock is held, leave it waiting, and try the next one.
 - A held lock never idles a lane.
 - A story never starts ahead of an earlier one that could have started.
 
-An open blocker:
-
-| The blocker | The story |
-|---|---|
-| still in the queue | waits |
-| dropped in this run | is dropped too (*A blocked story is dropped*, below) |
-| any other open blocker | is dropped the same way |
+When a blocker is still open, apply *An open blocker* (*Queue*).
 
 **The story locks.** A story takes the `components[].locks` of every touched component.
 
@@ -223,15 +227,15 @@ It takes the next free lane under its locks.
 
 **The demo before the merge**, with `demo.auto` in the profile.
 
-1. The merge slot first dispatches `presenter demo <id>` on the queue head's pull request. Skip it when the story
-   already has a presenter comment for that head (the `story` skill's *The demo before testing*).
+1. The merge slot first dispatches `presenter demo <id>` on the queue head's pull request. Skip it when *The demo before
+   testing* says so (`~/.bir/kit/skills/story/ship.md`).
 2. Then it dispatches the deployer, **whatever the presenter reported**.
 
 The presenter runs the app on this machine. The slot runs one agent at a time, so two demos never share the app's
 ports.
 
-Record a presenter's `blocked` or `gate` in the run file and the report. Never relay it, and never wait on it. Dispatch
-the deployer next.
+Record the presenter's comment URL in the run file. Record its `blocked` reason or its gate's questions in the run file
+and the report. Never relay them, and never wait on them.
 
 - For its gate, log no `gate.open`, and start no timer.
 - The gate is closed once you record it. Never log a `gate.answer` for it.
@@ -416,12 +420,7 @@ The timer is a background shell running a `sleep` of `sprint.gate_timeout` minut
   story has gated again since.
 - `0` keeps a gate open until the user answers.
 
-Send the user's answer to the session, as for any gate (*Reports*). The timer's finish later does nothing.
-
-When a timer finishes on a gate still open, take the agent's recommendations, as
-`~/.bir/kit/skills/ship-sprint/unattended-gates.md` says.
-
-`GATE: approval` never times out. Why: only the product owner can answer it.
+When a timer finishes on a gate still open, follow `~/.bir/kit/skills/ship-sprint/unattended-gates.md`.
 
 ## Before each dispatch
 
@@ -434,27 +433,17 @@ When a timer finishes on a gate still open, take the agent's recommendations, as
 - The exception is a story in `tracker.statuses.in_testing` whose local branch or worktree still exists. It goes to
   the merge queue, for the deployer's cleanup (the `story` skill's *Ship* start-point table).
 
-**Its `blockedBy`.** Re-read it. A blocker still open:
-
-| The blocker | Do |
-|---|---|
-| in the queue | a wait: skip the story, and try the next one |
-| dropped in this run | drop the story |
-| neither closed nor in the queue | drop the story the same way, recording the blocker's id, its state and `ship <blocker>` |
+**Its `blockedBy`.** Re-read it. When a blocker is still open, apply *An open blocker* (*Queue*).
 
 **An epic.** If an item gained open sub-issues since the snapshot, skip it, and report it as an epic.
 
 **Plan drift.** Check it for a story's first phase at the developer, when that is a first developer dispatch as the
-`story` skill's *Plan drift* defines it. Never check it for a re-run's developer that resumes a review or a handoff.
+`story` skill's *Plan drift* defines it.
 
 Run the `story` skill's *Plan drift* against the default branch as it is now, its blockers merged since the queue was
 built.
 
-- Judge its expected commits from this run's events log.
-- For a blocker that shipped in this run, read its developer's `phase.note` lines of `kind=off-plan`.
-- Look for the lines that name a step of the blocker's plan whose files those commits touched.
-- If there are none, the blocker merged on its plan.
-- If there are some, pass them to the analyst as `#<blocker> merged off its plan:`.
+For a blocker that shipped in this run, the `OFF_PLAN` entries the check needs are in this run's events log.
 
 When there is drift, log `plan.drift`.
 
@@ -501,13 +490,12 @@ session. Log in this order:
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round; dispatch the developer in *The story's lane*, below |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | *A staged story*, below |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | *A spent review*, below |
-| presenter, any report, in the merge slot | record its comment URL, or its reason or questions, in the run file; for a gate, log no `gate.open` and start no timer; dispatch the deployer for the same pull request |
+| presenter, any report, in the merge slot | record it as *The demo before the merge* says; dispatch the deployer for the same pull request |
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `story` skill's *Your QA*); then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>`: a mechanical conflict resolved (a new head), or a head no review approved | *A deployer handoff*, below, to the reviewer |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict, a version collision or the exhausted cap, nothing pushed | *A deployer handoff*, below, to the developer |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES`, labelled with the story id and the agent; then *A plan gate*, below |
-| analyst `OUTCOME: done`, `NEXT: plan unchanged` on a drift `revise` (*Before each dispatch*) | drop the story as blocked, with `revise <id>` to unblock it |
-| analyst `OUTCOME: done` with any other `NEXT` (`NEXT: implement <id>` included) on a drift `revise` | the plan is current: check its locks, then dispatch the developer or requeue the story, as *Before each dispatch* says |
+| analyst `OUTCOME: done` on a drift `revise` | what the drift `revise` table says for its `NEXT` (*Before each dispatch*, *Plan drift*) |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change, or a term the glossary lacks) | as any gate: label it, wait for the answer, resume that session |
 | any agent `OUTCOME: gate` | *Any other gate*, below |
 | a developer, reviewer or analyst `OUTCOME: blocked` | *A blocked phase*, below |

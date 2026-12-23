@@ -276,7 +276,7 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
    5. Use the attribution trailers of `~/.bir/kit/references/harnesses.md`. They name the session's agent (never the
       skill's name), harness and model.
    6. If `record.py` refuses the publish, stop.
-   7. Remove the worktree and its branch afterwards. If the worktree does not remove cleanly, stop.
+   7. Remove the worktree and its branch afterwards, as *Worktree* says.
 5. **Verify** over REST (GHB-2):
    - `gh api repos/<owner>/<repo>/issues/<epic>/sub_issues --jq 'length'` counts the slices;
    - `gh api repos/<owner>/<repo>/issues/<slice>/dependencies/blocked_by --jq '[.[].number]'` matches the plan;

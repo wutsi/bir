@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.11
 
 - **Two stories can no longer merge the same migration version.** Git merges `V42__a.sql` and `V42__b.sql` without a
   conflict, so the collision only showed after the merge.

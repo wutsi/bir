@@ -174,7 +174,8 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], [f for f in self.findings() if "references." in f])
 
     def test_schema_optional_keys_are_optional_profile_keys(self):
-        optional = ["deployment.workflows", "conflicts.generated", "verify.full", "verify.fast", "verify.compile",
+        optional = ["deployment.workflows", "conflicts.generated", "conflicts.ordered", "verify.full", "verify.fast",
+                    "verify.compile",
                     "verify.format", "verify.notes", "verify.coverage_gate", "plans.naming.pattern",
                     "plans.naming.title", "plans.naming.max_title_length", "tracker.story_title.separator",
                     "kit.min_version"]

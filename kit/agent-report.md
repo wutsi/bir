@@ -29,7 +29,7 @@ NOTES: <one or two lines; for GATE: question, one question per line, each with i
 
 - `OUTCOME: done` — the agent's *Done when* is met.
 - `OUTCOME: handoff` — the phase ended as expected and another agent continues; `NEXT` names it (a reviewer handing a
-  pass to the author; the deployer handing a resolved conflict to review, or a semantic one to the author). It is not
+  pass to the author; the deployer handing a resolved conflict to review, or a semantic one or a version collision to the author). It is not
   `blocked`: the chain continues.
 - `OUTCOME: gate` — a human decision is needed; `GATE` names it and `NOTES` carries the question(s); for
   `GATE: prototype`, `PROTOTYPE` carries the paths and `NOTES` the design note.

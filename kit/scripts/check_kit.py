@@ -304,7 +304,8 @@ OPTIONAL_KEYS = {
     "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout", "references.product_doc", "references.design_system", "references.glossary",
     # Optional in the schema: a schema-valid profile may omit every one of them.
     "tracker.story_title", "tracker.story_title.separator", "plans.naming.pattern", "plans.naming.title",
-    "plans.naming.max_title_length", "deployment.workflows", "conflicts.generated", "kit.min_version",
+    "plans.naming.max_title_length", "deployment.workflows", "conflicts.generated", "conflicts.ordered",
+    "kit.min_version",
     "verify.full", "verify.fast", "verify.compile", "verify.format", "verify.coverage_gate", "verify.notes",
 }
 

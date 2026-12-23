@@ -15,6 +15,8 @@ The deployer resolved what it could, and left you the rest. Nothing is pushed. T
    - The plan is the authority for what each side meant.
    - A semantic choice the plan does not settle is your judgment. Record it in the merge commit's body.
    - Build and test the resolution. Never trust a textual merge.
-3. Commit `chore: merge <default_branch> into <branch>`, with the attribution trailers.
-4. Run *4. Push and open the PR*'s push gate, exactly as for any push. Push, and wait for the checks green.
-5. Report `NEXT: review <pr-number>`.
+3. Run *4. Push and open the PR*'s *Ordered files* check, and renumber what it reports. A version collision is a
+   handoff with no conflicting path: the merge is then clean, and this step is the resolution.
+4. Commit `chore: merge <default_branch> into <branch>`, with the attribution trailers.
+5. Run *4. Push and open the PR*'s push gate, exactly as for any push. Push, and wait for the checks green.
+6. Report `NEXT: review <pr-number>`.

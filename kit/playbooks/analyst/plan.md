@@ -100,5 +100,6 @@ was written against. The orchestrator compares the paths the plan names against 
 
 **An ordered identifier** the default branch may take first is never fixed in the plan: a migration version, a
 sequence or an enum number. Name it "the next free one when implemented", with the naming rule it follows.
+The developer and the deployer check the ones the profile's `conflicts.ordered` names.
 
 Stop once the plan is written. Do not offer to execute it.

@@ -197,7 +197,7 @@ report.
 | The handoff | Report |
 |---|---|
 | `NEXT: review <pr>` | a mechanical conflict was resolved: the head moved and needs a review |
-| `NEXT: implement <id>` | a semantic conflict, nothing pushed: the author resolves it |
+| `NEXT: implement <id>` | a semantic conflict or a version collision, nothing pushed: the author resolves it |
 
 ### `demo <story-id>`
 

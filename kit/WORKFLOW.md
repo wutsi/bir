@@ -149,6 +149,10 @@ the same round label, not a new round, when the re-review finds nothing; a re-re
 round, so the count always advances. A conflict the deployer cannot resolve mechanically comes back to the author;
 one it can resolve goes straight back to review.
 
+Two stories may each add a file with the same version, such as a database migration. Git sees no conflict there. The
+deployer checks the files the profile's `conflicts.ordered` names before it merges. It hands a collision to the author,
+who renumbers the story's own file.
+
 ## Plan defects
 
 Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan wrong ends its run with

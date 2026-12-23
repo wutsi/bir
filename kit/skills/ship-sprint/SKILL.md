@@ -181,6 +181,8 @@ second one. The deployer then does one of these:
 - When every conflicted file is mechanical, it resolves the conflict and sends the pull request back to review. It
   does so at most `deployment.conflict_passes` times (2 by default).
 - Otherwise, or once that cap is spent, it hands the pull request to that story's author.
+- When both stories added a file with the same version (`conflicts.ordered`), it hands the pull request to the second
+  story's author. Git sees no conflict there.
 
 **One merge at a time.** A deployer merges a staged pull request. It is dispatched only when no other deployer is
 running.
@@ -491,7 +493,7 @@ session. Log in this order:
 | presenter, any report, in the merge slot | record its comment URL, or its reason or questions, in the run file; a gate logs no `gate.open` and starts no timer; dispatch the deployer for the same pull request |
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `story` skill's *Your QA*); then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>`: a mechanical conflict resolved (a new head), or a head no review approved | record it; drop the PR from the merge queue; give it the next free lane under its locks (*A story that needs a lane again*) and → dispatch the reviewer: the new head needs a review before it merges |
-| deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict or the exhausted cap, nothing pushed | record it; drop the PR from the merge queue; give it the next free lane under its locks (*A story that needs a lane again*) and → dispatch the developer: its next report routes to the reviewer as above |
+| deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict, a version collision or the exhausted cap, nothing pushed | record it; drop the PR from the merge queue; give it the next free lane under its locks (*A story that needs a lane again*) and → dispatch the developer: its next report routes to the reviewer as above |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES`, labelled with the story id and the agent; then *A plan gate*, below |
 | analyst `OUTCOME: done`, `NEXT: plan unchanged` on a drift `revise` (*Before each dispatch*) | drop the story as blocked, with `revise <id>` to unblock it |
 | analyst `OUTCOME: done` with any other `NEXT` (`NEXT: implement <id>` included) on a drift `revise` | the plan is current: re-read its touched components; → dispatch the developer in its lane, or the next free one |

@@ -121,6 +121,15 @@ locks: {}   # replace {} with one entry per lock
 conflicts:
   # Files CI regenerates on the default branch: the deployer takes the default branch's copy in a merge conflict.
   generated: []
+  # Files whose name carries a version two branches must not both take, such as database migrations. Git merges
+  # `V42__a.sql` and `V42__b.sql` without a conflict. The deployer hands such a pull request back, and the developer
+  # renumbers its own file. `version`: a regular expression, its first group is the version. `increasing: false`
+  # allows a version below the default branch's latest. Each folder is its own sequence. e.g.
+  # ordered:
+  #   - paths: ["**/db/migration/V*__*.sql"]
+  #     version: '^V([0-9._]+)__'
+  #     increasing: true
+  ordered: []
 
 # demo:
 #   # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on this machine, from its pull request head, and

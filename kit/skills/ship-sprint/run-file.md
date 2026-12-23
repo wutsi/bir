@@ -35,6 +35,8 @@ Each publish adds one commit: the folder as it stands, the other sprints untouch
 Publish at these points:
 
 - after `run.start`;
+- when a gate opens (`SKILL.md`, *Unattended gates*);
+- after the user adds a story to the run (`adding-a-story.md`);
 - before every stop: waiting on a gate, a block, a stop and ask;
 - after `run.end`.
 

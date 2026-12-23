@@ -31,6 +31,13 @@
   - Sentences no longer use arrows, metaphors or a colon in place of a full stop.
   - The longest report rows of `ship-sprint` became short procedures below the table.
   - `kit/skills/README.md` and `prd-template.md` join `TIGHT_FILES`.
+- **`ship-sprint` no longer gives two versions of the same rule.** Four rules now read one way:
+  - After a drift revision, a story that needs a lock it does not hold goes back to the queue. One report row skipped
+    this check and dispatched the developer.
+  - The run file is also published when a gate opens and when the user adds a story. The list of publish points left
+    both out.
+  - A re-run may dispatch a gated phase again when its session cannot be resumed. The stop list left the exception out.
+  - The `story` skill alone defines a first developer dispatch, the story's status included.
 
 ## v0.4.10
 

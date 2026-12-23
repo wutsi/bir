@@ -55,8 +55,8 @@ query($owner:String!, $repo:String!, $n:Int!) {
 - `<repository owner>` and `<repository name>` come from `gh repo view --json nameWithOwner`. They are not the project
   owner when the board belongs to a user and the repository to an organization.
 - Priority is the value whose `field.name` is `Priority`.
-- A page that fills `subIssues(first:100)` or `blockedBy(first:50)` is a stop and ask, never a silently truncated
-  queue.
+- If a page fills `subIssues(first:100)` or `blockedBy(first:50)`, stop and ask. Never build a queue from a truncated
+  page.
 
 ## Plan components
 
@@ -83,6 +83,6 @@ Its **touched components** are the developer's (§2). They are:
 - every component that depends on one of those (`components[].depends_on`, transitively). Why: their verification
   runs too.
 
-A story whose plan is missing, or whose paths cannot be read there, is a stop and ask. Never guess them from the title.
+If a story's plan is missing, or you cannot read its paths there, stop and ask. Never guess the paths from the title.
 
 The touched components are the *Components* column of the run file, and the input of the resource locks.

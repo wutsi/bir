@@ -29,7 +29,7 @@ fetch and log of *Plan drift*.
 | `ship <story-id> --to-review` | the chain stops at the approved pull request |
 | `demo <story-id> [--viewport <name>…] [--dry-run \| --publish]` | |
 
-A missing mode or id is a question. Never guess the story or the pull request.
+If the mode or the id is missing, ask for it. Never guess the story or the pull request.
 
 **Read first:**
 
@@ -40,7 +40,7 @@ A missing mode or id is a question. Never guess the story or the pull request.
 
 Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_ref` and `repository.default_branch`.
 
-- A missing profile, or a `platform` that is not `github`, is a stop and ask.
+- If the profile is missing, or its `platform` is not `github`, stop and ask.
 - Never hardcode a board, a field id, a status label or a branch.
 
 ## Agents
@@ -65,8 +65,8 @@ Their rules win. The profile supplies `tracker.statuses.*`, `repository.story_re
   so this session cannot end its turn with a phase still running.
   - Independent children of one step go in that same step, where they still run together.
   - Background belongs to `ship-sprint`'s root alone.
-- **A report is the completion signal.** An idle child is not a finished child. `OUTCOME: done` while `NOTES` names a
-  child still running is a parked session, not a finished phase: resume its session, and never treat it as done.
+- **A report is the completion signal.** An idle child is not a finished child. When a report says `OUTCOME: done` but
+  its `NOTES` names a child still running, the phase is not finished. Resume its session, and never treat it as done.
 - **Use the harness's subagent tool** with the agent ID above (`analyst`, `developer`, `reviewer`, `deployer`,
   `presenter`). Never a generic agent, never `fork`. Pass:
   - the mode's id;
@@ -98,7 +98,7 @@ Act on the report:
 |---|---|
 | `OUTCOME: done` | in `ship`, follow `NEXT`; in an explicit mode, report the result and stop |
 | `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `ship-sprint` stages its stories the same way, on its own routing |
-| `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | → the `revise` mode, below |
+| `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | dispatch as *A plan gate* says, below |
 | `OUTCOME: gate`, any other `GATE` | show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`); send their answer to the same child session, and wait |
 | `OUTCOME: handoff` | the phase ended as expected and another agent continues: in `ship`, follow `NEXT`; in an explicit mode, report it and stop |
 | `OUTCOME: blocked` | report `NOTES`, and stop |
@@ -108,8 +108,8 @@ Act on the report:
 
 1. Show the user the defect in `NOTES`, and ask whether to revise it.
 2. On yes, run the `revise` mode with that defect.
-   - When the analyst reports `NEXT: plan unchanged` (the user refused its acceptance-criteria change), the defect
-     stands: treat it as a no.
+   - When the analyst reports `NEXT: plan unchanged` (the user refused its acceptance-criteria change), treat it as a
+     no. The defect is still there.
    - Otherwise send the gated session `The plan is revised: re-read it where the story's Plan line points, then carry
      on`.
 3. On no, stop and report.
@@ -135,7 +135,7 @@ Before it, check that the code the plan stands on has not moved since its `**Bas
 `~/.bir/kit/skills/story/plan-drift.md` says.
 
 - A commit from a `**Builds on:**` blocker that merged on its plan is expected.
-- Any other commit dispatches `analyst revise <id>` with the defect first.
+- For any other commit, dispatch `analyst revise <id>` with the defect first.
 - The check runs once per first dispatch.
 
 ## Modes
@@ -144,14 +144,14 @@ Before it, check that the code the plan stands on has not moved since its `**Bas
 
 Grooming starts from `tracker.statuses.backlog` or `tracker.statuses.triaged`: dispatch `analyst <story-id>`.
 
-- An issue with an open sub-issue is an epic, not a story: stop and say so. Read the issue's `sub_issues_summary` over
-  REST; `completed` below `total` means an open sub-issue.
+- If the issue has an open sub-issue, it is an epic, not a story. Stop and say so. Read the issue's
+  `sub_issues_summary` over REST; `completed` below `total` means an open sub-issue.
 - Relay its question and prototype gates.
 - On done, report `PLAN`, `PROTOTYPE` and `STATUS`. The next action is `implement <id>`.
 
 ### `revise <story-id> [<defect>]`
 
-It changes the plan of a story already groomed. Dispatch `analyst revise <story-id>` with the defect.
+This mode changes the plan of a story already groomed. Dispatch `analyst revise <story-id>` with the defect.
 
 - The defect comes from a `GATE: plan` (its `NOTES`) or from the user's words. With neither, ask for it.
 - The analyst accepts a story in `tracker.statuses.ready`, `tracker.statuses.in_progress`, `tracker.statuses.review`
@@ -159,8 +159,8 @@ It changes the plan of a story already groomed. Dispatch `analyst revise <story-
 - A change to an acceptance criterion comes back as a `GATE: question`. Relay it, and resume with the answer.
 - On done, report `PLAN` and what changed. The next action is the step that was waiting (`NEXT`). For a story in
   testing, it is the user's QA against the revised checklist.
-- With no gated agent waiting, the analyst reports `NEXT: implement <id>` → report `implement <id>` as the next
-  action. Under `ship`, follow it (*Plan drift*).
+- With no gated agent waiting, the analyst reports `NEXT: implement <id>`. Report `implement <id>` as the next action.
+  Under `ship`, dispatch the developer instead (*Plan drift*).
 - Under `ship`, a revision is part of a plan gate, not a start point.
 
 ### `implement <story-id>` and `push <story-id>`
@@ -189,7 +189,7 @@ branch.
 - It ends in `tracker.statuses.in_testing`, not Done. The QA and the move to Done are the user's (*Your QA*).
 - A deployment still red after its restarts leaves the story in `tracker.statuses.deploying` and the issue open.
   Report the failing run and every attempt.
-- A branch the deployer could not delete is a block, reported with the branch name. It is never a done.
+- If the deployer could not delete a branch, report a block with the branch name. Never report it as done.
 
 A deployer handoff is not a deployment. The story stays in `tracker.statuses.review`, and no deployment run exists to
 report.
@@ -216,27 +216,27 @@ It is **never a verification**. It ticks nothing, moves nothing and files nothin
 | any run but `--dry-run` | the comment URL, then the QA left to the user (*Your QA*) |
 | `--dry-run` | the contact sheet's path, and that `demo <id> --publish` posts it; then the QA left to the user |
 
-A *couldn't replay* in `NOTES` is the user's to read.
+The user reads a *couldn't replay* in `NOTES`.
 
-- A script that cannot be followed is a `revise <id>`.
-- A product that does not do what the script says is a bug the user files.
+- A script that nobody can follow needs a `revise <id>`.
+- A product that does not do what the script says is a bug, and the user files it.
 
 A demo never blocks anything. Besides this mode, only `ship` and `ship-sprint` dispatch the presenter, with
 `demo.auto`.
 
 A published demo is a record on the `bir` branch (`.bir/demos/<story>/local/<run>/`). A story keeps one run there.
 
-There is no `demo prune` any more. Asked for one, say that demos are not pruned for now, and dispatch nothing.
+There is no `demo prune` mode. If the user asks for it, say that demos are not pruned for now, and dispatch nothing.
 
 ### Your QA
 
-There is no `qa <story-id>` mode any more. Asked for one:
+The `qa <story-id>` mode is retired. If the user asks for it:
 
-1. Say that QA is the user's.
+1. Say that the user runs the QA.
 2. Say that `demo <story-id>` posts a walkthrough of its manual scripts.
 3. Report what this section names for that story.
 
-QA after a deployment is the user's, by hand, on purpose. No agent runs it.
+The user runs the QA by hand after a deployment. No agent runs it.
 
 A story in `tracker.statuses.in_testing` carries its `## QA` checklist. The deployer has ticked its
 `(covered by tests)` items. Report:
@@ -263,9 +263,9 @@ says:
 1. Resolve the start point from the start-point table.
 2. Follow each report's `NEXT`.
 
-- `--to-review` stops at the reviewer's approval, with `OUTCOME: staged`.
-- A gate is relayed, and the same session resumed.
-- `blocked` stops the chain.
+- With `--to-review`, stop at the reviewer's approval, with `OUTCOME: staged`.
+- Relay each gate, and resume the same session.
+- On `blocked`, stop the chain.
 
 ### The demo before testing
 
@@ -275,7 +275,7 @@ dispatch (`~/.bir/kit/skills/story/ship.md`, *The demo before testing*).
 - It does not run when the story already has a presenter comment for that head.
 - The deployer follows **whatever the presenter reported**.
 
-The main thread only orchestrates: no code, commit, push, review, merge or board edit.
+The main thread only orchestrates. It never codes, commits, pushes, reviews, merges or edits the board.
 
 ## Report
 

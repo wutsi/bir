@@ -27,6 +27,10 @@
   - A story or plan that contradicts the PRD stops the run before anything is filed. The skill asks the user.
   - A component of `kind: library` does not make a slice too big. This replaces two module names of one project.
   - "§" now names a PRD section only. The skill's own sections go by their names.
+- **Every skill in `kit/skills/` now follows `skill-style`.** The rewrite changes the style only, not the rules.
+  - Sentences no longer use arrows, metaphors or a colon in place of a full stop.
+  - The longest report rows of `ship-sprint` became short procedures below the table.
+  - `kit/skills/README.md` and `prd-template.md` join `TIGHT_FILES`.
 
 ## v0.4.10
 

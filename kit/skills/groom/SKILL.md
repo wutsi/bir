@@ -15,11 +15,11 @@ A step of the workflow: `prd` → `slice` → **`groom`** → `ship`.
 2. Ask the user which one to start with.
 
 A PRD's epic is the open issue with no parent whose body starts with a `**PRD:**` line citing `PRD-NNN`. `slice`
-finds it the same way (`~/.bir/kit/skills/slice/SKILL.md`, *Re-run*). None, or several, is a question.
+finds it the same way (`~/.bir/kit/skills/slice/SKILL.md`, *Re-run*). If you find none, or several, ask the user.
 
 Read `~/.bir/kit/skills/story/SKILL.md`, and run its `groom <story-id>` mode to its *Done when*.
 
-That skill owns the dispatch, the gates and the report. This one adds nothing to it but the closing line.
+The `story` skill owns the dispatch, the gates and the report. This skill adds only the closing line.
 
 ## Report
 

@@ -38,7 +38,8 @@ Publish at these points:
 - before every stop: waiting on a gate, a block, a stop and ask;
 - after `run.end`.
 
-A publish that fails (no access, a `bir` branch bir did not write) is a line in the report, never a stop. Why: the local folder still holds everything, and the next checkpoint publishes it again.
+If a publish fails (no access, a `bir` branch bir did not write), say so in one line of the report. Never stop for it.
+Why: the local folder still holds everything, and the next checkpoint publishes it again.
 
 ## The run file
 
@@ -97,7 +98,7 @@ A re-run is `ship-sprint --resume [<sprint-id>]` (`SKILL.md`, *Arguments*). It r
 published elsewhere has a longer `events.log` on the `bir` branch
 (`git fetch origin bir && git show origin/bir:.bir/sprints/<id>/events.log | wc -l`).
 
-A published log longer than the local one is a stop and ask. Why: publishing the local folder would replace the newer
+If the published log is longer than the local one, stop and ask. Why: publishing the local folder would replace the newer
 record.
 
 Then:
@@ -117,12 +118,12 @@ re-dispatch (its *A harness that cannot resume a child*).
 - Pass the questions from the *Open gates* row, and the answers so far.
 - Why: a new orchestrator session usually cannot resume an earlier session's child.
 
-A queue head left blocked by one of these is merged again by a deployer once its cause is fixed:
+When one of these left a queue head blocked, dispatch a deployer to merge it again once the cause is fixed:
 
 - a deployment still red after its restarts;
 - a refused merge;
 - a worktree or local branch that survived the close, the story already in `tracker.statuses.in_testing`.
 
-Such a story is not skipped as shipped. The start-point table dispatches its deployer, whose route retries the cleanup.
+Do not skip such a story as shipped. The start-point table dispatches its deployer, whose route retries the cleanup.
 
 **No folder**, local or published: start from a fresh snapshot.

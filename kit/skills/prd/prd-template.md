@@ -25,11 +25,11 @@
 
 **Goals**
 
-**Success metrics** — names to instrument, no invented targets
+**Success metrics** (names to instrument, no invented targets)
 
 **Non-goals**
 
-**Anti-goals** — what would make this a failure even if it works
+**Anti-goals** (what would make this a failure even if it works)
 
 ## 4. Solution overview
 
@@ -38,17 +38,17 @@
 
 ## 5. Scope & constraints
 
-**In scope** — numbered capabilities
+**In scope** (numbered capabilities)
 
 **Out of scope**
 
-**Constraints** — modules, roles, tenancy, privacy, platform, deadlines
+**Constraints** (modules, roles, tenancy, privacy, platform, deadlines)
 
 ## 6. Experience
 
 ### Flows
 
-<!-- trigger → steps → success/failure, one line per step -->
+<!-- The trigger, the steps, then the success or the failure. One line per step. -->
 
 ### Screens
 

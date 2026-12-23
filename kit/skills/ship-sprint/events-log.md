@@ -4,8 +4,8 @@ Every event of a run, written with `sprint-log.sh`, for the sprint's retro. Read
 go. Section names are `SKILL.md`'s.
 
 In the sprint folder, beside the run file, keep the events log, `.bir/sprints/<id>/events.log`. It has one line per
-event. So a retro can tell how long each story took, and where the time went: the agents' work, your gates, a held
-lock, the merge queue.
+event. A retro reads from it how long each story took, and where the time went. The time goes to the agents' work, your
+gates, a held lock or the merge queue.
 
 Write every line with the script, never by hand or with an editor:
 
@@ -39,9 +39,9 @@ Pass the raw value. Never escape or quote it yourself.
 ## The rules
 
 - **Only append.** Never edit, reorder or delete a line. Never rewrite the file on a re-run: a re-run appends to it.
-  The run file is where things stand. The log is how they got there.
+  The run file holds the current state. The log holds the history.
 - **Log before you act.** Write the line, then dispatch, ask or stop. Why: a run that stops right after leaves the line
-  behind. A report is logged the moment you read it, before you route it.
+  behind. Log a report the moment you read it, before you route it.
 - **Only the events below, and only their keys** (and `resume=yes`, below).
   - Keep a value to one short clause. The full text stays in the report and the run file.
   - `session` is the session id you keep for the phase.

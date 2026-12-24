@@ -7,8 +7,9 @@ The reviewer follows this playbook for two things:
 
 ## Blocking or note
 
-The rule sets decide what blocks, and you hold to them. They are the levels of `engineering/README.md`, and the
-coding set's *Reviewer protocol* ("Nothing else blocks").
+The rule sets decide what blocks, and you hold to them.
+They are the levels of `engineering/README.md`, and the coding set's *Reviewer
+protocol* ("Nothing else blocks").
 
 The protocol's tiers map onto this playbook's two kinds:
 
@@ -16,11 +17,14 @@ The protocol's tiers map onto this playbook's two kinds:
 - its *Finding* tier becomes an `F<n>` too;
 - its *Suggestion* tier becomes an `N<n>`.
 
-*Domain language* (`checks.md`) is the one other source: the glossary rule of `~/.bir/kit/references/README.md`. It
-blocks only by the tests below: a name that cannot be reverted cheaply, or a word a user sees.
+*Domain language* (`checks.md`) is the one other source: the glossary rule of
+`~/.bir/kit/references/README.md`.
+It blocks only by the tests below: a name that cannot be reverted cheaply, or a
+word a user sees.
 
-The table's last four blocking rows are the kit's own blockers, beyond the rule sets. They are an acceptance criterion,
-a bug, a red check and a defect a user sees.
+The table's last four blocking rows are the kit's own blockers, beyond the rule
+sets.
+They are an acceptance criterion, a bug, a red check and a defect a user sees.
 
 | A **finding** (`F<n>`) blocks | A **note** (`N<n>`) never blocks |
 |---|---|
@@ -36,13 +40,16 @@ a bug, a red check and a defect a user sees.
 - A note never causes a round on its own.
 - On a re-review, an unaddressed note is never raised again as a finding.
 
-List what you considered and set aside as out of scope, one line each, with the reason. Nothing is dropped silently.
+List what you considered and set aside as out of scope, one line each, with the
+reason.
+Nothing is dropped silently.
 
-If the diff is too large for one pass, review it in passes yourself, and say so. Never spawn a subagent to review part
-of it.
+If the diff is too large for one pass, review it in passes yourself, and say so.
+Never spawn a subagent to review part of it.
 
-**Anchors.** Every finding carries an anchor: `F1`, `F2`, …. The review body opens with a numbered checklist of all
-of them.
+**Anchors.**
+Every finding carries an anchor: `F1`, `F2`, ….
+The review body opens with a numbered checklist of all of them.
 
 | The finding is about | It goes |
 |---|---|
@@ -58,7 +65,8 @@ Each finding states:
 
 ## Posting
 
-**Any blocking finding.** Post them in one review, and hand the pass to the author.
+**Any blocking finding.**
+Post them in one review, and hand the pass to the author.
 
 The body starts with:
 
@@ -73,15 +81,19 @@ Then the body holds, in order:
 2. the notes, if any, under `Notes (non-blocking)` (`N1` …);
 3. the detail of the findings that are not inline.
 
-**Inline.** A finding goes inline when it is about a line the PR adds or changes: a line of the diff, on its `RIGHT`
-side.
+**Inline.**
+A finding goes inline when it is about a line the PR adds or changes: a line of
+the diff, on its `RIGHT` side.
 
 - The comment is on that line, or that range (`start_line` + `line`).
 - It starts `F<n> — `.
 
-**In the body.** A finding goes in the review body, with its `file:line`, when it is about either of these:
+**In the body.**
+A finding goes in the review body, with its `file:line`, when it is about either
+of these:
 
-- something the PR misses: an acceptance criterion, a missing test, a file it doesn't touch;
+- something the PR misses: an acceptance criterion, a missing test, a file it
+  doesn't touch;
 - a line outside the diff.
 
 Build the payload on standard input, and post it. You write no file:
@@ -96,22 +108,26 @@ gh api repos/<owner>/<repo>/pulls/<pr>/reviews --method POST --input - <<'JSON'
 JSON
 ```
 
-A 422 means a comment's line is not in the diff. Move that finding to the body, and post again.
+A 422 means a comment's line is not in the diff.
+Move that finding to the body, and post again.
 
 **Then, on a round.** The `Final` review differs (below).
 
 - Edit nothing, commit nothing, push nothing.
-- End with `OUTCOME: handoff`, `APPROVAL: no`, `NEXT: implement <id>`, the findings on the PR, and a one-line summary
-  in `NOTES`.
+- End with `OUTCOME: handoff`, `APPROVAL: no`, `NEXT: implement <id>`, the
+  findings on the PR, and a one-line summary in `NOTES`.
 
 The author fixes every finding of the pass, a missing test included.
 
 - A note is the author's to fix or leave in the same pass, at no extra round.
 - The next review is the next round.
-- Severity (Critical / Important / Minor) says how much a finding matters, never who fixes it.
+- Severity (Critical / Important / Minor) says how much a finding matters, never
+  who fixes it.
 
-On a finding that needs a product decision, say so in the finding. The author takes the decision with the user.
-A plan defect is never a finding: report it as *Plan soundness* (`checks.md`) says.
+On a finding that needs a product decision, say so in the finding.
+The author takes the decision with the user.
+A plan defect is never a finding: report it as *Plan soundness* (`checks.md`)
+says.
 
 **On the `Final` review**, findings end the run.
 

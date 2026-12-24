@@ -1,20 +1,28 @@
 # Analyst: writing the plan
 
-The analyst follows this playbook in *3. Plan* of `analyst.md`, and in *Revise* for every step it rewrites. The plan's
-`## QA` section follows `qa.md`, beside this file.
+The analyst follows this playbook in *3. Plan* of `analyst.md`, and in *Revise*
+for every step it rewrites.
+The plan's `## QA` section follows `qa.md`, beside this file.
 
 ## The plan's shape
 
-**The approved prototype is the baseline.** The plan never designs it again. For `UI: yes`, its first implementation
-step does two things in the story's pull request:
+**The approved prototype is the baseline.**
+The plan never designs it again.
+For `UI: yes`, its first implementation step does two things in the story's pull
+request:
 
 - it ports the approved prototype into the production templates or components;
-- it updates the component's standing prototype (`docs/prototype/<component>/`) from the story's prototype: the PRD's
-  `prototype/`, or the story's `.bir/stories/<id>/prototype/`.
+- it updates the component's standing prototype (`docs/prototype/<component>/`)
+  from the story's prototype: the PRD's `prototype/`, or the story's
+  `.bir/stories/<id>/prototype/`.
 
-A PRD's `prototype/` is shared by its stories. It carries the delta of every story groomed from it, merged or not. So
-that step names this story's delta: its pages, its states, the PRD's §9 delta row. It brings only that delta into the
-standing prototype. A whole-file copy of the PRD's prototype would ship a sibling's unmerged design with this story.
+A PRD's `prototype/` is shared by its stories.
+It carries the delta of every story groomed from it, merged or not.
+So that step names this story's delta: its pages, its states, the PRD's §9 delta
+row.
+It brings only that delta into the standing prototype.
+A whole-file copy of the PRD's prototype would ship a sibling's unmerged design
+with this story.
 
 **Links.**
 
@@ -29,36 +37,49 @@ Never link a repository file relatively: the `bir` branch holds no code.
 
 - is small enough for one coding agent;
 - names the package or module it touches;
-- carries its tests, including each acceptance criterion's `AC<n>` test at its level: a unit test, or an integration
-  test through the endpoint for what an API answers (`TDD-8`).
+- carries its tests, including each acceptance criterion's `AC<n>` test at its
+  level: a unit test, or an integration test through the endpoint for what an
+  API answers (`TDD-8`).
 
-**A new code path.** A step that adds an action, an outcome or a refusal names a test for each one.
+**A new code path.**
+A step that adds an action, an outcome or a refusal names a test for each one.
 
-- That test fails when its code path is removed. Why: an `AC<n>` test can pass while a path behind it has no test.
-- For a refusal a user can meet, the step says what the user sees. No refused action is silent.
+- That test fails when its code path is removed. Why: an `AC<n>` test can pass
+  while a path behind it has no test.
+- For a refusal a user can meet, the step says what the user sees. No refused
+  action is silent.
 
-**Global Constraints** cite the rule IDs this change commits to, never the rule text. Choose them from the reference
-rule sets the change touches. They are the subset a plan can decide: SOC-1, SOC-4, DRY-1, DRY-4, KISS-1, DEEP-1,
-DEEP-5, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3, WEB-1, A11Y-4, OPS-1, PRIV-2 …
+**Global Constraints** cite the rule IDs this change commits to, never the rule
+text.
+Choose them from the reference rule sets the change touches.
+They are the subset a plan can decide: SOC-1, SOC-4, DRY-1, DRY-4, KISS-1,
+DEEP-1, DEEP-5, TDD-2, TDD-8, YAGNI-1, DOC-3, BIND-1, TEN-2, API-3, DATA-3,
+WEB-1, A11Y-4, OPS-1, PRIV-2 …
 
 **Review Focus** names where a violation would hide in this change.
 
 **An interface.** A step that adds or reshapes a module's interface states:
 
 - what callers must know;
-- the kind of each dependency behind it, and how its tests cross the seam (`DEEP-5`);
+- the kind of each dependency behind it, and how its tests cross the seam
+  (`DEEP-5`);
 - the design it was weighed against (`DEEP-7`).
 
-A plan that would require breaking a MUST is a plan defect. Change the plan, never the rule.
+A plan that would require breaking a MUST is a plan defect.
+Change the plan, never the rule.
 
-**The glossary.** Name the new types, tables, endpoints, events and fields after the glossary's terms. Where the code
-the plan touches already uses an avoided word, say so in the **Review Focus**. Never plan a rename the story does not
-ask for. No plan step edits the glossary.
+**The glossary.**
+Name the new types, tables, endpoints, events and fields after the glossary's
+terms.
+Where the code the plan touches already uses an avoided word, say so in the
+**Review Focus**.
+Never plan a rename the story does not ask for.
+No plan step edits the glossary.
 
 ## Check what the plan prescribes before it is Ready
 
-A developer runs the plan's snippets, test names and commands as written. So check each one before publishing, against
-the code it lands on:
+A developer runs the plan's snippets, test names and commands as written.
+So check each one before publishing, against the code it lands on:
 
 | A step lands on | Check it against |
 |---|---|
@@ -67,39 +88,53 @@ the code it lands on:
 
 The checks:
 
-- **A snippet compiles there.** Apply the plan's snippets together in the grooming worktree, and run `verify.compile`
-  for their components. Then restore every file this changed, and delete every file it created. The tree is clean
-  again before *4. Publish*. Read a snippet that lands only on a blocker's code against that plan's signatures instead.
-- **A test name is valid** in the module's language and test framework. A Kotlin backtick name takes no `:`.
+- **A snippet compiles there.** Apply the plan's snippets together in the
+  grooming worktree, and run `verify.compile` for their components. Then restore
+  every file this changed, and delete every file it created. The tree is clean
+  again before *4. Publish*. Read a snippet that lands only on a blocker's code
+  against that plan's signatures instead.
+- **A test name is valid** in the module's language and test framework. A Kotlin
+  backtick name takes no `:`.
 - **A test calls a helper** the way the helper's own code allows.
-- **A command gives the result the plan expects** (a `grep`, a verify command, any other), on the code as the plan
-  leaves it. The plan's own new lines count.
-- **A test names its intent and its `AC<n>` label** (`AC2 - the callback appends the chosen answer`). Spell an exact
-  test name, fixture or literal only where the criterion, the approved copy or a repository convention pins it.
-- **A mention of another story** (its blocker, an overlap) says what this plan needs from it. It then stays true once
-  that story merges.
+- **A command gives the result the plan expects** (a `grep`, a verify command,
+  any other), on the code as the plan leaves it. The plan's own new lines count.
+- **A test names its intent and its `AC<n>` label**
+  (`AC2 - the callback appends the chosen answer`). Spell an exact test name,
+  fixture or literal only where the criterion, the approved copy or a repository
+  convention pins it.
+- **A mention of another story** (its blocker, an overlap) says what this plan
+  needs from it. It then stays true once that story merges.
 
 ## What the plan stands on
 
-The plan's header carries two lines the orchestrator reads before the story is implemented.
+The plan's header carries two lines the orchestrator reads before the story is
+implemented.
 
-**`**Base:** <sha>`** is `git rev-parse origin/<repository.default_branch>` in the grooming worktree: the code the plan
-was written against. The orchestrator compares the paths the plan names against the default branch since that commit
-(the `story` skill's *Plan drift*). It asks for a revision when they moved.
+**`**Base:** <sha>`** is `git rev-parse origin/<repository.default_branch>` in
+the grooming worktree: the code the plan was written against.
+The orchestrator compares the paths the plan names against the default branch
+since that commit (the `story` skill's *Plan drift*).
+It asks for a revision when they moved.
 
-**`**Builds on:** #<blocker> (<its plan, relative link>)`** comes once per open blocker, or reads `none`.
+**`**Builds on:** #<blocker> (<its plan, relative link>)`** comes once per open
+blocker, or reads `none`.
 
-- Find the blockers before writing the plan, with the two scans of *5. Close the loop* (`analyst.md`): the open
-  prerequisites, and the groomed stories whose plans change what yours changes.
-- A blocker with no published plan yet is a `GATE: question`. Recommend grooming #<blocker> first.
+- Find the blockers before writing the plan, with the two scans of *5. Close the
+  loop* (`analyst.md`): the open prerequisites, and the groomed stories whose
+  plans change what yours changes.
+- A blocker with no published plan yet is a `GATE: question`. Recommend grooming
+  #<blocker> first.
 - Read each blocker's plan before writing yours.
-- Plan against the code as that plan leaves it. Its new steps, types, signatures and copy are your starting point.
+- Plan against the code as that plan leaves it. Its new steps, types, signatures
+  and copy are your starting point.
 - Plan none of its steps again.
-- Where your step depends on a detail of its plan, say so in that step. A blocker that merges off its plan then shows
-  up as drift.
+- Where your step depends on a detail of its plan, say so in that step. A
+  blocker that merges off its plan then shows up as drift.
 
-**An ordered identifier** the default branch may take first is never fixed in the plan: a migration version, a
-sequence or an enum number. Name it "the next free one when implemented", with the naming rule it follows.
-The developer and the deployer check the ones the profile's `conflicts.ordered` names.
+**An ordered identifier** the default branch may take first is never fixed in
+the plan: a migration version, a sequence or an enum number.
+Name it "the next free one when implemented", with the naming rule it follows.
+The developer and the deployer check the ones the profile's `conflicts.ordered`
+names.
 
 Stop once the plan is written. Do not offer to execute it.

@@ -733,7 +733,8 @@ def check_qa_checklist(root: Path) -> list[str]:
 
 
 # The files rewritten in the tight style (one rule per sentence, cases in lists and tables). A file joins this list once
-# it is rewritten, and the check keeps it there: no prose sentence over TIGHT_MAX_WORDS, no clause joined by " — ".
+# it is rewritten, and the check keeps it there: no prose sentence over TIGHT_MAX_WORDS, no clause joined by " — ", no
+# prose line over TIGHT_MAX_LINE that could be wrapped.
 TIGHT_FILES = (
     "kit/agents/analyst.md",
     "kit/playbooks/analyst/plan.md",
@@ -774,6 +775,18 @@ TIGHT_FILES = (
     "kit/PROFILE.md",
 )
 TIGHT_MAX_WORDS = 30
+TIGHT_MAX_LINE = 80
+# What a wrap never splits: a code span, a link or an image, and a phrase another check matches on one line.
+UNBREAKABLE = re.compile(
+    r"(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
+    r"|!?\[(?:`[^`]*`|[^\]`])*\]\([^)]*\)"
+    r"|\b(?:OUTCOME|GATE|NEXT|Conflict-Pass):\s*\S+"
+    r"|\bRound\s+\S+\s+—\s+(?:Approved|Changes requested)(?:\s*\(author\))?"
+)
+# The start of a quote and of a list item, which stay with the text that follows them.
+LINE_PREFIX = re.compile(r"\s*(?:>\s?)*\s*(?:(?:[-*+]|\d+[.)])\s+(?:\[[ x]\]\s+)?)?")
+# A word that would open a list, a heading, a quote or a table if it started a line.
+BLOCK_START = re.compile(r"(?:[-*+]|\d+[.)]|#{1,6}|=+|-{2,})$|[>|]|```|~~~|<!--")
 
 
 def _prose_sentences(text: str) -> list[tuple[int, str]]:
@@ -814,6 +827,50 @@ def _prose_sentences(text: str) -> list[tuple[int, str]]:
     return sentences
 
 
+def _wrap_pieces(text: str) -> list[str]:
+    """The pieces of a prose line, without its prefix, that a line break may separate."""
+    spans = [m.span() for m in UNBREAKABLE.finditer(text)]
+    pieces: list[str] = []
+    start = 0
+    for space in re.finditer(r"\s+", text):
+        following = text[space.end():].split(maxsplit=1)
+        if any(a < space.end() and space.start() < b for a, b in spans):
+            continue
+        if not following or BLOCK_START.match(following[0]):
+            continue
+        pieces.append(text[start:space.start()])
+        start = space.end()
+    return [piece for piece in pieces + [text[start:]] if piece.strip()]
+
+
+def _long_lines(text: str) -> list[tuple[int, int]]:
+    """The number and the length of each prose line over TIGHT_MAX_LINE that could be wrapped. Frontmatter, code blocks,
+    tables, headings and HTML comments are never wrapped."""
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0] == "---":
+        start = next((i + 1 for i, line in enumerate(lines[1:], 1) if line == "---"), 0)
+    found = []
+    fence = ""
+    comment = False
+    for number, line in enumerate(lines[start:], start + 1):
+        stripped = line.strip()
+        if fence:
+            fence = "" if stripped.startswith(fence) else fence
+            continue
+        if stripped.startswith(("```", "~~~")):
+            fence = stripped[:3]
+            continue
+        if comment or stripped.startswith("<!--"):
+            comment = "-->" not in stripped
+            continue
+        if len(line) <= TIGHT_MAX_LINE or stripped.startswith(("|", "#")):
+            continue
+        if len(_wrap_pieces(line[LINE_PREFIX.match(line).end():])) > 1:
+            found.append((number, len(line)))
+    return found
+
+
 def check_tight_style(root: Path) -> list[str]:
     """A file rewritten in the tight style stays in it (TIGHT_FILES); a file absent from the kit is not a finding."""
     findings = []
@@ -821,7 +878,10 @@ def check_tight_style(root: Path) -> list[str]:
         path = root / name
         if not path.exists():
             continue
-        for number, sentence in _prose_sentences(path.read_text()):
+        text = path.read_text()
+        for number, length in _long_lines(text):
+            findings.append(f"{name}:{number}: a line of {length} characters (at most {TIGHT_MAX_LINE}): wrap it")
+        for number, sentence in _prose_sentences(text):
             words = len(sentence.split())
             if words > TIGHT_MAX_WORDS:
                 findings.append(f"{name}:{number}: a sentence of {words} words (at most {TIGHT_MAX_WORDS}): "

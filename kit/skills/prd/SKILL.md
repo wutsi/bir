@@ -5,24 +5,27 @@ description: Use when the user says `prd <feature>`, or a feature needs a produc
 
 # PRD
 
-A designer and a planner build from the PRD. Write it **after** the user answers the questions, never instead of asking
-them.
+A designer and a planner build from the PRD.
+Write it **after** the user answers the questions, never instead of asking them.
 
 ## Entry — `prd <feature>`
 
 Step 1 of the workflow: **`prd`** → `slice` → `groom` → `ship`.
 
-When you are **not** the `product` agent, you are the entry point. Do not write the PRD yourself.
+When you are **not** the `product` agent, you are the entry point.
+Do not write the PRD yourself.
 
 - If the feature is missing, ask the user for it.
 - If the agent is missing, report a block. Never write the PRD yourself instead.
 
-1. Dispatch the `product` agent in the foreground, with the feature in the user's words. Dispatch it as the `story`
-   skill's *Dispatch* says (`~/.bir/kit/skills/story/SKILL.md`): the agent ID, the repository path, the harness and
-   the model.
-2. Relay each of its gates to the user: a question, the PRD's approval, or the prototype's paths. Resume the same
-   session with the answer.
-3. When it is done, report the PRD's path and its summary, then the next command:
+1. Dispatch the `product` agent in the foreground, with the feature in the
+   user's words. Dispatch it as the `story` skill's *Dispatch* says
+   (`~/.bir/kit/skills/story/SKILL.md`): the agent ID, the repository path, the
+   harness and the model.
+2. Relay each of its gates to the user: a question, the PRD's approval, or the
+   prototype's paths. Resume the same session with the answer.
+3. When it is done, report the PRD's path and its summary, then the next
+   command:
 
 ```text
 Next: slice PRD-NNN
@@ -32,26 +35,37 @@ When you **are** the `product`, the rest of this skill is your procedure.
 
 ## Inputs
 
-**The profile.** Read `.agents/project-profile.yaml`, each `${NAME}` in it read from the environment.
+**The profile.**
+Read `.agents/project-profile.yaml`, each `${NAME}` in it read from the
+environment.
 
-**The product document.** When the profile names a `references.product_doc` and that file exists, read it before the
-first question.
+**The product document.**
+When the profile names a `references.product_doc` and that file exists, read it
+before the first question.
 
 - Treat what it answers as settled.
 - Link to it, rather than copy it.
-- If the feature would contradict it, stop, and put the contradiction to the user.
+- If the feature would contradict it, stop, and put the contradiction to the
+  user.
 - Never create or edit the product document.
 
-**The glossary.** When the profile names a `references.glossary` and that file exists, read it before the first
-question too.
+**The glossary.**
+When the profile names a `references.glossary` and that file exists, read it
+before the first question too.
 
-- It is the domain language every PRD speaks (`~/.bir/kit/references/README.md`, *The glossary*).
-- The user owns the glossary. Never create, edit or overwrite it, and never let a skill you load do so.
+- It is the domain language every PRD speaks (`~/.bir/kit/references/README.md`,
+  *The glossary*).
+- The user owns the glossary. Never create, edit or overwrite it, and never let
+  a skill you load do so.
 
-**The issue.** Read the issue when one exists, and every file it references. Do not ask what they answer.
+**The issue.**
+Read the issue when one exists, and every file it references.
+Do not ask what they answer.
 
-**The index.** Read `.bir/prd/README.md`, the PRD index, as the `product` agent brought it into its worktree. PRDs are
-records on the `bir` branch (`~/.bir/kit/references/records.md`).
+**The index.**
+Read `.bir/prd/README.md`, the PRD index, as the `product` agent brought it into
+its worktree.
+PRDs are records on the `bir` branch (`~/.bir/kit/references/records.md`).
 
 If a PRD already exists for this feature, update its folder. Do not fork it.
 
@@ -62,48 +76,56 @@ Invoke the `brainstorming` skill for the what and the why. It covers, in order:
 1. the open questions, in the user's own words;
 2. the approaches, with their trade-offs.
 
-Do not write its design doc, and do not invoke `writing-plans`. Why: the PRD is the design artifact.
+Do not write its design doc, and do not invoke `writing-plans`.
+Why: the PRD is the design artifact.
 
 Keep its material for §1–§4 of the template.
 
 ## 2. Decisions — `grilling`
 
-Invoke the `grilling` skill. Every empty slot of the template is an open decision. Together they are the skill's
-frontier.
+Invoke the `grilling` skill.
+Every empty slot of the template is an open decision.
+Together they are the skill's frontier.
 
 - Ask the whole frontier in numbered rounds, each with your recommended answer.
 - Settle §2, §5–§8 and §10 slot by slot.
 - Record every settled decision in §9, with the user's reason.
 - Record domain terms in §10.
 
-Never load `grill-with-docs` or `domain-modeling`. Why: both write the glossary and ADRs as the interview goes.
+Never load `grill-with-docs` or `domain-modeling`.
+Why: both write the glossary and ADRs as the interview goes.
 
 Hold the language to the glossary yourself, read-only:
 
-- **Challenge a conflict.** A word the user uses against its glossary meaning is a question in the next round. So is
-  a word from a term's `_Avoid_` list. For example: "The glossary defines *cancellation* as X; you seem to mean Y.
+- **Challenge a conflict.** A word the user uses against its glossary meaning is
+  a question in the next round. So is a word from a term's `_Avoid_` list. For
+  example: "The glossary defines *cancellation* as X; you seem to mean Y.
   Which is it?"
-- **Sharpen a fuzzy word.** For an overloaded word (`account`: the customer or the user?), propose a canonical term,
-  with your recommendation.
-- **Probe with scenarios.** Settle where one concept ends and the next begins with a concrete edge case, not a
-  definition.
-- **Propose, never write.** Put every new or changed term in §10, as a proposed glossary change, for the user to
-  make. If the feature contradicts a definition, put it to the user, like a contradiction of the product document.
+- **Sharpen a fuzzy word.** For an overloaded word (`account`: the customer or
+  the user?), propose a canonical term, with your recommendation.
+- **Probe with scenarios.** Settle where one concept ends and the next begins
+  with a concrete edge case, not a definition.
+- **Propose, never write.** Put every new or changed term in §10, as a proposed
+  glossary change, for the user to make. If the feature contradicts a
+  definition, put it to the user, like a contradiction of the product document.
 
 Write no ADR. Record a decision in §9.
 
 Never fill a slot with a guess.
 
-Some decisions change what gets built, and the user cannot answer them. Such a decision stays open:
+Some decisions change what gets built, and the user cannot answer them.
+Such a decision stays open:
 
 - mark it blocking in §9;
 - do not hand the PRD to design.
 
-In either phase, do not re-ask what the product document or the other phase settled.
+In either phase, do not re-ask what the product document or the other phase
+settled.
 
 ## 3. Write
 
-**First check that the interview left the glossary alone.** In the worktree, this prints nothing:
+**First check that the interview left the glossary alone.**
+In the worktree, this prints nothing:
 
 ```bash
 git status --porcelain --ignored -- <references.glossary> ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' ':(glob)**/docs/adr/**'
@@ -117,9 +139,12 @@ Anything the command prints was written by a skill.
 
 Never commit or publish it.
 
-**The folder.** Create `.bir/prd/<NNN>-<slug>/`, and write its `README.md` from `prd-template.md` in this directory.
+**The folder.**
+Create `.bir/prd/<NNN>-<slug>/`, and write its `README.md` from
+`prd-template.md` in this directory.
 
-- `NNN` is the next free three-digit number in `.bir/prd/README.md`. Never reuse one.
+- `NNN` is the next free three-digit number in `.bir/prd/README.md`. Never reuse
+  one.
 - The folder is `NNN-<slug>`.
 
 The folder is the PRD's home:
@@ -133,31 +158,40 @@ The folder is the PRD's home:
 
 Add the artifact folders as their content arrives.
 
-**The index row.** Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story link, prototype
-path.
+**The index row.**
+Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story
+link, prototype path.
 
 - Status is `draft` until the owner approves, then `ready`.
-- The header's `**Status:**` always carries the same value as the index row's Status. Set both together.
+- The header's `**Status:**` always carries the same value as the index row's
+  Status. Set both together.
 - The `product` agent fills the prototype column after approving the prototype.
 - When `.bir/prd/README.md` is not published yet:
-  - start it as a copy of `docs/prd/README.md`, when that exists, so the numbers carry on (`records.md`, *Writing* 3);
+  - start it as a copy of `docs/prd/README.md`, when that exists, so the numbers
+    carry on (`records.md`, *Writing* 3);
   - else create it with those columns.
 
-**The header.** Set the header's `UI: yes|no` during the interview. A `yes` makes §6 and §11 required, on top of §2
-and §7, the template's designer-critical sections.
+**The header.**
+Set the header's `UI: yes|no` during the interview.
+A `yes` makes §6 and §11 required, on top of §2 and §7, the template's
+designer-critical sections.
 
-**The citation.** Cite the PRD as `PRD-NNN`, never by its path. Why: the id survives a folder rename. `slice` writes
-the citation into the epic and stories it files.
+**The citation.**
+Cite the PRD as `PRD-NNN`, never by its path.
+Why: the id survives a folder rename.
+`slice` writes the citation into the epic and stories it files.
 
 **The writing.**
 
-- Write in English. Write the UI copy examples in the profile's `product.ui_language`.
+- Write in English. Write the UI copy examples in the profile's
+  `product.ui_language`.
 - Write one screen per row, and one line per fact.
-- Aim for 1,000–1,500 words. If the feature does not fit, split it into several PRDs.
-- Product level only: no requirement IDs, data schema, endpoints, status enums, estimates or test plans. The plan
-  owns implementation.
-- Name the metrics to instrument. Never invent a target, baseline or figure. The anti-fabrication rules in the
-  product document apply.
+- Aim for 1,000–1,500 words. If the feature does not fit, split it into several
+  PRDs.
+- Product level only: no requirement IDs, data schema, endpoints, status enums,
+  estimates or test plans. The plan owns implementation.
+- Name the metrics to instrument. Never invent a target, baseline or figure. The
+  anti-fabrication rules in the product document apply.
 
 ## 4. Gate
 

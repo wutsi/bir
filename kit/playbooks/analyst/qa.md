@@ -8,32 +8,42 @@ The analyst follows this playbook in three places:
 
 ## The plan's `## QA` section
 
-Every plan ends with a `## QA` section. It holds the checks agreed now, before any code exists, that a person runs on
+Every plan ends with a `## QA` section.
+It holds the checks agreed now, before any code exists, that a person runs on
 TEST after the deployment.
 
-- QA is manual on purpose: people spend their attention on the criteria and on verifying the result.
+- QA is manual on purpose: people spend their attention on the criteria and on
+  verifying the result.
 - No agent runs these checks.
-- The section holds one fenced `yaml` list, with one entry per acceptance criterion, in the order of the `AC<n>` labels.
+- The section holds one fenced `yaml` list, with one entry per acceptance
+  criterion, in the order of the `AC<n>` labels.
 
-For each criterion, first ask one question. Could the deployed environment make it behave differently from the code's
-tests? Configuration, a gateway or proxy, an integration, the logs, real data or a flow across components can.
+For each criterion, first ask one question.
+Could the deployed environment make it behave differently from the code's tests?
+Configuration, a gateway or proxy, an integration, the logs, real data or a flow
+across components can.
 
 | The answer | The entry |
 |---|---|
 | **no**: the criterion is logic one module decides | `type: covered` |
 | **yes** | `type: manual` |
 
-**A `covered` entry** has `ac`, `title` and a one-line `note` saying why a check on TEST would add nothing.
+**A `covered` entry** has `ac`, `title` and a one-line `note` saying why a check
+on TEST would add nothing.
 
-- It has no `expect`. The developer proves it with tests named after its label (`AC2 - …`).
-- A criterion only a unit test can trigger (a lost lock race, a deadlock, a clock edge) is `covered`, never `manual`.
+- It has no `expect`. The developer proves it with tests named after its label
+  (`AC2 - …`).
+- A criterion only a unit test can trigger (a lost lock race, a deadlock, a
+  clock edge) is `covered`, never `manual`.
 
-**A `manual` entry** is a script a person follows on TEST. The criterion keeps its `AC<n>` test as well.
+**A `manual` entry** is a script a person follows on TEST.
+The criterion keeps its `AC<n>` test as well.
 
 - The script checks only what TEST can change.
 - A part the repository's tests reach stays with those tests.
-- A criterion nothing in the repository can reach (the deployed log pipeline, a real email) says so in its `note`. It
-  is the only kind without an `AC<n>` test.
+- A criterion nothing in the repository can reach (the deployed log pipeline, a
+  real email) says so in its `note`. It is the only kind without an `AC<n>`
+  test.
 
 A `manual` entry has these fields:
 
@@ -48,8 +58,9 @@ A `manual` entry has these fields:
 | `viewports` | optional: the `demo.viewports` names the criterion is about, when it is about some devices only (`[mobile]` for "on mobile the filters collapse into a sheet"); omitted, a demo uses the profile's defaults |
 | `note` | optional: anything the person needs that the steps do not say |
 
-**Every script is order-independent and re-runnable.** It never relies on another script's data, or on an earlier
-run's. A clean precondition (an empty list, a first-time user) comes from one of these:
+**Every script is order-independent and re-runnable.**
+It never relies on another script's data, or on an earlier run's.
+A clean precondition (an empty list, a first-time user) comes from one of these:
 
 - its own account;
 - unique names;
@@ -60,28 +71,37 @@ run's. A clean precondition (an empty list, a first-time user) comes from one of
 - Take it from the story, or from the repository's `AGENTS.md`.
 - When neither names one, ask the user which to use.
 - Never invent an account, and never write a credential.
-- A `demo.personas` key names a role, not an account. The person runs the script with their own account of that role.
-  A demo (`demo <id>`) runs it with the profile's demo account, so the two never share one.
-- A script whose precondition is a new user needs a persona with `fresh` to be demoed.
+- A `demo.personas` key names a role, not an account. The person runs the script
+  with their own account of that role.
+  A demo (`demo <id>`) runs it with the profile's demo account, so the two never
+  share one.
+- A script whose precondition is a new user needs a persona with `fresh` to be
+  demoed.
 
-**An older plan.** A plan groomed before QA became manual may have entries of `type: ui` or `type: api`. Read each as
-`manual`: a person follows it the same way.
+**An older plan.**
+A plan groomed before QA became manual may have entries of `type: ui` or
+`type: api`.
+Read each as `manual`: a person follows it the same way.
 
 ## Grooming a bug
 
-A bug is labelled `tracker.issue_labels.bug` (default `bug`). The person who filed it put the failing QA entry in its
-body, under `## Failing QA`, with what they observed.
+A bug is labelled `tracker.issue_labels.bug` (default `bug`).
+The person who filed it put the failing QA entry in its body, under
+`## Failing QA`, with what they observed.
 
-- Reuse its `start`, `steps` and `expect` verbatim, as a `manual` entry under the bug's own `AC<n>`: the criterion the
-  fix restores.
+- Reuse its `start`, `steps` and `expect` verbatim, as a `manual` entry under
+  the bug's own `AC<n>`: the criterion the fix restores.
 - Give that entry `note: was #<story> AC<n>`.
 - Add an entry only for a criterion the bug adds.
 - A bug with no `## Failing QA` is a question for the user, not a guess.
 
 ## The story's checklist
 
-The story's description ends with this checklist and the link lines. Its `**PRD:**` line, when it has one, stays
-where it is. A `UI: yes` story's `**Prototype:**` line (`prototype.md`, *After approval*) comes just before `**Plan:**`. `**QA:**` opens the plan at its `## QA` section, the story's test plan:
+The story's description ends with this checklist and the link lines.
+Its `**PRD:**` line, when it has one, stays where it is.
+A `UI: yes` story's `**Prototype:**` line (`prototype.md`, *After approval*)
+comes just before `**Plan:**`.
+`**QA:**` opens the plan at its `## QA` section, the story's test plan:
 
 ```text
 ## QA
@@ -94,12 +114,14 @@ where it is. A `UI: yes` story's `**Prototype:**` line (`prototype.md`, *After a
 **QA:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md#qa
 ```
 
-The checklist is the QA at a glance. It adds nothing the plan does not say: the plan stays the source.
+The checklist is the QA at a glance.
+It adds nothing the plan does not say: the plan stays the source.
 
-- It has one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in its order.
+- It has one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in
+  its order.
 - Each item carries the entry's `title` verbatim.
-- After a `covered` entry's item comes ` (covered by tests)`; after a `manual` one, ` (manual)`. A `ui` or `api` entry
-  of an older plan is `manual`.
+- After a `covered` entry's item comes ` (covered by tests)`; after a `manual`
+  one, ` (manual)`. A `ui` or `api` entry of an older plan is `manual`.
 
 Who ticks an item:
 
@@ -111,10 +133,11 @@ Who ticks an item:
 **On a revised plan**, rebuild the checklist from the plan:
 
 - Every item has its suffix rebuilt from the entry's `type`.
-- An item whose `AC<n>`, title and type are unchanged keeps its box and any text after the suffix, such as a bug link:
+- An item whose `AC<n>`, title and type are unchanged keeps its box and any text
+  after the suffix, such as a bug link:
   `- [ ] AC3 — <title> (manual) — #6555`.
 - Any other item starts unticked.
-- An `- [ ] Assumed — …` item (`agent-report.md`, *An assumed answer*) is not from the plan. Keep it, its box
-  included, after the `AC<n>` items.
-- On a story in `tracker.statuses.in_testing`, tick at once a `manual` entry that becomes `covered`: its tests are
-  already merged.
+- An `- [ ] Assumed — …` item (`agent-report.md`, *An assumed answer*) is not
+  from the plan. Keep it, its box included, after the `AC<n>` items.
+- On a story in `tracker.statuses.in_testing`, tick at once a `manual` entry
+  that becomes `covered`: its tests are already merged.

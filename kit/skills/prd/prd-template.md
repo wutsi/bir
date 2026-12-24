@@ -107,4 +107,6 @@ it. Use its canonical terms everywhere else in this PRD. -->
 - **Plans:** `plans/` in this PRD's folder
 - **Screens & states:** see §6 (do not repeat)
 - **Sample data:**
-- **Design constraints:** the design system named by the profile (`references.design_system`) governs components and tokens; UX-1/UX-2 states are in §6.
+- **Design constraints:** the design system named by the profile
+  (`references.design_system`) governs components and tokens; UX-1/UX-2 states
+  are in §6.

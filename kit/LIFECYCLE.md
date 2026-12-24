@@ -136,8 +136,11 @@ the kit. It only proposes: the changes are yours to make.
 1. The `developer` creates the story branch.
 2. It follows the plan step by step, tests first. For a UI story, its first step ports the approved prototype into
 the production code.
-3. It runs the components' `verify` commands.
-4. It opens the pull request.
+3. It runs the tests the change touches.
+4. It opens the pull request, and CI runs the full verify.
+5. It runs the full verify locally, in the background, only for a component no
+   check covers.
+6. It moves the story to **review** once everything is green.
 
 **You get:**
 

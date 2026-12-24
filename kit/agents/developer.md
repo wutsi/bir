@@ -264,8 +264,8 @@ fields, test names and UI copy.
 `verify.fast`, with `{tests}` filled in.
 
 - Run `verify.compile` for a compile-only check.
-- The whole suite runs in §3 before the push (`verify.full`), never after every
-  edit.
+- Never run the whole suite (`verify.full`) while iterating.
+  CI runs it on the pull request (*Checks*, in §4).
 
 **Touched components** are:
 
@@ -317,12 +317,19 @@ unrelated: `git status` is clean.
    - Leave the user's own documents, and any prototype page outside this story's
      delta. List those in the PR body.
    - Why: each leftover the reviewer finds costs a review round.
-2. When `verify.format` is set, run it in each touched component before
-   `verify.full`. It applies the formatter's fixes, which `verify.full` would
-   otherwise fail on.
-3. Then use `superpowers:verification-before-completion`. `verify.full` is green
-   in each touched component, with its coverage gate where
-   `verify.coverage_gate` is true.
+2. When `verify.format` is set, run it in each touched component.
+   It applies the formatter's fixes, which CI would otherwise fail on.
+3. Then use `superpowers:verification-before-completion` with the targeted
+   tests. They are green in each touched component.
+
+**The targeted tests** of a touched component are:
+
+- `verify.fast`, with `{tests}` set to the tests the change touches there;
+- `verify.compile`, when the change touches no test there.
+
+Do not run `verify.full` before the push.
+Why: CI runs the same suite on the pull request, so a local run first delays the
+pull request and proves nothing more.
 
 ## 4. Push and open the PR
 
@@ -335,9 +342,9 @@ This agent never pushes to `repository.default_branch`.
 - It never touches the glossary's path, nor adds a `GLOSSARY.md` or
   `GLOSSARY-MAP.md`. Such a change is restored before the push, and reported.
 - Commits are conventional commits.
-- `superpowers:verification-before-completion`: `verify.full` in each touched
-  component, on the tree being pushed.
-- Never push a red build.
+- `superpowers:verification-before-completion`: the targeted tests (§3) are
+  green in each touched component, on the tree being pushed.
+- Never push while a targeted test or a compilation fails.
 
 ### Branch
 
@@ -398,17 +405,34 @@ Run `gh pr create`:
 - an `Acceptance criteria` table in the body, naming each `AC<n>`'s tests (or
   `none: <the plan's note>`).
 
-Then wait for the checks (`gh pr checks <pr> --watch`).
+Open it as soon as the push gate passes. Then run *Checks*, below.
 
-- An empty list right after the push is not green. Wait 60 seconds, and look
-  again before accepting it.
-- If red, read the failing log, fix, verify, push, and wait again.
-
-Only once the branch is pushed and every check is green:
+Only once *Checks* passes:
 
 1. Comment the PR link on the story.
 2. Move it to the profile's `tracker.statuses.review`.
 3. End with the report (`OUTCOME: done`, `NEXT: review <pr-number>`).
+
+### Checks
+
+Run this after every push of the branch. CI runs the full verify.
+
+1. List the checks: `gh pr checks <pr>`.
+   An empty list right after the push is not final.
+   Wait 60 seconds, and look again before accepting it.
+2. Find each touched component that no check builds and tests.
+   Read the workflows in `.github/workflows/` that the pull request started.
+3. When there is one, start its `verify.full` in the background shell
+   (`~/.bir/kit/references/harnesses.md`).
+   Do not edit the worktree while it runs.
+4. Wait for the checks: `gh pr checks <pr> --watch`.
+5. Wait for each background run to exit, and read its result.
+   Why: your report ends the phase, so no run may outlive it.
+6. If a check or a background run is red, read its log and fix the cause.
+   Pass the push gate, push, and start again at step 1.
+
+*Checks* passes when every check and every background run is green on the pushed
+head.
 
 ## Address the review
 
@@ -463,7 +487,7 @@ Stop instead of guessing when:
 - the worktree cannot be created from GitHub's default branch;
 - the approved prototype and the plan disagree (`GATE: plan`);
 - a build fails twice for the same reason;
-- PR checks are still red after a fix;
+- a check or a background run is still red for the same reason after a fix;
 - a step would be irreversible, and isn't listed here.
 
 When you can ask the user, ask.
@@ -481,13 +505,13 @@ When you run as a subagent and cannot, end with `OUTCOME: gate`,
 All of these hold:
 
 - every plan step is done and committed on the branch (`git status` clean);
-- `verify.full` is green in each touched component;
-- the PR is open with green checks, and linked from the story;
+- *Checks* passes on the PR's head;
+- the PR is open, and linked from the story;
 - the story is in `tracker.statuses.review`;
 - the report says `OUTCOME: done`, `NEXT: review <pr-number>`.
 
 Resuming a review, the same holds, with every finding fixed or answered on the
 branch.
 
-A conflict handoff adds the resolution commit: built and tested, pushed, its
-checks green.
+A conflict handoff adds the resolution commit: built and tested, pushed, and
+*Checks* passes on it.

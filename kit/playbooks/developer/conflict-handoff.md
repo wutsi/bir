@@ -24,6 +24,6 @@ The story stays in `tracker.statuses.review`.
    is then clean, and this step is the resolution.
 4. Commit `chore: merge <default_branch> into <branch>`, with the attribution
    trailers.
-5. Run *4. Push and open the PR*'s push gate, exactly as for any push. Push, and
-   wait for the checks green.
+5. Run *4. Push and open the PR*'s push gate, exactly as for any push.
+   Push, and run its *Checks* until it passes.
 6. Report `NEXT: review <pr-number>`.

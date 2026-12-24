@@ -17,19 +17,24 @@ A step of the workflow: `prd` → `slice` → `groom` → **`ship`**.
 | `ship sprint <id> <id>…` | the `ship-sprint` skill for those stories only |
 | `ship sprint --resume [<sprint-id>]` | the `ship-sprint` skill's re-run of that sprint, or of the newest unfinished one |
 
-- Several story ids without `sprint` (`ship 42 43`) mean the sprint for those ids.
-- If nothing follows `ship`, ask whether to ship one story or the sprint. Never guess.
+- Several story ids without `sprint` (`ship 42 43`) mean the sprint for those
+  ids.
+- If nothing follows `ship`, ask whether to ship one story or the sprint. Never
+  guess.
 
-Read the skill the table names, and follow it to its *Done when*. Pass it the arguments after `ship`, or after
-`ship sprint` for the sprint.
+Read the skill the table names, and follow it to its *Done when*.
+Pass it the arguments after `ship`, or after `ship sprint` for the sprint.
 
-The skill you read owns the dispatch, the routing, the gates and the report. This skill only chooses it.
+The skill you read owns the dispatch, the routing, the gates and the report.
+This skill only chooses it.
 
 ## Report
 
 1. What the skill reports.
 2. For each story in Testing, what is left for the user:
-   - the unticked QA items left in its `## QA` checklist (the story skill's *Your QA*);
+   - the unticked QA items left in its `## QA` checklist (the story skill's
+     *Your QA*);
    - the plan's **QA:** link;
    - where the story is deployed.
-3. Then the user's QA, and the move to Done. A QA failure is a bug the user files and grooms.
+3. Then the user's QA, and the move to Done. A QA failure is a bug the user
+   files and grooms.

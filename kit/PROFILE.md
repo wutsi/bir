@@ -1,21 +1,29 @@
 # The project profile
 
-`.agents/project-profile.yaml`, in your repository, tells the shared bir agents what they cannot work out for
-themselves. That is the board, how to build and test, and what the repository is made of. This page describes every
-setting.
+`.agents/project-profile.yaml`, in your repository, tells the shared bir agents
+what they cannot work out for themselves.
+That is the board, how to build and test, and what the repository is made of.
+This page describes every setting.
 
-- `bir init` creates it from [`templates/project-profile.yaml`](../templates/project-profile.yaml). Its first line
-  names [`project-profile.schema.json`](project-profile.schema.json), so an editor with a YAML language server
-  validates it as you type, and `bir doctor <project>` checks it.
-- **On day one** you only need `tracker.project`, `verify` and `components`; everything else works at the template's
-  values. [`GETTING-STARTED.md`](../GETTING-STARTED.md#4--set-up-your-project) walks through them.
-- **Environment variables:** any value may name one as `${NAME}` (upper case), read when an agent runs, for a value
-  that differs per machine. An unset one makes the agent stop and ask. Never put a credential in the profile.
-- **Which rules win** (your `AGENTS.md` over the profile, the profile over the agents' defaults), the minimum kit
-  version and the fixed layout of bir's records: [`README.md`](README.md#the-profile), *The profile*.
+- `bir init` creates it from
+  [`templates/project-profile.yaml`](../templates/project-profile.yaml). Its
+  first line names [`project-profile.schema.json`](project-profile.schema.json),
+  so an editor with a YAML language server validates it as you type, and
+  `bir doctor <project>` checks it.
+- **On day one** you only need `tracker.project`, `verify` and `components`;
+  everything else works at the template's values.
+  [`GETTING-STARTED.md`](../GETTING-STARTED.md#4--set-up-your-project) walks
+  through them.
+- **Environment variables:** any value may name one as `${NAME}` (upper case),
+  read when an agent runs, for a value that differs per machine. An unset one
+  makes the agent stop and ask. Never put a credential in the profile.
+- **Which rules win** (your `AGENTS.md` over the profile, the profile over the
+  agents' defaults), the minimum kit version and the fixed layout of bir's
+  records: [`README.md`](README.md#the-profile), *The profile*.
 
-**Required** below means the schema rejects a profile without it, when its block is present. A setting with no
-default and not required is simply not used when absent.
+**Required** below means the schema rejects a profile without it, when its block
+is present.
+A setting with no default and not required is simply not used when absent.
 
 ---
 
@@ -43,7 +51,8 @@ default and not required is simply not used when absent.
 
 ## `tracker`
 
-The board every step reads and moves. See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
+The board every step reads and moves.
+See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
@@ -93,8 +102,8 @@ Used by `ship sprint`, which ships every Ready story in parallel lanes.
 
 ## `plans`
 
-Plans are records on the `bir` branch: a story whose epic cites a PRD files its plan in `.bir/prd/<NNN>-<slug>/plans/`,
-any other in `.bir/plans/`.
+Plans are records on the `bir` branch: a story whose epic cites a PRD files its
+plan in `.bir/prd/<NNN>-<slug>/plans/`, any other in `.bir/plans/`.
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
@@ -115,7 +124,8 @@ any other in `.bir/plans/`.
 | `references.glossary` | path | no | — | Your domain language, `GLOSSARY.md`: one term per entry, with the words to avoid. Every agent names things with it. |
 | `references.<name>` | path | no | — | Any other project document you want the agents to know of. |
 
-These documents are yours: no agent ever writes them, and a file that does not exist yet is skipped.
+These documents are yours: no agent ever writes them, and a file that does not
+exist yet is skipped.
 
 ## `deployment`
 
@@ -138,10 +148,11 @@ What the deployer waits for after a merge.
 
 ## `verify`
 
-The commands the developer and the reviewer run to build and test. A component's own `components[].verify`
-overrides them key by key.
+The commands the developer and the reviewer run to build and test.
+A component's own `components[].verify` overrides them key by key.
 
-Placeholders: `{path}` is the component's path, `{tests}` the tests the change touches.
+Placeholders: `{path}` is the component's path, `{tests}` the tests the change
+touches.
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
@@ -167,7 +178,8 @@ verify:
 
 Every part of the repository that builds, deploys or is shared on its own.
 
-A file outside every component's `path` counts as touching them all, except in `docs/`:
+A file outside every component's `path` counts as touching them all, except in
+`docs/`:
 
 - `docs/prototype/<component>/` touches that component;
 - any other file in `docs/` touches none.
@@ -229,7 +241,8 @@ components:
 
 Opt-in. Without it, `demo` is not available.
 
-With it, `demo <story-id>` has the presenter ([`agents/presenter.md`](agents/presenter.md)):
+With it, `demo <story-id>` has the presenter
+([`agents/presenter.md`](agents/presenter.md)):
 
 - start the app on this machine, from the story's pull request;
 - replay the story's manual UI QA scripts;

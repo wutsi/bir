@@ -1,6 +1,7 @@
 # Reviewer: what to check
 
-The reviewer checks the diff against this list in *2. Review* of `reviewer.md`, in this order.
+The reviewer checks the diff against this list in *2. Review* of `reviewer.md`,
+in this order.
 
 ## Plan soundness
 
@@ -12,7 +13,8 @@ The plan is the spec the code is held to. Ask:
 
 A plan defect is not the author's to fix. Neither of you may edit the plan.
 
-- Report it as `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line.
+- Report it as `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the
+  plan line.
 - The `analyst` then revises it, and you resume.
 - Never pass the code, and never bend the code to a bad plan.
 - The revision is not a round.
@@ -40,18 +42,21 @@ A plan defect is not the author's to fix. Neither of you may edit the plan.
 
 - Tests verify real behavior, not mocks.
 - The edge cases and failure paths are tested.
-- The coverage gate holds, where `verify.coverage_gate` is true (the component's, else the profile's).
+- The coverage gate holds, where `verify.coverage_gate` is true (the
+  component's, else the profile's).
 
-Every acceptance criterion has a unit or integration test named after its label (`AC2 - …`).
+Every acceptance criterion has a unit or integration test named after its label
+(`AC2 - …`).
 
 - That test proves it through real behavior.
 - An API criterion's test goes through the endpoint (`TDD-8`).
-- A missing or weak one is an Important finding, unless the plan's `## QA` note says nothing in the repository can
-  reach the criterion.
+- A missing or weak one is an Important finding, unless the plan's `## QA` note
+  says nothing in the repository can reach the criterion.
 - For a `covered` criterion, that test is the only check.
 
-A `covered` criterion the deployed environment could change (configuration, a gateway, an integration, the logs) is
-a plan defect, reported as *Plan soundness* says.
+A `covered` criterion the deployed environment could change (configuration, a
+gateway, an integration, the logs) is a plan defect, reported as *Plan
+soundness* says.
 
 ## Production readiness
 
@@ -60,8 +65,9 @@ a plan defect, reported as *Plan soundness* says.
 - documentation;
 - no obvious bug.
 
-A change to a `kind: library` component's contract is checked in every component that depends on it
-(`components[].depends_on`). It stays compatible with whichever of them deploys first (`API-3`, `API-5`).
+A change to a `kind: library` component's contract is checked in every component
+that depends on it (`components[].depends_on`).
+It stays compatible with whichever of them deploys first (`API-3`, `API-5`).
 
 ## Domain language
 
@@ -77,15 +83,18 @@ A word from a term's `_Avoid_` list:
 | a published API, a schema, an event, a field or UI text | a finding: it is hard to revert, or a user sees it |
 | an internal name or a comment | a note |
 
-A diff that touches the glossary's path, or adds a `GLOSSARY.md` or `GLOSSARY-MAP.md`, is a finding. Why: the
-glossary is the user's, never changed in a PR (`~/.bir/kit/references/README.md`, *The glossary*).
+A diff that touches the glossary's path, or adds a `GLOSSARY.md` or
+`GLOSSARY-MAP.md`, is a finding.
+Why: the glossary is the user's, never changed in a PR
+(`~/.bir/kit/references/README.md`, *The glossary*).
 
 Existing code the diff does not change is out of scope.
 
 ## Instructions hygiene
 
-- A diff to an `AGENTS.md` that describes one feature's behaviour is an Important finding. That behaviour is an
-  endpoint, a page, a message, a field or an error sentence. Move it to a doc comment, a test or the plan (`DOC-3`).
+- A diff to an `AGENTS.md` that describes one feature's behaviour is an
+  Important finding. That behaviour is an endpoint, a page, a message, a field
+  or an error sentence. Move it to a doc comment, a test or the plan (`DOC-3`).
 - A file over its size budget after the diff is a finding too (`DOC-7`).
 
 ## Conflict resolution
@@ -93,9 +102,11 @@ Existing code the diff does not change is out of scope.
 It applies to these commits:
 
 - a `Conflict-Pass` commit;
-- the author's `chore: merge <default> into <branch>` commit that resolved a conflict.
+- the author's `chore: merge <default> into <branch>` commit that resolved a
+  conflict.
 
 Compare the merge commit against both parents: no side's intent is dropped.
 
-A `Conflict-Pass` commit's resolved paths are also all on the allowlist of the deployer's conflict playbook
-(`~/.bir/kit/playbooks/deployer/conflict.md`). The author's merge has no allowlist.
+A `Conflict-Pass` commit's resolved paths are also all on the allowlist of the
+deployer's conflict playbook (`~/.bir/kit/playbooks/deployer/conflict.md`).
+The author's merge has no allowlist.

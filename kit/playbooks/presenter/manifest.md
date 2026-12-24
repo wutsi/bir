@@ -1,10 +1,11 @@
 # Presenter: writing the run
 
-After the tear-down (*4. Tear down and write the run* of `presenter.md`), the presenter writes the run's manifest and
-renders it as this playbook says.
+After the tear-down (*4. Tear down and write the run* of `presenter.md`), the
+presenter writes the run's manifest and renders it as this playbook says.
 
-An `after` step that fails is a line in `NOTES`, never a stop: the run is written all the same. Write `manifest.json`,
-then render:
+An `after` step that fails is a line in `NOTES`, never a stop: the run is
+written all the same.
+Write `manifest.json`, then render:
 
 ```bash
 python3 ~/.bir/kit/scripts/demo.py render --run <run>
@@ -30,6 +31,7 @@ python3 ~/.bir/kit/scripts/demo.py render --run <run>
 ```
 
 - `steps` and `expect` are the plan's words, verbatim.
-- `viewports` are in run order, the primary first. Each `width` is its CSS width.
+- `viewports` are in run order, the primary first. Each `width` is its CSS
+  width.
 - `render` writes `comment.md` and `index.html`, the contact sheet.
 - `render` refuses a manifest naming an image that is not there.

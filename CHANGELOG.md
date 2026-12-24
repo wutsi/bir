@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **A line of prose in `kit/` is at most 80 characters.** The `skill-style` skill gives the rule.
+  - Tables, headings, code, links, frontmatter and HTML comments are never wrapped.
+  - `check_kit.py` checks it on `TIGHT_FILES`. It accepts a longer line that has nowhere to break.
+  - Every file in `TIGHT_FILES` is rewrapped. The wording does not change.
+
 ## v0.4.11
 
 - **Two stories can no longer merge the same migration version.** Git merges `V42__a.sql` and `V42__b.sql` without a

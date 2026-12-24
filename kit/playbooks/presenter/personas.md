@@ -1,25 +1,31 @@
 # Presenter: personas and their sessions
 
-The presenter opens every entry's browser session as this playbook says (*2. Personas* of `presenter.md`).
+The presenter opens every entry's browser session as this playbook says (*2.
+Personas* of `presenter.md`).
 
 ## The persona
 
 An entry's `as` is a key of `demo.personas`.
 
-- Text that is not a key, from an older plan, is matched against each persona's `description`.
+- Text that is not a key, from an older plan, is matched against each persona's
+  `description`.
 - No match, or several, is a stop and ask.
 
-A persona is a **role**. Its credentials are the demo's own accounts. They are never the account the person uses for
-their QA, and never one you make up.
+A persona is a **role**.
+Its credentials are the demo's own accounts.
+They are never the account the person uses for their QA, and never one you make
+up.
 
 ## The session
 
-Each entry, in each viewport, gets its own browser session, named `<ac>-<viewport>` in lower case (`ac2-mobile`). Open
-it with:
+Each entry, in each viewport, gets its own browser session, named
+`<ac>-<viewport>` in lower case (`ac2-mobile`).
+Open it with:
 
 - `--device`, or `--size <width>x<height>`, from the viewport;
 - `--origin` for every other URL in `demo.urls`;
-- `--origin` for every URL in `demo.origins`: the app's API, CDN or identity provider;
+- `--origin` for every URL in `demo.origins`: the app's API, CDN or identity
+  provider;
 - `--origin` for the persona's login origin.
 
 The persona's `auth` decides the rest:
@@ -34,8 +40,10 @@ The persona's `auth` decides the rest:
 
 ## The persona commands
 
-Run them before `open`. `fresh`, when the persona has it, runs first, with `{state}` set the same way. It makes a new user for that session. A
-script whose precondition is a new user replays only with it.
+Run them before `open`.
+`fresh`, when the persona has it, runs first, with `{state}` set the same way.
+It makes a new user for that session.
+A script whose precondition is a new user replays only with it.
 
 Both `fresh` and `auth.run` run in the head's worktree, through `demo.py`:
 
@@ -48,8 +56,9 @@ mkdir -p <run>/.private/ac2-mobile
 python3 ~/.bir/kit/scripts/demo.py exec --run <run> --name auth-ac2-mobile --cwd <worktree> -- <auth.run, {state} filled>
 ```
 
-A persona command that exits non-zero, or leaves no state file, stops that entry in that viewport. Report it as
-*couldn't replay*, with the command's last lines of output.
+A persona command that exits non-zero, or leaves no state file, stops that entry
+in that viewport.
+Report it as *couldn't replay*, with the command's last lines of output.
 
 Then open the session:
 

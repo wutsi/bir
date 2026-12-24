@@ -317,11 +317,35 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("a clause joined by ' — '" in f for f in found), found)
 
     def test_a_tight_file_skips_code_tables_and_counts_list_items_apart(self):
-        twenty = " ".join(["word"] * 20)
+        twenty = " ".join(["w"] * 20)
         self.write("kit/playbooks/analyst/qa.md",
                    f"# QA\n\n- {twenty}\n- {twenty}\n\n| a — b | {twenty} {twenty} |\n\n```\n{twenty} {twenty}\n```\n\n"
                    "Use `- [ ] AC<n> — <title>` items.\n")
         self.assertEqual([], check_kit.check_tight_style(self.bir))
+
+    def long_lines(self, text: str) -> list[int]:
+        self.write("kit/playbooks/analyst/qa.md", text)
+        return [int(f.split(":")[1]) for f in check_kit.check_tight_style(self.bir) if "a line of" in f]
+
+    def test_a_tight_file_with_a_long_line(self):
+        fits, long = "x" * 39 + " " + "y" * 40, "x" * 40 + " " + "y" * 40
+        self.assertEqual([], self.long_lines(f"{fits}\n"))
+        self.assertEqual([1, 3, 5], self.long_lines(f"{long}\n\n- {long}\n\n> {long}\n"))
+
+    def test_a_long_line_that_is_not_prose_is_not_a_finding(self):
+        long = "word " * 18 + "end"
+        self.assertEqual([], self.long_lines(
+            f"---\ndescription: {long}\n---\n# {long}\n\n| {long} |\n\n```\n{long}\n```\n\n<!-- {long}\n{long} -->\n"))
+
+    def test_a_long_line_with_nowhere_to_break_is_not_a_finding(self):
+        words = "word " * 18 + "end"
+        for piece in (f"`{words}`", f"[{words}](x.md)", "https://example.com/" + "x" * 80):
+            self.assertEqual([], self.long_lines(f"- {piece}\n"), piece)
+            self.assertEqual([1], self.long_lines(f"- See {piece}\n"), piece)
+
+    def test_a_long_line_is_not_broken_before_a_block_marker(self):
+        self.assertEqual([], self.long_lines("x" * 79 + " - \n"))
+        self.assertEqual(["a -", "b", "c"], check_kit._wrap_pieces("a - b c"))
 
     def test_kit_older_than_the_profile_requires(self):
         self.write(".agents/project-profile.yaml", PROFILE + '\nkit:\n  min_version: "0.3.0"\n')
@@ -458,7 +482,9 @@ class CheckKitTest(unittest.TestCase):
 
     @staticmethod
     def analyst(name):
-        return (BIR / ("kit/agents/analyst.md" if name == "hub" else f"kit/playbooks/analyst/{name}.md")).read_text()
+        """The file's text on one line: a phrase may be wrapped anywhere."""
+        path = BIR / ("kit/agents/analyst.md" if name == "hub" else f"kit/playbooks/analyst/{name}.md")
+        return " ".join(path.read_text().split())
 
     def test_revise_keeps_the_bug_links_the_user_added(self):
         for name in ("hub", "revise"):

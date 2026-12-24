@@ -13,12 +13,15 @@ The files rewritten so far are listed in `TIGHT_FILES`, and `check_kit.py` enfor
 - At most one condition per sentence.
 - Put cases in a list or a small table, never in a long sentence.
 - Keep a sentence to 30 words at most.
+- In `kit/`, keep a line of prose to 80 characters at most.
+  The `skill-style` skill lists what is never wrapped.
 - A short "why" sentence is allowed. Start it with `Why:`.
 
 Before you write or change prose in `kit/`, read the `skill-style` skill: `.agents/skills/skill-style/SKILL.md`.
-It adds the content, sentence and word rules.
+It adds the content, sentence, word and line rules.
 
-`kit/scripts/check_kit.py` checks the sentence length and the dashes in the files listed in its `TIGHT_FILES`.
+`kit/scripts/check_kit.py` checks the sentence length, the line length and the dashes.
+It checks them in the files listed in its `TIGHT_FILES`.
 
 - A new prose file in `kit/` joins `TIGHT_FILES`.
 - A file rewritten in the tight style joins `TIGHT_FILES`.

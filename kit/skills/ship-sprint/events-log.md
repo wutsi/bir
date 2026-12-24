@@ -1,11 +1,14 @@
 # Ship sprint: the events log
 
-Every event of a run, written with `sprint-log.sh`, for the sprint's retro. Read at the start of a run: you log as you
-go. Section names are `SKILL.md`'s.
+Every event of a run, written with `sprint-log.sh`, for the sprint's retro.
+Read at the start of a run: you log as you go.
+Section names are `SKILL.md`'s.
 
-In the sprint folder, beside the run file, keep the events log, `.bir/sprints/<id>/events.log`. It has one line per
-event. A retro reads from it how long each story took, and where the time went. The time goes to the agents' work, your
-gates, a held lock or the merge queue.
+In the sprint folder, beside the run file, keep the events log,
+`.bir/sprints/<id>/events.log`.
+It has one line per event.
+A retro reads from it how long each story took, and where the time went.
+The time goes to the agents' work, your gates, a held lock or the merge queue.
 
 Write every line with the script, never by hand or with an editor:
 
@@ -13,8 +16,9 @@ Write every line with the script, never by hand or with an editor:
 bash ~/.bir/kit/scripts/sprint-log.sh .bir/sprints/<id> <event> <#id|-> [key=value ...]
 ```
 
-It appends one line per event. The line starts with the UTC time, which the script stamps itself. Then comes every
-field as `key="value"`:
+It appends one line per event.
+The line starts with the UTC time, which the script stamps itself.
+Then comes every field as `key="value"`:
 
 - the event;
 - the story (absent for a run-level event);
@@ -38,12 +42,15 @@ Pass the raw value. Never escape or quote it yourself.
 
 ## The rules
 
-- **Only append.** Never edit, reorder or delete a line. Never rewrite the file on a re-run: a re-run appends to it.
+- **Only append.** Never edit, reorder or delete a line. Never rewrite the file
+  on a re-run: a re-run appends to it.
   The run file holds the current state. The log holds the history.
-- **Log before you act.** Write the line, then dispatch, ask or stop. Why: a run that stops right after leaves the line
-  behind. Log a report the moment you read it, before you route it.
+- **Log before you act.** Write the line, then dispatch, ask or stop. Why: a run
+  that stops right after leaves the line behind. Log a report the moment you
+  read it, before you route it.
 - **Only the events below, and only their keys** (and `resume=yes`, below).
-  - Keep a value to one short clause. The full text stays in the report and the run file.
+  - Keep a value to one short clause. The full text stays in the report and the
+    run file.
   - `session` is the session id you keep for the phase.
   - `-` stands for no story.
 
@@ -72,10 +79,11 @@ Pass the raw value. Never escape or quote it yourself.
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
 | `story.dropped` | `#id` | the story is dropped: blocked itself, waiting on a dropped story, or a stuck phase the user dropped (`reason=stuck`) | `reason`, `blocked_by`, `unblock` (the command) |
 
-A `phase.start` that resumes a session carries `resume=yes`. That is after a gate's answer, a plan revision or a
-wake-up.
+A `phase.start` that resumes a session carries `resume=yes`.
+That is after a gate's answer, a plan revision or a wake-up.
 
-After a wake-up there is no `phase.end` before it, because the report was lost. The retro counts it as the same phase.
+After a wake-up there is no `phase.end` before it, because the report was lost.
+The retro counts it as the same phase.
 
 | Agent | Phase |
 |---|---|

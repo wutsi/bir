@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.12
 
 - **The developer opens the pull request sooner.** CI now runs the full verify,
   instead of a local run before the push.

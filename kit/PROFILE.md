@@ -157,8 +157,8 @@ touches.
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
 | `verify` | object | yes | — | The default commands, for every component. |
-| `verify.full` | string | yes | — | The whole suite, the formatter check and the coverage gate. Must pass before a pull request opens. |
-| `verify.fast` | string | yes | — | Only the tests a change touches (`{tests}`), run while working. |
+| `verify.full` | string | yes | — | The whole suite, the formatter check and the coverage gate. CI should run the same on a pull request. The developer runs it locally only for a component no check covers. |
+| `verify.fast` | string | yes | — | Only the tests a change touches (`{tests}`). Run while working, and must pass before every push. |
 | `verify.compile` | string | yes | — | Builds without testing. |
 | `verify.format` | string | no | — | The formatter's fix. `full` fails on what it leaves. |
 | `verify.coverage_gate` | boolean | no | — | `true` when `full` enforces a coverage threshold. |

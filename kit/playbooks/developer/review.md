@@ -28,12 +28,13 @@ The story stays in `tracker.statuses.review`.
    | needs a product decision | stop and ask: `OUTCOME: gate`, `GATE: question`; resume with the answer |
    | the plan is the defect | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line; once the `analyst` has revised it, re-read the plan where the story's `**Plan:**` line now points, and carry on |
 
-3. **Verify** (`verify.full` in each touched component). Then run *4. Push and
-   open the PR*'s *Branch* step, exactly as for any push: fetch, merge
+3. **Verify** with the targeted tests of *3. Commit and verify*.
+   Then run *4. Push and open the PR*'s *Branch* step, exactly as for any push:
+   fetch, merge
    `origin/<repository.default_branch>` (a conflict is yours), the push gate.
 4. **Push and answer.**
-   1. Push (`git push`), and wait for the checks green
-      (`gh pr checks <pr> --watch`).
+   1. Push (`git push`).
+      Run *4. Push and open the PR*'s *Checks* until it passes.
    2. Answer each finding where it was posted, with the commit that fixes it, or
       why it is not changed:
 

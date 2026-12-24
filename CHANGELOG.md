@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The developer opens the pull request sooner.** CI now runs the full verify,
+  instead of a local run before the push.
+  - The targeted tests must pass before every push: `verify.fast`, or
+    `verify.compile` for a component with no touched test.
+  - The developer runs `verify.full` locally only for a component no check
+    covers. It runs in the background, after the pull request opens.
+  - The story still moves to review only once every check and every local run is
+    green.
+  - A project whose CI does less than `verify.full` should align the two. The
+    developer no longer catches the difference.
 - **A line of prose in `kit/` is at most 80 characters.** The `skill-style` skill gives the rule.
   - Tables, headings, code, links, frontmatter and HTML comments are never wrapped.
   - `check_kit.py` checks it on `TIGHT_FILES`. It accepts a longer line that has nowhere to break.

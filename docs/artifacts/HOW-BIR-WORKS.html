@@ -267,11 +267,11 @@ body.shownotes #notes{display:block}
 <p class="eyebrow rise">bir · the agent squad</p>
 <h1 class="rise d1">From idea to production, one card at a time</h1>
 <p class="lead rise d2">How the bir agents build software: grounded in PRODUCT.md, DESIGN.md and GLOSSARY.md, held to engineering rules by ID, and pulled across a kanban board.</p>
-<aside>bir is a squad of seven AI agents. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
+<aside>bir is a squad of six AI agents. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
 </section>
 <section id="squad" class="tint squad">
 <p class="eyebrow">The squad</p>
-<h2>Seven agents, one mission: deliver software</h2>
+<h2>Six agents, one mission: deliver software</h2>
 <div class="grid4">
 <div class="card rise"><p class="role">Define</p><h3>Product</h3><p class="small">Interviews you and writes the feature up as a PRD.</p></div>
 <div class="card rise d1"><p class="role">Design</p><h3>Designer</h3><p class="small">Builds a clickable HTML prototype from the PRD and DESIGN.md.</p></div>
@@ -279,10 +279,9 @@ body.shownotes #notes{display:block}
 <div class="card rise d3"><p class="role">Build</p><h3>Developer</h3><p class="small">Implements the plan tests first and opens the pull request.</p></div>
 <div class="card rise d1"><p class="role">Check</p><h3>Reviewer</h3><p class="small">Reviews the pull request against the story, the plan and the rules.</p></div>
 <div class="card rise d2"><p class="role">Release</p><h3>Deployer</h3><p class="small">Merges the approved head and makes sure it deploys.</p></div>
-<div class="card rise d3"><p class="role">Show</p><h3>Presenter</h3><p class="small">Runs the app here from the PR head and screenshots each manual QA script. A walkthrough, never a check.</p></div>
 <div class="card you rise d4"><p class="role">Decide and verify</p><h3>You</h3><p class="small">Approve, triage, answer the gates, run the manual QA and move cards to done.</p></div>
 </div>
-<aside>Seven agents, each with one job and a narrow set of permissions. The last card is the point: you own the decisions and the verification. QA is manual on purpose, so human attention goes to the specs and to checking the result. The presenter only shows the way: it ticks, moves and files nothing.</aside>
+<aside>Six agents, each with one job and a narrow set of permissions. The last card is the point: you own the decisions and the verification. QA is manual on purpose, so human attention goes to the specs and to checking the result.</aside>
 </section>
 <section id="commands">
 <p class="eyebrow">The flow</p>
@@ -396,7 +395,7 @@ body.shownotes #notes{display:block}
 <div class="set rise d3"><p class="count">8</p><h3>Tenancy</h3><p class="ids">TEN, multi-tenant</p></div>
 <div class="set legend rise d3" style="background:#2b4bd8;border-color:#2b4bd8"><p class="eyebrow" style="color:#f7f6f2">Three levels</p><p><b>MUST</b> blocks the review</p><p><b>SHOULD</b> blocks unless the PR says why</p><p><b>CONSIDER</b> is a suggestion</p></div>
 </div>
-<p class="small rise d4">The kit fixes the rule sets, and each agent reads only its own: product, deployer and presenter none; designer web, plus privacy for personal data; analyst and developer the sets their work touches; reviewer all. kit/references/README.md lists them per agent. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
+<p class="small rise d4">The kit fixes the rule sets, and each agent reads only its own: product and deployer none; designer web, plus privacy for personal data; analyst and developer the sets their work touches; reviewer all. kit/references/README.md lists them per agent. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
 <aside>The rule IDs are the vocabulary of every review: "KISS-3", not "I'd prefer it without the interface". The repository's own AGENTS.md and the story's plan win over these, except where a plan would force a MUST violation: that is a plan defect. The coding set holds DEEP: deep modules, a small interface over a lot of behaviour.</aside>
 </section>
 <section id="tests">
@@ -452,7 +451,6 @@ body.shownotes #notes{display:block}
 <tr><td class="a">developer</td><td>Implements stories, opens the pull request, fixes review findings</td></tr>
 <tr><td class="a">reviewer</td><td>Reviews pull requests against the story, the plan and the rules</td></tr>
 <tr><td class="a">deployer</td><td>Merges the approved pull request and waits for the deploy</td></tr>
-<tr><td class="a">presenter</td><td>Screenshots the manual QA scripts</td></tr>
 </table>
 <div class="side rise d2">
 <p class="small">Every commit ends with the agent, harness and model that wrote it:</p>
@@ -525,10 +523,10 @@ body.shownotes #notes{display:block}
 <div class="phase rise d1"><p class="who">developer</p><h3>Implement</h3><p class="small">Story branch, tests first, verify commands, then the pull request.</p><p class="moves">→ In progress, with its epic<br>→ In review</p></div>
 <div class="phase rise d2"><p class="who">reviewer</p><h3>Review</h3><p class="small">Findings cited by rule ID; approval of the exact head, checks green.</p><p class="moves">stays In review</p></div>
 <div class="phase rise d3"><p class="who">deployer</p><h3>Deploy</h3><p class="small">Merges, waits for the deployment workflows, closes the story.</p><p class="moves">→ Deploying<br>→ In testing</p></div>
-<div class="phase you rise d4"><p class="who">you</p><h3>QA</h3><p class="small">Read the demo’s screenshots, then follow the scripts on TEST, tick and file any bug.</p><p class="moves">→ Done</p></div>
+<div class="phase you rise d4"><p class="who">you</p><h3>QA</h3><p class="small">Follow the scripts on TEST, tick and file any bug.</p><p class="moves">→ Done</p></div>
 </div>
 <div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>. A plan defect is revised without asking you. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands, except for a prototype.</p></div>
-<aside>ship runs the four agent phases one after another and stops at the deployment. With environment.sandbox.auto, ship runs the presenter on the approved head right before the merge, so the story reaches testing with its screenshots. Each starts clean, so no agent carries another one's assumptions. QA is manual on purpose: the deployer ticks the covered items, the rest are yours, with any recommendation a sprint assumed for you to confirm. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
+<aside>ship runs the four agent phases one after another and stops at the deployment. Each starts clean, so no agent carries another one's assumptions. QA is manual on purpose: the deployer ticks the covered items, the rest are yours, with any recommendation a sprint assumed for you to confirm. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
 </section>
 <section id="events">
 <p class="eyebrow">The events log</p>

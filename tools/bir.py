@@ -26,7 +26,7 @@ Commands (`--version` prints the kit version, `bir X.Y.Z`):
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills and tools the agents
   need, `gh` and `git` and the `gh` login, and, given a project, the kit check on it (`kit/scripts/check_kit.py`).
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
-  instructions pair, where missing; ignores `.bir/` (bir's records and demo runs), and leaves the `bir` branch and the
+  instructions pair, where missing; ignores `.bir/` (bir's records), and leaves the `bir` branch and the
   retired `demo` branch out of the clone's fetches.
 
 The checkout must live at `~/.bir`, the path the prompts name; installed elsewhere, `install` links `~/.bir` to it.
@@ -776,15 +776,15 @@ def init(project: Path) -> int:
         created.append(claude)
     for path in created:
         print(f"created {path}")
-    for change in prepare_records(project) + prepare_demos(project):
+    for change in prepare_records(project) + prepare_fetches(project):
         print(change)
     print("next: fill in every CHANGE ME in .agents/project-profile.yaml, write PRODUCT.md, DESIGN.md and GLOSSARY.md"
           " (the agents read them, never write them), then `bir.py doctor <project>`")
     return 0
 
 
-# Left out of a clone's fetches: the `bir` branch, for its demo screenshots (`git fetch origin bir` still fetches it),
-# and the retired `demo` branch, kept for the screenshots its older demo comments link to.
+# Left out of a clone's fetches: the `bir` branch, for its prototypes and the demo screenshots an older bir published
+# (`git fetch origin bir` still fetches it), and the retired `demo` branch, kept for the comments that link to it.
 FETCH_EXCLUDES = ("^refs/heads/bir", "^refs/heads/demo")
 RECORDS_IGNORE = ".bir/"
 
@@ -799,15 +799,14 @@ def _ignore(project: Path, entry: str) -> list[str]:
 
 
 def prepare_records(project: Path) -> list[str]:
-    """`.bir/` is ignored on every branch of the code: its records (sprints, plans, PRDs, demo runs) reach the
+    """`.bir/` is ignored on every branch of the code: its records (sprints, plans, PRDs) reach the
     repository only on the `bir` branch, through `kit/scripts/record.py`."""
     return _ignore(project, RECORDS_IGNORE)
 
 
-def prepare_demos(project: Path) -> list[str]:
-    """What a demo needs in a repository, made once — its run folders are under the ignored `.bir/` (prepare_records):
-    the `bir` branch, which holds the published runs, and the retired `demo` branch left out of this clone's fetches
-    (git 2.29+ negative refspec), so a plain `git fetch` never downloads the screenshots. A record reader names the
+def prepare_fetches(project: Path) -> list[str]:
+    """The `bir` branch and the retired `demo` branch are left out of this clone's fetches, once (git 2.29+ negative
+    refspec), so a plain `git fetch` never downloads their images. A record reader names the
     branch (`git fetch origin bir`), which a negative refspec does not stop."""
     changes = []
     git = ["git", "-C", str(project)]

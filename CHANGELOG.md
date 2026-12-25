@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **The demo and the `presenter` agent are removed.** `demo <story-id>` is no
+  longer a mode of `story`, and `ship` runs no demo before the merge.
+  - Use `verify <story-id>` for screenshots and a verdict on each criterion.
+  - Delete `auto` and `image` under each `environment.<name>`, and
+    `agent_models.claude.presenter`. `check_kit.py` flags them.
+  - Keep the rest of `environment`: `verify` and `investigate` read it.
+  - `demo.py` is now `app-run.py`, without its `prototype` and `render`
+    commands.
+  - The demos already posted keep their screenshots.
+
 ## v0.4.20
 
 - **`verify` posts its result on the story.** Each run adds one comment, with a

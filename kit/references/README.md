@@ -29,7 +29,7 @@ The references are:
   [`writes.md`](principles/writes.md) (`WRT-*`) makes a visible write safe.
 - **Always read**, whatever the profile says: [`github-api-budget.md`](github-api-budget.md) (`GHB-*`, the shared
   GitHub token's budget), [`harnesses.md`](harnesses.md) (attribution, models and what holds on which harness) and
-  [`records.md`](records.md) (bir's records on the `bir` branch: the PRDs, the plans, the sprints, the demos).
+  [`records.md`](records.md) (bir's records on the `bir` branch: the PRDs, the plans, the sprints).
 - **The project documents** are at fixed paths in the repository root:
   `PRODUCT.md` (the product), `DESIGN.md` (the design system) and `GLOSSARY.md`
   (the domain language). The user writes them; no agent or skill creates,
@@ -45,7 +45,6 @@ The references are:
 | `developer` | `coding`, `api-and-data`, `security`, `tenancy`, `web`, `operations` and `privacy`, each when the code touches its subject |
 | `reviewer` | `coding`, `api-and-data`, `security`, `tenancy`, `web`, `operations` and `privacy` |
 | `deployer` | none |
-| `presenter` | none |
 
 `tenancy` applies only to a multi-tenant repository; a single-tenant one skips
 it.

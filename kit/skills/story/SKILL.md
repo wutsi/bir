@@ -1,6 +1,6 @@
 ---
 name: story
-description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and presenter agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request), `demo <story-id>` (screenshots of its manual QA scripts, a walkthrough, never a verification); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "demo story", "record a demo", "qa story" - not for a generic PR review.
+description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer and deployer agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
 ---
 
 # Story workflow
@@ -27,7 +27,6 @@ The one exception is the read-only fetch and log of *Plan drift*.
 | `merge <pr-number>` | |
 | `ship <story-id>` | |
 | `ship <story-id> --to-review` | the chain stops at the approved pull request |
-| `demo <story-id> [--viewport <name>…] [--dry-run \| --publish]` | |
 
 If the mode or the id is missing, ask for it.
 Never guess the story or the pull request.
@@ -56,9 +55,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>`; or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none`; or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
-| `ship <story-id>` | `developer` → `reviewer` → (`presenter`, with `environment.sandbox.auto`) → `deployer` | the chain in *Ship* |
+| `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
-| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES`; `ship` also dispatches it before the deployer, with `environment.sandbox.auto` (`ship.md`, *The demo before testing*) |
 
 - `analyst` is dispatched for `groom` and `revise` only.
 - `designer` is a child of the analyst (a story) or of the `product` agent (a
@@ -77,8 +75,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   running, the phase is not finished. Resume its session, and never treat it as
   done.
 - **Use the harness's subagent tool** with the agent ID above (`analyst`,
-  `developer`, `reviewer`, `deployer`, `presenter`). Never a generic agent,
-  never `fork`. Pass:
+  `developer`, `reviewer`, `deployer`). Never a generic agent, never `fork`.
+  Pass:
   - the mode's id;
   - the repository path;
   - the harness and model the agent attributes its work to
@@ -229,53 +227,12 @@ report.
 | `NEXT: review <pr>` | a mechanical conflict was resolved: the head moved and needs a review |
 | `NEXT: implement <id>` | a semantic conflict or a version collision, nothing pushed: the author resolves it |
 
-### `demo <story-id>`
-
-Dispatch `presenter demo <story-id>` with the flags the user gave (`--viewport`,
-`--dry-run`, `--publish`).
-
-The presenter:
-
-- runs the app on this machine, from the story's open pull request head, behind
-  the profile's `environment.sandbox.before` steps;
-- replays the plan's `manual` UI scripts, never an entry covered by tests;
-- posts the screenshots on the story, for its tester to read when deciding
-  whether each criterion passes.
-
-It is **never a verification**.
-It ticks nothing, moves nothing and files nothing.
-Its `NEXT` is always `none`.
-
-| The run | Report |
-|---|---|
-| any run but `--dry-run` | the comment URL, then the QA left to the user (*Your QA*) |
-| `--dry-run` | the contact sheet's path, and that `demo <id> --publish` posts it; then the QA left to the user |
-
-The user reads a *couldn't replay* in `NOTES`.
-
-- A script that nobody can follow needs a `revise <id>`.
-- A product that does not do what the script says is a bug, and the user files
-  it.
-
-A demo never blocks anything.
-Besides this mode, only `ship` dispatches the presenter, with
-`environment.sandbox.auto`.
-
-A published demo is a record on the `bir` branch
-(`.bir/demos/<story>/local/<run>/`).
-A story keeps one run there.
-
-There is no `demo prune` mode.
-If the user asks for it, say that demos are not pruned for now, and dispatch
-nothing.
-
 ### Your QA
 
 The `qa <story-id>` mode is retired. If the user asks for it:
 
 1. Say that the user runs the QA.
-2. Say that `demo <story-id>` posts a walkthrough of its manual scripts, and
-   that `verify <story-id>` reports the evidence for each criterion.
+2. Say that `verify <story-id>` reports the evidence for each criterion.
 3. Report what this section names for that story.
 
 The user runs the QA by hand after a deployment.
@@ -319,7 +276,6 @@ Report:
 - the pull request and plan links;
 - the story status;
 - the unticked QA items left, and the plan's **QA:** link;
-- the demo's comment, or why it failed, when the chain ran one;
 - the story's worktree and branch cleanup;
 - what is left for the user.
 

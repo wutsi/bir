@@ -106,7 +106,7 @@ Take the first row that applies:
 You may run the steps on test or production only when every step reads.
 
 **Sign in** as the persona of that environment that fits the reporter's role.
-Follow `~/.bir/kit/playbooks/presenter/personas.md`, *The session* and *The
+Follow `~/.bir/kit/playbooks/environment/personas.md`, *The session* and *The
 persona commands*, with that environment's settings.
 
 - Use a fresh folder outside the repository as `<run>`.
@@ -115,7 +115,7 @@ persona commands*, with that environment's settings.
 
 **In the sandbox**, run the commit deployed in the reported environment.
 Check that commit out in the worktree first.
-Follow `~/.bir/kit/agents/presenter.md`, *1.1 Set up*, to start it.
+Follow `~/.bir/kit/playbooks/environment/app.md`, *Set up*, to start it.
 Fill `{story}` with the issue id, or with `<topic>` when there is none.
 If a step fails, tear down and take the last row of the table.
 
@@ -264,7 +264,7 @@ Do this for every result:
 
 1. Stop every process you started.
    After a persona's session or a sandbox, run the tear-down commands of
-   `~/.bir/kit/agents/presenter.md`, *4. Tear down and write the run*.
+   `~/.bir/kit/playbooks/environment/app.md`, *Tear down*.
    Keep the worktree for step 3, and delete the `<run>` folder.
 2. Restore every file you changed in the worktree, and delete every file you
    created.

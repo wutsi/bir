@@ -15,10 +15,6 @@ The story stays in `tracker.statuses.review`.
    - `gh api repos/<owner>/<repo>/pulls/<pr>/reviews --paginate`
    - `gh api repos/<owner>/<repo>/issues/<pr>/comments --paginate`
    - `gh api repos/<owner>/<repo>/pulls/<pr>/comments --paginate`
-
-   A comment whose footer names the `presenter` (`ai-agent: presenter`) is a
-   demo, on a story or a pull request.
-   It is never a finding, a request or a plan link: skip it.
 2. **Sort each finding**, by its anchor `F<n>`:
 
    | The finding | Do |

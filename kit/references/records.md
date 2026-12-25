@@ -1,6 +1,6 @@
 # Records: bir's files on the `bir` branch
 
-A record is a file that belongs to bir's workflow, not to the code: a PRD, a plan, a sprint, a demo. It has the same path
+A record is a file that belongs to bir's workflow, not to the code: a PRD, a plan, a sprint. It has the same path
 everywhere: under `.bir/` in a checkout, where `.bir/` is ignored on the code's branches (`bir init`), and at that same
 path on the repository's `bir` branch, an orphan branch never merged and never rewritten. Only
 `~/.bir/kit/scripts/record.py` writes that branch.
@@ -14,17 +14,15 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |
-| A demo run                     | `.bir/demos/<story>/local/<run>/`              | the presenter                                      |
 
 A component's standing prototype, `docs/prototype/<component>/`, is not a record: it lives with the code on the default
 branch, and only a story's pull request changes it, the developer copying the story's approved prototype into it. It is
 the baseline a story's prototype starts from. A story groomed before `.bir/stories/` keeps its approved prototype there.
 
-A demo run is published whole and alone (`--path .bir/demos/<story>/local/<run>`, never a folder above it), from
-the checkout it was made in, `.private/` left out. It replaces its story's older run, so the branch's
-tip keeps one run per story; its history keeps every run, and demos are never pruned. `bir init` leaves the
-`bir` branch out of a clone's plain fetches, for those screenshots: name it (`git fetch origin bir`) to read it. A demo
-posted before the move keeps its links to the retired `demo` branch, which bir no longer writes.
+`bir init` leaves the `bir` branch out of a clone's plain fetches: name it
+(`git fetch origin bir`) to read it.
+The demo runs an older bir published stay on that branch, and on the retired
+`demo` branch. bir no longer writes them.
 
 ## Reading
 
@@ -40,8 +38,8 @@ posted before the move keeps its links to the retired `demo` branch, which bir n
 
 ## Writing
 
-1. Work in a fresh worktree cut from the default branch: it holds no `.bir/`, so nothing stale is published (a demo run,
-   a sprint and its retro excepted: each is published from the checkout it was made in, and a sprint's or retro's
+1. Work in a fresh worktree cut from the default branch: it holds no `.bir/`, so nothing stale is published (a sprint
+   and its retro excepted: each is published from the checkout it was made in, and a sprint's or retro's
    refused publish is a line in its report, retried at the next checkpoint, never a stop).
 2. Fetch each record you will change: `record.py fetch --root <worktree> --path <path> --repo <owner>/<repo>`. One not
    published yet is new: create it.

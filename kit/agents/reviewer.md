@@ -250,9 +250,6 @@ Decide what blocks, and anchor every finding, as
 
 Never spawn a subagent to review part of the diff.
 
-A comment whose footer names the `presenter` (`ai-agent: presenter`) is a demo,
-never an answer or a finding: skip it.
-
 ## 3. Verdict and route
 
 **No blocking finding.**

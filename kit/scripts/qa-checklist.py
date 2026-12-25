@@ -16,20 +16,25 @@ is proven by the tests the merged pull request carries, so its box is ticked. It
 `state` and `apply` read the tester's comment on the story: the newest one by the repository's owner, a member or a
 collaborator, with the tester's footer and this marker (`-` is an empty list):
 
-    <!-- bir-tester story=42 env=test verdict=FAIL pass=AC1,AC2 fail=AC3 applied=no -->
+    <!-- bir-tester story=42 env=test verdict=FAIL pass=AC1,AC2 applied=no -->
 
-`apply` ticks each unticked item that passed, and labels it ` — verified on <env>` unless it is a covered one. It
-unticks a covered item that failed, and leaves any other failed item alone. Then it sets `applied=yes` in the comment,
-so a later run never applies old verdicts again. It prints `applied ticked=<list> unticked=<list>` or
-`no pending comment` (0), or `not-applied read|checklist|mark` (1).
+`env` is `none` when the tester had nothing to check: every criterion is covered by tests. Its verdict is then `PASS`
+and its list `-`.
 
-`state` prints what is left for the tester, then the number of unticked `AC<n>` items:
+`apply` ticks each unticked item that passed, and labels it ` — verified on <env>`. It never changes a covered item,
+which is the deployer's, nor an item that failed. Then it sets `applied=yes` in the comment, so a later run never
+applies old verdicts again. It prints `applied ticked=<list>` or `no pending comment` (0), or
+`not-applied read|checklist|mark` (1).
 
-- `none unticked=<n>`: the tester has no comment on the story;
-- `pending unticked=<n>`: its verdicts are not applied yet;
-- `applied unticked=<n>`: they are;
-- `ready unticked=0`: they are, the story's verdict is `PASS`, and no box of the checklist is unticked;
-- `unknown` (1): GitHub could not be read.
+`state` prints `<word> unticked=<n> manual=<n>`: what is left for the tester, the number of unticked `AC<n>` items, and
+the number of `AC<n>` items not covered by tests. `manual` is `unknown` when the checklist has no `AC<n>` item, so such
+a story never looks covered. The words:
+
+- `none`: the tester has no comment on the story;
+- `pending`: its verdicts are not applied yet;
+- `applied`: they are;
+- `ready`: they are, the story's verdict is `PASS`, and no box of the checklist is unticked;
+- `unknown`, alone on its line (1): GitHub could not be read.
 """
 
 from __future__ import annotations
@@ -46,9 +51,12 @@ ITEM = re.compile(r"^- \[([ xX])\] (AC\d+) — ")
 OPEN_BOX = re.compile(r"^\s*[-*+] \[ \] ")
 COVERED_SUFFIX = " (covered by tests)"
 LABEL = re.compile(r" — verified on (?:test|sandbox)\s*$")
-MARKER = re.compile(r"<!-- bir-tester story=(?P<story>\d+) env=(?P<env>test|sandbox) "
+# v0.4.21 also wrote a `fail=` list: it is read past, so its comments still count.
+# The lookahead refuses an `env=none` that claims anything but "nothing to check".
+MARKER = re.compile(r"<!-- bir-tester story=(?P<story>\d+) (?!env=none (?!verdict=PASS pass=- ))"
+                    r"env=(?P<env>test|sandbox|none) "
                     r"verdict=(?P<verdict>PASS|FAIL|NOT-VERIFIED) pass=(?P<passed>-|AC\d+(?:,AC\d+)*) "
-                    r"fail=(?P<failed>-|AC\d+(?:,AC\d+)*) applied=(?P<applied>yes|no) -->")
+                    r"(?:fail=\S+ )?applied=(?P<applied>yes|no) -->")
 TESTER = "ai-agent: tester;"
 # Anyone may comment on a public issue: only these may tick a box through the marker.
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
@@ -82,28 +90,26 @@ def tick_covered(body: str) -> tuple[str, list[str]]:
     return "\n".join(lines), ticked
 
 
-def apply_verdicts(body: str, env: str, passed: set[str], failed: set[str]) -> tuple[str, list[str], list[str]]:
+def apply_verdicts(body: str, env: str, passed: set[str]) -> tuple[str, list[str]]:
     lines = body.split("\n")
-    ticked, unticked = [], []
+    ticked = []
     for index, line in _checklist(lines):
         match = ITEM.match(line)
-        if not match:
-            continue
-        done, name = match.group(1) != " ", match.group(2)
-        text = line[len("- [ ]"):]
-        covered = COVERED_SUFFIX in line
-        if name in passed and not done:
-            lines[index] = "- [x]" + (text if covered else f"{LABEL.sub('', text).rstrip()} — verified on {env}")
-            ticked.append(name)
-        elif name in failed and done and covered:
-            lines[index] = "- [ ]" + text
-            unticked.append(name)
-    return "\n".join(lines), ticked, unticked
+        if match and match.group(1) == " " and match.group(2) in passed and COVERED_SUFFIX not in line:
+            text = LABEL.sub("", line[len("- [ ]"):]).rstrip()
+            lines[index] = f"- [x]{text} — verified on {env}"
+            ticked.append(match.group(2))
+    return "\n".join(lines), ticked
 
 
 def count_unticked(body: str) -> int:
     items = (ITEM.match(line) for _, line in _checklist(body.split("\n")))
     return sum(1 for item in items if item and item.group(1) == " ")
+
+
+def count_manual(body: str) -> int | str:
+    items = [line for _, line in _checklist(body.split("\n")) if ITEM.match(line)]
+    return sum(COVERED_SUFFIX not in line for line in items) if items else "unknown"
 
 
 def has_open_box(body: str) -> bool:
@@ -135,9 +141,9 @@ def tester_comment(story: str) -> dict | None:
         markers = [m for m in MARKER.finditer(body) if m["story"] == story]
         if markers:
             fields = markers[-1].groupdict()
-            names = {key: set() if fields[key] == "-" else set(fields[key].split(",")) for key in ("passed", "failed")}
+            passed = set() if fields["passed"] == "-" else set(fields["passed"].split(","))
             found = {"id": comment["id"], "body": body, "env": fields["env"], "verdict": fields["verdict"],
-                     "applied": fields["applied"] == "yes", **names}
+                     "applied": fields["applied"] == "yes", "passed": passed}
     return found
 
 
@@ -189,13 +195,13 @@ def run_apply(story: str) -> int:
     if comment is None or comment["applied"]:
         print("no pending comment")
         return 0
-    first: tuple[list[str], list[str]] | None = None
+    first: list[str] | None = None
     for attempt in range(2):
         body = read_body(story)
         if body is None:
             continue
-        updated, ticked, unticked = apply_verdicts(body, comment["env"], comment["passed"], comment["failed"])
-        first = first or (ticked, unticked)
+        updated, ticked = apply_verdicts(body, comment["env"], comment["passed"])
+        first = first or ticked
         if updated == body or (write_body(story, updated)
                                and (read_body(story) or "").rstrip("\n") == updated.rstrip("\n")):
             break
@@ -205,7 +211,7 @@ def run_apply(story: str) -> int:
     if not mark_applied(comment):
         print("not-applied mark")
         return 1
-    print("applied ticked={} unticked={}".format(*(",".join(names) or "-" for names in first)))
+    print(f"applied ticked={','.join(first or []) or '-'}")
     return 0
 
 
@@ -228,7 +234,7 @@ def run_state(story: str) -> int:
         word = "ready"
     else:
         word = "applied"
-    print(f"{word} unticked={count_unticked(body)}")
+    print(f"{word} unticked={count_unticked(body)} manual={count_manual(body)}")
     return 0
 
 

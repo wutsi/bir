@@ -17,7 +17,7 @@ skill hardcodes a board, a field id or a status label.
 | `review` | `developer` | the pull request is open and references the story |
 | `deploying` | `deployer` | merged; waiting for the deployment workflow to finish |
 | `in_testing` | `deployer` | merged, deployed and the issue closed — the `tester` verifies it, then what is left in its `## QA` checklist waits for you |
-| `done` | `tester`, or you | the QA passed: the tester moves a story whose every criterion passed, with no QA item unticked; you move any other |
+| `done` | `tester`, or you | the QA passed: the tester moves a story whose every checked criterion passed, with no QA item unticked; you move any other |
 
 Triage stays yours: a story may be groomed from the backlog directly or from triaged, and the analyst moves it to
 ready. To file a story: create an issue with a title and a paragraph, add it to the board (`tracker.project`), and
@@ -30,8 +30,8 @@ It files the bug in `triaged` with its root cause and evidence, ready to groom.
 An epic moves once on its own: when the developer moves its first story to `in_progress`, an epic still in
 `backlog`, `triaged` or `ready` moves to `in_progress` with it. Every later status of the epic stays yours.
 
-**QA is the tester's first, then yours.** `ship` has the `tester` check each deployed story on TEST, or in the sandbox. It ticks
-what passed, and writes where. You follow the plan's scripts for what is left. `verify <story-id>` gathers the evidence
+**QA is the tester's first, then yours.** `ship` has the `tester` check each deployed story on TEST, or in the sandbox. It
+checks only what the tests do not cover. It ticks what passed, and writes where. You follow the plan's scripts for what is left. `verify <story-id>` gathers the evidence
 again when you ask, and ticks nothing. When a check fails, you file one bug, labelled `tracker.issue_labels.bug`, with
 the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a sub-issue of the story's epic (or of the
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes

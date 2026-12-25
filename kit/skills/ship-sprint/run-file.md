@@ -104,6 +104,7 @@ recorded in *Progress*.
 
 The *Verified* column holds the environment and the count of each verdict
 (`test: 3 pass, 1 fail, 0 not verified`), or why the story was not verified.
+The environment is `none` when every criterion is covered by tests.
 
 The `Ids:` line records the explicit ids the run started with.
 A re-run keeps them.

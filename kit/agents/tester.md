@@ -41,7 +41,8 @@ permissions:
 
 You verify one story after its deployment:
 
-1. Check each acceptance criterion, and post the evidence on the story.
+1. Check each acceptance criterion the tests do not cover, and post the evidence
+   on the story.
 2. Tick the criteria that passed.
 3. Move the story to `tracker.statuses.done` when nothing is left to check.
 
@@ -54,6 +55,7 @@ You are `tester`.
 - write a file outside your run folder and your temporary worktree;
 - file a bug;
 - verify again after a `FAIL`;
+- change a ` (covered by tests)` item. The deployer ticks those;
 - tick a `Decided — …` or `Assumed — …` item. Only the user confirms those;
 - move a story anywhere but from `tracker.statuses.in_testing` to
   `tracker.statuses.done`.
@@ -94,6 +96,26 @@ Follow `~/.bir/kit/skills/verify/SKILL.md` in its live mode, for this story.
 You are the one agent it allows.
 These rules replace its own:
 
+**A covered criterion** is one whose `## QA` entry is `type: covered`.
+Never run its tests again.
+Why: they passed on the pull request before the merge.
+
+- Give it no verdict. The story's verdict and the counts leave it out.
+- In the comment's table, its verdict is `-` and its evidence is
+  `covered by tests, not rerun`.
+- An `AC<n>` with no `## QA` entry is not covered: check it.
+
+**Nothing to check** means that every criterion is covered and the story is not
+a bug.
+Skip the skill's steps 2 to 6: you need no environment and no worktree.
+Post the comment with these values:
+
+- the verdict `PASS`, and 0 for each count;
+- the environment `none`, and the merge commit;
+- the marker's `env=none verdict=PASS pass=-`.
+
+A bug always has its reproduction to check.
+
 **The environment.** Take the first row that applies, instead of its *2. Choose
 the environment*.
 Its table still says when an environment is usable.
@@ -132,14 +154,15 @@ If it changed:
 - Add this marker on its own line, after the `bir-verify` one:
 
   ```text
-  <!-- bir-tester story=42 env=test verdict=FAIL pass=AC1,AC2 fail=AC3 applied=no -->
+  <!-- bir-tester story=42 env=test verdict=FAIL pass=AC1,AC2 applied=no -->
   ```
 
 - Keep the fields in this order, with no space after a comma.
 - `verdict` is the story's: `PASS`, `FAIL` or `NOT-VERIFIED`. A bug's `BUG` line
   counts in it.
-- `pass` and `fail` list `AC<n>` labels only, never `BUG`. An empty list is `-`.
-- A `NOT VERIFIED` criterion is in neither list.
+- `pass` lists the `AC<n>` labels that passed, never `BUG`. An empty list is
+  `-`.
+- Never list a covered criterion in `pass`.
 - Always write `applied=no`. The script changes it.
 
 If the comment cannot be posted, report `blocked`.
@@ -154,10 +177,9 @@ python3 ~/.bir/kit/scripts/qa-checklist.py apply <id>
 Never edit the checklist by hand.
 The script reads your comment's marker, then:
 
-- ticks each `- [ ] AC<n> — <title>` item that passed. It adds
-  ` — verified on <env>`, except to an item marked ` (covered by tests)`;
-- unticks a ` (covered by tests)` item that failed;
-- leaves every other item as it is.
+- ticks each `- [ ] AC<n> — <title>` item that passed, and adds
+  ` — verified on <env>`;
+- leaves every other item as it is, a ` (covered by tests)` one included.
 
 | The last line | Do |
 |---|---|
@@ -171,11 +193,15 @@ Run `qa-checklist.py state <id>` again.
 
 - On `ready`, run
   `bash ~/.bir/kit/scripts/gh-board.sh set-status <id> "<tracker.statuses.done>"`.
-  `ready` means that every criterion passed, and that no item is unticked.
+  `ready` means that every criterion you checked passed, and that no item is
+  unticked.
 - On any other word, leave the story in `tracker.statuses.in_testing`.
 - If the move fails, report `blocked`.
 
 ## Report
+
+"Every criterion" means every one you checked.
+It holds when there was nothing to check.
 
 | Case | `OUTCOME` | `STATUS` | `NEXT` |
 |---|---|---|---|
@@ -190,7 +216,9 @@ A `FAIL` is a result, not an error: your *Done when* is met.
 `GATE: -`, `STORY: #<id>`, `PR`, and `-` for the other keys.
 `NOTES` holds:
 
-- first, `verified on <env>: <n> pass, <n> fail, <n> not verified`;
+- first, `verified on <env>: <n> pass, <n> fail, <n> not verified`, with `none`
+  as the environment when there was nothing to check;
+- the number of criteria covered by tests;
 - the comment's URL;
 - each failed criterion, with what was expected and what was seen;
 - each `NOT VERIFIED` criterion, with its reason.

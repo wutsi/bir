@@ -220,13 +220,17 @@ testing.
 ### 5.4 · Verify
 
 **The agent does:**
-1. The `tester` checks each acceptance criterion on TEST. When TEST is not usable, it uses the sandbox.
-2. It posts one comment on the story: `PASS`, `FAIL` or `NOT VERIFIED` for each criterion, with the evidence.
-3. It ticks each criterion that passed, and writes where on the item. It unticks a `(covered by tests)` item that failed.
-4. It moves the story to done when every criterion passed and no QA item is unticked.
+1. The `tester` checks each criterion the tests do not cover on TEST. When TEST is not usable, it uses the sandbox.
+   It also replays a bug's reproduction. It never runs the tests of a covered criterion again.
+2. It posts one comment on the story: `PASS`, `FAIL` or `NOT VERIFIED` for each one, with the evidence.
+   A covered criterion is listed as `covered by tests, not rerun`.
+3. It ticks each criterion that passed, and writes where on the item.
+4. It moves the story to done when every criterion it checked passed and no QA item is unticked.
 
-It never fixes code and never files a bug. With neither `environment.test.urls` nor `environment.sandbox` in the
-profile, nothing is verified and the whole QA is yours.
+It never fixes code and never files a bug.
+
+A story whose every criterion is covered by tests needs no environment, unless it is a bug. Any other story needs
+`environment.test.urls` or `environment.sandbox` in the profile. With neither, it is not verified and its QA is yours.
 
 Under `ship sprint`, stories are verified one at a time. After a failure, the waiting stories that depend on the failed
 one are held back for that sprint, and the report names them.
@@ -268,8 +272,8 @@ It only reports, and ticks nothing.
 - Every unticked item is yours. Follow its script from the plan's `## QA` section (the story's **QA:** link) on TEST,
   and tick it when every `expect` holds.
 
-**Done when every box is ticked.** The tester moves a story to done only when every criterion passed and no box is
-unticked. In any other case the move is yours.
+**Done when every box is ticked.** The tester moves a story to done only when every criterion it checked passed and
+no box is unticked. In any other case the move is yours.
 
 - **A check you ran passes:** tick it. When all are ticked, move the card to **done**.
 - **A `Decided — …` or `Assumed — …` item:** an answer an agent gave for you.

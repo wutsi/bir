@@ -12,7 +12,8 @@ Every plan ends with a `## QA` section.
 It holds the checks agreed now, before any code exists, that the `tester` or a
 person runs on TEST after the deployment.
 
-- The `tester` follows each script after the deployment, and ticks what passed.
+- The `tester` follows each `manual` script after the deployment, and ticks what
+  passed. It does not run a `covered` entry's tests again.
   So write each step and each `expect` so that it can be followed as written.
 - The user checks what the `tester` could not verify.
 - `verify <story-id>` gathers the evidence when the user asks. It ticks nothing.
@@ -139,7 +140,7 @@ Who ticks an item:
 
 | The item | Ticked by |
 |---|---|
-| `covered` | the deployer, when it moves the story to testing; the `tester` unticks it when its check fails |
+| `covered` | the deployer, when it moves the story to testing |
 | `manual` | the `tester`, when its check passes, adding ` — verified on test` or ` — verified on sandbox`; otherwise the user, once they have checked it on TEST; they link the bug they filed when it fails |
 | `Decided — …` or `Assumed — …` | the user, when they agree with the answer |
 

@@ -52,7 +52,8 @@ What each one does:
   - Background subagents run its lanes in parallel. Without them it runs one
     lane.
 - **`prd`**
-  - It reads the profile, `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`.
+  - The `product` agent reads the profile, `PRODUCT.md`, `DESIGN.md` and
+    `GLOSSARY.md`.
   - It interviews with `brainstorming`, then `grilling`.
   - It creates the `PRD-NNN` folder (README, prototype, images) and its index
     row.
@@ -137,7 +138,8 @@ A missing agent, skill or profile value is a stop, never a fallback.
 
 - It loads `brainstorming` and `grilling`. A missing skill is a stop, not a
   fallback.
-- It reads `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`, and writes none.
+- The `product` agent reads `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` before
+  it runs the skill, and writes none.
 - It skips a project document that does not exist yet.
 
 `slice` loads no skill.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.19
 
 - **The new `verify` skill checks a story's acceptance criteria.** Say
   `verify <story-id> [--env local|sandbox|test|production]`.

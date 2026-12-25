@@ -595,6 +595,17 @@
           ],
           "description": "Build tool whose commands bir runs. Explicit full, fast, compile and format strings override its commands."
         },
+        "reactor": {
+          "type": "string",
+          "description": "Maven reactor root, relative to the repository root (`.` for the root). Absent: each component is its own build."
+        },
+        "formatter": {
+          "enum": [
+            "spotless",
+            "ktlint"
+          ],
+          "description": "Maven formatter the format mode runs: spotless (default) or ktlint."
+        },
         "full": {
           "type": "string"
         },

@@ -149,6 +149,8 @@ Without `tool`, `full`, `fast` and `compile` are required.
 | --- | --- | --- | --- | --- |
 | `verify` | object | yes | — | The default commands, for every component. |
 | `verify.tool` | `maven` | no | — | The build tool. bir supplies `compile`, `fast`, `full` and `format` and runs them through `~/.bir/kit/scripts/verify.py`. |
+| `verify.reactor` | string | no | — | A Maven reactor root, relative to the repository root (`.` for the root). Absent: each component is its own build. |
+| `verify.formatter` | `spotless` · `ktlint` | no | `spotless` | The Maven formatter `format` runs. `spotless` runs `spotless:apply`; `ktlint` runs `antrun:run@ktlint-format`. |
 | `verify.full` | string | no | — | The whole suite, the formatter check and the coverage gate. CI should run the same on a pull request. The developer runs it locally only for a component no check covers. |
 | `verify.fast` | string | no | — | Only the tests a change touches (`{tests}`). Run while working, and must pass before every push. |
 | `verify.compile` | string | no | — | Builds without testing. |
@@ -157,28 +159,39 @@ Without `tool`, `full`, `fast` and `compile` are required.
 | `verify.notes` | string | no | — | Anything a run needs that the commands do not say (a service to start, a variable to set). |
 
 With `verify.tool: maven`, bir maps each mode to a Maven command.
-`./mvnw` is used when the repository has it, else `mvn`.
+`compile` and `fast` add `-Pfast`; `full` and `format` do not.
+It uses `./mvnw` from the component, else the repository, else `mvn`.
 A component path other than `.` adds `-f <path>/pom.xml`.
+
+With `verify.reactor`, bir runs from the reactor root instead.
+A reactor other than `.` adds `-f <reactor>/pom.xml`.
+A component below the reactor adds `-pl <module>`, its path relative to the
+reactor root, and `-am` for `compile`, `fast` and `full`.
+`format` has no `-am`. A component equal to the reactor runs it whole.
 
 | Mode | Maven command |
 | --- | --- |
-| `compile` | `-B -ntp test-compile` |
-| `fast` | `-B -ntp test -Dtest=<classes> -DfailIfNoTests=false` |
+| `compile` | `-B -ntp -Pfast test-compile` |
+| `fast` | `-B -ntp -Pfast test -Dtest=<classes> -DfailIfNoTests=false` |
 | `full` | `-B -ntp verify` |
-| `format` | `-B -ntp spotless:apply` |
+| `format` | `-B -ntp spotless:apply`, or `antrun:run@ktlint-format` with `ktlint` |
 
 For `fast`, bir turns each `--tests` file into a Surefire class name.
+Reactor `fast` also adds `-Dsurefire.failIfNoSpecifiedTests=false`.
 Run the script as
 `python3 ~/.bir/kit/scripts/verify.py <mode> <component>`.
 It takes `--tests <path>` for each touched test file.
 It takes `--online` to skip the offline attempt on a cold cache such as CI.
 It runs the Maven command with `-o` first, then online on an offline miss.
 An online run retries HTTP 429 up to three attempts with backoff.
-The formatter default is Spotless; set `verify.format` for another formatter.
+The formatter default is `spotless`; set `verify.formatter` to `ktlint`.
+Set `verify.format` for another formatter.
 
 ```yaml
 verify:
   tool: maven
+  reactor: "."
+  formatter: ktlint
   coverage_gate: false
   notes: ""
 ```
@@ -214,6 +227,8 @@ A file outside every component's `path` counts as touching them all, except in
 | `components[].locks` | list of names | no | — | The `locks` its verification holds. |
 | `components[].verify` | object | no | — | Its own commands, overriding `verify` key by key. |
 | `components[].verify.tool` | `maven` | no | — | As `verify.tool`. |
+| `components[].verify.reactor` | string | no | — | As `verify.reactor`. |
+| `components[].verify.formatter` | `spotless` · `ktlint` | no | `spotless` | As `verify.formatter`. |
 | `components[].verify.full` | string | no | — | As `verify.full`. |
 | `components[].verify.fast` | string | no | — | As `verify.fast`. |
 | `components[].verify.compile` | string | no | — | As `verify.compile`. |

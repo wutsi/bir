@@ -106,6 +106,17 @@ class ProfileDocTest(unittest.TestCase):
         self.assertIn({"required": ["full", "fast", "compile"]}, verify["anyOf"])
         self.assertIn("components[].verify.tool", schema_paths(schema))
 
+    def test_verify_maven_options(self):
+        schema = json.loads(SCHEMA.read_text())
+        verify = schema["$defs"]["verify"]["properties"]
+        self.assertEqual("string", verify["reactor"]["type"])
+        self.assertEqual(["spotless", "ktlint"], verify["formatter"]["enum"])
+        paths = schema_paths(schema)
+        self.assertIn("verify.reactor", paths)
+        self.assertIn("verify.formatter", paths)
+        self.assertIn("components[].verify.reactor", paths)
+        self.assertIn("components[].verify.formatter", paths)
+
     def test_project_documents_are_not_profile_settings(self):
         paths = schema_paths(json.loads(SCHEMA.read_text()))
         for key in ("references", "references.rules", "references.product_doc", "references.design_system",

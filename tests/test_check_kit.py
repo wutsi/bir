@@ -186,7 +186,8 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("retired profile key (references.glossary)" in f for f in self.findings()))
 
     def test_schema_optional_keys_are_optional_profile_keys(self):
-        optional = ["deployment.workflows", "conflicts.generated", "conflicts.ordered", "verify.tool", "verify.full",
+        optional = ["deployment.workflows", "conflicts.generated", "conflicts.ordered", "verify.tool",
+                    "verify.reactor", "verify.formatter", "verify.full",
                     "verify.fast",
                     "verify.compile",
                     "verify.format", "verify.notes", "verify.coverage_gate", "plans.naming.pattern",

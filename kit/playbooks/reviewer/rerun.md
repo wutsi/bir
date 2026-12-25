@@ -49,9 +49,6 @@ Rounds are counted from that latest `Final` on.
 
 ## The author's answers
 
-A comment whose footer names the `presenter` (`ai-agent: presenter`) is a demo.
-It is never an author's answer, a finding or a plan link: skip it.
-
 On a re-review, read the author's answers: the thread replies, and the PR
 comments quoting an anchor.
 

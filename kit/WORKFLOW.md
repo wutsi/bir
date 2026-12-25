@@ -36,34 +36,15 @@ the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a su
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes
 that link. The story stays in `in_testing` until its bug ships; then you check it again and move it to done.
 
-**A demo, before testing.** `demo <story-id>` has the `presenter` run the app on
-this machine.
-It starts from the story's pull request head, behind the profile's
-`environment.sandbox.before` steps (typically a demo or mock backend).
-It replays the story's `manual` UI scripts and posts a screenshot of each step
-on the story.
-The screenshot has the `expect` lines and the prototype beside the last one.
-That is what you read to decide whether each criterion passes.
-Entries covered by tests are never replayed.
-With `environment.sandbox.auto`, `ship` runs it on the approved head right
-before the merge, so the story reaches testing with its screenshots.
-It never blocks the merge.
-It changes nothing on the board or in the checklist.
-The checks are still yours.
-It needs the profile's `environment.sandbox` block (`urls`, `before`, personas,
-viewports).
-Each published run is a record on the `bir` branch,
-`.bir/demos/<story>/local/<run>/`, one per story.
-
 **The repository's branches.** bir writes to two, and only through its agents and scripts. A plan groomed before
 the `bir` branch stays on the retired design branch its link names, read there and never written again; a PRD written
-before it stays under `docs/prd/` on the default branch until its first change moves it; a demo posted before it keeps
-its screenshots on the retired `demo` branch, which bir no longer writes:
+before it stays under `docs/prd/` on the default branch until its first change moves it; a demo an older bir
+posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/`, the published demos under `.bir/demos/<story>/local/<run>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint`, `retro-sprint` and the presenter |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint` and `retro-sprint` |
 
 ## The agents
 
@@ -75,7 +56,6 @@ its screenshots on the retired `demo` branch, which bir no longer writes:
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
-| `presenter` | Runs the app on this machine from the story's pull request head, replays its `manual` UI QA scripts and posts them as screenshots on the story (`demo <story-id>`, or before the merge with `environment.sandbox.auto`): for your QA, never a verification | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/record.py`, a run to the `bir` branch; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
@@ -92,13 +72,12 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 
 | Limit | OpenCode | Claude Code |
 | --- | --- | --- |
-| `designer`, `deployer` and `presenter` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
+| `designer` and `deployer` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
 | `product` edits only `.bir/prd/`; `designer` only a PRD's and a story's `prototype/` | enforced | instruction only |
 | Which subagents may launch: the analyst and the `product` agent the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
-| The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `record.py`) | enforced on the edit path and on the command text; `record.py`'s push and `gh api` writes: instruction only | instruction only |
 | No agent writes `GLOSSARY.md`, nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
@@ -187,7 +166,7 @@ on ([`references/principles/decision.md`](references/principles/decision.md)).
 |---|---|
 | `product` | Ask |
 | `analyst` | Decide for a story with a ready PRD or an investigated bug, otherwise Ask |
-| `designer`, `developer`, `reviewer`, `deployer`, `presenter` | Decide |
+| `designer`, `developer`, `reviewer`, `deployer` | Decide |
 
 - You always approve a new or changed prototype. No timer approves one for you.
 - You always approve a deviation from a security, privacy or tenancy MUST.

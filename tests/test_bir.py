@@ -265,7 +265,7 @@ class BirTest(ScratchHome):
         self.assertIn(f"project: {project.resolve()} — clean", result.stdout)
         self.assertIn("missing skill: grilling for", result.stdout)
 
-    def test_init_prepares_a_repository_for_sprints_and_demos(self):
+    def test_init_prepares_a_repository_for_records(self):
         project = Path(self._tmp.name) / "project"
         project.mkdir()
         _git(project, "init", "-q")

@@ -203,7 +203,7 @@
     },
     "environment": {
       "type": "object",
-      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and demo settings. The demo reads only sandbox; `investigate` reproduces a bug in the environment that reported it, and `verify` checks its fix there.",
+      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and screenshot settings. `investigate` reproduces a bug in the environment that reported it, and `verify` checks its fix there.",
       "propertyNames": {
         "enum": ["sandbox", "test", "production"]
       },
@@ -363,17 +363,12 @@
   "$defs": {
     "environment": {
       "type": "object",
-      "description": "One environment's target settings: URLs, origins, personas and demo settings. The demo reads only `sandbox`; `investigate` reproduces a bug in the environment that reported it, and `verify` checks its fix there.",
+      "description": "One environment's target settings: URLs, origins, personas and screenshot settings. `investigate` reproduces a bug in the environment that reported it, and `verify` checks its fix there.",
       "properties": {
-        "auto": {
-          "type": "boolean",
-          "default": false,
-          "description": "true: `ship` runs the demo on the approved pull request head, right before the merge, so the story reaches testing with its screenshots."
-        },
         "mocked": {
           "type": "boolean",
           "default": false,
-          "description": "true: the backend the demo runs against is a mock; the comment's header says so."
+          "description": "true: the backend is a mock, so the sandbox proves nothing about the backend."
         },
         "urls": {
           "type": "object",
@@ -397,7 +392,7 @@
               "background": {
                 "type": "boolean",
                 "default": false,
-                "description": "Keeps running until the demo ends (a server); otherwise it must exit 0."
+                "description": "Keeps running until the tear-down (a server); otherwise it must exit 0."
               },
               "ready": {
                 "type": "string",
@@ -410,7 +405,7 @@
               }
             }
           },
-          "description": "The set-up steps, in order: start the app (and its demo backend)."
+          "description": "The set-up steps, in order: start the app (and its test backend)."
         },
         "after": {
           "type": "array",
@@ -431,7 +426,7 @@
               }
             }
           },
-          "description": "One-shot steps after the replay, always run, after the background steps are stopped."
+          "description": "One-shot clean-up steps, always run, after the background steps are stopped."
         },
         "origins": {
           "type": "array",
@@ -442,7 +437,7 @@
         },
         "personas": {
           "type": "object",
-          "description": "Roles a plan's `as` names, each with the demo's own account: never the account a person uses for QA.",
+          "description": "Roles a plan's `as` names, each with the environment's own test account: never the account a person uses for QA.",
           "additionalProperties": {
             "type": "object",
             "required": [
@@ -559,29 +554,6 @@
             "type": "string"
           },
           "description": "CSS selectors blurred out of every screenshot."
-        },
-        "image": {
-          "type": "object",
-          "properties": {
-            "format": {
-              "enum": [
-                "webp",
-                "jpeg"
-              ],
-              "default": "webp"
-            },
-            "quality": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 75
-            },
-            "max_per_run": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 40
-            }
-          }
         }
       }
     },

@@ -10,11 +10,10 @@ Nine skills ship with this repository. These are the words a user types:
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
-| `demo <story-id>` | [`story`](story/SKILL.md#demo-story-id) | its `demo` mode: the presenter replays the manual QA scripts on this machine, from the PR head, as screenshots |
 | `verify <story-id> [--env <name>] [--dry-run]` | [`verify`](verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
 | `retro-sprint [<sprint-id>]` | [`retro-sprint`](retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
-`revise` and `demo` are modes of `story`. `ship sprint` runs `ship-sprint`.
+`revise` is a mode of `story`. `ship sprint` runs `ship-sprint`.
 
 `groom` and `ship` own no procedure.
 Each reads the skill it names and follows it.
@@ -35,7 +34,7 @@ directory, so an edit here is live at once.
 
 | Skill | When to invoke it | Dispatches |
 | --- | --- | --- |
-| [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`), and the analyst's `designer` |
+| [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, and the analyst's `designer` |
 | [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate) |
 | [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | the `product` runs it; the `designer` builds the prototype |
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | no agent |
@@ -145,7 +144,7 @@ Run the prd-to-story skill for PRD-001   (slice's old name)
 ```
 
 `story`'s modes are `groom`, `revise`, `implement` (alias `push`), `review`,
-`merge`, `ship` (and `ship --to-review`) and `demo`.
+`merge` and `ship` (and `ship --to-review`).
 Its *Agents* table gives the status each one ends on
 ([`story/SKILL.md`](story/SKILL.md#agents)).
 
@@ -159,8 +158,6 @@ A run needs:
 
 - the four phase agents registered (`analyst`, `developer`, `reviewer`,
   `deployer`);
-- the `presenter` registered, for `story`'s `demo` and `ship`
-  (`environment.sandbox.auto`);
 - the three design skills, for a `UI: yes` story.
 
 A missing agent, skill or profile value is a stop, never a fallback.

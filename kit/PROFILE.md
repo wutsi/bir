@@ -223,7 +223,7 @@ A file outside every component's `path` counts as touching them all, except in
 | `components` | list, at least one | yes | — | The components. |
 | `components[].name` | string | yes | — | Its name. A `web` component's standing prototype lives in `docs/prototype/<name>/`. |
 | `components[].path` | string | yes | — | Its folder, from the repository root (`.` for the whole repository). |
-| `components[].kind` | `library` · `service` · `web` · `cli` | yes | — | What it is. `web` components get prototypes and demos. |
+| `components[].kind` | `library` · `service` · `web` · `cli` | yes | — | What it is. `web` components get prototypes. |
 | `components[].title_prefix` | string | yes | — | The scope its stories' titles start with (`tracker.story_title`). |
 | `components[].depends_on` | list of names | no | — | The components it builds against: a change to one of them touches this one too. |
 | `components[].locks` | list of names | no | — | The `locks` its verification holds. |
@@ -278,8 +278,8 @@ components:
 ## `environment`
 
 Where the product runs: `sandbox`, `test` or `production`.
-Each environment has its own URLs, origins, personas and demo settings.
-The demo reads only `environment.sandbox`.
+Each environment has its own URLs, origins, personas and screenshot settings.
+`verify` and `investigate` read them.
 
 `investigate` reproduces a bug in the environment where it was reported, when
 that environment has its `urls`.
@@ -294,15 +294,8 @@ On test, it writes only what a story's QA script says.
 On production, it only reads.
 
 `environment.sandbox` is opt-in.
-Without it, `demo` is not available.
-With it, `demo <story-id>` has the presenter
-([`agents/presenter.md`](agents/presenter.md)):
-
-- start the app on this machine, from the story's pull request;
-- replay the story's manual UI QA scripts;
-- post a screenshot of each step on the story.
-
-It is a walkthrough for whoever runs QA, never a verification.
+With it, `verify` and `investigate` start the app on this machine, as
+[`playbooks/environment/app.md`](playbooks/environment/app.md) says.
 
 The table's `<name>` is one of `sandbox`, `test` or `production`.
 The template's commented `environment` block is a complete `sandbox` example.
@@ -311,22 +304,21 @@ The template's commented `environment` block is a complete `sandbox` example.
 | --- | --- | --- | --- | --- |
 | `environment` | object | no | — | The environments. |
 | `environment.<name>` | object | no | — | One environment: `sandbox`, `test` or `production`. |
-| `environment.<name>.auto` | boolean | no | `false` | `true`: `ship` runs the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
-| `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
+| `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock, so the sandbox proves nothing about the backend. |
 | `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. Add a `service` component's URL for `verify` to check its API. |
 | `environment.<name>.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
-| `environment.<name>.before` | list | no | — | The set-up steps, in order: start the app (and its demo backend). Each runs in the pull request's worktree. |
+| `environment.<name>.before` | list | no | — | The set-up steps, in order: start the app (and its test backend). Each runs in the worktree of the commit being checked. |
 | `environment.<name>.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |
-| `environment.<name>.before[].background` | boolean | no | `false` | `true`: a server, kept running until the demo ends. Otherwise the command must exit 0. |
+| `environment.<name>.before[].background` | boolean | no | `false` | `true`: a server, kept running until the tear-down. Otherwise the command must exit 0. |
 | `environment.<name>.before[].ready` | string | no | — | For a background step: an `http(s)` URL that answers, or `tcp:PORT`, once it is up. |
 | `environment.<name>.before[].timeout` | integer ≥ 1, seconds | no | `120` / `600` | How long to wait for `ready` (120), or for a one-shot step to exit (600). |
 | `environment.<name>.after` | list | no | — | Clean-up steps, always run, once the background steps are stopped. |
 | `environment.<name>.after[].run` | string | yes | — | A shell command; same placeholders as `environment.<name>.before[].run`. |
 | `environment.<name>.after[].timeout` | integer ≥ 1, seconds | no | `600` | How long it may run. |
 | `environment.<name>.origins` | list of origins | no | — | Other origins the app loads from (its API, a CDN, an identity provider). The browser reaches only these and `environment.<name>.urls`. |
-| `environment.<name>.personas` | map | no | — | The roles a plan's QA scripts act as. Each uses the demo's own account, never a person's. |
+| `environment.<name>.personas` | map | no | — | The roles a plan's QA scripts act as. Each uses the environment's own test account, never a person's. |
 | `environment.<name>.personas.<name>` | object | — | — | One role, named as the scripts name it (`guest`, `member`, `admin`). |
-| `environment.<name>.personas.<name>.description` | string | no | — | Who this is, e.g. `a member signed in by the demo backend's sign-in link`. |
+| `environment.<name>.personas.<name>.description` | string | no | — | Who this is, e.g. `a member signed in by the test backend's sign-in link`. |
 | `environment.<name>.personas.<name>.fresh` | string | no | — | A command that creates a new user per script and viewport, writing its Playwright storageState to `{state}`. |
 | `environment.<name>.personas.<name>.auth` | object | yes | — | How the role signs in. |
 | `environment.<name>.personas.<name>.auth.type` | `none` · `link` · `form` · `token` · `command` | yes | — | `none`: not signed in. `link`: open a sign-in URL. `form`: fill a login page. `token`: set a cookie or header. `command`: run your own script (SSO, OAuth, MFA). |
@@ -347,10 +339,6 @@ The template's commented `environment` block is a complete `sandbox` example.
 | `environment.<name>.viewports.<name>.scale` | number ≥ 1 | no | `2` | The screenshot's pixel ratio, at most the device's. |
 | `environment.<name>.default_viewports` | list of names | no | `[mobile, desktop]` | The viewports used when a script names none. The first is the primary. |
 | `environment.<name>.mask` | list of CSS selectors | no | — | Blurred out of every screenshot (personal data, live prices). |
-| `environment.<name>.image` | object | no | — | The screenshots' files. |
-| `environment.<name>.image.format` | `webp` · `jpeg` | no | `webp` | The image format. |
-| `environment.<name>.image.quality` | integer 1–100 | no | `75` | The compression quality. |
-| `environment.<name>.image.max_per_run` | integer ≥ 1 | no | `40` | The most screenshots one demo posts. |
 
 ## `agent_models`
 
@@ -358,7 +346,7 @@ The template's commented `environment` block is a complete `sandbox` example.
 | --- | --- | --- | --- | --- |
 | `agent_models` | object | no | — | The model each agent runs on. Absent: no model is passed, and each agent runs on the session's. |
 | `agent_models.claude` | map | no | — | Under Claude Code. OpenCode reads its models from the project's `opencode.jsonc` instead. |
-| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`, `presenter`): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
+| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
 
 ## `qa`
 

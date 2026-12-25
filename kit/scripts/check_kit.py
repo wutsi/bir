@@ -135,7 +135,7 @@ def check_retired_keys(root: Path) -> list[str]:
 
 
 MOVED_DEMO_KEY = re.compile(
-    r"\bdemo\.(auto|mocked|urls|before|after|origins|personas|viewports|default_viewports|mask|image)\b"
+    r"\bdemo\.(mocked|urls|before|after|origins|personas|viewports|default_viewports|mask)\b"
 )
 
 
@@ -173,27 +173,29 @@ def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
     ]
 
 
-# The `test` target's keys: a demo runs on this machine only, from the pull request head
-# (environment.sandbox.urls, environment.sandbox.before).
+# The `test` target's keys of the removed demo: an environment's URLs are in environment.<name>.urls.
 RETIRED_TEST_TARGET_KEYS = re.compile(r"^\s+(test_url|version_url):", re.MULTILINE)
+RETIRED_ENVIRONMENT_KEY = re.compile(r"environment\.[^.]+\.(auto|image)")
 
 
 def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
-    """A project profile still setting a demo key that is gone, or the old top-level `demo` block."""
+    """A project profile still setting a key of the removed demo, or the old top-level `demo` block."""
     keys = _profile_keys(project)
     findings = []
     if "demo" in keys:
         findings.append(f"{PROFILE}: `demo` is no longer a setting: move its settings under `environment.sandbox`")
     if "demo.retention" in keys:
-        findings.append(f"{PROFILE}: `demo.retention` is no longer a setting: demos are not pruned; delete it")
+        findings.append(f"{PROFILE}: `demo.retention` is no longer a setting: the demo was removed; delete it")
     try:
         text = (project / PROFILE).read_text()
     except OSError:
         text = ""
     retired = [k for k in sorted(keys) if k == "demo.default_target" or re.fullmatch(r"demo\.personas\.[^.]+\.targets", k)]
     retired += sorted({m.group(1) for m in RETIRED_TEST_TARGET_KEYS.finditer(text)})
-    findings += [f"{PROFILE}: `{key}` is no longer a setting: demos run on this machine only "
-                 f"(environment.sandbox.urls, environment.sandbox.before); delete it" for key in retired]
+    findings += [f"{PROFILE}: `{key}` is no longer a setting: the demo was removed "
+                 f"(an environment's URLs are in environment.<name>.urls); delete it" for key in retired]
+    findings += [f"{PROFILE}: `{key}` is no longer a setting: the demo was removed; delete it"
+                 for key in sorted(keys) if RETIRED_ENVIRONMENT_KEY.fullmatch(key)]
     return findings
 
 
@@ -206,7 +208,7 @@ def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
 
 # Agents the kit once had, and what became of each. A project copy of one still claims its old dispatch, and a harness
 # may pick it; a profile model for one sets nothing.
-RETIRED_AGENTS = {"tester": "was removed (QA is manual)"}
+RETIRED_AGENTS = {"tester": "was removed (QA is manual)", "presenter": "was removed (`verify` checks a story)"}
 RENAMED_AGENTS = {"product-manager": "product"}
 
 
@@ -801,10 +803,8 @@ TIGHT_FILES = (
     "kit/playbooks/analyst/qa.md",
     "kit/playbooks/analyst/revise.md",
     "kit/agents/designer.md",
-    "kit/agents/presenter.md",
-    "kit/playbooks/presenter/manifest.md",
-    "kit/playbooks/presenter/personas.md",
-    "kit/playbooks/presenter/publish.md",
+    "kit/playbooks/environment/app.md",
+    "kit/playbooks/environment/personas.md",
     "kit/skills/story/SKILL.md",
     "kit/skills/story/ship.md",
     "kit/skills/story/plan-drift.md",
@@ -967,51 +967,6 @@ def check_records_setup(root: Path, project: Path) -> list[str]:
     return []
 
 
-def check_demo_setup(root: Path, project: Path) -> list[str]:
-    """A profile with an `environment.sandbox` block: its run folders are ignored, and a plain fetch of this clone
-    leaves out the `bir` branch, where the published runs' screenshots live."""
-    if "environment.sandbox" not in _profile_keys(project) or not (project / ".git").exists():
-        return []
-    findings = []
-    ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/demos/run"], capture_output=True)
-    if ignored.returncode:
-        findings.append(".gitignore: .bir/ is not ignored, so a demo run could be committed; run `bir init`")
-    remote = subprocess.run(["git", "-C", str(project), "remote", "get-url", "origin"], capture_output=True)
-    fetch = subprocess.run(["git", "-C", str(project), "config", "--get-all", "remote.origin.fetch"],
-                           capture_output=True, text=True).stdout.split()
-    if not remote.returncode and "^refs/heads/bir" not in fetch:
-        findings.append("git: this clone fetches the bir branch's demo screenshots; run `bir init` to leave it out")
-    return findings
-
-
-# The presenter shows, never verifies: its source names no command that writes the story's description or the board,
-# and it pushes only through record.py.
-PRESENTER = "kit/agents/presenter.md"
-PRESENTER_FORBIDDEN = re.compile(r"^\s*(?:gh issue (?:edit|close|create)|gh project item-edit|git push)\b")
-
-
-def check_presenter_only_shows(root: Path) -> list[str]:
-    lines = _read(root / PRESENTER)
-    if not lines:
-        return []
-    # The frontmatter's denied commands are the point; the body is what the presenter is told to run.
-    start = next((n for n, line in enumerate(lines[1:], 2) if line.strip() == "---"), 0) if lines[0] == "---" else 0
-    findings = [
-        f"{PRESENTER}:{number}: the presenter never runs {line.strip()!r}: a demo ticks, moves and files nothing"
-        for number, line in enumerate(lines, 1)
-        if number > start and PRESENTER_FORBIDDEN.match(line)
-    ]
-    for path in sorted(root.glob("kit/playbooks/presenter/*.md")):
-        findings.extend(
-            f"{_rel(path, root)}:{number}: the presenter never runs {line.strip()!r}: a demo ticks, moves and files nothing"
-            for number, line in enumerate(_read(path), 1)
-            if PRESENTER_FORBIDDEN.match(line)
-        )
-    if not any("NEXT: none" in line for line in lines):
-        findings.append(f"{PRESENTER}: its report must end the chain with `NEXT: none`")
-    return findings
-
-
 KIT_CHECKS = (
     check_outcomes,
     check_gates,
@@ -1030,7 +985,6 @@ KIT_CHECKS = (
     check_qa_covered,
     check_profile_variable_readers,
     check_qa_checklist,
-    check_presenter_only_shows,
     check_rule_sets,
     check_principles,
     check_tight_style,
@@ -1048,7 +1002,6 @@ PROJECT_CHECKS = (
     check_no_shadow,
     check_profile_variables,
     check_records_setup,
-    check_demo_setup,
 )
 BIR = Path(__file__).resolve().parents[2]
 

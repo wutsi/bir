@@ -122,20 +122,17 @@ conflicts:
   ordered: []
 
 # environment:
-#   # Each environment has its own URLs, origins, personas and demo settings.
-#   # The demo reads only `sandbox`. `investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
+#   # Each environment has its own URLs, origins, personas and screenshot settings.
+#   # `investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
 #   # `verify` checks the fix there once it is deployed, and otherwise in `sandbox`.
 #   sandbox:
-#     # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on this machine, from its pull request head, and
-#     # posts them as screenshots on the story — a walkthrough for the person who runs QA, never a verification
-#     # (kit/agents/presenter.md).
-#     auto: false                  # true: ship runs it on the approved head, right before the merge
-#     mocked: false                # true: the backend is a mock; the comment's header says so
+#     # Opt-in: `verify` and `investigate` start the app on this machine (kit/playbooks/environment/app.md).
+#     mocked: false                # true: the backend is a mock, so the sandbox proves nothing about the backend
 #     urls:                        # each `kind: web` component's URL on this machine
 #       app: http://localhost:3000
-#     before:                      # run in the pull request head's worktree, in order; {story}, {run}, {worktree}
+#     before:                      # run in the worktree of the commit being checked, in order; {story}, {run}, {worktree}
 #       - run: "make demo-backend"
-#         background: true         # a server: kept running until the demo ends
+#         background: true         # a server: kept running until the tear-down
 #         ready: tcp:4000          # or an http(s) URL; polled until it answers
 #         timeout: 120
 #       - run: "make dev"
@@ -145,12 +142,12 @@ conflicts:
 #     after:                       # one-shot, always run, after the background steps are stopped
 #       - run: "make demo-reset"
 #     origins: []                  # other origins the app loads from (its API, CDN, identity provider)
-#     personas:                    # roles a plan's `as` names; each uses the demo's own account, never a person's QA one
+#     personas:                    # roles a plan's `as` names; each uses its own test account, never a person's QA one
 #       guest:
 #         description: a visitor who is not signed in
 #         auth: { type: none }
 #       member:
-#         description: a member signed in by the demo backend's sign-in link
+#         description: a member signed in by the test backend's sign-in link
 #         auth: { type: link, url: "http://localhost:4000/demo/sign-in?persona=member" }
 #       admin:
 #         description: an admin of tenant 1
@@ -162,7 +159,6 @@ conflicts:
 #       desktop: { width: 1440, height: 900 }
 #     default_viewports: [mobile, desktop]   # the first one is the primary
 #     mask: []                     # CSS selectors blurred out of every screenshot
-#     image: { format: webp, quality: 75, max_per_run: 40 }
 #   # `test` and `production` use the same settings. `investigate` and `verify` read their urls, origins and personas.
 #   test:
 #     urls: { app: "${APP_TEST_URL}" }
@@ -183,4 +179,3 @@ agent_models:
     developer: sonnet
     reviewer: opus
     deployer: haiku
-    presenter: sonnet

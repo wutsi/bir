@@ -65,7 +65,6 @@ recommendation.
 | `reviewer` | the body of its review |
 | `deployer` | a pull request comment |
 | `designer` | its design note, which the user reads before approving the prototype |
-| `presenter` | the `NOTES` of its report |
 | `product` | the decision log of the PRD (its §9) |
 
 - The comment and the pull request line read

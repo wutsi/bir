@@ -229,8 +229,6 @@ The deployer then does one of these:
 **One merge at a time.**
 A deployer merges a staged pull request.
 It is dispatched only when no other deployer is running.
-A sprint runs no demo, whatever `environment.sandbox.auto` says.
-Dispatch the deployer directly.
 
 - The merge is not a lane, and does not count against the lane cap.
 - It builds nothing locally. The deployer only merges, watches CI and restarts a

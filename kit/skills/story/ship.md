@@ -102,7 +102,7 @@ Resolve the start point in this order. The first row that matches wins.
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review, or report its pass done) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` (with `environment.sandbox.auto`, the `presenter` first: *The demo before testing*) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
@@ -117,7 +117,7 @@ Resolve the start point in this order. The first row that matches wins.
 |---|---|
 | developer `NEXT: review <pr>` | dispatch the reviewer |
 | reviewer `NEXT: implement <id>` | dispatch the developer |
-| reviewer `NEXT: merge <pr>` | dispatch the deployer (the demo first, below) |
+| reviewer `NEXT: merge <pr>` | dispatch the deployer |
 | deployer `NEXT: review <pr>` | dispatch the reviewer |
 | deployer `NEXT: implement <id>` | dispatch the developer (the conflict handoff) |
 | deployer `NEXT: none` | end the chain, as below |
@@ -128,37 +128,3 @@ This holds only when the deployer's report shows the story's worktree and local
 branch removed.
 
 Relay each gate, and resume the same session. On `blocked`, stop the chain.
-
-The presenter is the exception.
-Report its gate and its `blocked`, but never relay them or wait on them (*The
-demo before testing*).
-
-### The demo before testing
-
-With `environment.sandbox.auto: true` in the profile, the chain runs the demo
-on the approved head right before the merge.
-So the story reaches testing with its screenshots.
-
-Wherever the routing dispatches the `deployer`, dispatch `presenter demo <id>`
-first.
-Those places are:
-
-- a reviewer's `NEXT: merge <pr>`;
-- the start-point table's approved head.
-
-Skip the demo when the story already has a presenter comment for this head:
-
-```bash
-gh api repos/<owner>/<repo>/issues/<id>/comments --paginate \
-  --jq '.[] | select(.body | contains("ai-agent: presenter")) | select(.body | contains(" head=<head> -->")) | .id' | wc -l
-```
-
-Then dispatch the deployer, **whatever the presenter reported**.
-A demo never blocks the merge.
-
-- Put its comment URL, its `blocked` reason or its gate's question in the
-  report, beside the QA left to the user.
-- A new head approved again (a conflict resolved, a new round) gets a new demo
-  the same way. Its comment supersedes the earlier one.
-- `--to-review` stops before the deployer, so it runs no demo.
-- Without `environment.sandbox.auto`, nothing here applies.

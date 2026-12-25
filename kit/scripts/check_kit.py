@@ -134,6 +134,25 @@ def check_retired_keys(root: Path) -> list[str]:
     ]
 
 
+MOVED_DEMO_KEY = re.compile(
+    r"\bdemo\.(auto|mocked|urls|before|after|origins|personas|viewports|default_viewports|mask|image)\b"
+)
+
+
+def check_moved_demo_references(root: Path) -> list[str]:
+    """A kit doc or template still names a profile key that moved under environment.sandbox."""
+    files = sorted(root.glob("kit/**/*.md")) + [root / "templates/project-profile.yaml"]
+    findings = []
+    for path in files:
+        for number, line in enumerate(_read(path), 1):
+            for key in sorted(set(MOVED_DEMO_KEY.findall(line))):
+                findings.append(
+                    f"{_rel(path, root)}:{number}: names the retired profile key `demo.{key}`; "
+                    f"it moved to `environment.sandbox.{key}`"
+                )
+    return findings
+
+
 def check_retired_docs_publish(root: Path, project: Path) -> list[str]:
     """A project profile still saying how grooming reaches the default branch: it no longer does, every prototype being
     a record on the `bir` branch."""
@@ -154,15 +173,17 @@ def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
     ]
 
 
-# The `test` target's keys: a demo runs on this machine only, from the pull request head (demo.urls, demo.before).
+# The `test` target's keys: a demo runs on this machine only, from the pull request head
+# (environment.sandbox.urls, environment.sandbox.before).
 RETIRED_TEST_TARGET_KEYS = re.compile(r"^\s+(test_url|version_url):", re.MULTILINE)
 
 
 def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
-    """A project profile still setting a demo key that is gone: how long demos are kept (they are never pruned), or
-    the `test` target's keys (a demo runs on this machine only)."""
+    """A project profile still setting a demo key that is gone, or the old top-level `demo` block."""
     keys = _profile_keys(project)
     findings = []
+    if "demo" in keys:
+        findings.append(f"{PROFILE}: `demo` is no longer a setting: move its settings under `environment.sandbox`")
     if "demo.retention" in keys:
         findings.append(f"{PROFILE}: `demo.retention` is no longer a setting: demos are not pruned; delete it")
     try:
@@ -171,8 +192,8 @@ def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
         text = ""
     retired = [k for k in sorted(keys) if k == "demo.default_target" or re.fullmatch(r"demo\.personas\.[^.]+\.targets", k)]
     retired += sorted({m.group(1) for m in RETIRED_TEST_TARGET_KEYS.finditer(text)})
-    findings += [f"{PROFILE}: `{key}` is no longer a setting: demos run on this machine only (demo.urls, demo.before); "
-                 "delete it" for key in retired]
+    findings += [f"{PROFILE}: `{key}` is no longer a setting: demos run on this machine only "
+                 f"(environment.sandbox.urls, environment.sandbox.before); delete it" for key in retired]
     return findings
 
 
@@ -898,9 +919,9 @@ def check_records_setup(root: Path, project: Path) -> list[str]:
 
 
 def check_demo_setup(root: Path, project: Path) -> list[str]:
-    """A profile with a `demo` block: its run folders are ignored, and a plain fetch of this clone leaves out the `bir`
-    branch, where the published runs' screenshots live."""
-    if "demo" not in {key.split(".")[0] for key in _profile_keys(project)} or not (project / ".git").exists():
+    """A profile with an `environment.sandbox` block: its run folders are ignored, and a plain fetch of this clone
+    leaves out the `bir` branch, where the published runs' screenshots live."""
+    if "environment.sandbox" not in _profile_keys(project) or not (project / ".git").exists():
         return []
     findings = []
     ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", ".bir/demos/run"], capture_output=True)
@@ -947,6 +968,7 @@ KIT_CHECKS = (
     check_gates,
     check_agent_dispatcher,
     check_retired_keys,
+    check_moved_demo_references,
     check_rounds,
     check_conflict_passes,
     check_skill_outcomes,

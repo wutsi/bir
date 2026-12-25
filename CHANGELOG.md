@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The profile's `demo` block moves to `environment.sandbox`.** The schema adds
+  `environment.test` and `environment.production` with the same settings; for
+  now the demo reads only `environment.sandbox`.
+  - Move every key under `demo:` to `environment.sandbox:`; `check_kit.py`
+    flags the old block.
+  - Update profile references to `environment.sandbox.*` when a repository
+    moves its demo settings.
 - **The `prd` skill no longer reloads the profile or project documents.**
   The `product` agent reads `.agents/project-profile.yaml`, `PRODUCT.md`,
   `DESIGN.md` and `GLOSSARY.md` at its start. The skill carries only the rules

@@ -1,10 +1,16 @@
 # The agents
 
-The seven agent definitions that run the workflow — `product`, `analyst`, `designer`, `developer`, `reviewer`,
-`deployer`, `presenter`. QA after a deployment is the user's, by hand, from the plan's `## QA` entries; the
-`presenter` only shows those scripts working, run on this machine from the pull request head, as screenshots (`demo <story-id>`, or before the merge with `demo.auto`), and never verifies anything. Their roles, models and permissions are in
-[`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one needs in order
-to run.
+The seven agent definitions that run the workflow are `product`, `analyst`,
+`designer`, `developer`, `reviewer`, `deployer` and `presenter`.
+QA after a deployment is the user's, by hand, from the plan's `## QA` entries.
+The `presenter` only shows those scripts working.
+It runs on this machine from the pull request head, as screenshots.
+It runs as `demo <story-id>`, or before the merge with
+`environment.sandbox.auto`.
+It never verifies anything.
+Their roles, models and permissions are in
+[`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one
+needs in order to run.
 
 Each file is the source of one agent: its prompt, and its permissions in a harness-neutral frontmatter. No harness
 reads this directory: `tools/bir.py install` renders each harness's copy into its user agents directory — see

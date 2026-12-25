@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "kit/project-profile.schema.json"
 PAGE = ROOT / "kit/PROFILE.md"
+TEMPLATE = ROOT / "templates/project-profile.yaml"
 
 
 def _resolve(node: dict, schema: dict) -> dict:
@@ -50,7 +51,7 @@ def _walk(node: dict, path: str, schema: dict, out: set[str]) -> None:
 
 
 def schema_paths(schema: dict) -> set[str]:
-    """Every setting's dotted path: `tracker.statuses.backlog`, `components[].verify`, `demo.personas.<name>.auth`."""
+    """Every setting's dotted path: `tracker.statuses.backlog`, `components[].verify`, `environment.<name>.personas.<name>.auth`."""
     out: set[str] = set()
     _walk(schema, "", schema, out)
     return out
@@ -80,8 +81,16 @@ class ProfileDocTest(unittest.TestCase):
         })
 
     def test_whole_tokens_only(self):
-        self.assertNotIn("demo.before", documented("set `demo.before[].run` first"))
-        self.assertIn("demo.before[].run", documented("set `demo.before[].run` first"))
+        self.assertNotIn("environment.<name>.before", documented("set `environment.<name>.before[].run` first"))
+        self.assertIn("environment.<name>.before[].run", documented("set `environment.<name>.before[].run` first"))
+
+    def test_environment_has_only_the_three_named_environments(self):
+        schema = json.loads(SCHEMA.read_text())
+        self.assertNotIn("demo", schema["properties"])
+        environment = schema["properties"]["environment"]
+        self.assertEqual(["sandbox", "test", "production"], environment["propertyNames"]["enum"])
+        self.assertIn("environment.<name>.urls", schema_paths(schema))
+        self.assertIn("environment.<name>.personas.<name>.auth.type", schema_paths(schema))
 
     def test_every_setting_is_documented(self):
         paths = schema_paths(json.loads(SCHEMA.read_text()))
@@ -94,6 +103,17 @@ class ProfileDocTest(unittest.TestCase):
         for key in ("references", "references.rules", "references.product_doc", "references.design_system",
                     "references.glossary"):
             self.assertNotIn(key, paths)
+
+    def test_template_flow_values_with_special_characters_are_quoted(self):
+        text = TEMPLATE.read_text()
+        for expected in (
+            'auth: { type: form, component: app, login: /login, '
+            'username: "${DEMO_ADMIN_USER}", password: "${DEMO_ADMIN_PASSWORD}" }',
+            'urls: { app: "${APP_TEST_URL}" }',
+            'urls: { app: "https://app.example.com" }',
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, text)
 
 
 if __name__ == "__main__":

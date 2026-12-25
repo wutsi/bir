@@ -102,7 +102,7 @@ Resolve the start point in this order. The first row that matches wins.
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: implement <id>` | `developer` (the conflict handoff) |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest review is `Round n — Changes requested (author)` on its head | `developer` (address the review, or report its pass done) |
-| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` (with `demo.auto`, the `presenter` first: *The demo before testing*) |
+| an open pull request, with the story in `tracker.statuses.review`, whose latest review is `<Round n|Final> — Approved` on its head | `deployer` (with `environment.sandbox.auto`, the `presenter` first: *The demo before testing*) |
 | an open pull request, with the story in `tracker.statuses.review` | `reviewer` |
 | an open pull request with no review, with the story in `tracker.statuses.in_progress` | `developer` (resume at the checks: it opened the PR and stopped before moving the story to review) |
 | an open pull request in any other status | stop; the status and the pull request disagree |
@@ -135,8 +135,8 @@ demo before testing*).
 
 ### The demo before testing
 
-With `demo.auto: true` in the profile, the chain runs the demo on the approved
-head right before the merge.
+With `environment.sandbox.auto: true` in the profile, the chain runs the demo
+on the approved head right before the merge.
 So the story reaches testing with its screenshots.
 
 Wherever the routing dispatches the `deployer`, dispatch `presenter demo <id>`
@@ -161,4 +161,4 @@ A demo never blocks the merge.
 - A new head approved again (a conflict resolved, a new round) gets a new demo
   the same way. Its comment supersedes the earlier one.
 - `--to-review` stops before the deployer, so it runs no demo.
-- Without `demo.auto`, nothing here applies.
+- Without `environment.sandbox.auto`, nothing here applies.

@@ -541,17 +541,35 @@ class CheckKitTest(unittest.TestCase):
             subprocess.run(["git", "-C", str(self.root), "config", "--add", "remote.origin.fetch", value], check=True)
 
     def test_a_demo_profile_without_the_ignore_and_refspec_is_flagged(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
+        self.write(".agents/project-profile.yaml", PROFILE + "\nenvironment:\n  sandbox:\n    origins: []\n")
         self._git_project()
         found = self.findings()
         self.assertIn(".gitignore: .bir/ is not ignored, so a demo run could be committed; run `bir init`", found)
         self.assertIn("git: this clone fetches the bir branch's demo screenshots; run `bir init` to leave it out", found)
 
     def test_a_prepared_demo_project_is_clean(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
+        self.write(".agents/project-profile.yaml", PROFILE + "\nenvironment:\n  sandbox:\n    origins: []\n")
         self.write(".gitignore", ".bir/\n")
         self._git_project("+refs/heads/*:refs/remotes/origin/*", "^refs/heads/bir", "^refs/heads/demo")
         self.assertEqual([], self.findings())
+
+    def test_a_top_level_demo_block_is_told_to_move(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  origins: []\n")
+        found = self.findings()
+        self.assertIn(".agents/project-profile.yaml: `demo` is no longer a setting: move its settings under "
+                      "`environment.sandbox`", found)
+
+    def test_only_sandbox_turns_on_the_demo_setup_checks(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nenvironment:\n  test:\n    origins: []\n")
+        self.write(".gitignore", ".bir/\n")
+        self._git_project()
+        self.assertEqual([], self.findings())
+
+    def test_the_kit_never_names_a_demo_profile_key(self):
+        self.write("kit/skills/x/SKILL.md",
+                   "---\nname: x\ndescription: x\n---\nRead `demo.auto` first.\n")
+        self.assertIn("kit/skills/x/SKILL.md:5: names the retired profile key `demo.auto`; it moved to "
+                      "`environment.sandbox.auto`", self.findings())
 
     def test_a_demo_retention_is_told_to_go(self):
         self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  retention: { after_done_days: 30 }\n")
@@ -567,7 +585,7 @@ class CheckKitTest(unittest.TestCase):
         for key in ("demo.default_target", "demo.personas.admin.targets", "test_url", "version_url"):
             with self.subTest(key=key):
                 self.assertIn(f".agents/project-profile.yaml: `{key}` is no longer a setting: demos run on this "
-                              "machine only (demo.urls, demo.before); delete it", found)
+                              "machine only (environment.sandbox.urls, environment.sandbox.before); delete it", found)
 
     def test_no_demo_block_no_demo_check(self):
         self.write(".gitignore", ".bir/\n")
@@ -610,6 +628,23 @@ class CheckKitTest(unittest.TestCase):
     def test_real_kit_with_the_template_profile_is_clean(self):
         self.write(".agents/project-profile.yaml", (BIR / "templates/project-profile.yaml").read_text())
         self.assertEqual([], check_kit.main(self.root, BIR))
+
+    def test_changed_environment_prose_is_tight(self):
+        for name, marker in (
+            ("kit/LIFECYCLE.md", "**Screenshots first, with a demo:**"),
+            ("kit/WORKFLOW.md", "**A demo, before testing.**"),
+            ("kit/agents/README.md", "The seven agent definitions"),
+        ):
+            with self.subTest(file=name):
+                path = BIR / name
+                lines = path.read_text().splitlines()
+                start = next(i for i, line in enumerate(lines, 1) if marker in line)
+                end = next((i for i in range(start, len(lines) + 1) if not lines[i - 1].strip()), len(lines) + 1)
+                for number in range(start, end):
+                    self.assertLessEqual(len(lines[number - 1]), 80, f"{name}:{number}: line too long")
+                for sentence in (s for n, s in check_kit._prose_sentences(path.read_text()) if n == start):
+                    self.assertLessEqual(len(sentence.split()), 30, f"{name}:{start}: sentence too long: {sentence}")
+                    self.assertNotIn(" — ", sentence, f"{name}:{start}: dash clause: {sentence}")
 
 
 if __name__ == "__main__":

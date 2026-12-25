@@ -266,7 +266,8 @@ fields, test names and UI copy.
   the test framework's closest form).
 - That test is at the level the plan names (`TDD-8`). What an API answers is
   tested through the endpoint, so CI catches it before the merge.
-- Automate all you can there. The user's manual QA on TEST is a second check.
+- Automate all you can there. The check on TEST after the deployment is a second
+  one.
   For a `covered` criterion, that test is the only one.
 - Only a criterion the plan's `## QA` note says nothing in the repository can
   reach has none.

@@ -34,8 +34,8 @@ directory, so an edit here is live at once.
 
 | Skill | When to invoke it | Dispatches |
 | --- | --- | --- |
-| [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, and the analyst's `designer` |
-| [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate) |
+| [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `tester`, and the analyst's `designer` |
+| [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `tester`, `analyst` (`revise`, on a plan gate) |
 | [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | the `product` runs it; the `designer` builds the prototype |
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
@@ -52,7 +52,8 @@ What each one does:
   - It runs each lane's developer and reviewer itself, on the `story` skill's
     routing.
   - It merges the approved PRs one at a time, through the deployer.
-  - It leaves each deployed story's QA to the user, and records progress.
+  - It has each deployed story verified, one at a time, through the tester.
+  - It leaves the rest of the QA to the user, and records progress.
   - Once `run.end` is logged, it runs `retro-sprint` for the sprint.
   - Background subagents run its lanes in parallel. Without them it runs one
     lane.
@@ -95,7 +96,8 @@ What each one does:
   - It stops when the environment given with `--env` is not usable.
   - It posts one comment on the story for each run, with the evidence.
   - With `--dry-run`, it prints the result and writes nothing to GitHub.
-  - It ticks, moves and files nothing.
+  - It ticks, moves and files nothing. The `tester` agent follows it in `ship`,
+    then ticks and moves the story itself.
 
 The two story skills are orchestrators.
 The main thread never writes code, commits, pushes, reviews, merges or edits the
@@ -207,6 +209,7 @@ The two story skills need:
   it runs one lane and says so. It runs:
   - up to the profile's `sprint.lanes` phase agents (four when absent);
   - one deployer;
+  - one tester;
   - an `analyst revise`.
 
   Each phase agent dispatches its helpers in the foreground, so it cannot end
@@ -226,7 +229,7 @@ The two story skills need:
   - a phase's start and end;
   - the friction and plan departures its agent reported;
   - a gate opened and answered;
-  - a lock wait, a merge, a ship or a drop.
+  - a lock wait, a merge, a ship, a verification or a drop.
 
 `kit/scripts/record.py` publishes the folder to the same path on the
 repository's `bir` branch at each checkpoint.

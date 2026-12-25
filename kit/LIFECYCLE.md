@@ -136,9 +136,9 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 ## 5 · Ship
 
 **You say:** 
-- `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed in three phases 
-(implement, review, deploy), each in a fresh agent session, and stops only when
-it needs you. QA is yours (step 6).
+- `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed and verified in four phases
+(implement, review, deploy, verify), each in a fresh agent session, and stops only when
+it needs you. What the tester leaves is yours (step 6).
 - or `ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.
@@ -217,12 +217,38 @@ testing.
 
 > **Your call:** none.
 
+### 5.4 · Verify
+
+**The agent does:**
+1. The `tester` checks each acceptance criterion on TEST. When TEST is not usable, it uses the sandbox.
+2. It posts one comment on the story: `PASS`, `FAIL` or `NOT VERIFIED` for each criterion, with the evidence.
+3. It ticks each criterion that passed, and writes where on the item. It unticks a `(covered by tests)` item that failed.
+4. It moves the story to done when every criterion passed and no QA item is unticked.
+
+It never fixes code and never files a bug. With neither `environment.test.urls` nor `environment.sandbox` in the
+profile, nothing is verified and the whole QA is yours.
+
+Under `ship sprint`, stories are verified one at a time. After a failure, the waiting stories that depend on the failed
+one are held back for that sprint, and the report names them.
+
+**You get:**
+
+| Artifact                                              | Where                   |
+|-------------------------------------------------------|-------------------------|
+| The verdicts and their evidence                       | a comment on the story  |
+| The criteria that passed, ticked, with where          | the story's description |
+| The story in **done**, or in **in testing** with what is left | the board       |
+
+> **Your call:** none, unless something is left (step 6). If only `Decided — …` or `Assumed — …` items are left, tick
+> the ones you agree with. `ship <story-id>` then moves the story to done.
+
 To rerun a single phase, for example after fixing something by hand, say `Run the story skill for implement
 <story-id>`, `review <pr-number>` or `merge <pr-number>`.
 
 ## 6 · QA
 
-QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
+QA starts from what the `tester` left: the criteria that failed, and the ones it could not verify.
+A story it moved to **done** needs nothing from you.
 
 **Evidence on request, with `verify`:** `verify <story-id>` checks each
 acceptance criterion and gives it `PASS`, `FAIL` or `NOT VERIFIED`, with the
@@ -232,17 +258,20 @@ Otherwise it uses the sandbox, then a local worktree.
 Choose the place yourself with `--env local|sandbox|test|production`.
 It posts one comment on the story for each run, with the screenshots and logs.
 Add `--dry-run` to print the result instead.
-It only reports: you still tick the checklist and move the story to done.
+It only reports, and ticks nothing.
 
-**You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
-tests cover, `(covered by tests)`. The `(manual)` items, and any unticked `AC<n>` item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section
-(the story's **QA:** link) on TEST — where to start, what to do, what to see, and the prototype page to compare with —
-and tick it when every `expect` holds.
+**You do:** open the story, and read the tester's comment. Its `## QA` checklist shows where QA stands:
 
-**Done when every box is ticked.** Move a story to done only once its checklist is complete: a convention you keep, not
-one the agents enforce (moving to done stays yours).
+- A ticked `(covered by tests)` item is proven by the code's tests.
+- `verified on test` means that the tester saw it pass on TEST.
+- `verified on sandbox` means that it passed on a sandbox copy. Check it on TEST if the deployed version matters.
+- Every unticked item is yours. Follow its script from the plan's `## QA` section (the story's **QA:** link) on TEST,
+  and tick it when every `expect` holds.
 
-- **A check passes:** tick it. When all are ticked, move the card to **done**.
+**Done when every box is ticked.** The tester moves a story to done only when every criterion passed and no box is
+unticked. In any other case the move is yours.
+
+- **A check you ran passes:** tick it. When all are ticked, move the card to **done**.
 - **A `Decided — …` or `Assumed — …` item:** an answer an agent gave for you.
   It has no script. Tick it when you agree, or file a bug when you do not.
 - **A check fails:** file a bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's
@@ -280,10 +309,11 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `.bir/stories/<id>/prototype/`; the developer folds it into `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |
-| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `bir` branch          | you                            |
+| QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `bir` branch          | tester, you                    |
 | Plan (and its revisions)                 | 4, 4.1        | analyst                      | the `bir` branch                                         | developer, reviewer, deployer  |
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
+| Verification comment and ticks           | 5 · verify    | tester                       | the story                                                | you                            |
 | A bug's root cause and evidence          | before 4      | `investigate`                | the bug's issue body and its attachments                 | you, analyst          |
 | Bug                                      | 6 · QA        | you, or `investigate`        | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `retro-sprint`            |

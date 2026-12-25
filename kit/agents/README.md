@@ -1,8 +1,9 @@
 # The agents
 
-The six agent definitions that run the workflow are `product`, `analyst`,
-`designer`, `developer`, `reviewer` and `deployer`.
-QA after a deployment is the user's, by hand, from the plan's `## QA` entries.
+The seven agent definitions that run the workflow are `product`, `analyst`,
+`designer`, `developer`, `reviewer`, `deployer` and `tester`.
+The `tester` checks a deployed story from the plan's `## QA` entries, and the
+user checks what it leaves.
 Their roles, models and permissions are in
 [`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one
 needs in order to run.
@@ -35,6 +36,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | none — it reads, runs the repository's checks and posts its review |
 | `deployer` | none — it merges, waits, restarts a failed run and reports |
+| `tester` | none — it reads the kit's `verify` skill as a file, and needs `playwright-cli` to check a page |
 
 ### The design skills
 

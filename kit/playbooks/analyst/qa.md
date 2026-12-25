@@ -9,13 +9,13 @@ The analyst follows this playbook in three places:
 ## The plan's `## QA` section
 
 Every plan ends with a `## QA` section.
-It holds the checks agreed now, before any code exists, that a person runs on
-TEST after the deployment.
+It holds the checks agreed now, before any code exists, that the `tester` or a
+person runs on TEST after the deployment.
 
-- QA is manual on purpose: people spend their attention on the criteria and on
-  verifying the result.
-- The user decides each check. `verify <story-id>` can gather the evidence when
-  the user asks, and ticks nothing.
+- The `tester` follows each script after the deployment, and ticks what passed.
+  So write each step and each `expect` so that it can be followed as written.
+- The user checks what the `tester` could not verify.
+- `verify <story-id>` gathers the evidence when the user asks. It ticks nothing.
 - The section holds one fenced `yaml` list, with one entry per acceptance
   criterion, in the order of the `AC<n>` labels.
 
@@ -139,8 +139,8 @@ Who ticks an item:
 
 | The item | Ticked by |
 |---|---|
-| `covered` | the deployer, when it moves the story to testing |
-| `manual` | the user, once they have checked it on TEST; they link the bug they filed when it fails |
+| `covered` | the deployer, when it moves the story to testing; the `tester` unticks it when its check fails |
+| `manual` | the `tester`, when its check passes, adding ` — verified on test` or ` — verified on sandbox`; otherwise the user, once they have checked it on TEST; they link the bug they filed when it fails |
 | `Decided — …` or `Assumed — …` | the user, when they agree with the answer |
 
 **On a revised plan**, rebuild the checklist from the plan:

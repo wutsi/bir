@@ -14,7 +14,8 @@ TEST after the deployment.
 
 - QA is manual on purpose: people spend their attention on the criteria and on
   verifying the result.
-- No agent runs these checks.
+- The user decides each check. `verify <story-id>` can gather the evidence when
+  the user asks, and ticks nothing.
 - The section holds one fenced `yaml` list, with one entry per acceptance
   criterion, in the order of the `AC<n>` labels.
 

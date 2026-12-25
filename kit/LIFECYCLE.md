@@ -244,6 +244,14 @@ that cannot be followed, or a bug.
 The demo signs in with the profile's demo accounts, never the one you test
 with, so it uses up none of your scripts' preconditions.
 
+**Evidence on request, with `verify`:** `verify <story-id>` checks each
+acceptance criterion and gives it `PASS`, `FAIL` or `NOT VERIFIED`, with the
+evidence.
+It checks a bug where the bug was found, when the fix is deployed there.
+Otherwise it uses the sandbox, then a local worktree.
+Choose the place yourself with `--env local|sandbox|test|production`.
+It only reports: you still tick the checklist and move the story to done.
+
 **You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
 tests cover, `(covered by tests)`. The `(manual)` items, and any unticked `AC<n>` item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section
 (the story's **QA:** link) on TEST — where to start, what to do, what to see, and the prototype page to compare with —

@@ -30,7 +30,7 @@ It files the bug in `triaged` with its root cause and evidence, ready to groom.
 An epic moves once on its own: when the developer moves its first story to `in_progress`, an epic still in
 `backlog`, `triaged` or `ready` moves to `in_progress` with it. Every later status of the epic stays yours.
 
-**QA is yours.** No agent runs QA: you follow the plan's `manual` scripts on TEST and tick the story's checklist (the
+**QA is yours.** `verify <story-id>` can gather the evidence when you ask, but it ticks nothing. You follow the plan's `manual` scripts on TEST and tick the story's checklist (the
 deployer ticks the `covered` items). When a check fails, you file one bug, labelled `tracker.issue_labels.bug`, with
 the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a sub-issue of the story's epic (or of the
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes

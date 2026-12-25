@@ -830,6 +830,7 @@ TIGHT_FILES = (
     "kit/skills/ship/SKILL.md",
     "kit/skills/groom/SKILL.md",
     "kit/skills/investigate/SKILL.md",
+    "kit/skills/verify/SKILL.md",
     "kit/skills/prd/prd-template.md",
     "kit/skills/README.md",
     "kit/PROFILE.md",

@@ -225,6 +225,105 @@ class PartialRunTest(unittest.TestCase):
         self.assertIn("#1 reviewer session r1: unknown note kind mood", metrics["anomalies"])
 
 
+def fake_metrics(sprint, shipped=1, active=3600, stopped=0, lead=600, agent=300, gate=60, wait=120,
+                 merge=60, rounds=1, revises=0, handoffs=0, findings=0, ended=True):
+    stories = [{
+        "id": number + 1, "outcome": "shipped", "lead_seconds": lead,
+        "agent_seconds": {"developer": agent}, "gates": [{"seconds": gate}],
+        "wait_seconds": wait, "merge_queue_seconds": merge, "review_rounds": rounds,
+        "revises": revises, "handoffs": [None] * handoffs,
+        "findings": {"quality": findings} if findings else {},
+    } for number in range(shipped)]
+    return {"sprint": sprint, "run": {"ended": ended, "active_seconds": active, "stopped_seconds": stopped},
+            "stories": stories}
+
+
+def write_metrics(folder, data):
+    folder.mkdir(parents=True)
+    (folder / "metrics.json").write_text(json.dumps(data))
+
+
+class ComparisonTest(unittest.TestCase):
+    def test_performance_is_per_shipped_story(self):
+        values = retro.performance(fake_metrics(
+            "s", shipped=2, active=7200, stopped=600, lead=1800, agent=900, gate=300, wait=120,
+            merge=60, rounds=2, revises=1, handoffs=1, findings=4))
+        self.assertEqual({
+            "shipped": 2,
+            "active_seconds_per_shipped": 3600,
+            "lead_seconds_median": 1800,
+            "agent_seconds_per_shipped": 900,
+            "gate_seconds_per_shipped": 300,
+            "wait_seconds_per_shipped": 120,
+            "merge_queue_seconds_per_shipped": 60,
+            "stopped_seconds_per_shipped": 300,
+            "review_rounds_per_shipped": 2,
+            "revises_per_shipped": 1,
+            "handoffs_per_shipped": 1,
+            "findings_per_shipped": 4,
+        }, values)
+
+    def test_performance_without_shipped_stories_has_no_per_story_values(self):
+        values = retro.performance(fake_metrics("s", shipped=0))
+        self.assertEqual(0, values["shipped"])
+        self.assertTrue(all(value is None for key, value in values.items() if key != "shipped"))
+
+    def test_comparison_uses_the_previous_seven_finished_sprints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for day in range(1, 9):
+                folder = root / f"2026-01-{day:02d}"
+                write_metrics(folder, fake_metrics(folder.name, ended=day != 6))
+            current = root / "2026-01-09"
+            write_metrics(current, fake_metrics(current.name))
+            write_metrics(root / "2026-02-01", fake_metrics("2026-02-01"))
+            result = retro.comparison(fake_metrics(current.name), current)
+        self.assertEqual(
+            ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04", "2026-01-05",
+             "2026-01-07", "2026-01-08"], result["previous"])
+
+    def test_comparison_median_and_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, active, lead, rounds in (
+                    ("2026-01-01", 3600, 1200, 1),
+                    ("2026-01-02", 7200, 2400, 3),
+                    ("2026-01-03", 10800, 3600, 5)):
+                write_metrics(root / name, fake_metrics(
+                    name, active=active, lead=lead, rounds=rounds, findings=rounds))
+            current = root / "2026-01-04"
+            data = fake_metrics(current.name, shipped=2, active=3600, lead=1200, findings=5)
+            write_metrics(current, data)
+            result = retro.comparison(data, current)
+        self.assertEqual(1, result["median"]["shipped"])
+        self.assertEqual(7200, result["median"]["active_seconds_per_shipped"])
+        self.assertEqual(2400, result["median"]["lead_seconds_median"])
+        self.assertEqual(3, result["median"]["review_rounds_per_shipped"])
+        self.assertEqual(3, result["median"]["findings_per_shipped"])
+        self.assertEqual(2, result["current"]["shipped"])
+        self.assertEqual(-75, result["change_pct"]["active_seconds_per_shipped"])
+        self.assertEqual(-50, result["change_pct"]["lead_seconds_median"])
+        self.assertEqual(67, result["change_pct"]["findings_per_shipped"])
+        self.assertEqual(100, result["change_pct"]["shipped"])
+        self.assertIsNone(result["change_pct"]["stopped_seconds_per_shipped"])
+        self.assertEqual(4, result["improved"])
+        self.assertEqual(12, result["comparable"])
+
+    def test_comparison_reads_an_earlier_sprint_from_its_events_log(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            earlier = root / "2026-01-01"
+            earlier.mkdir()
+            (earlier / "events.log").write_text(LOG)
+            current = root / "2026-01-02"
+            current.mkdir()
+            data = retro.metrics(retro.read_log(LOG.splitlines())[0], current.name)
+            result = retro.comparison(data, current)
+        self.assertEqual(["2026-01-01"], result["previous"])
+        self.assertEqual(result["current"]["active_seconds_per_shipped"],
+                         result["sprints"][0]["active_seconds_per_shipped"])
+
+
 class CommandTest(unittest.TestCase):
     def test_writes_metrics_json_beside_the_log_and_prints_a_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -235,9 +334,28 @@ class CommandTest(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr)
             metrics = json.loads((sprint / "metrics.json").read_text())
             self.assertEqual("2026-12-19-sprint", metrics["sprint"])
+            self.assertEqual({"previous", "sprints", "sprint", "current", "median", "change_pct", "improved",
+                              "comparable"}, set(metrics["comparison"]))
             self.assertIn("| #1 | shipped | 3h 10m |", result.stdout)
             self.assertIn("| 3 | 2 |\n", result.stdout)  # #1: three findings, two notes
             self.assertIn("Findings: quality 1, testing 2; notes: env 1, off-plan 1, repo 1.", result.stdout)
+
+    def test_writes_the_comparison_and_prints_its_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_metrics(root / "2026-01-01", fake_metrics("2026-01-01"))
+            sprint = root / "2026-12-19-sprint"
+            sprint.mkdir()
+            (sprint / "events.log").write_text(LOG)
+            result = subprocess.run([sys.executable, str(SCRIPT), str(sprint)], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            metrics = json.loads((sprint / "metrics.json").read_text())
+            self.assertEqual(["2026-01-01"], metrics["comparison"]["previous"])
+            self.assertIn("## Against the past 7 sprints", result.stdout)
+            self.assertIn("Compared with the previous 1 finished sprint: `2026-01-01`.", result.stdout)
+            self.assertIn("| Active time per shipped story |", result.stdout)
+            self.assertIn("Improved", result.stdout)
+            self.assertIn("| 2026-01-01 | 1 |", result.stdout)
 
     def test_a_folder_without_a_log_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

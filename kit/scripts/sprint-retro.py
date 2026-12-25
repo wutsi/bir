@@ -16,6 +16,8 @@ the `retro-sprint` skill reads them and explains them. Durations are in seconds.
   rounds, the plan revisions and the deployer's handoffs; the agents' notes (`phase.note`: friction by kind, and
   where the code left the plan) and the reviewer's blocking findings by category (a `phase.end`'s `findings`), as the
   agents reported them.
+- The comparison: the sprint's metrics per shipped story against the previous 7 finished sprint folders beside it,
+  their median and the change, and each sprint's history row.
 - Anomalies: an unknown event, a phase without its end, a phase started twice, a note kind or a finding category
   outside the closed sets below. A line that does not parse is reported by its number and skipped.
 
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import json
 import re
+import statistics
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,6 +43,30 @@ EVENTS = {
 NOTE_KINDS = {"plan", "repo", "kit", "env", "tooling", "off-plan"}
 # A FINDINGS category of agent-report.md.
 FINDING_CATEGORIES = {"acceptance", "plan", "quality", "architecture", "testing", "readiness", "hygiene", "domain", "conflict"}
+# The metrics compared with the previous sprints: key, label, kind, whether a higher value is better.
+PERFORMANCE = (
+    ("shipped", "Shipped stories", "count", True),
+    ("active_seconds_per_shipped", "Active time per shipped story", "duration", False),
+    ("lead_seconds_median", "Median lead time per shipped story", "duration", False),
+    ("agent_seconds_per_shipped", "Agent time per shipped story", "duration", False),
+    ("gate_seconds_per_shipped", "Your gates per shipped story", "duration", False),
+    ("wait_seconds_per_shipped", "Wait for a lane per shipped story", "duration", False),
+    ("merge_queue_seconds_per_shipped", "Merge queue per shipped story", "duration", False),
+    ("stopped_seconds_per_shipped", "Stopped time per shipped story", "duration", False),
+    ("review_rounds_per_shipped", "Review rounds per shipped story", "ratio", False),
+    ("revises_per_shipped", "Plan revisions per shipped story", "ratio", False),
+    ("handoffs_per_shipped", "Handoffs per shipped story", "ratio", False),
+    ("findings_per_shipped", "Blocking findings per shipped story", "ratio", False),
+)
+# The columns of the per-sprint history table.
+HISTORY = (
+    ("active_seconds_per_shipped", "Active/story", "duration"),
+    ("lead_seconds_median", "Lead", "duration"),
+    ("agent_seconds_per_shipped", "Agents/story", "duration"),
+    ("gate_seconds_per_shipped", "Gates/story", "duration"),
+    ("review_rounds_per_shipped", "Rounds/story", "ratio"),
+    ("findings_per_shipped", "Findings/story", "ratio"),
+)
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)((?: [a-z][a-z_]*=\"(?:[^\"\\]|\\.)*\")+)$")
 FIELD = re.compile(r" ([a-z][a-z_]*)=\"((?:[^\"\\]|\\.)*)\"")
 ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "r": "\r", "t": "\t"}
@@ -283,11 +310,157 @@ def metrics(events: list[dict], sprint: str) -> dict:
     }
 
 
+def performance(m: dict) -> dict:
+    """A sprint's comparable numbers: per shipped story, so sprints of different sizes compare."""
+    shipped = [row for row in m["stories"] if row["outcome"] == "shipped"]
+    count = len(shipped)
+    values = {key: None for key, *_ in PERFORMANCE}
+    values["shipped"] = count
+    if not count:
+        return values
+    leads = [row["lead_seconds"] for row in shipped if row["lead_seconds"] is not None]
+
+    def per_story(seconds: int) -> int:
+        return int(round(seconds / count))
+
+    values.update({
+        "active_seconds_per_shipped": per_story(m["run"]["active_seconds"]),
+        "lead_seconds_median": int(round(statistics.median(leads))) if leads else None,
+        "agent_seconds_per_shipped": per_story(sum(sum(row["agent_seconds"].values()) for row in shipped)),
+        "gate_seconds_per_shipped": per_story(sum(g["seconds"] for row in shipped for g in row["gates"])),
+        "wait_seconds_per_shipped": per_story(sum(row["wait_seconds"] for row in shipped)),
+        "merge_queue_seconds_per_shipped": per_story(sum(row["merge_queue_seconds"] for row in shipped)),
+        "stopped_seconds_per_shipped": per_story(m["run"]["stopped_seconds"]),
+        "review_rounds_per_shipped": round(sum(row["review_rounds"] for row in shipped) / count, 2),
+        "revises_per_shipped": round(sum(row["revises"] for row in shipped) / count, 2),
+        "handoffs_per_shipped": round(sum(len(row["handoffs"]) for row in shipped) / count, 2),
+        "findings_per_shipped": round(sum(sum(row["findings"].values()) for row in shipped) / count, 2),
+    })
+    return values
+
+
+def _read_metrics(folder: Path) -> dict | None:
+    """A finished sprint's metrics: its metrics.json when present, else counted from its events.log."""
+    path = folder / "metrics.json"
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text())
+            if isinstance(data, dict) and isinstance(data.get("stories"), list) and isinstance(data.get("run"), dict):
+                return data
+        except (OSError, json.JSONDecodeError):
+            pass
+    log = folder / "events.log"
+    if not log.is_file():
+        return None
+    events, _ = read_log(log.read_text().splitlines())
+    return metrics(events, folder.resolve().name)
+
+
+def _rounded_median(key: str, values: list) -> int | float | None:
+    if not values:
+        return None
+    middle = statistics.median(values)
+    if key.endswith("_seconds_per_shipped") or key == "lead_seconds_median":
+        return int(round(middle))
+    return round(middle, 2)
+
+
+def comparison(current: dict, folder: Path) -> dict:
+    """The current sprint against the previous 7 finished sprints beside it."""
+    now = performance(current)
+    previous = []
+    parent = folder.resolve().parent
+    if parent.is_dir():
+        for path in sorted(parent.iterdir(), key=lambda item: item.name, reverse=True):
+            if not path.is_dir() or path.name >= current["sprint"]:
+                continue
+            earlier = _read_metrics(path)
+            if not earlier or not earlier.get("run", {}).get("ended"):
+                continue
+            previous.append({"sprint": path.name, **performance(earlier)})
+            if len(previous) == 7:
+                break
+    previous.reverse()
+    medians = {
+        key: _rounded_median(key, [item[key] for item in previous if item[key] is not None])
+        for key, *_ in PERFORMANCE
+    }
+    changes = {}
+    improved = comparable = 0
+    for key, _, _, higher_is_better in PERFORMANCE:
+        current_value, median = now[key], medians[key]
+        if current_value is None or median is None:
+            changes[key] = None
+            continue
+        comparable += 1
+        changes[key] = int(round((current_value - median) / median * 100)) if median else None
+        if current_value != median and (current_value > median) == higher_is_better:
+            improved += 1
+    return {
+        "sprint": current["sprint"],
+        "previous": [item["sprint"] for item in previous],
+        "sprints": previous,
+        "current": now,
+        "median": medians,
+        "change_pct": changes,
+        "improved": improved,
+        "comparable": comparable,
+    }
+
+
 def duration(seconds: int | None) -> str:
     if seconds is None:
         return "—"
     hours, minutes = divmod(int(seconds) // 60, 60)
     return f"{hours}h {minutes:02d}m" if hours else f"{minutes}m"
+
+
+def _value(value, kind: str) -> str:
+    if value is None:
+        return "—"
+    if kind == "duration":
+        return duration(value)
+    if kind == "ratio":
+        return f"{value:g}"
+    return str(int(value)) if float(value).is_integer() else f"{value:g}"
+
+
+def _change(percent: int | None) -> str:
+    if percent is None:
+        return "—"
+    return "0%" if percent == 0 else f"{percent:+d}%"
+
+
+def comparison_summary(c: dict) -> list[str]:
+    previous = c["previous"]
+    lines = ["", "## Against the past 7 sprints", ""]
+    if previous:
+        names = ", ".join(f"`{name}`" for name in previous)
+        noun = "sprint" if len(previous) == 1 else "sprints"
+        lines += [
+            f"Compared with the previous {len(previous)} finished {noun}: {names}.",
+            "The median is the baseline; lower is better except shipped stories.",
+        ]
+    else:
+        lines.append("No earlier finished sprint to compare beside this one.")
+    median_label = f"Past {len(previous)} median" if previous else "Past 7 median"
+    lines += ["", f"| Metric | This sprint | {median_label} | Change |", "|---|---|---|---|"]
+    for key, label, kind, _ in PERFORMANCE:
+        earlier = c["median"][key] if previous else None
+        lines.append(
+            f"| {label} | {_value(c['current'][key], kind)} | {_value(earlier, kind)} | "
+            f"{_change(c['change_pct'][key] if previous else None)} |"
+        )
+    if previous:
+        lines += ["", f"Improved {c['improved']} of {c['comparable']} metrics against the median."]
+    lines += ["", "| Sprint | Shipped | " + " | ".join(label for _, label, _ in HISTORY) + " |",
+              "|---|---|" + "---|" * len(HISTORY)]
+    rows = c["sprints"] + [{"sprint": c["sprint"], **c["current"]}]
+    for row in rows:
+        cells = [row["sprint"], _value(row["shipped"], "count")]
+        cells += [_value(row[key], kind) for key, _, kind in HISTORY]
+        lines.append("| " + " | ".join(cells) + " |")
+    return lines
 
 
 def summary(m: dict, bad: list[int]) -> str:
@@ -316,6 +489,8 @@ def summary(m: dict, bad: list[int]) -> str:
             f"{duration(sum(row['agent_seconds'].values()))} | {duration(sum(g['seconds'] for g in row['gates']))} | "
             f"{duration(row['wait_seconds'])} | {row['review_rounds']} | {row['revises']} | {len(row['handoffs'])} | "
             f"{sum(row['findings'].values())} | {len(row['notes'])} |")
+    if m.get("comparison"):
+        lines += comparison_summary(m["comparison"])
     if m["anomalies"] or bad:
         lines += ["", "Anomalies: " + "; ".join(m["anomalies"] + [f"line {n} is not an event" for n in bad])]
     return "\n".join(lines) + "\n"
@@ -333,6 +508,7 @@ def main(argv: list[str]) -> int:
     events, bad = read_log(log.read_text().splitlines())
     result = metrics(events, folder.resolve().name)
     result["unparsed_lines"] = bad
+    result["comparison"] = comparison(result, folder)
     (folder / "metrics.json").write_text(json.dumps(result, indent=2) + "\n")
     print(summary(result, bad), end="")
     print(f"\n{folder / 'metrics.json'}")

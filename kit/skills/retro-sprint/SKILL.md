@@ -1,6 +1,6 @@
 ---
 name: retro-sprint
-description: Use when asked for a retro of a sprint `ship-sprint` ran — e.g. "retro the sprint", "sprint retro", "retro-sprint", "what slowed the last sprint down". Reads the sprint's events log and run file, counts where the time went and what the agents reported, follows the outliers into the pull requests, plans and gates, and writes the sprint's retro.md with proposals for the process, the work and the kit. Not for shipping (use `ship-sprint`).
+description: Use when asked for a retro of a sprint `ship-sprint` ran — e.g. "retro the sprint", "sprint retro", "retro-sprint", "what slowed the last sprint down". Reads the sprint's events log and run file, counts where the time went and what the agents reported, compares it with the past 7 sprints, follows the outliers into the pull requests, plans and gates, and writes the sprint's retro.md with proposals, 3 to 5 recommendations and the comparison. Not for shipping (use `ship-sprint`).
 ---
 
 # Retro sprint
@@ -63,6 +63,16 @@ python3 ~/.bir/kit/scripts/record.py fetch --path .bir/sprints/<id> --repo <owne
 | the log has no `run.end`: the run is still going, or stopped | ask whether to write the retro of an unfinished run; on a yes, its header says so |
 | `retro.md` is already there | ask whether to replace it: it may hold the person's own notes |
 
+**The past 7 sprints.** The script compares `<id>` with the previous 7
+finished folders beside it.
+Find their ids under `.bir/sprints/` and in the list command above.
+Take the 7 ids just before `<id>`, in name order.
+Fetch each missing folder with the fetch command above, for
+`--path .bir/sprints/<past-id>`.
+A folder with no `events.log` or `metrics.json`, or no `run.end`, is left
+out.
+If a fetch fails, say in the retro that the comparison uses fewer sprints.
+
 ## 2. The facts
 
 ```bash
@@ -79,7 +89,11 @@ It writes `.bir/sprints/<id>/metrics.json`, and prints a summary:
   - review rounds, plan revisions and handoffs;
   - its blocking findings by category;
   - the agents' notes: friction by kind, and where the code left the plan;
+- the comparison with the previous 7 finished sprints: each metric's value,
+  the median and the change, and each sprint's history row;
 - the anomalies.
+
+The comparison is in `metrics.json` under `comparison`.
 
 **Every number in the retro comes from it.**
 
@@ -169,7 +183,17 @@ A note's kind points at a target:
 - A cause seen in two stories or more ranks above a one-off.
 - Leave out a proposal you have no evidence for. Put a guess in the open
   questions.
-- Keep what went well to a few lines, and only what is worth repeating.
+
+In *Against the past 7 sprints*, write one paragraph of 1 to 3 findings about
+the trend.
+Each finding names the metric, its direction over the sprints, and its numbers
+from `metrics.json`.
+
+Write 3 to 5 recommendations ranked by expected effect.
+Base each on one or more findings and name its target.
+Link each to the findings it addresses.
+When the findings support fewer than three, write one per finding.
+When there are none, write `No finding needs a change.`
 
 ## 6. retro.md
 
@@ -197,6 +221,33 @@ Write `.bir/sprints/<id>/retro.md`:
 | Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs | Findings | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 
+## Against the past 7 sprints
+
+<the previous sprints compared; the median is the baseline; lower is better except shipped stories>
+
+| Metric | This sprint | Past 7 median | Change |
+|---|---|---|---|
+| Shipped stories | … | … | … |
+| Active time per shipped story | … | … | … |
+| Median lead time per shipped story | … | … | … |
+| Agent time per shipped story | … | … | … |
+| Your gates per shipped story | … | … | … |
+| Wait for a lane per shipped story | … | … | … |
+| Merge queue per shipped story | … | … | … |
+| Stopped time per shipped story | … | … | … |
+| Review rounds per shipped story | … | … | … |
+| Plan revisions per shipped story | … | … | … |
+| Handoffs per shipped story | … | … | … |
+| Blocking findings per shipped story | … | … | … |
+
+<improved count of comparable count; when no earlier sprint exists, say so>
+
+| Sprint | Shipped | Active/story | Lead | Agents/story | Gates/story | Rounds/story | Findings/story |
+|---|---|---|---|---|---|---|---|
+| … | … | … | … | … | … | … | … |
+
+<1 to 3 findings about the trend, in one paragraph; name each metric, its direction over the sprints, and its numbers from metrics.json>
+
 ## What the agents reported
 
 | Kind | Count | Notes |
@@ -213,9 +264,11 @@ Write `.bir/sprints/<id>/retro.md`:
 - **Cause:** … (seen | reported | inferred)
 - **Proposal (Process | Work | Kit):** …
 
-## Keep
+## Recommendations
 
-- …
+1. <what to do> (<Process | Work | Kit>; finding <n>)
+2. …
+3. …
 
 ## Open questions
 
@@ -247,7 +300,8 @@ The files stay here.
 
 - the retro's path, and its published URL (or why the publish failed);
 - the run, in one line;
-- the top three proposals, one line each, with their target;
+- the trend findings from *Against the past 7 sprints*, one line each;
+- the top three recommendations, one line each, with their target;
 - the open questions.
 
 Do not repeat the retro.
@@ -267,5 +321,7 @@ One of these holds:
   - `retro.md` and `metrics.json` are written in the sprint folder;
   - they are published, or the report says why the publish failed;
   - every number in the retro is one `metrics.json` holds;
-  - every proposal has its evidence.
+  - every proposal has its evidence;
+  - the retro has 3 to 5 recommendations, or one per finding when fewer
+    exist.
 - **You stopped**, and said why.

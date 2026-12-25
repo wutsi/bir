@@ -130,7 +130,9 @@ When the sprint logs `run.end`, `ship-sprint` runs `retro-sprint`.
 It reads the events log and writes `.bir/sprints/<id>/retro.md`.
 The file says where the time went: the agents, your gates, waits for a lane,
 the merge queue.
-It also says why, and what to change in the process, the work or the kit.
+It compares the sprint with the past 7 finished sprints.
+It also says why, and gives 3 to 5 recommendations for the process, the work
+or the kit.
 It only proposes: the changes are yours to make.
 
 ### 5.1 · Implement

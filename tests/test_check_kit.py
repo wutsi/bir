@@ -629,6 +629,23 @@ class CheckKitTest(unittest.TestCase):
         self.write(".agents/project-profile.yaml", (BIR / "templates/project-profile.yaml").read_text())
         self.assertEqual([], check_kit.main(self.root, BIR))
 
+    def test_changed_environment_prose_is_tight(self):
+        for name, marker in (
+            ("kit/LIFECYCLE.md", "**Screenshots first, with a demo:**"),
+            ("kit/WORKFLOW.md", "**A demo, before testing.**"),
+            ("kit/agents/README.md", "The seven agent definitions"),
+        ):
+            with self.subTest(file=name):
+                path = BIR / name
+                lines = path.read_text().splitlines()
+                start = next(i for i, line in enumerate(lines, 1) if marker in line)
+                end = next((i for i in range(start, len(lines) + 1) if not lines[i - 1].strip()), len(lines) + 1)
+                for number in range(start, end):
+                    self.assertLessEqual(len(lines[number - 1]), 80, f"{name}:{number}: line too long")
+                for sentence in (s for n, s in check_kit._prose_sentences(path.read_text()) if n == start):
+                    self.assertLessEqual(len(sentence.split()), 30, f"{name}:{start}: sentence too long: {sentence}")
+                    self.assertNotIn(" — ", sentence, f"{name}:{start}: dash clause: {sentence}")
+
 
 if __name__ == "__main__":
     unittest.main()

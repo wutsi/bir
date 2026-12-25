@@ -151,7 +151,7 @@ conflicts:
 #         auth: { type: link, url: "http://localhost:4000/demo/sign-in?persona=member" }
 #       admin:
 #         description: an admin of tenant 1
-#         auth: { type: form, component: app, login: /login, username: ${DEMO_ADMIN_USER}, password: ${DEMO_ADMIN_PASSWORD} }
+#         auth: { type: form, component: app, login: /login, username: "${DEMO_ADMIN_USER}", password: "${DEMO_ADMIN_PASSWORD}" }
 #       # SSO, OAuth, MFA: `auth: { type: command, run: "make demo-login OUT={state}" }` writes a Playwright storageState.
 #       # A new user per run: `fresh: "make demo-signup OUT={state}"`.
 #     viewports:
@@ -162,11 +162,11 @@ conflicts:
 #     image: { format: webp, quality: 75, max_per_run: 40 }
 #   # `test` and `production` use the same settings; they are reserved for now.
 #   test:
-#     urls: { app: ${APP_TEST_URL} }
+#     urls: { app: "${APP_TEST_URL}" }
 #     origins: []
 #     personas: {}
 #   production:
-#     urls: { app: https://app.example.com }
+#     urls: { app: "https://app.example.com" }
 #     origins: []
 #     personas: {}
 

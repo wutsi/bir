@@ -208,21 +208,24 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 
 QA is yours, by hand, on purpose: the agents agree the checks with you at grooming, and you verify the deployed result.
 
-**Screenshots first, with a demo:** `demo <story-id>` runs the app on this machine
-from the story's pull request head (behind the profile's
-`environment.sandbox.before` steps, typically a demo backend), replays its
-`manual` UI scripts — mobile first, then desktop, as the profile's
-`environment.sandbox.viewports` say — and posts a screenshot of each step on the
-story, with the `expect` lines and the prototype next to the last one. With
-`environment.sandbox.auto`, `ship` runs it before the merge, so the screenshots
-are on the story when it reaches testing. It is not a check: it ticks nothing.
-You read the screenshots and decide whether each criterion passes, then check on
-TEST what a demo backend cannot show. `demo <id> --dry-run` keeps the run on your
-machine (`.bir/demos/`) to look at first, and `demo <id> --publish` posts it as
-it is. A *couldn't replay* in it is yours to read, like a failed check below: a
-script that cannot be followed, or a bug. The demo signs in with the profile's
-demo accounts, never the one you test with, so it uses up none of your scripts'
-preconditions.
+**Screenshots first, with a demo:** `demo <story-id>` runs the app on this
+machine from the story's pull request head, behind the profile's
+`environment.sandbox.before` steps (typically a demo backend).
+It replays the `manual` UI scripts, mobile first, then desktop, as the
+profile's `environment.sandbox.viewports` say.
+It posts a screenshot of each step on the story, with the `expect` lines and
+the prototype next to the last one.
+With `environment.sandbox.auto`, `ship` runs it before the merge, so the
+screenshots are on the story when it reaches testing.
+It is not a check: it ticks nothing.
+You read the screenshots and decide whether each criterion passes, then check
+on TEST what a demo backend cannot show.
+`demo <id> --dry-run` keeps the run on your machine (`.bir/demos/`) to look at
+first, and `demo <id> --publish` posts it as it is.
+A *couldn't replay* in it is yours to read, like a failed check below: a script
+that cannot be followed, or a bug.
+The demo signs in with the profile's demo accounts, never the one you test
+with, so it uses up none of your scripts' preconditions.
 
 **You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
 tests cover, `(covered by tests)`. The `(manual)` items, and any unticked item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section

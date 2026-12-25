@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "kit/project-profile.schema.json"
 PAGE = ROOT / "kit/PROFILE.md"
+TEMPLATE = ROOT / "templates/project-profile.yaml"
 
 
 def _resolve(node: dict, schema: dict) -> dict:
@@ -102,6 +103,17 @@ class ProfileDocTest(unittest.TestCase):
         for key in ("references", "references.rules", "references.product_doc", "references.design_system",
                     "references.glossary"):
             self.assertNotIn(key, paths)
+
+    def test_template_flow_values_with_special_characters_are_quoted(self):
+        text = TEMPLATE.read_text()
+        for expected in (
+            'auth: { type: form, component: app, login: /login, '
+            'username: "${DEMO_ADMIN_USER}", password: "${DEMO_ADMIN_PASSWORD}" }',
+            'urls: { app: "${APP_TEST_URL}" }',
+            'urls: { app: "https://app.example.com" }',
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, text)
 
 
 if __name__ == "__main__":

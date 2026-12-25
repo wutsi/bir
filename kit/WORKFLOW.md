@@ -33,18 +33,24 @@ the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a su
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes
 that link. The story stays in `in_testing` until its bug ships; then you check it again and move it to done.
 
-**A demo, before testing.** `demo <story-id>` has the `presenter` run the app
-on this machine from the story's pull request head, behind the profile's
-`environment.sandbox.before` steps (typically a demo or mock backend), replay
-the story's `manual` UI scripts and post a screenshot of each step on the
-story, the `expect` lines and the prototype beside the last one: what you read
-to decide whether each criterion passes. Entries covered by tests are never
-replayed. With `environment.sandbox.auto`, `ship` runs it on the approved head
-right before the merge, so the story reaches testing with its screenshots; it
-never blocks the merge. It changes nothing on the board or in the checklist.
-The checks are still yours. It needs the profile's `environment.sandbox` block
-(`urls`, `before`, personas, viewports); each published run is a record on the
-`bir` branch, `.bir/demos/<story>/local/<run>/`, one per story.
+**A demo, before testing.** `demo <story-id>` has the `presenter` run the app on
+this machine.
+It starts from the story's pull request head, behind the profile's
+`environment.sandbox.before` steps (typically a demo or mock backend).
+It replays the story's `manual` UI scripts and posts a screenshot of each step
+on the story.
+The screenshot has the `expect` lines and the prototype beside the last one.
+That is what you read to decide whether each criterion passes.
+Entries covered by tests are never replayed.
+With `environment.sandbox.auto`, `ship` runs it on the approved head right
+before the merge, so the story reaches testing with its screenshots.
+It never blocks the merge.
+It changes nothing on the board or in the checklist.
+The checks are still yours.
+It needs the profile's `environment.sandbox` block (`urls`, `before`, personas,
+viewports).
+Each published run is a record on the `bir` branch,
+`.bir/demos/<story>/local/<run>/`, one per story.
 
 **The repository's branches.** bir writes to two, and only through its agents and scripts. A plan groomed before
 the `bir` branch stays on the retired design branch its link names, read there and never written again; a PRD written

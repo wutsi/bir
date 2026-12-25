@@ -119,44 +119,56 @@ conflicts:
   #     increasing: true
   ordered: []
 
-# demo:
-#   # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on this machine, from its pull request head, and
-#   # posts them as screenshots on the story — a walkthrough for the person who runs QA, never a verification
-#   # (kit/agents/presenter.md).
-#   auto: false                  # true: ship runs it on the approved head, right before the merge
-#   mocked: false                # true: the backend is a mock; the comment's header says so
-#   urls:                        # each `kind: web` component's URL on this machine
-#     app: http://localhost:3000
-#   before:                      # run in the pull request head's worktree, in order; {story}, {run}, {worktree}
-#     - run: "make demo-backend"
-#       background: true         # a server: kept running until the demo ends
-#       ready: tcp:4000          # or an http(s) URL; polled until it answers
-#       timeout: 120
-#     - run: "make dev"
-#       background: true
-#       ready: http://localhost:3000/
-#     - run: "make demo-seed RUN={run}"   # one-shot: must exit 0
-#   after:                       # one-shot, always run, after the background steps are stopped
-#     - run: "make demo-reset"
-#   origins: []                  # other origins the app loads from (its API, CDN, identity provider)
-#   personas:                    # roles a plan's `as` names; each uses the demo's own account, never a person's QA one
-#     guest:
-#       description: a visitor who is not signed in
-#       auth: { type: none }
-#     member:
-#       description: a member signed in by the demo backend's sign-in link
-#       auth: { type: link, url: "http://localhost:4000/demo/sign-in?persona=member" }
-#     admin:
-#       description: an admin of tenant 1
-#       auth: { type: form, component: app, login: /login, username: ${DEMO_ADMIN_USER}, password: ${DEMO_ADMIN_PASSWORD} }
-#     # SSO, OAuth, MFA: `auth: { type: command, run: "make demo-login OUT={state}" }` writes a Playwright storageState.
-#     # A new user per run: `fresh: "make demo-signup OUT={state}"`.
-#   viewports:
-#     mobile: { device: "iPhone 13", scale: 2 }
-#     desktop: { width: 1440, height: 900 }
-#   default_viewports: [mobile, desktop]   # the first one is the primary
-#   mask: []                     # CSS selectors blurred out of every screenshot
-#   image: { format: webp, quality: 75, max_per_run: 40 }
+# environment:
+#   # Each environment has its own URLs, origins, personas and demo settings.
+#   # The demo reads only `sandbox` for now.
+#   sandbox:
+#     # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on this machine, from its pull request head, and
+#     # posts them as screenshots on the story — a walkthrough for the person who runs QA, never a verification
+#     # (kit/agents/presenter.md).
+#     auto: false                  # true: ship runs it on the approved head, right before the merge
+#     mocked: false                # true: the backend is a mock; the comment's header says so
+#     urls:                        # each `kind: web` component's URL on this machine
+#       app: http://localhost:3000
+#     before:                      # run in the pull request head's worktree, in order; {story}, {run}, {worktree}
+#       - run: "make demo-backend"
+#         background: true         # a server: kept running until the demo ends
+#         ready: tcp:4000          # or an http(s) URL; polled until it answers
+#         timeout: 120
+#       - run: "make dev"
+#         background: true
+#         ready: http://localhost:3000/
+#       - run: "make demo-seed RUN={run}"   # one-shot: must exit 0
+#     after:                       # one-shot, always run, after the background steps are stopped
+#       - run: "make demo-reset"
+#     origins: []                  # other origins the app loads from (its API, CDN, identity provider)
+#     personas:                    # roles a plan's `as` names; each uses the demo's own account, never a person's QA one
+#       guest:
+#         description: a visitor who is not signed in
+#         auth: { type: none }
+#       member:
+#         description: a member signed in by the demo backend's sign-in link
+#         auth: { type: link, url: "http://localhost:4000/demo/sign-in?persona=member" }
+#       admin:
+#         description: an admin of tenant 1
+#         auth: { type: form, component: app, login: /login, username: ${DEMO_ADMIN_USER}, password: ${DEMO_ADMIN_PASSWORD} }
+#       # SSO, OAuth, MFA: `auth: { type: command, run: "make demo-login OUT={state}" }` writes a Playwright storageState.
+#       # A new user per run: `fresh: "make demo-signup OUT={state}"`.
+#     viewports:
+#       mobile: { device: "iPhone 13", scale: 2 }
+#       desktop: { width: 1440, height: 900 }
+#     default_viewports: [mobile, desktop]   # the first one is the primary
+#     mask: []                     # CSS selectors blurred out of every screenshot
+#     image: { format: webp, quality: 75, max_per_run: 40 }
+#   # `test` and `production` use the same settings; they are reserved for now.
+#   test:
+#     urls: { app: ${APP_TEST_URL} }
+#     origins: []
+#     personas: {}
+#   production:
+#     urls: { app: https://app.example.com }
+#     origins: []
+#     personas: {}
 
 agent_models:
   # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in

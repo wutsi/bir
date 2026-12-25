@@ -50,7 +50,7 @@ def _walk(node: dict, path: str, schema: dict, out: set[str]) -> None:
 
 
 def schema_paths(schema: dict) -> set[str]:
-    """Every setting's dotted path: `tracker.statuses.backlog`, `components[].verify`, `demo.personas.<name>.auth`."""
+    """Every setting's dotted path: `tracker.statuses.backlog`, `components[].verify`, `environment.<name>.personas.<name>.auth`."""
     out: set[str] = set()
     _walk(schema, "", schema, out)
     return out
@@ -80,8 +80,16 @@ class ProfileDocTest(unittest.TestCase):
         })
 
     def test_whole_tokens_only(self):
-        self.assertNotIn("demo.before", documented("set `demo.before[].run` first"))
-        self.assertIn("demo.before[].run", documented("set `demo.before[].run` first"))
+        self.assertNotIn("environment.<name>.before", documented("set `environment.<name>.before[].run` first"))
+        self.assertIn("environment.<name>.before[].run", documented("set `environment.<name>.before[].run` first"))
+
+    def test_environment_has_only_the_three_named_environments(self):
+        schema = json.loads(SCHEMA.read_text())
+        self.assertNotIn("demo", schema["properties"])
+        environment = schema["properties"]["environment"]
+        self.assertEqual(["sandbox", "test", "production"], environment["propertyNames"]["enum"])
+        self.assertIn("environment.<name>.urls", schema_paths(schema))
+        self.assertIn("environment.<name>.personas.<name>.auth.type", schema_paths(schema))
 
     def test_every_setting_is_documented(self):
         paths = schema_paths(json.loads(SCHEMA.read_text()))

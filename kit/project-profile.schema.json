@@ -201,9 +201,160 @@
       "type": "object",
       "description": "Obsolete: QA is manual and nothing reads this block. Delete it."
     },
-    "demo": {
+    "environment": {
       "type": "object",
-      "description": "Opt-in: what `demo <story-id>` needs to replay a story's manual UI QA scripts on this machine, from its pull request head, and post them as screenshots on the story (the presenter agent). A walkthrough for the person who runs QA, never a verification.",
+      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and demo settings. The demo reads only sandbox for now.",
+      "propertyNames": {
+        "enum": ["sandbox", "test", "production"]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/environment"
+      }
+    },
+
+    "branch": {
+      "type": "object",
+      "required": [
+        "pattern"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "example": {
+          "type": "string"
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "$ref": "#/$defs/verify",
+      "required": [
+        "full",
+        "fast",
+        "compile"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "path",
+          "kind",
+          "title_prefix"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "library",
+              "service",
+              "web",
+              "cli"
+            ]
+          },
+          "title_prefix": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verify": {
+            "$ref": "#/$defs/verify"
+          }
+        }
+      }
+    },
+    "locks": {
+      "type": "object",
+      "description": "Resource name -> why two verifications cannot share it.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "conflicts": {
+      "type": "object",
+      "properties": {
+        "generated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ordered": {
+          "type": "array",
+          "description": "Files whose name carries a version two branches must not both take.",
+          "items": {
+            "type": "object",
+            "required": ["paths", "version"],
+            "additionalProperties": false,
+            "properties": {
+              "paths": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Globs from the repository's root. Each folder is its own sequence."
+              },
+              "version": {
+                "type": "string",
+                "description": "A regular expression searched in the file's name. Its first group is the version."
+              },
+              "increasing": {
+                "type": "boolean",
+                "default": true,
+                "description": "false: a version below the default branch's latest is allowed; only a taken one is not."
+              }
+            }
+          }
+        }
+      }
+    },
+    "agent_models": {
+      "type": "object",
+      "properties": {
+        "claude": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "description": "A Claude Code model alias (opus | sonnet | haiku | inherit) or ID."
+          }
+        }
+      }
+    },
+    "kit": {
+      "type": "object",
+      "properties": {
+        "min_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "The oldest shared kit version the agents may run on."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "environment": {
+      "type": "object",
+      "description": "One environment's target settings: URLs, origins, personas and demo settings. The demo reads only `sandbox` for now.",
       "properties": {
         "auto": {
           "type": "boolean",
@@ -220,7 +371,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Each `kind: web` component's URL on this machine, by component name."
+          "description": "Each `kind: web` component's URL in this environment, by component name."
         },
         "before": {
           "type": "array",
@@ -232,7 +383,7 @@
             "properties": {
               "run": {
                 "type": "string",
-                "description": "A shell command, run in the pull request head's worktree. Placeholders: {story}, {run}, {worktree}."
+                "description": "A shell command. Placeholders: {story}, {run}, {worktree}."
               },
               "background": {
                 "type": "boolean",
@@ -250,7 +401,7 @@
               }
             }
           },
-          "description": "The set-up steps, in order: start the app (and its demo backend) from the pull request head."
+          "description": "The set-up steps, in order: start the app (and its demo backend)."
         },
         "after": {
           "type": "array",
@@ -262,7 +413,7 @@
             "properties": {
               "run": {
                 "type": "string",
-                "description": "A shell command, run in the pull request head's worktree. Placeholders: {story}, {run}, {worktree}."
+                "description": "A shell command. Placeholders: {story}, {run}, {worktree}."
               },
               "timeout": {
                 "type": "integer",
@@ -425,146 +576,6 @@
         }
       }
     },
-    "branch": {
-      "type": "object",
-      "required": [
-        "pattern"
-      ],
-      "properties": {
-        "pattern": {
-          "type": "string"
-        },
-        "example": {
-          "type": "string"
-        }
-      }
-    },
-    "verify": {
-      "type": "object",
-      "$ref": "#/$defs/verify",
-      "required": [
-        "full",
-        "fast",
-        "compile"
-      ]
-    },
-    "components": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": [
-          "name",
-          "path",
-          "kind",
-          "title_prefix"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "library",
-              "service",
-              "web",
-              "cli"
-            ]
-          },
-          "title_prefix": {
-            "type": "string"
-          },
-          "depends_on": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "locks": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "verify": {
-            "$ref": "#/$defs/verify"
-          }
-        }
-      }
-    },
-    "locks": {
-      "type": "object",
-      "description": "Resource name -> why two verifications cannot share it.",
-      "additionalProperties": {
-        "type": "string"
-      }
-    },
-    "conflicts": {
-      "type": "object",
-      "properties": {
-        "generated": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "ordered": {
-          "type": "array",
-          "description": "Files whose name carries a version two branches must not both take.",
-          "items": {
-            "type": "object",
-            "required": ["paths", "version"],
-            "additionalProperties": false,
-            "properties": {
-              "paths": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "string"
-                },
-                "description": "Globs from the repository's root. Each folder is its own sequence."
-              },
-              "version": {
-                "type": "string",
-                "description": "A regular expression searched in the file's name. Its first group is the version."
-              },
-              "increasing": {
-                "type": "boolean",
-                "default": true,
-                "description": "false: a version below the default branch's latest is allowed; only a taken one is not."
-              }
-            }
-          }
-        }
-      }
-    },
-    "agent_models": {
-      "type": "object",
-      "properties": {
-        "claude": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string",
-            "description": "A Claude Code model alias (opus | sonnet | haiku | inherit) or ID."
-          }
-        }
-      }
-    },
-    "kit": {
-      "type": "object",
-      "properties": {
-        "min_version": {
-          "type": "string",
-          "pattern": "^\\d+\\.\\d+\\.\\d+$",
-          "description": "The oldest shared kit version the agents may run on."
-        }
-      }
-    }
-  },
-  "$defs": {
     "verify": {
       "type": "object",
       "description": "Commands with {path} (the component path) and {tests} (the touched tests) placeholders.",

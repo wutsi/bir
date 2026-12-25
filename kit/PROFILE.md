@@ -223,10 +223,14 @@ components:
 | `conflicts.ordered[].version` | regular expression | yes | — | Searched in the file's name; its first group is the version, e.g. `'^V([0-9._]+)__'`. |
 | `conflicts.ordered[].increasing` | boolean | no | `true` | `false`: a version below the default branch's latest is allowed; only a taken one is not. |
 
-## `demo`
+## `environment`
 
-Opt-in. Without it, `demo` is not available.
+Where the product runs: `sandbox`, `test` or `production`.
+Each environment has its own URLs, origins, personas and demo settings.
+The demo reads only `environment.sandbox` for now.
 
+`environment.sandbox` is opt-in.
+Without it, `demo` is not available.
 With it, `demo <story-id>` has the presenter
 ([`agents/presenter.md`](agents/presenter.md)):
 
@@ -236,51 +240,53 @@ With it, `demo <story-id>` has the presenter
 
 It is a walkthrough for whoever runs QA, never a verification.
 
+The table's `<name>` is one of `sandbox`, `test` or `production`.
+The template's commented `environment` block is a complete `sandbox` example.
+
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
-| `demo` | object | no | — | The demo. |
-| `demo.auto` | boolean | no | `false` | `true`: `ship` runs the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
-| `demo.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
-| `demo.urls` | map | no | — | Each `web` component's URL on this machine. |
-| `demo.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
-| `demo.before` | list | no | — | The set-up steps, in order: start the app (and its demo backend). Each runs in the pull request's worktree. |
-| `demo.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |
-| `demo.before[].background` | boolean | no | `false` | `true`: a server, kept running until the demo ends. Otherwise the command must exit 0. |
-| `demo.before[].ready` | string | no | — | For a background step: an `http(s)` URL that answers, or `tcp:PORT`, once it is up. |
-| `demo.before[].timeout` | integer ≥ 1, seconds | no | `120` / `600` | How long to wait for `ready` (120), or for a one-shot step to exit (600). |
-| `demo.after` | list | no | — | Clean-up steps, always run, once the background steps are stopped. |
-| `demo.after[].run` | string | yes | — | A shell command; same placeholders as `demo.before[].run`. |
-| `demo.after[].timeout` | integer ≥ 1, seconds | no | `600` | How long it may run. |
-| `demo.origins` | list of origins | no | — | Other origins the app loads from (its API, a CDN, an identity provider). The browser reaches only these and `demo.urls`. |
-| `demo.personas` | map | no | — | The roles a plan's QA scripts act as. Each uses the demo's own account, never a person's. |
-| `demo.personas.<name>` | object | — | — | One role, named as the scripts name it (`guest`, `member`, `admin`). |
-| `demo.personas.<name>.description` | string | no | — | Who this is, e.g. `a member signed in by the demo backend's sign-in link`. |
-| `demo.personas.<name>.fresh` | string | no | — | A command that creates a new user per script and viewport, writing its Playwright storageState to `{state}`. |
-| `demo.personas.<name>.auth` | object | yes | — | How the role signs in. |
-| `demo.personas.<name>.auth.type` | `none` · `link` · `form` · `token` · `command` | yes | — | `none`: not signed in. `link`: open a sign-in URL. `form`: fill a login page. `token`: set a cookie or header. `command`: run your own script (SSO, OAuth, MFA). |
-| `demo.personas.<name>.auth.url` | URL | for `link` | — | A sign-in URL that holds no secret, opened before the script starts. |
-| `demo.personas.<name>.auth.component` | name | for `form` | — | The component whose login page it is. |
-| `demo.personas.<name>.auth.login` | path | for `form` | — | The login page's path, e.g. `/login`. |
-| `demo.personas.<name>.auth.username` | `${NAME}` | for `form` | — | The variable holding the user name. |
-| `demo.personas.<name>.auth.password` | `${NAME}` | for `form` | — | The variable holding the password. |
-| `demo.personas.<name>.auth.cookie` | `<name>=${NAME}` | for `token` | — | The cookie to set. |
-| `demo.personas.<name>.auth.header` | `<name>=${NAME}` | for `token` | — | The header to send. |
-| `demo.personas.<name>.auth.run` | string | for `command` | — | A command that writes a Playwright storageState to `{state}`. |
-| `demo.personas.<name>.auth.origin` | origin | no | — | The login page's origin when it is not a component's (an identity provider). |
-| `demo.viewports` | map | no | — | The screen sizes screenshots are taken at. |
-| `demo.viewports.<name>` | object | — | — | One viewport: a `device`, or a `width` and `height`. |
-| `demo.viewports.<name>.device` | string | no | — | A Playwright device name, e.g. `iPhone 13`: size, touch, user agent and pixel ratio. |
-| `demo.viewports.<name>.width` | integer ≥ 1 | no | — | Width in pixels. |
-| `demo.viewports.<name>.height` | integer ≥ 1 | no | — | Height in pixels. |
-| `demo.viewports.<name>.scale` | number ≥ 1 | no | `2` | The screenshot's pixel ratio, at most the device's. |
-| `demo.default_viewports` | list of names | no | `[mobile, desktop]` | The viewports used when a script names none. The first is the primary. |
-| `demo.mask` | list of CSS selectors | no | — | Blurred out of every screenshot (personal data, live prices). |
-| `demo.image` | object | no | — | The screenshots' files. |
-| `demo.image.format` | `webp` · `jpeg` | no | `webp` | The image format. |
-| `demo.image.quality` | integer 1–100 | no | `75` | The compression quality. |
-| `demo.image.max_per_run` | integer ≥ 1 | no | `40` | The most screenshots one demo posts. |
-
-The template's commented `demo` block is a complete example.
+| `environment` | object | no | — | The environments. |
+| `environment.<name>` | object | no | — | One environment: `sandbox`, `test` or `production`. |
+| `environment.<name>.auto` | boolean | no | `false` | `true`: `ship` runs the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
+| `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
+| `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. |
+| `environment.<name>.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
+| `environment.<name>.before` | list | no | — | The set-up steps, in order: start the app (and its demo backend). Each runs in the pull request's worktree. |
+| `environment.<name>.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |
+| `environment.<name>.before[].background` | boolean | no | `false` | `true`: a server, kept running until the demo ends. Otherwise the command must exit 0. |
+| `environment.<name>.before[].ready` | string | no | — | For a background step: an `http(s)` URL that answers, or `tcp:PORT`, once it is up. |
+| `environment.<name>.before[].timeout` | integer ≥ 1, seconds | no | `120` / `600` | How long to wait for `ready` (120), or for a one-shot step to exit (600). |
+| `environment.<name>.after` | list | no | — | Clean-up steps, always run, once the background steps are stopped. |
+| `environment.<name>.after[].run` | string | yes | — | A shell command; same placeholders as `environment.<name>.before[].run`. |
+| `environment.<name>.after[].timeout` | integer ≥ 1, seconds | no | `600` | How long it may run. |
+| `environment.<name>.origins` | list of origins | no | — | Other origins the app loads from (its API, a CDN, an identity provider). The browser reaches only these and `environment.<name>.urls`. |
+| `environment.<name>.personas` | map | no | — | The roles a plan's QA scripts act as. Each uses the demo's own account, never a person's. |
+| `environment.<name>.personas.<name>` | object | — | — | One role, named as the scripts name it (`guest`, `member`, `admin`). |
+| `environment.<name>.personas.<name>.description` | string | no | — | Who this is, e.g. `a member signed in by the demo backend's sign-in link`. |
+| `environment.<name>.personas.<name>.fresh` | string | no | — | A command that creates a new user per script and viewport, writing its Playwright storageState to `{state}`. |
+| `environment.<name>.personas.<name>.auth` | object | yes | — | How the role signs in. |
+| `environment.<name>.personas.<name>.auth.type` | `none` · `link` · `form` · `token` · `command` | yes | — | `none`: not signed in. `link`: open a sign-in URL. `form`: fill a login page. `token`: set a cookie or header. `command`: run your own script (SSO, OAuth, MFA). |
+| `environment.<name>.personas.<name>.auth.url` | URL | for `link` | — | A sign-in URL that holds no secret, opened before the script starts. |
+| `environment.<name>.personas.<name>.auth.component` | name | for `form` | — | The component whose login page it is. |
+| `environment.<name>.personas.<name>.auth.login` | path | for `form` | — | The login page's path, e.g. `/login`. |
+| `environment.<name>.personas.<name>.auth.username` | `${NAME}` | for `form` | — | The variable holding the user name. |
+| `environment.<name>.personas.<name>.auth.password` | `${NAME}` | for `form` | — | The variable holding the password. |
+| `environment.<name>.personas.<name>.auth.cookie` | `<name>=${NAME}` | for `token` | — | The cookie to set. |
+| `environment.<name>.personas.<name>.auth.header` | `<name>=${NAME}` | for `token` | — | The header to send. |
+| `environment.<name>.personas.<name>.auth.run` | string | for `command` | — | A command that writes a Playwright storageState to `{state}`. |
+| `environment.<name>.personas.<name>.auth.origin` | origin | no | — | The login page's origin when it is not a component's (an identity provider). |
+| `environment.<name>.viewports` | map | no | — | The screen sizes screenshots are taken at. |
+| `environment.<name>.viewports.<name>` | object | — | — | One viewport: a `device`, or a `width` and `height`. |
+| `environment.<name>.viewports.<name>.device` | string | no | — | A Playwright device name, e.g. `iPhone 13`: size, touch, user agent and pixel ratio. |
+| `environment.<name>.viewports.<name>.width` | integer ≥ 1 | no | — | Width in pixels. |
+| `environment.<name>.viewports.<name>.height` | integer ≥ 1 | no | — | Height in pixels. |
+| `environment.<name>.viewports.<name>.scale` | number ≥ 1 | no | `2` | The screenshot's pixel ratio, at most the device's. |
+| `environment.<name>.default_viewports` | list of names | no | `[mobile, desktop]` | The viewports used when a script names none. The first is the primary. |
+| `environment.<name>.mask` | list of CSS selectors | no | — | Blurred out of every screenshot (personal data, live prices). |
+| `environment.<name>.image` | object | no | — | The screenshots' files. |
+| `environment.<name>.image.format` | `webp` · `jpeg` | no | `webp` | The image format. |
+| `environment.<name>.image.quality` | integer 1–100 | no | `75` | The compression quality. |
+| `environment.<name>.image.max_per_run` | integer ≥ 1 | no | `40` | The most screenshots one demo posts. |
 
 ## `agent_models`
 

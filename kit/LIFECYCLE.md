@@ -250,6 +250,8 @@ evidence.
 It checks a bug where the bug was found, when the fix is deployed there.
 Otherwise it uses the sandbox, then a local worktree.
 Choose the place yourself with `--env local|sandbox|test|production`.
+It posts one comment on the story for each run, with the screenshots and logs.
+Add `--dry-run` to print the result instead.
 It only reports: you still tick the checklist and move the story to done.
 
 **You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's

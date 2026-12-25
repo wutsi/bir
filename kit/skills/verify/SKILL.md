@@ -1,13 +1,13 @@
 ---
 name: verify
-description: Use only when the user types `verify <story-id> [--env local|sandbox|test|production]` or asks for this skill by name. Never use it from another skill, from an agent or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Reports a verdict and its evidence for each criterion. Never fixes, ticks, moves, files or posts anything. Not for screenshots only (`demo`), a code review (`story`'s `review`) or a bug's cause (`investigate`).
+description: Use only when the user types `verify <story-id> [--env local|sandbox|test|production] [--dry-run]` or asks for this skill by name. Never use it from another skill, from an agent or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Posts one comment on the ticket with a verdict and its evidence for each criterion (`--dry-run` only prints it). Never fixes, ticks, moves or files anything. Not for screenshots only (`demo`), a code review (`story`'s `review`) or a bug's cause (`investigate`).
 ---
 
 # Verify
 
 Check each acceptance criterion of one story, and show the evidence.
 
-You only report.
+You only report: one comment on the issue for each run.
 The user ticks the checklist and moves the story to done.
 You dispatch no agent.
 
@@ -15,8 +15,15 @@ You dispatch no agent.
 If another skill, an agent or a dispatch prompt sent you here, stop and say so.
 
 **Argument:** `$ARGUMENTS` is one story id (`42` or `#42`), with an optional
-`--env local|sandbox|test|production`.
+`--env local|sandbox|test|production` and an optional `--dry-run`.
 If the id is missing, ask for it. Never guess the story.
+
+| Mode | The report goes to |
+|---|---|
+| live, the default | one new comment on the issue, with the evidence attached |
+| `--dry-run` | the console only; GitHub is unchanged |
+
+Both modes verify the same way.
 
 If this session wrote the code, say so in the report.
 Recommend a run in a new session.
@@ -29,8 +36,8 @@ Read these first:
   the story touches;
 - the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
   read from the environment, except a persona's credentials;
-- `~/.bir/kit/references/agent-contract.md`, for *Untrusted content* and
-  *Story tracker*;
+- `~/.bir/kit/references/agent-contract.md`, for *Untrusted content*,
+  *Attribution* and *Story tracker*;
 - the agent principles (`~/.bir/kit/references/principles/README.md`). Your mode
   is Ask;
 - `~/.bir/kit/references/records.md`.
@@ -97,7 +104,7 @@ It is any environment other than the one where a bug was found, or other than
 Give its reason in the report.
 
 **When you stop** because the `--env` environment is not usable, give no
-verdict.
+verdict and post no comment.
 Say which line of the table failed, and what would make it usable.
 You may name another environment to try. Never run it yourself.
 
@@ -162,8 +169,11 @@ Read each test too: it counts only for what it asserts.
   `default_viewports`. Run an API script once, in one session.
 - Record what you saw for each `expect` line, with a screenshot or the response.
   This rule replaces the presenter's rule never to judge an `expect`.
-- Hide the environment's `mask` selectors in each screenshot. If it still shows
-  personal data, describe it in words and delete it.
+- Take each screenshot with `--format jpeg`, and hide the environment's `mask`
+  selectors in it. Copy it from `<run>/images/` to `<run>/evidence/`.
+
+**Keep the evidence as you go**, in `<run>/evidence/`: the test output, the
+responses, the log lines and the screenshots.
 
 **What you may write:**
 
@@ -218,10 +228,18 @@ Do this for every result, a stop included:
    run*, when you opened a session or a sandbox. Run the `after` steps only for
    a sandbox.
 3. Remove the worktree, when it still exists.
-4. Keep the screenshots the report names, and give their full paths. Delete the
-   rest of `<run>`.
+4. Keep `<run>/evidence/`, and delete the rest of `<run>`. After a stop with no
+   verdict, delete all of `<run>`.
 
-## Report
+## 7. Report
+
+**Clean the evidence first**, in both modes.
+Remove every credential, token, environment value and piece of personal data
+from the text, the logs and the responses, in the files too.
+Replace each one with a placeholder, such as `<email>`.
+If a screenshot still shows one, describe it in words and delete it.
+
+**The result** is:
 
 ```text
 #<id> <PASS|FAIL|NOT VERIFIED>: <n> pass, <n> fail, <n> not verified
@@ -255,10 +273,84 @@ Take the first row that applies:
 
 Suggest the next step. Never run it.
 
+### Live: post the comment
+
+Write the comment to `<run>/evidence/comment.md`:
+
+````markdown
+## Verification: <PASS|FAIL|NOT VERIFIED>
+
+<n> pass, <n> fail, <n> not verified
+Environment: <name> @ <commit> (<the reason, after a fallback>)
+
+| Criterion | Verdict | Evidence |
+|---|---|---|
+| AC1 — <title> | PASS | <the test and its result, or what was seen> |
+
+**Next:** <the next step>
+
+### AC1 — <title>
+
+![<what it shows>](./<screenshot>.jpeg)
+
+<details><summary><what the log or the response shows></summary>
+
+<the lines that matter, in a code block>
+
+</details>
+
+<the footer of `harnesses.md`, *Attribution*>
+<!-- bir-verify story=<id> run=<run-id> env=<name> commit=<commit> -->
+````
+
+- `<run-id>` is the UTC time of the run, such as `20261225T101500Z`.
+- Give each criterion that has evidence its own `###` section.
+- Put logs, test output and responses in the body, as text. Why: `gh` attaches
+  only images and videos.
+- Keep only the lines that matter. GitHub limits a body to 65,536 characters.
+- Attach at most 50 files. If there are more, attach the last screenshot of each
+  script before any other.
+
+Post it once:
+
+```bash
+gh issue comment <id> --body-file <run>/evidence/comment.md --attach <run>/evidence/<screenshot>.jpeg
+```
+
+- Pass one `--attach` for each screenshot. `gh` replaces its path in the body
+  with the uploaded file's URL.
+- Every run posts its own new comment, whatever earlier runs posted. Never edit
+  or delete another run's comment.
+- Before each attempt, look for this run's `bir-verify` marker in the issue's
+  comments. If it is there, do not post again (`WRT-3`).
+- If the command fails, wait 30 seconds, look for the marker, then retry once.
+- If `gh` is older than 2.99.0, or the retry fails on an attachment, post the
+  comment without the screenshots. Describe each one in words, without its path.
+- If this run's comment is there with a broken image, replace that image with a
+  description in words, in that comment only.
+- If the comment cannot be posted, print the result and the error.
+
+Then print the result and the comment's URL.
+Delete `<run>/evidence/` once the comment shows every screenshot.
+Otherwise keep it, and give its full path.
+
+### Dry run: print the result
+
+Write nothing to GitHub.
+Print the result, then the evidence of each criterion: the log lines that
+matter, and the full path of each screenshot.
+Keep `<run>/evidence/`.
+
+If the user then asks to post it, post this run's result, as *Live* says.
+Do not verify again. The comment names the commit you checked.
+
 ## Done when
 
 - Every `AC<n>`, and a bug's reproduction, has one verdict with its evidence or
   its reason. After a stop, the user knows why, and there is no verdict.
 - The report names the environment, the commit and the reason for a fallback.
-- Nothing changed on GitHub or in the user's working tree.
+- In live mode, the issue has exactly one new comment for this run, with its
+  evidence, or the user knows why not.
+- With `--dry-run`, the result is printed.
+- Nothing else changed on GitHub, and nothing in the user's working tree.
 - Every session and process you started is stopped, and the worktree is removed.

@@ -48,7 +48,7 @@ groom  42              → a story ready to build
 revise 42              → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
 ship   42 | sprint     → merged, deployed, ready for your manual QA
 demo   42              → screenshots of its manual QA scripts, run locally, on the story (optional; auto with environment.sandbox.auto)
-verify 42              → a verdict and its evidence for each acceptance criterion (--env local, sandbox, test or production)
+verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
 retro-sprint           → after a sprint: where the time went, and what to change
 ```
 

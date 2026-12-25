@@ -8,6 +8,15 @@
 - **`ship-sprint` runs `retro-sprint` after `run.end`.** Once the sprint folder
   is published, it follows the `retro-sprint` procedure for that sprint and
   includes the retro's report.
+- **The retro compares the sprint with the past 7 sprints.** `sprint-retro.py`
+  adds the comparison to `metrics.json`, with per-shipped-story metrics, their
+  median and the change.
+  - `retro.md` gains an *Against the past 7 sprints* section, its history
+    table and 1 to 3 trend findings.
+  - The retro's report includes the trend findings.
+  - `retro.md` gives 3 to 5 recommendations, each tied to its findings and
+    target.
+  - The *Keep* section is gone.
 
 ## v0.4.12
 

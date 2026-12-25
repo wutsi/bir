@@ -59,9 +59,11 @@ What each one does:
   - It stops at the user's approval.
 - **`retro-sprint`**
   - It counts where the time went from the events log (`sprint-retro.py`).
+  - It compares the sprint with the past 7 finished sprints and gives 1 to 3
+    trend findings.
   - It follows the outliers and the agents' reported friction into the PRs,
     plans and gates.
-  - It writes `retro.md`, with proposals for the process, the work and the kit.
+  - It writes `retro.md`, with proposals and 3 to 5 recommendations.
   - It publishes `retro.md` beside the sprint, and changes nothing else.
 - **`slice`**
   - It reads the PRD as a slicing brief. It loads no skill.

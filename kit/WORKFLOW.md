@@ -24,6 +24,9 @@ ready. To file a story: create an issue with a title and a paragraph, add it to 
 leave it in the backlog. The analyst then rewrites the body, asks its questions, adds the acceptance criteria and the
 `UI: yes|no` flag, and has the prototype built when the story changes UI.
 
+To file a bug whose cause you do not know, run `investigate <symptom>`.
+It files the bug in `triaged` with its root cause and evidence, ready to groom.
+
 An epic moves once on its own: when the developer moves its first story to `in_progress`, an epic still in
 `backlog`, `triaged` or `ready` moves to `in_progress` with it. Every later status of the epic stays yours.
 
@@ -60,7 +63,7 @@ its screenshots on the retired `demo` branch, which bir no longer writes:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/`, the published demos under `.bir/demos/<story>/local/<run>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint`, `retro-sprint` and the presenter |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, a bug's evidence under `.bir/stories/<id>/evidence/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/`, the published demos under `.bir/demos/<story>/local/<run>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, `investigate`, the analyst, `ship-sprint`, `retro-sprint` and the presenter |
 
 ## The agents
 

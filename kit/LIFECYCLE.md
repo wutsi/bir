@@ -79,6 +79,17 @@ reach (a real email, the deployed logs): your manual check on TEST is a second c
 scripts after the deployment (step 6), so what "passing" means is agreed now. Grooming a bug reuses the script that
 caught it.
 
+**A bug starts with `investigate`, not with a PRD.**
+Say `investigate <symptom>`, or `investigate <issue-id>` for a bug already
+filed.
+It reproduces the bug, proves the root cause and files the findings with their
+evidence.
+It files nothing when it finds no root cause.
+Add `--dry-run` to print the bug without filing it.
+
+> **Your call:** read the root cause, then `groom` the bug. The analyst plans
+> the fix from that root cause, without a feature interview.
+
 **You get:**
 
 | Artifact                                                    | Where                                                                      |
@@ -250,7 +261,9 @@ one the agents enforce (moving to done stays yours).
   Observed: <what you saw instead, for each expect that failed; a screenshot if it helps>
   ```
 
-  Link it on the item, after its suffix (`- [ ] AC3 — Sign in (manual) — #6555`). `groom` the bug: it goes through
+  Link it on the item, after its suffix (`- [ ] AC3 — Sign in (manual) — #6555`).
+  When you do not know why it fails, `investigate` the bug first.
+  Then `groom` the bug: it goes through
   steps 4 and 5 like any other story, and its own QA reuses the script that failed, under the bug's own label. When it ships and passes, check the original again, tick it,
   and move it to done.
 - **A script cannot be followed as written:** a script problem, not a bug. Run `revise <story-id>` to fix it in the
@@ -274,7 +287,8 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Demo (screenshots of the manual scripts) | 5 or 6        | presenter (`demo <id>`, auto)| the story's comments; the run on the `bir` branch        | you                            |
-| Bug                                      | 6 · QA        | you                          | the board                                                | analyst                        |
+| A bug's root cause and evidence          | before 4      | `investigate`                | the bug's issue body; `.bir/stories/<id>/evidence/`, `bir` branch | you, analyst          |
+| Bug                                      | 6 · QA        | you, or `investigate`        | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `retro-sprint`            |
 | Sprint retro (`retro.md`, metrics)       | after 5       | `retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |

@@ -754,6 +754,7 @@ def check_qa_checklist(root: Path) -> list[str]:
 # prose line over TIGHT_MAX_LINE that could be wrapped.
 TIGHT_FILES = (
     "kit/agents/analyst.md",
+    "kit/playbooks/analyst/bug.md",
     "kit/playbooks/analyst/plan.md",
     "kit/playbooks/analyst/prototype.md",
     "kit/playbooks/analyst/qa.md",
@@ -787,6 +788,7 @@ TIGHT_FILES = (
     "kit/skills/retro-sprint/SKILL.md",
     "kit/skills/ship/SKILL.md",
     "kit/skills/groom/SKILL.md",
+    "kit/skills/investigate/SKILL.md",
     "kit/skills/prd/prd-template.md",
     "kit/skills/README.md",
     "kit/PROFILE.md",

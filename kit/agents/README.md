@@ -61,7 +61,8 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`prd`, `slice`, `groom`, `ship`, `story`, `ship-sprint` and `retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`prd`, `slice`, `investigate`, `groom`, `ship`, `story`, `ship-sprint` and `retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`investigate` loads `superpowers:systematic-debugging`, from the Superpowers plugin.
 `product` also loads `prd`, and through it `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
 the glossary and ADRs, and the glossary is the user's ([`../references/README.md`](../references/README.md#the-glossary)).

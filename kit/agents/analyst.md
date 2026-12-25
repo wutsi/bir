@@ -125,7 +125,13 @@ When revising:
 
 ## 1. Enrich
 
-Use `superpowers:brainstorming` to explore the story.
+**An investigated bug** is an issue labelled `tracker.issue_labels.bug` whose
+body has a `## Root cause` section.
+Enrich it as `~/.bir/kit/playbooks/analyst/bug.md` says, instead of
+brainstorming.
+The rest of this section still applies to it.
+
+For any other story, use `superpowers:brainstorming` to explore it.
 
 - Ask every question whose answer changes what gets built, one at a time.
 - Ask only what the story, the PRD, the prototype and the code leave open. A

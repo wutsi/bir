@@ -43,6 +43,7 @@ Open your coding agent in your project's folder and type:
 ```
 prd    <feature>       → PRD + prototype
 slice  PRD-001         → stories on the board
+investigate <symptom>  → a bug's root cause, filed as a story with its evidence
 groom  42              → a story ready to build
 revise 42              → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
 ship   42 | sprint     → merged, deployed, ready for your manual QA
@@ -72,7 +73,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the seven agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: prd, slice, groom, story, ship, ship-sprint, retro-sprint
+│   ├── skills/               the skills you call: prd, slice, investigate, groom, story, ship, ship-sprint, retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
 │   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), demo.py (demos), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)

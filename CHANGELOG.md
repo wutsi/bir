@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- **The new `investigate` skill finds a bug's root cause before anyone plans the
+  fix.** Say `investigate <symptom>` or `investigate <issue-id>`.
+  - It reproduces the bug with `superpowers:systematic-debugging`, and stops
+    before the fix.
+  - It files the bug in `triaged` with the root cause, the impact and the
+    evidence. It updates an issue that already exists.
+  - It files nothing when it finds no root cause. It reports what it ruled out.
+  - Evidence files go to `.bir/stories/<id>/evidence/` on the `bir` branch.
+  - `--dry-run` prints the bug it would file, and writes nothing to GitHub.
+  - It never runs `groom`. The user reads the root cause first.
+- **`groom` handles an investigated bug differently from a feature.** The new
+  playbook is `kit/playbooks/analyst/bug.md`.
+  - The analyst checks that the root cause still holds, and skips the
+    brainstorming.
+  - The plan starts with the failing regression test.
+  - A bug with no `## Failing QA` is now groomed when it has a `## Root cause`.
+
 ## v0.4.15
 
 - **The Maven verify tool supports reactor repositories, `-Pfast` and named formatters.**

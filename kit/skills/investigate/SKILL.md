@@ -72,7 +72,8 @@ Load `superpowers:systematic-debugging`, and follow its Phases 1 to 3.
 Stop before its Phase 4, which implements the fix.
 If the skill is missing, stop and report.
 
-- Reproduce the bug with the smallest steps that show it.
+- Reproduce the bug with the smallest steps that show it, where
+  *Where to reproduce* says.
 - You may add logs, a throwaway test or a trial change in the worktree, to test
   a hypothesis.
 - Never commit or push from the worktree.
@@ -82,9 +83,55 @@ If the skill is missing, stop and report.
   lines, the screenshot.
 - Record each hypothesis you rule out, and what ruled it out.
 
+### Where to reproduce
+
+Start in the environment where the bug was reported.
+If the report does not name it, ask the user. Never assume it.
+An environment is configured when `environment.<name>.urls` gives the URL of the
+component the bug is on.
+
+Take the first row that applies:
+
+| The case | Reproduce |
+|---|---|
+| the reported environment is configured and reachable, and you may run the steps there | there |
+| `environment.sandbox` is configured | in the sandbox |
+| any other | in the worktree, with a throwaway test or the app run locally |
+
+You may run the steps on test or production only when every step reads.
+
+**Sign in** as the persona of that environment that fits the reporter's role.
+Follow `~/.bir/kit/playbooks/presenter/personas.md`, *The session* and *The
+persona commands*, with that environment's settings.
+
+- Use a fresh folder outside the repository as `<run>`.
+- Run a persona's `fresh` command only in the sandbox. Why: it creates a user.
+- If no persona fits, ask the user. Never use a person's account.
+
+**In the sandbox**, run the commit deployed in the reported environment.
+Check that commit out in the worktree first.
+Follow `~/.bir/kit/agents/presenter.md`, *1.1 Set up*, to start it.
+Fill `{story}` with the issue id, or with `<topic>` when there is none.
+If a step fails, tear down and take the last row of the table.
+
+**After a fallback**, meaning the sandbox or the worktree in place of the
+reported environment:
+
+- Tie the failure to the report with evidence from the reported environment.
+  Examples are the same error, a log line, a configuration value or the
+  reporter's screenshot.
+- If the bug does not reproduce, do not conclude that it is not a bug.
+  Compare the configuration, the data and the deployed commit of both places.
+- If `environment.sandbox.mocked` is `true`, the sandbox neither confirms nor
+  rules out a cause in the backend.
+
+### When the root cause is found
+
 **The root cause is found** when all of these hold:
 
 - you reproduced the bug, or direct evidence shows the failure happening;
+- after a fallback, evidence from the reported environment shows the same
+  failure;
 - you can name the faulty code or configuration, by file and line;
 - the cause explains every symptom;
 - a test of the hypothesis confirmed it.
@@ -127,6 +174,8 @@ Use the glossary's terms.
 <what should happen, and the story, PRD or doc that says so>
 
 ## Reproduction
+
+Where: <the environment and its commit; after a fallback, why, and what ties it to the report>
 
 <start, numbered steps, result; or why it cannot be reproduced on demand>
 
@@ -199,6 +248,9 @@ Cut a new worktree when there are evidence files to publish.
 Do this for every result:
 
 1. Stop every process you started.
+   After a persona's session or a sandbox, run the tear-down commands of
+   `~/.bir/kit/agents/presenter.md`, *4. Tear down and write the run*.
+   Keep the worktree for step 3, and delete the `<run>` folder.
 2. Restore every file you changed in the worktree, and delete every file you
    created.
 3. Remove the worktree with `git worktree remove`. Never use `--force`.
@@ -209,6 +261,7 @@ Do this for every result:
 Give the result first, in one sentence. Then give:
 
 - the root cause and what confirmed it, or what is still missing;
+- where you reproduced it, and why there after a fallback;
 - the impact;
 - the issue's link, when you filed or updated one.
 

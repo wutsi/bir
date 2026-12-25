@@ -123,7 +123,7 @@ conflicts:
 
 # environment:
 #   # Each environment has its own URLs, origins, personas and demo settings.
-#   # The demo reads only `sandbox` for now.
+#   # The demo reads only `sandbox`. `investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
 #   sandbox:
 #     # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on this machine, from its pull request head, and
 #     # posts them as screenshots on the story — a walkthrough for the person who runs QA, never a verification
@@ -162,7 +162,7 @@ conflicts:
 #     default_viewports: [mobile, desktop]   # the first one is the primary
 #     mask: []                     # CSS selectors blurred out of every screenshot
 #     image: { format: webp, quality: 75, max_per_run: 40 }
-#   # `test` and `production` use the same settings; they are reserved for now.
+#   # `test` and `production` use the same settings. `investigate` reads their urls, origins and personas.
 #   test:
 #     urls: { app: "${APP_TEST_URL}" }
 #     origins: []

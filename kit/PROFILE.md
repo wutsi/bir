@@ -279,7 +279,13 @@ components:
 
 Where the product runs: `sandbox`, `test` or `production`.
 Each environment has its own URLs, origins, personas and demo settings.
-The demo reads only `environment.sandbox` for now.
+The demo reads only `environment.sandbox`.
+
+`investigate` reproduces a bug in the environment where it was reported, when
+that environment has its `urls`.
+It falls back to the sandbox, then to a local worktree.
+It only reads on test and production.
+Give their personas accounts with few rights.
 
 `environment.sandbox` is opt-in.
 Without it, `demo` is not available.

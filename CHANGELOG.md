@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.20
 
 - **`verify` posts its result on the story.** Each run adds one comment, with a
   verdict and its evidence for each criterion.

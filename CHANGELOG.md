@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.21
 
 - **`ship` verifies each story after its deployment.** The new `tester` agent
   runs `verify` on TEST, or in the sandbox when TEST is not usable.

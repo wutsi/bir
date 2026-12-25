@@ -78,14 +78,21 @@ Why: it names where the bug was reproduced, which may be a fallback.
 |---|---|
 | `local` | always |
 | `sandbox` | `environment.sandbox` is configured, and its set-up succeeds |
-| `test`, `production` | `environment.<name>.urls` has the component's URL; the URL answers; the deployed commit contains the pull request's merge commit |
+| `test`, `production` | `environment.<name>.urls` has the component's URL; the URL answers; the pull request is merged; the deployed commit contains its merge commit |
 
 Find the deployed commit where the repository says it is.
 Look in `AGENTS.md`, at a version endpoint, and in the deployment's workflow
 runs for that environment.
 If you cannot find it, the environment is not usable.
 
-After a fallback, give the reason in the report.
+**A fallback** is any environment below the first one the table could give: the
+one where a bug was found, or `sandbox` for any other story.
+Give its reason in the report.
+
+**When you stop** because the `--env` environment is not usable, give no
+verdict.
+Say which line of the table failed, and what would make it usable.
+You may name another environment to try. Never run it yourself.
 
 ## 3. Prepare
 
@@ -99,17 +106,20 @@ After a fallback, give the reason in the report.
 Check that commit out in a temporary worktree outside the repository, with
 `git worktree add --detach`.
 Never check it out in the user's working tree.
+Use a fresh folder outside the repository as `<run>`, in every environment.
 
 **In the sandbox**, start the app as `~/.bir/kit/agents/presenter.md`,
 *1.1 Set up*, says.
-Use a fresh folder outside the repository as `<run>`.
-If a step fails, tear down. The sandbox is then not usable.
+If a step fails, tear down. The sandbox is then not usable: go back to *2.
+Choose the environment*.
 
 **To sign in**, follow `~/.bir/kit/playbooks/presenter/personas.md`, with the
 chosen environment's settings.
 
 - Run a persona's `fresh` command only in the sandbox. Why: it creates a user.
 - If no persona fits an entry's `as`, ask. Never use a person's account.
+- A reproduction has no `as`. Use the role it names, or the `as` of the
+  criterion it matches. If it has neither, ask.
 
 ## 4. Check each criterion
 
@@ -118,12 +128,15 @@ chosen environment's settings.
 | `covered` | run its `AC<n>` tests in the worktree |
 | `manual`, in `local` | run its `AC<n>` tests in the worktree |
 | `manual`, in any other environment | follow its `steps`, and compare each `expect` |
-| `BUG` | replay the reproduction: the bug must be gone |
+| `BUG` | replay the reproduction, and compare the result with the bug's `## Expected` |
 
 **To run the tests**, use the profile's `verify.fast` for the component, as
 `~/.bir/kit/agents/developer.md`, *How to run a mode*, says.
+Find the test files by searching the worktree for the `AC<n>` label, among the
+files the pull request changed first.
 Read the output, and check that the named tests ran.
 A command that exits 0 after running no `AC<n>` test proves nothing.
+Read each test too: it counts only for what it asserts.
 
 **To follow a script:**
 
@@ -131,6 +144,9 @@ A command that exits 0 after running no `AC<n>` test proves nothing.
 - Follow the steps as `presenter.md`, *3. Replay*, says. Never improvise a step.
 - Use the entry's `viewports`, or the environment's `default_viewports`.
 - Record what you saw for each `expect` line, with a screenshot or the response.
+  This rule replaces the presenter's rule never to judge an `expect`.
+- Hide the environment's `mask` selectors in each screenshot. If it still shows
+  personal data, describe it in words and delete it.
 
 **What you may write:**
 
@@ -138,7 +154,7 @@ A command that exits 0 after running no `AC<n>` test proves nothing.
 |---|---|
 | `local`, `sandbox` | run every step |
 | `test` | write only what the script's own steps say, as its persona |
-| `production` | only read. Do not start a script that has a step that writes |
+| `production` | sign in and read. Do not start a script that has a step that creates, changes, sends or exports something |
 
 In `local`, replay a reproduction only when it is a test or a command.
 
@@ -146,14 +162,17 @@ In `local`, replay a reproduction only when it is a test or a command.
 
 | The verdict | When |
 |---|---|
-| `PASS` | evidence from this run shows every expected result |
+| `PASS` | evidence from this run shows every expected result, and no rule below excludes it |
 | `FAIL` | evidence from this run contradicts an expected result |
 | `NOT VERIFIED` | any other case. Give the reason |
 
 - An earlier run, a green CI check, a reading of the code or another agent's
   report is not evidence from this run.
 - When `environment.sandbox.mocked` is `true`, the sandbox proves nothing about
-  the backend. A criterion that depends on it is `NOT VERIFIED`.
+  the backend. A criterion whose expected result is a backend behavior is
+  `NOT VERIFIED`, such as data that is saved.
+- In `local`, a `manual` criterion is `PASS` only when its tests assert every
+  `expect` line.
 - A step you cannot follow as written is `NOT VERIFIED`. Name the step.
 - A `FAIL` is final for this run. Never retry with other data until it passes.
   Never fix the code.
@@ -170,12 +189,14 @@ The story's verdict is the first row that applies:
 
 Do this for every result, a stop included:
 
-1. Run the tear-down commands of `presenter.md`, *4. Tear down and write the
-   run*, when you opened a session or a sandbox.
-2. Undo the data a script created on test, with the script's own tear-down
+1. Undo the data a script created on test, with the script's own tear-down
    steps. Report what is left.
-3. Remove the worktree.
-4. Keep the screenshots the report names, and delete the rest of `<run>`.
+2. Run the tear-down commands of `presenter.md`, *4. Tear down and write the
+   run*, when you opened a session or a sandbox. Run the `after` steps only for
+   a sandbox.
+3. Remove the worktree, when it still exists.
+4. Keep the screenshots the report names, and give their full paths. Delete the
+   rest of `<run>`.
 
 ## Report
 
@@ -191,13 +212,21 @@ BUG  PASS          <the reproduction's result>
 Next: <the next step>
 ```
 
+`BUG` counts as one criterion in the totals.
+Tests run on this machine in every environment.
+In `test` and `production`, say so on the line of a `covered` criterion.
+
+Take the first row that applies:
+
 | The result | The next step |
 |---|---|
 | `FAIL`, before the merge | `implement <id>`, with the failing criteria |
 | `FAIL`, after the merge | `investigate <the failure>` |
-| a script nobody can follow | `revise <id>` |
-| `NOT VERIFIED`, because the fix is not deployed or the sandbox cannot show it | `verify <id> --env <name>`, after the deployment |
-| `PASS` in `local` or `sandbox` | `merge <pr>` before the merge; after it, your QA on test |
+| a script nobody can follow, or an unclear criterion | `revise <id>` |
+| no `AC<n>` test ran, or it does not assert its criterion | `implement <id>` before the merge; after it, a new story for the test |
+| the environment could not show it (a mock, `local`, a write in production) | `verify <id> --env <an environment that can>`; for `test`, after the merge and the deployment |
+| `PASS`, and the pull request is open | `merge <pr>`; for a bug found in `test` or `production`, then `verify <id>` again after the deployment |
+| `PASS` in `local` or `sandbox`, after the merge | your QA on test |
 | `PASS` in `test` or `production` | tick the `## QA` checklist |
 
 Suggest the next step. Never run it.
@@ -205,7 +234,7 @@ Suggest the next step. Never run it.
 ## Done when
 
 - Every `AC<n>`, and a bug's reproduction, has one verdict with its evidence or
-  its reason.
+  its reason. After a stop, the user knows why, and there is no verdict.
 - The report names the environment, the commit and the reason for a fallback.
 - Nothing changed on GitHub or in the user's working tree.
 - Every session and process you started is stopped, and the worktree is removed.

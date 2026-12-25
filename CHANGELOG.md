@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.14
 
 - **A profile can name its verify tool: `verify.tool: maven`.** bir supplies
   `compile`, `fast`, `full` and `format` for each component, and the profile's

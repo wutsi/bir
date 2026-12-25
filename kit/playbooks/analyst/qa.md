@@ -86,14 +86,24 @@ Read each as `manual`: a person follows it the same way.
 ## Grooming a bug
 
 A bug is labelled `tracker.issue_labels.bug` (default `bug`).
-The person who filed it put the failing QA entry in its body, under
-`## Failing QA`, with what they observed.
+Its body says where its QA entry comes from:
+
+| The body has | The entry comes from |
+|---|---|
+| `## Failing QA`, with or without `## Root cause` | the failing QA entry the user copied there |
+| `## Root cause` only | `## Reproduction` and `## Expected`, which `investigate` wrote |
+| neither | ask the user, and recommend `investigate <id>`; never guess |
+
+**From `## Failing QA`:**
 
 - Reuse its `start`, `steps` and `expect` verbatim, as a `manual` entry under
   the bug's own `AC<n>`: the criterion the fix restores.
 - Give that entry `note: was #<story> AC<n>`.
 - Add an entry only for a criterion the bug adds.
-- A bug with no `## Failing QA` is a question for the user, not a guess.
+
+**From `## Reproduction`:** write the entry as for any other story.
+Its steps are the reproduction's, and its `expect` lines come from
+`## Expected`.
 
 ## The story's checklist
 

@@ -1,11 +1,12 @@
 # The repository skills
 
-Seven skills ship with this repository. These are the words a user types:
+Eight skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
 | `prd <feature>` | [`prd`](prd/SKILL.md) | its *Entry* dispatches the `product` |
 | `slice PRD-NNN` | [`slice`](slice/SKILL.md) | its own procedure |
+| `investigate <symptom or issue-id> [--dry-run]` | [`investigate`](investigate/SKILL.md) | its own procedure: a bug's root cause, filed as a story |
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
@@ -23,6 +24,7 @@ The rest of this page is about the skills that do the work:
 - `prd` is the procedure the `product` agent runs. It writes the product
   requirements document a feature is designed and planned from.
 - `slice` cuts that document into an epic and its vertical-slice stories.
+- `investigate` finds a bug's root cause and files it as a story for `groom`.
 - `retro-sprint` reads a finished sprint's events log and writes its retro.
 
 The agents need rendering, and the skills do not.
@@ -36,6 +38,7 @@ directory, so an edit here is live at once.
 | [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | the `product` runs it; the `designer` builds the prototype |
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
+| [`investigate`](investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
 
 What each one does:
 
@@ -72,6 +75,13 @@ What each one does:
     session.
   - It stops at the user's approval.
   - It files the epic and its sub-issues, and links the PRD.
+- **`investigate`**
+  - It reproduces the bug and proves its root cause with
+    `systematic-debugging`, and stops before the fix.
+  - It files the bug in Triaged, or updates the existing issue.
+  - It publishes the evidence files to the `bir` branch.
+  - It files nothing without a root cause.
+  - With `--dry-run`, it prints the bug and writes nothing to GitHub.
 
 The two story skills are orchestrators.
 The main thread never writes code, commits, pushes, reviews, merges or edits the
@@ -88,6 +98,8 @@ The other skills are not orchestrators:
   the designer build the prototype.
 - `slice` runs where it is invoked. It asks for the split's approval, and
   dispatches no agent.
+- `investigate` runs where it is invoked. It dispatches no agent, and leaves
+  `groom` to the user.
 - `retro-sprint` reads and proposes. It writes only the retro.
 
 ## Running them
@@ -98,6 +110,7 @@ The harness matches it against the skill's `description`:
 ```text
 prd reschedule a visit
 slice PRD-001
+investigate the invoice total is wrong after a refund
 groom 123
 ship 123
 ship sprint
@@ -142,6 +155,9 @@ A missing agent, skill or profile value is a stop, never a fallback.
   it runs the skill, and writes none.
 - It skips a project document that does not exist yet.
 
+`investigate` loads `superpowers:systematic-debugging`.
+A missing skill is a stop, not a fallback.
+
 `slice` loads no skill.
 It reads the profile's board values, `GLOSSARY.md` and the plans on the `bir`
 branch.
@@ -155,6 +171,7 @@ The list below applies to the two story skills. The others need less:
   for a UI feature.
 - `slice` needs a `gh` login with board write access, and a user to approve the
   split.
+- `investigate` needs the skill above, and a `gh` login with board write access.
 
 The two story skills need:
 

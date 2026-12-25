@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.15
 
 - **The Maven verify tool supports reactor repositories, `-Pfast` and named formatters.**
   - `verify.maven.reactor` names a Maven reactor root; each component runs as its module with `-pl <module> -am`.

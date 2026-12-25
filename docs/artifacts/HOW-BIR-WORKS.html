@@ -302,36 +302,36 @@ body.shownotes #notes{display:block}
 <section id="s1" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">01</p>
 <h1 class="rise d1">Grounded in the product truth</h1>
-<p class="lead rise d2">PRODUCT.md, DESIGN.md and GLOSSARY.md: three files you write, and every agent reads before it asks.</p>
+<p class="lead rise d2">PRODUCT.md, DESIGN.md and GLOSSARY.md: three files you write, and the agents read the ones their role needs before they ask.</p>
 </section>
 <section id="twofiles" class="tint">
 <p class="eyebrow">Three files you own</p>
-<h2>The agents read them before they ask you anything</h2>
+<h2>The agents read the files they need before they ask you anything</h2>
 <div class="pair trio">
 <div class="doc rise">
 <p class="fname">PRODUCT.md</p>
 <p>The product as it stands: its users, and the problems it solves.</p>
-<p class="meta">Registered as <span class="mono">references.product_doc</span></p>
+<p class="meta">Fixed at the repository root</p>
 <p class="meta">Read by</p>
-<div class="chips"><span class="chip agent">product</span><span class="chip agent">slice</span><span class="chip agent">analyst, via the PRD</span></div>
+<div class="chips"><span class="chip agent">product</span><span class="chip agent">analyst</span><span class="chip agent">designer</span><span class="chip agent">reviewer</span><span class="chip agent">slice</span></div>
 </div>
 <div class="doc rise d1">
 <p class="fname">DESIGN.md</p>
 <p>Your design system: its components, colours, type and display rules.</p>
-<p class="meta">Registered as <span class="mono">references.design_system</span></p>
+<p class="meta">Fixed at the repository root</p>
 <p class="meta">Read by</p>
-<div class="chips"><span class="chip agent">designer</span><span class="chip agent">slice</span><span class="chip agent">PRD design constraints</span></div>
+<div class="chips"><span class="chip agent">product</span><span class="chip agent">designer</span><span class="chip agent">reviewer</span><span class="chip agent">slice</span><span class="chip agent">PRD design constraints</span></div>
 </div>
 <div class="doc rise d2">
 <p class="fname">GLOSSARY.md</p>
 <p>Your domain language: each term, its definition, and the words to avoid.</p>
-<p class="meta">Registered as <span class="mono">references.glossary</span></p>
+<p class="meta">Fixed at the repository root</p>
 <p class="meta">Read by</p>
 <div class="chips"><span class="chip agent">every agent</span><span class="chip agent">every skill</span></div>
 </div>
 </div>
-<p class="small foot">bir init does not create them: you write all three, and no agent rewrites them. Their paths live in .agents/project-profile.yaml.</p>
-<aside>PRODUCT.md follows the product.md format, DESIGN.md the design.md specification. GLOSSARY.md holds one entry per term. They are the product truth every feature extends, the design system the designer reuses, and the words every story, test and screen uses. The profile registers them so every agent finds the same files.</aside>
+<p class="small foot">bir init does not create them: you write all three, and no agent rewrites them. Their paths are fixed at the repository root.</p>
+<aside>PRODUCT.md follows the product.md format, DESIGN.md the design.md specification. GLOSSARY.md holds one entry per term. They are the product truth every feature extends, the design system the designer reuses, and the words every story, test and screen uses. Every agent finds them by their fixed names and reads the ones its role needs.</aside>
 </section>
 <section id="prd">
 <p class="eyebrow">PRODUCT.md in action</p>
@@ -381,7 +381,7 @@ body.shownotes #notes{display:block}
 <section id="s3" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">02</p>
 <h1 class="rise d1">Grounded in engineering discipline</h1>
-<p class="lead rise d2">168 rules, each with an ID: they guide the developer and arm the reviewer, so every finding names the rule it breaks.</p>
+<p class="lead rise d2">168 rules, each with an ID: they guide the analyst, developer and designer, and arm the reviewer, so every finding names the rule it breaks.</p>
 </section>
 <section id="rulesets" class="tint">
 <p class="eyebrow">Rule sets</p>
@@ -393,10 +393,10 @@ body.shownotes #notes{display:block}
 <div class="set rise d1"><p class="count">23</p><h3>Operations</h3><p class="ids">OPS</p></div>
 <div class="set rise d2"><p class="count">20</p><h3>Security</h3><p class="ids">AUTH TRUST SEC</p></div>
 <div class="set rise d2"><p class="count">17</p><h3>API and data</h3><p class="ids">API DATA</p></div>
-<div class="set rise d3"><p class="count">8</p><h3>Tenancy</h3><p class="ids">TEN, opt-in</p></div>
+<div class="set rise d3"><p class="count">8</p><h3>Tenancy</h3><p class="ids">TEN, multi-tenant</p></div>
 <div class="set legend rise d3" style="background:#2b4bd8;border-color:#2b4bd8"><p class="eyebrow" style="color:#f7f6f2">Three levels</p><p><b>MUST</b> blocks the review</p><p><b>SHOULD</b> blocks unless the PR says why</p><p><b>CONSIDER</b> is a suggestion</p></div>
 </div>
-<p class="small rise d4">A project picks its sets in references.rules. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
+<p class="small rise d4">The kit fixes the rule sets, and each agent reads only its own: product, deployer and presenter none; designer web, plus privacy for personal data; analyst and developer the sets their work touches; reviewer all. kit/references/README.md lists them per agent. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
 <aside>The rule IDs are the vocabulary of every review: "KISS-3", not "I'd prefer it without the interface". The repository's own AGENTS.md and the story's plan win over these, except where a plan would force a MUST violation: that is a plan defect. The coding set holds DEEP: deep modules, a small interface over a lot of behaviour.</aside>
 </section>
 <section id="tests">
@@ -424,7 +424,7 @@ body.shownotes #notes{display:block}
 <h2>Findings cite a rule; approval covers one exact head</h2>
 <div class="split">
 <div class="loop">
-<div class="row rise"><p class="k">1</p><p>The reviewer checks the PR against the story, the plan and the registered rule sets.</p></div>
+<div class="row rise"><p class="k">1</p><p>The reviewer checks the PR against the story, the plan and its rule sets.</p></div>
 <div class="row rise d1"><p class="k">2</p><p>Every blocking finding goes back in one review. A CONSIDER rides along and never costs a round.</p></div>
 <div class="row rise d2"><p class="k">3</p><p>At most three rounds, then one final review. Fixes merge main in, never rebase.</p></div>
 <div class="row rise d3"><p class="k">4</p><p>It approves the exact head with every check green, and never edits, pushes or merges.</p></div>

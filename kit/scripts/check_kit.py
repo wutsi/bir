@@ -21,7 +21,7 @@ SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/<max>", r"[0-9]\+/[0-9]\+"}
 PROFILE_ROOTS = (
-    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|references|agent_models|kit"
+    "tracker|repository|plans|product|sprint|review|deployment|verify|components|locks|conflicts|agent_models|kit"
 )
 PROFILE_KEY = re.compile(rf"\b((?:{PROFILE_ROOTS})(?:\[\])?(?:\.[a-z_]+){{1,2}})\b")
 # A file name whose stem is a profile root (`sprint.log`, `verify.sh`) is not a key: its last part is an extension.
@@ -109,9 +109,15 @@ def check_gates(root: Path) -> list[str]:
 RETIRED_KEYS = re.compile(
     r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b"
     r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish)\b|\bdocs\.publish\b"
+    r"|\breferences\.(?:product_doc|design_system|glossary|rules)\b"
 )
 # Keys a profile once set for the plans: they live on the `bir` branch now, at fixed `.bir/` paths.
 RETIRED_PLAN_KEYS = ("design.branch", "plans.dir", "plans.prd_subdir", "plans.publish")
+RETIRED_PROJECT_DOCS = {
+    "references.product_doc": "PRODUCT.md",
+    "references.design_system": "DESIGN.md",
+    "references.glossary": "GLOSSARY.md",
+}
 RETIRED_PROFILE_KEY = re.compile(r"^(?:prd|prototype):|^\s+prototype:", re.MULTILINE)
 
 
@@ -210,11 +216,20 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
         text = (project / PROFILE).read_text()
     except OSError:
         return []
-    return [
+    findings = [
+        f"{PROFILE}: `{key}` is no longer a setting: {path} at the repository root replaces it; delete it"
+        for key, path in RETIRED_PROJECT_DOCS.items()
+        if key in _profile_keys(project)
+    ]
+    if "references.rules" in _profile_keys(project):
+        findings.append(f"{PROFILE}: `references.rules` is no longer a setting: the rule sets are fixed per agent "
+                        f"(references/README.md); delete it")
+    findings += [
         f"{PROFILE}: `{match.group(0).strip().rstrip(':')}` is no longer a setting; the layout is fixed "
         f"(.bir/prd/<NNN>-<slug>/, docs/prototype/<component>/): delete it"
         for match in RETIRED_PROFILE_KEY.finditer(text)
     ]
+    return findings
 
 
 def check_agent_dispatcher(root: Path) -> list[str]:
@@ -301,7 +316,7 @@ def _profile_keys(root: Path) -> set[str]:
 OPTIONAL_ROOTS: set[str] = set()
 OPTIONAL_KEYS = {
     "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts",
-    "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout", "references.product_doc", "references.design_system", "references.glossary",
+    "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout",
     # Optional in the schema: a schema-valid profile may omit every one of them.
     "tracker.story_title", "tracker.story_title.separator", "plans.naming.pattern", "plans.naming.title",
     "plans.naming.max_title_length", "deployment.workflows", "conflicts.generated", "conflicts.ordered",
@@ -516,26 +531,6 @@ def check_claude_stubs(root: Path) -> list[str]:
         elif claude.exists() and claude.read_text(encoding="utf-8") != CLAUDE_STUB:
             findings.append(f"{_rel(claude, root)}: must be exactly {CLAUDE_STUB.strip()!r}; instructions go in AGENTS.md")
     return findings
-
-
-def _flow_list(value: str) -> list[str]:
-    value = value.strip()
-    if not (value.startswith("[") and value.endswith("]")):
-        return []
-    return [item.strip().strip("'\"") for item in value[1:-1].split(",") if item.strip()]
-
-
-def check_rule_ids(root: Path, project: Path) -> list[str]:
-    """Every rule set the profile lists in `references.rules` is a kit rule set (references/README.md): a folder with
-    its index, or a set not split yet, one file."""
-    rules = _flow_list(_profile_scalars(project).get("references.rules", ""))
-    engineering = root / "kit/references/engineering"
-    return [
-        f"{PROFILE}: references.rules names {rule!r}, but neither kit/references/engineering/{rule}/README.md nor "
-        f"kit/references/engineering/{rule}-principles.md exists"
-        for rule in rules
-        if not (engineering / rule / "README.md").exists() and not (engineering / f"{rule}-principles.md").exists()
-    ]
 
 
 RULE_DEFINED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+) \((MUST|SHOULD|CONSIDER)\)\.\*\*", re.M)
@@ -977,7 +972,6 @@ PROJECT_CHECKS = (
     check_retired_demo_keys,
     check_profile_required,
     check_profile_keys,
-    check_rule_ids,
     check_min_version,
     check_no_shadow,
     check_profile_variables,

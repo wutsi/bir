@@ -95,7 +95,7 @@
 |---|---|---|---|
 | | | | |
 
-<!-- The terms this PRD relies on. Link the glossary (`references.glossary`) and list only what it lacks or this PRD
+<!-- The terms this PRD relies on. Link the glossary (`GLOSSARY.md`) and list only what it lacks or this PRD
 changes: `add`, `change` or `contradicts`. These are proposals for the owner to make in the glossary; no agent edits
 it. Use its canonical terms everywhere else in this PRD. -->
 
@@ -107,6 +107,5 @@ it. Use its canonical terms everywhere else in this PRD. -->
 - **Plans:** `plans/` in this PRD's folder
 - **Screens & states:** see §6 (do not repeat)
 - **Sample data:**
-- **Design constraints:** the design system named by the profile
-  (`references.design_system`) governs components and tokens; UX-1/UX-2 states
-  are in §6.
+- **Design constraints:** `DESIGN.md` governs components and tokens; UX-1/UX-2
+  states are in §6.

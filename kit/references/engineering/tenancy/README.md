@@ -6,8 +6,7 @@ tenant-scoped data, jobs or surfaces, and the `reviewer` agent when reviewing a 
 and precedence are there, shared by every rule set.
 
 **Applies to:** a multi-tenant system — one deployment serving several isolated customers, organizations or
-workspaces. A repository opts in by listing `tenancy` in the profile's `references.rules`; a single-tenant one does not list
-it, and nobody reads it.
+workspaces. A single-tenant repository skips this set.
 
 **Binding.** Where a rule is phrased generically — "the isolation mechanism", "the tenant context", "the public
 surface list" — it binds to whatever the repository's and the touched module's agent instructions designate.

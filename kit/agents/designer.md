@@ -70,20 +70,21 @@ You are `designer`.
 Before writing, also read:
 
 - the PRD, when the brief names one;
-- the reference documents the profile lists under `references`. The `privacy`
-  rule set governs what data a prototype may show.
+- `PRODUCT.md`, when it exists;
+- the `web` rule set, and the `privacy` rule set when the prototype shows
+  personal data (`~/.bir/kit/references/README.md`).
 - the `web` rule set's principles *Prototype design process* and *Design system
   and content* (`prototype-design-process.md` and `design-system-and-content.md`
   in `~/.bir/kit/references/engineering/web/`), whether or not the profile lists
   `web`. They govern what you build.
-- the design system those references name (`references.design_system`). Its
-  components and display rules are the inventory you reuse.
+- the design system (`DESIGN.md`), when it exists. Its components and display
+  rules are the inventory you reuse.
 - the existing prototype pages and styles.
 
 Match their structure, naming, design tokens and UI language.
 Do not invent a new visual language.
 
-**The glossary** (`references.glossary`), when it exists
+**The glossary** (`GLOSSARY.md`), when it exists
 (`~/.bir/kit/references/README.md`, *The glossary*):
 
 - Label a concept with its term, or as the PRD's §10 proposes it.
@@ -92,7 +93,7 @@ Do not invent a new visual language.
 - In another `product.ui_language`, the glossary names the concept. The PRD or
   the existing UI gives its label.
 
-Never write the glossary, `references.design_system` or the product document.
+Never write `GLOSSARY.md`, `DESIGN.md` or `PRODUCT.md`.
 A component or a term they lack is a `GATE: question`.
 
 ## Design skills

@@ -1,9 +1,9 @@
 # Engineering rule sets: how to read them
 
-A rule set is the vocabulary the agents build, plan and review against (`KISS-3`, not "I'd prefer it without the
-interface"). The project profile's `references.rules` lists the sets a repository opts into (`coding`, `security`,
-`web`, …); a set it does not list is read by nobody. This file holds what every set shares: read it once, before any
-set.
+A rule set is the vocabulary the agents build, plan and review against
+(`KISS-3`, not "I'd prefer it without the interface"). Each agent reads its own rule sets
+([`../README.md`](../README.md), *Rules per agent*). This file holds what every
+set shares: read it once, before any set.
 
 ## The shape of a rule set
 
@@ -15,17 +15,24 @@ A rule set is a folder, `engineering/<id>/`:
 - **One file per principle.** The principle's rules in full, with their examples, its anti-patterns and its reviewer
   checks.
 
-Every set is split this way. An old `engineering/<id>-principles.md` is only a pointer to its folder.
+Every set is split this way.
 
 ## What to read, and when
 
-- **Always:** this file, and the index of every set the profile lists.
+- **Always:** this file, and the index of every set your agent reads
+  (`../README.md`, *Rules per agent*).
 - **A principle file** before a decision that turns on one of its rules, before a `Deviation:` from one, and before you
   cite one in a finding. The index line is a summary: the principle file holds the rule, and wins where they differ.
-  - The `developer` and the `analyst`: the principle files of what the plan's steps touch — a new module (*Depth*), a
-    new abstraction (*Simplicity*, *Unification*), a test strategy (*Confidence*), a new field or flag (*Focus*).
-  - The `reviewer`: for each listed set, every principle file whose subject the diff touches. A diff that changes code
-    touches every principle of the coding set; a diff of documentation only, none of them.
+  - The `designer`: the `web` principles *Prototype design process* and
+    *Design system and content* always, and `privacy` when the prototype shows
+    personal data.
+  - The `analyst` and the `developer`: the principle files of what the plan's
+    steps or the code touch — a new module (*Depth*), a new abstraction
+    (*Simplicity*, *Unification*), a test strategy (*Confidence*), a new field
+    or flag (*Focus*).
+  - The `reviewer`: for each set it reads, every principle file whose subject
+    the diff touches. A diff that changes code touches every principle of the
+    coding set; a diff of documentation only, none of them.
 
 ## Levels
 

@@ -52,11 +52,9 @@ Never guess the feature.
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `product`.
 
-Also read these, each when the file exists:
+Also read:
 
-- the product document the profile names (`references.product_doc`);
-- its glossary (`references.glossary`);
-- the reference documents the profile lists under `references`;
+- `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`, when they exist;
 - the `prd` skill (`~/.bir/kit/skills/prd/SKILL.md`).
 
 ## 1. Worktree

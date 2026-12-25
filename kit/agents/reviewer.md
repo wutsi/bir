@@ -88,9 +88,10 @@ be behind it.
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `reviewer`.
 
-Also read the reference documents the profile lists under `references`.
+Read the rule sets for `reviewer` (`~/.bir/kit/references/README.md`).
+Read `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` when they exist.
 
-- Their rule sets are what your findings cite, by rule ID.
+- Those rule sets are what your findings cite, by rule ID.
 - A `Deviation:` line in the PR is what excuses a MUST.
 
 The profile overrides your defaults, notably:

@@ -95,8 +95,9 @@ Compare these with that review's `submitted_at`:
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `developer`.
 
-Also read the reference documents the profile lists under `references`.
-Every rule set registered there is a rule this work is held to.
+Read the rule sets for `developer` (`~/.bir/kit/references/README.md`).
+Every rule set listed there for you is a rule this work is held to.
+Read `GLOSSARY.md` when it exists.
 
 The profile overrides your defaults, notably:
 
@@ -233,7 +234,7 @@ documentation, UI language, formatting helpers and assertion library.
 - That file changes only with a convention or a cross-cutting rule, within its
   size budget (`DOC-3`, `DOC-7`).
 
-**The glossary**, when it exists (`references.glossary`).
+**The glossary**, when it exists (`GLOSSARY.md`).
 Name what you add after its terms, or the PRD's §10 proposals.
 What you add includes types, functions, tables, columns, endpoints, events,
 fields, test names and UI copy.
@@ -339,7 +340,7 @@ This agent never pushes to `repository.default_branch`.
 - `git status` is clean.
 - `git diff origin/<repository.default_branch> --stat` touches only what this
   story is for.
-- It never touches the glossary's path, nor adds a `GLOSSARY.md` or
+- It never touches `GLOSSARY.md`, nor adds another `GLOSSARY.md` or
   `GLOSSARY-MAP.md`. Such a change is restored before the push, and reported.
 - Commits are conventional commits.
 - `superpowers:verification-before-completion`: the targeted tests (§3) are

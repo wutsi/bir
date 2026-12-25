@@ -1,8 +1,11 @@
 # Coding principles
 
-**Audience:** the `developer` agent before and after writing code, and the `reviewer` agent when reviewing a pull
-request. Read [`../README.md`](../README.md) first: the levels, the deviation protocol, the binding rule (`BIND-1`),
-plan defects and precedence are there, shared by every rule set.
+**Audience:** the `analyst` agent when the plan sets code structure, tests or
+documentation, the `developer` agent before and after writing code, and the
+`reviewer` agent when reviewing a pull request. Read
+[`../README.md`](../README.md) first: the levels, the deviation protocol, the
+binding rule (`BIND-1`), plan defects and precedence are there, shared by every
+rule set.
 
 **Binding.** Where a rule is phrased generically — "the module's formatter", "the repository's assertion library",
 "the verification command" — it binds to whatever the repository's and the touched module's agent instructions

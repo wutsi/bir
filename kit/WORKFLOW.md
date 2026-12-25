@@ -88,7 +88,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
 | The `presenter` edits only `.bir/demos/`, never runs `gh issue edit`, `close` or `create`, `gh project item-edit`, `git commit` or `git push` (its pushes go through `record.py`) | enforced on the edit path and on the command text; `record.py`'s push and `gh api` writes: instruction only | instruction only |
-| No agent writes the glossary (`references.glossary`), nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
+| No agent writes `GLOSSARY.md`, nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; nobody moves a story to done; the review rounds | instruction only | instruction only |
 
 Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules
@@ -181,7 +181,9 @@ These win over this page:
 - the repository's `AGENTS.md` — its instructions (`CLAUDE.md` only imports it, for Claude Code);
 - each touched module's `AGENTS.md` — its structure, tests and conventions;
 - the repository's `.agents/project-profile.yaml` — the board labels, the plan naming, the components with their
-  `verify` commands, dependencies and locks, the branch pattern and the registered reference documents;
-- [`references/engineering/`](references/engineering) — the rule sets reviews cite by ID;
+  `verify` commands, dependencies and locks, and the branch pattern;
+- [`references/engineering/`](references/engineering) — the rule sets reviews
+  cite by ID.
+  Each agent reads its own: [`references/README.md`](references/README.md);
 - [`agents/`](agents) — the agents' sources, rendered per harness ([`README.md`](README.md));
 - [`agent-report.md`](agent-report.md) — the report format every agent ends with.

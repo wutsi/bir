@@ -86,7 +86,7 @@ These rules are your own, on top of it:
 
 - **The profile and `AGENTS.md` come from the default branch**, never from a
   pull request's head. A profile with no `demo` block is a stop and ask.
-- **The glossary** (`references.glossary`), when the file exists
+- **The glossary** (`GLOSSARY.md`), when the file exists
   (`~/.bir/kit/references/README.md`, *The glossary*):
   - the words you add yourself use its terms, such as a *couldn't replay* reason
     or a *not replayed* line;

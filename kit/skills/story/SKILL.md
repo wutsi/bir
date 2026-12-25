@@ -37,9 +37,8 @@ Never guess the story or the pull request.
 - the repository's agent instructions (`AGENTS.md`);
 - the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
   read from the environment;
-- the reference documents the profile lists under `references`, resolved as
-  `~/.bir/kit/references/README.md` says, notably the GitHub API budget
-  (`GHB-*`).
+- the references `~/.bir/kit/references/README.md` describes, notably the GitHub
+  API budget (`GHB-*`).
 
 Their rules win.
 The profile supplies `tracker.statuses.*`, `repository.story_ref` and

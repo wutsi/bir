@@ -2,6 +2,21 @@
 
 ## v0.4.13
 
+- **The old engineering pointer files are gone.** Every rule set lives under
+  `kit/references/engineering/<id>/`, and `check_kit.py` resolves only that
+  folder.
+- **Rule sets are fixed per agent; `references.rules` is gone.**
+  `kit/references/README.md` lists the rule sets each agent reads.
+  - Remove the `references` block from `.agents/project-profile.yaml`.
+  - `check_kit.py` flags `references.rules`, and the schema no longer accepts
+    it.
+  - `product`, `deployer` and `presenter` read no rule set.
+  - `designer` reads `web` and `privacy`, not `coding`.
+- **Project documents are fixed at the repository root.** `PRODUCT.md`,
+  `DESIGN.md` and `GLOSSARY.md` replace `references.product_doc`,
+  `references.design_system` and `references.glossary`.
+  - Remove those three keys from `.agents/project-profile.yaml`.
+  - `check_kit.py` flags them, and the profile schema no longer accepts them.
 - **`ship-sprint` no longer runs the demo.** A sprint dispatches the deployer
   directly before each merge, even with `demo.auto` set.
   - `demo <story-id>` and `ship` with `demo.auto` still run the presenter.

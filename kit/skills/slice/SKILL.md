@@ -41,9 +41,8 @@ copy.
 
 - the PRD's `README.md`, in full;
 - the PRD index;
-- the glossary (`references.glossary`, when the file exists);
-- `references.product_doc` and `references.design_system`, when a slice touches
-  a screen.
+- the glossary (`GLOSSARY.md`, when the file exists);
+- `PRODUCT.md` and `DESIGN.md`, when a slice touches a screen.
 
 Do not re-ask what these files answer.
 The user owns the glossary.

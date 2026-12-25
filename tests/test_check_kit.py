@@ -40,7 +40,7 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL)
         self.write("kit/VERSION", "0.2.0\n")
         self.write("kit/project-profile.schema.json", '{"required": ["repository"]}')
-        self.write("kit/references/engineering/coding-principles.md", "# coding\n")
+
         self.write(".agents/project-profile.yaml", PROFILE)
         self.write("AGENTS.md", "# AGENTS.md\n")
         self.write("CLAUDE.md", check_kit.CLAUDE_STUB)
@@ -168,10 +168,22 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nUse `tracker.statuses.nope`.\n")
         self.assertTrue(any("tracker.statuses.nope" in f for f in self.findings()))
 
-    def test_project_documents_are_optional_profile_keys(self):
-        self.write("kit/skills/s/SKILL.md", SKILL + "\nRead `references.glossary`, `references.product_doc` and "
-                   "`references.design_system` when the file exists.\n")
+    def test_project_documents_are_not_profile_keys(self):
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nRead `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` when they exist.\n")
         self.assertEqual([], [f for f in self.findings() if "references." in f])
+
+    def test_a_profile_still_naming_project_documents_is_told_to_drop_them(self):
+        self.write(".agents/project-profile.yaml",
+                   PROFILE + "references:\n  product_doc: PRODUCT.md\n  glossary: GLOSSARY.md\n")
+        found = self.findings()
+        self.assertIn(".agents/project-profile.yaml: `references.product_doc` is no longer a setting: PRODUCT.md at "
+                      "the repository root replaces it; delete it", found)
+        self.assertIn(".agents/project-profile.yaml: `references.glossary` is no longer a setting: GLOSSARY.md at the "
+                      "repository root replaces it; delete it", found)
+
+    def test_the_kit_never_names_a_retired_reference_key(self):
+        self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRead `references.glossary` first.\n")
+        self.assertTrue(any("retired profile key (references.glossary)" in f for f in self.findings()))
 
     def test_schema_optional_keys_are_optional_profile_keys(self):
         optional = ["deployment.workflows", "conflicts.generated", "conflicts.ordered", "verify.full", "verify.fast",
@@ -272,18 +284,14 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("platform 'gitlab' is not supported" in f for f in self.findings()))
 
 
-    def test_rule_id_without_a_file(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding, nope]\n")
-        self.assertTrue(any("names 'nope'" in f for f in self.findings()))
-
-    def test_rule_ids_that_exist(self):
+    def test_a_profile_still_setting_references_rules_is_told_to_drop_it(self):
         self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding]\n")
-        self.assertEqual([], self.findings())
+        self.assertIn(".agents/project-profile.yaml: `references.rules` is no longer a setting: the rule sets are "
+                      "fixed per agent (references/README.md); delete it", self.findings())
 
-    def test_a_split_rule_set_resolves_by_its_folder(self):
-        self.write("kit/references/engineering/web/README.md", "# web\n")
-        self.write(".agents/project-profile.yaml", PROFILE + "\nreferences:\n  rules: [coding, web]\n")
-        self.assertEqual([], self.findings())
+    def test_the_kit_never_names_references_rules(self):
+        self.write("kit/skills/x/SKILL.md", "---\nname: x\ndescription: x\n---\nRead `references.rules` first.\n")
+        self.assertTrue(any("retired profile key (references.rules)" in f for f in self.findings()))
 
     def write_rule_set(self, index_lines, principle_lines):
         self.write("kit/references/engineering/demo/README.md",

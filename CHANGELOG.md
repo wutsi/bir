@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A profile can name its verify tool: `verify.tool: maven`.** bir supplies
+  `compile`, `fast`, `full` and `format` for each component, and the profile's
+  command strings still override them.
+  - `kit/scripts/verify.py` runs a mode offline first and retries the online
+    run on HTTP 429 with backoff.
+  - `fast` turns touched test files into Surefire class names.
+  - `verify.format` is optional and its Maven default is Spotless.
+  - A profile without `verify.tool` keeps its command strings unchanged.
 - **The profile's `demo` block moves to `environment.sandbox`.** The schema adds
   `environment.test` and `environment.production` with the same settings; for
   now the demo reads only `environment.sandbox`.

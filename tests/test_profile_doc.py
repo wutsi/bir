@@ -98,6 +98,14 @@ class ProfileDocTest(unittest.TestCase):
         missing = sorted(paths - documented(page))
         self.assertEqual(missing, [], f"{PAGE.relative_to(ROOT)} does not name: " + ", ".join(missing))
 
+    def test_verify_accepts_a_tool_or_the_three_commands(self):
+        schema = json.loads(SCHEMA.read_text())
+        verify = schema["properties"]["verify"]
+        self.assertEqual(["maven"], schema["$defs"]["verify"]["properties"]["tool"]["enum"])
+        self.assertIn({"required": ["tool"]}, verify["anyOf"])
+        self.assertIn({"required": ["full", "fast", "compile"]}, verify["anyOf"])
+        self.assertIn("components[].verify.tool", schema_paths(schema))
+
     def test_project_documents_are_not_profile_settings(self):
         paths = schema_paths(json.loads(SCHEMA.read_text()))
         for key in ("references", "references.rules", "references.product_doc", "references.design_system",

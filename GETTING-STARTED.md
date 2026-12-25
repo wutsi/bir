@@ -106,7 +106,7 @@ working default. Each setting has a comment, and the full reference is in
 - **`components`:** each unit of your repository that builds or deploys on its own: its `name`, its `path`, its
   `kind` (`library`, `service`, `web` or `cli`) and the `title_prefix` its stories' titles start with.
 - **`verify`:** the commands that build and test it. `{path}` is the component's path, `{tests}` the tests a change
-  touches.
+  touches. Or set `tool: maven` and bir supplies the commands.
 
 For example, a single Node web app. Change only these values in the template, and keep the settings around them
 (`tracker.statuses`, `tracker.issue_labels` and the rest):

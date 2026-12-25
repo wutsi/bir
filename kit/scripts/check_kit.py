@@ -342,7 +342,8 @@ OPTIONAL_KEYS = {
     "tracker.story_title", "tracker.story_title.separator", "plans.naming.pattern", "plans.naming.title",
     "plans.naming.max_title_length", "deployment.workflows", "conflicts.generated", "conflicts.ordered",
     "kit.min_version",
-    "verify.full", "verify.fast", "verify.compile", "verify.format", "verify.coverage_gate", "verify.notes",
+    "verify.tool", "verify.full", "verify.fast", "verify.compile", "verify.format", "verify.coverage_gate",
+    "verify.notes",
 }
 
 

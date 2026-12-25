@@ -89,10 +89,12 @@ So check each one before publishing, against the code it lands on:
 The checks:
 
 - **A snippet compiles there.** Apply the plan's snippets together in the
-  grooming worktree, and run `verify.compile` for their components. Then restore
-  every file this changed, and delete every file it created. The tree is clean
-  again before *4. Publish*. Read a snippet that lands only on a blocker's code
-  against that plan's signatures instead.
+  grooming worktree, and run the compile mode for their components.
+  Use `verify.compile`, or `~/.bir/kit/scripts/verify.py compile <component>`
+  when `verify.tool` is set.
+  Then restore every file this changed, and delete every file it created.
+  The tree is clean again before *4. Publish*. Read a snippet that lands only on
+  a blocker's code against that plan's signatures instead.
 - **A test name is valid** in the module's language and test framework. A Kotlin
   backtick name takes no `:`.
 - **A test calls a helper** the way the helper's own code allows.

@@ -137,18 +137,51 @@ What the deployer waits for after a merge.
 The commands the developer and the reviewer run to build and test.
 A component's own `components[].verify` overrides them key by key.
 
-Placeholders: `{path}` is the component's path, `{tests}` the tests the change
-touches.
+Placeholders: `{path}` is the component's path, `{tests}` the tests the
+change touches.
+
+`verify.tool` names the build tool. bir supplies the commands, runs them
+offline first, falls back online and retries HTTP 429 with backoff.
+An explicit command string overrides the tool's command for that mode.
+Without `tool`, `full`, `fast` and `compile` are required.
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
 | `verify` | object | yes | — | The default commands, for every component. |
-| `verify.full` | string | yes | — | The whole suite, the formatter check and the coverage gate. CI should run the same on a pull request. The developer runs it locally only for a component no check covers. |
-| `verify.fast` | string | yes | — | Only the tests a change touches (`{tests}`). Run while working, and must pass before every push. |
-| `verify.compile` | string | yes | — | Builds without testing. |
+| `verify.tool` | `maven` | no | — | The build tool. bir supplies `compile`, `fast`, `full` and `format` and runs them through `~/.bir/kit/scripts/verify.py`. |
+| `verify.full` | string | no | — | The whole suite, the formatter check and the coverage gate. CI should run the same on a pull request. The developer runs it locally only for a component no check covers. |
+| `verify.fast` | string | no | — | Only the tests a change touches (`{tests}`). Run while working, and must pass before every push. |
+| `verify.compile` | string | no | — | Builds without testing. |
 | `verify.format` | string | no | — | The formatter's fix. `full` fails on what it leaves. |
 | `verify.coverage_gate` | boolean | no | — | `true` when `full` enforces a coverage threshold. |
 | `verify.notes` | string | no | — | Anything a run needs that the commands do not say (a service to start, a variable to set). |
+
+With `verify.tool: maven`, bir maps each mode to a Maven command.
+`./mvnw` is used when the repository has it, else `mvn`.
+A component path other than `.` adds `-f <path>/pom.xml`.
+
+| Mode | Maven command |
+| --- | --- |
+| `compile` | `-B -ntp test-compile` |
+| `fast` | `-B -ntp test -Dtest=<classes> -DfailIfNoTests=false` |
+| `full` | `-B -ntp verify` |
+| `format` | `-B -ntp spotless:apply` |
+
+For `fast`, bir turns each `--tests` file into a Surefire class name.
+Run the script as
+`python3 ~/.bir/kit/scripts/verify.py <mode> <component>`.
+It takes `--tests <path>` for each touched test file.
+It takes `--online` to skip the offline attempt on a cold cache such as CI.
+It runs the Maven command with `-o` first, then online on an offline miss.
+An online run retries HTTP 429 up to three attempts with backoff.
+The formatter default is Spotless; set `verify.format` for another formatter.
+
+```yaml
+verify:
+  tool: maven
+  coverage_gate: false
+  notes: ""
+```
 
 ```yaml
 verify:
@@ -180,6 +213,7 @@ A file outside every component's `path` counts as touching them all, except in
 | `components[].depends_on` | list of names | no | — | The components it builds against: a change to one of them touches this one too. |
 | `components[].locks` | list of names | no | — | The `locks` its verification holds. |
 | `components[].verify` | object | no | — | Its own commands, overriding `verify` key by key. |
+| `components[].verify.tool` | `maven` | no | — | As `verify.tool`. |
 | `components[].verify.full` | string | no | — | As `verify.full`. |
 | `components[].verify.fast` | string | no | — | As `verify.fast`. |
 | `components[].verify.compile` | string | no | — | As `verify.compile`. |

@@ -187,7 +187,7 @@ class CheckKitTest(unittest.TestCase):
 
     def test_schema_optional_keys_are_optional_profile_keys(self):
         optional = ["deployment.workflows", "conflicts.generated", "conflicts.ordered", "verify.tool",
-                    "verify.reactor", "verify.formatter", "verify.full",
+                    "verify.maven", "verify.maven.reactor", "verify.maven.formatter", "verify.full",
                     "verify.fast",
                     "verify.compile",
                     "verify.format", "verify.notes", "verify.coverage_gate", "plans.naming.pattern",

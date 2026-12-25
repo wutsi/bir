@@ -273,19 +273,25 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(["explicit"], self.invocations())
 
     def test_reactor_commands_take_the_module_from_the_reactor_root(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: \".\"\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
         result = self.run_verify("full", "api")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(["-B -ntp -o -pl services/api -am verify"], self.invocations())
 
     def test_reactor_compile_adds_pfast(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: \".\"\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
         result = self.run_verify("compile", "api")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(["-B -ntp -o -Pfast -pl services/api -am test-compile"], self.invocations())
 
     def test_reactor_fast_adds_pfast_and_ignores_modules_without_the_tests(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: \".\"\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
         result = self.run_verify(
             "fast", "api", "--tests", "services/api/src/test/java/com/acme/OrderServiceTest.java"
         )
@@ -297,21 +303,26 @@ class VerifyTest(unittest.TestCase):
         )
 
     def test_reactor_format_runs_without_am(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: \".\"\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
         result = self.run_verify("format", "api")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(["-B -ntp -o -pl services/api spotless:apply"], self.invocations())
 
     def test_reactor_ktlint_formatter_runs_the_antrun_goal(self):
         self.replace_profile(
-            "  tool: maven\n", "  tool: maven\n  reactor: \".\"\n  formatter: ktlint\n"
+            "  tool: maven\n",
+            "  tool: maven\n  maven:\n    reactor: \".\"\n    formatter: ktlint\n",
         )
         result = self.run_verify("format", "api")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(["-B -ntp -o -pl services/api antrun:run@ktlint-format"], self.invocations())
 
     def test_non_reactor_ktlint_formatter_runs_the_antrun_goal(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  formatter: ktlint\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    formatter: ktlint\n"
+        )
         result = self.run_verify("format", "api")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(
@@ -323,7 +334,8 @@ class VerifyTest(unittest.TestCase):
             "    title_prefix: api\n",
             "    title_prefix: api\n"
             "    verify:\n"
-            "      formatter: ktlint\n",
+            "      maven:\n"
+            "        formatter: ktlint\n",
         )
         result = self.run_verify("format", "api")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -331,11 +343,29 @@ class VerifyTest(unittest.TestCase):
             ["-B -ntp -o -f services/api/pom.xml antrun:run@ktlint-format"], self.invocations()
         )
 
+    def test_a_component_maven_override_keeps_the_profile_reactor(self):
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
+        self.replace_profile(
+            "    title_prefix: api\n",
+            "    title_prefix: api\n"
+            "    verify:\n"
+            "      maven:\n"
+            "        formatter: ktlint\n",
+        )
+        result = self.run_verify("format", "api")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(
+            ["-B -ntp -o -pl services/api antrun:run@ktlint-format"], self.invocations()
+        )
+
     def test_an_explicit_format_command_wins_over_the_formatter(self):
         self.replace_profile(
             "  tool: maven\n",
             "  tool: maven\n"
-            "  formatter: ktlint\n"
+            "  maven:\n"
+            "    formatter: ktlint\n"
             "  format: \"printf '%s\\\\n' explicit-format >> \\\"$BIR_VERIFY_LOG\\\"\"\n",
         )
         result = self.run_verify("format", "api")
@@ -343,7 +373,9 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(["explicit-format"], self.invocations())
 
     def test_an_unknown_formatter_is_an_error(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  formatter: google\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    formatter: google\n"
+        )
         result = self.run_verify("format", "api")
         self.assertEqual(2, result.returncode)
         self.assertIn("google", result.stderr)
@@ -355,7 +387,8 @@ class VerifyTest(unittest.TestCase):
         path.write_text(
             "verify:\n"
             "  tool: maven\n"
-            "  reactor: backend\n\n"
+            "  maven:\n"
+            "    reactor: backend\n\n"
             "components:\n"
             "  - name: api\n"
             "    path: backend/services/api\n"
@@ -375,7 +408,8 @@ class VerifyTest(unittest.TestCase):
         path.write_text(
             "verify:\n"
             "  tool: maven\n"
-            "  reactor: backend\n\n"
+            "  maven:\n"
+            "    reactor: backend\n\n"
             "components:\n"
             "  - name: api\n"
             "    path: backend/services/api\n"
@@ -387,20 +421,26 @@ class VerifyTest(unittest.TestCase):
         self.assertEqual(["./mvnw"], self.wrappers())
 
     def test_a_component_equal_to_the_reactor_runs_the_whole_reactor(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: \".\"\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
         result = self.run_verify("full", "app")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(["-B -ntp -o verify"], self.invocations())
 
     def test_a_component_outside_the_reactor_is_an_error(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: backend\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: backend\n"
+        )
         result = self.run_verify("compile", "api")
         self.assertEqual(2, result.returncode)
         self.assertIn("services/api", result.stderr)
         self.assertIn("reactor", result.stderr)
 
     def test_a_reactor_offline_cache_miss_retries_online(self):
-        self.replace_profile("  tool: maven\n", "  tool: maven\n  reactor: \".\"\n")
+        self.replace_profile(
+            "  tool: maven\n", "  tool: maven\n  maven:\n    reactor: \".\"\n"
+        )
         miss = self.root / "miss"
         miss.write_text("")
         result = self.run_verify("full", "api", env=self.env(BIR_VERIFY_OFFLINE_MISS=miss))

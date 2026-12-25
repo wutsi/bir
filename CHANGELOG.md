@@ -5,6 +5,9 @@
 - **`ship-sprint` no longer runs the demo.** A sprint dispatches the deployer
   directly before each merge, even with `demo.auto` set.
   - `demo <story-id>` and `ship` with `demo.auto` still run the presenter.
+- **`ship-sprint` runs `retro-sprint` after `run.end`.** Once the sprint folder
+  is published, it follows the `retro-sprint` procedure for that sprint and
+  includes the retro's report.
 
 ## v0.4.12
 

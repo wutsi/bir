@@ -7,8 +7,8 @@ a pull request, a review or a push.
   before the edit, and change only your own part of it. Never write back a copy
   you read earlier in the run.
 - **WRT-2 (MUST).** If the item changed in a way that affects your work, do not
-  write. Take the change into account first. If you cannot, stop and report
-  `changed during the run`.
+  write. Take the change into account first. If you cannot, end with
+  `OUTCOME: blocked`, and `changed during the run` in `NOTES`.
 - **WRT-3 (MUST).** Make a second run safe. Look for your own earlier write
   first. Never post, create, link or close the same thing twice.
 - **WRT-4 (MUST).** Check before you retry. After a timeout or a server error,

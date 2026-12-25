@@ -64,7 +64,7 @@ Look for one locally and on the `bir` branch (`record.py list`, *Run file*).
 - the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
   read from the environment;
 - the references `~/.bir/kit/references/README.md` describes, notably the GitHub
-  API budget (`GHB-*`) and the harnesses;
+  API budget (`GHB-*`), the harnesses and the agent principles;
 - the `story` skill (`~/.bir/kit/skills/story/SKILL.md`).
 
 The `story` skill's *Dispatch*, and its *Ship* start-point table and routing
@@ -543,7 +543,7 @@ The drift `revise`:
 |---|---|
 | `done` with `NEXT: plan unchanged` | drop the story as blocked (where the `story` skill stops the chain), with `revise <id>` as the command that unblocks it |
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | dispatch the developer in its lane, or the next free one (*A story that needs a lane again*) |
-| `GATE: question` | treat it as any gate |
+| `GATE: question` or `GATE: prototype` | treat it as any gate |
 
 When a story's plan changed, re-read its touched components (*Plan components*)
 before you dispatch the developer.
@@ -633,7 +633,8 @@ After a resumed gated phase, it is the next free lane.
 2. Dispatch `analyst revise <id>` with the defect, in the background and in no
    lane. The story gives up its lane and its locks, as any gated phase.
 3. If the same defect gates again after its revision, treat it as *Any other
-   gate* instead: ask the user whether to revise again or drop the story.
+   gate* instead, with no timer. Ask the user whether to revise again or drop
+   the story.
 
 The analyst's revise then reports:
 
@@ -725,8 +726,8 @@ Do not repeat the agents' tool output.
 - the board cannot be resolved to exactly one project;
 - the queue has a cycle;
 - a queued story's plan is missing, or its components cannot be read from it;
-- a gate needs the user's answer, and its timer cannot take it (*Unattended
-  gates*);
+- a gate needs the user's answer, its timer cannot take it (*Unattended gates*),
+  and no lane or merge can go on without it;
 - a deployer is blocked;
 - a report and the board disagree;
 - a phase agent is blocked by the GitHub rate limit after its one wait (GHB-3);

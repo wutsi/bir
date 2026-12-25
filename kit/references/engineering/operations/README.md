@@ -71,7 +71,7 @@ wins where the two differ.
 | OPS vs speed | **Ship the bounded version or do not ship.** An unbounded path is not a shortcut; it is a deferred incident. |
 | OPS vs DRY | **One policy per dependency.** Two retry policies for the same provider is a defect, not reuse. |
 | OPS-4 vs UX | **Degrade, do not fail.** A missing optional feature is a message; a missing database is a stop. |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md); nothing in another rule set licenses weakening a rule here. |
 | Any rule vs a module boundary | **The boundary wins.** |
 
 When a case is genuinely not covered here, never pick a side silently.

@@ -36,6 +36,7 @@ Without it, take the newest sprint: the last id, in name order, under
 - the references `~/.bir/kit/references/README.md` describes;
 - `~/.bir/kit/references/records.md`: where the records live, and how they are
   read;
+- `evidence.md` and `writes.md` in `~/.bir/kit/references/principles/`;
 - `~/.bir/kit/references/github-api-budget.md` (`GHB-*`);
 - `~/.bir/kit/references/harnesses.md` (*Attribution*).
 

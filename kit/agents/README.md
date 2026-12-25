@@ -88,7 +88,9 @@ the same page.
   (`.bir/prd/`, `.bir/stories/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).
 - **Keep an agent's file to what is its own.** What every agent does the same way (the start, untrusted content,
   attribution, the board, stops, the report) is in [`../references/agent-contract.md`](../references/agent-contract.md):
-  change it there, once. Steps an agent needs only sometimes go in a playbook it loads then
+  change it there, once. How every agent decides, proves and writes is in
+  [`../references/principles/`](../references/principles/README.md). Its file
+  names only its mode, in a *Decisions* section. Steps an agent needs only sometimes go in a playbook it loads then
   (`../playbooks/<agent>/<step>.md`). A rule with thresholds, retries or ids is a script in `../scripts/`, with tests,
   and the agent acts on its exit code and last line.
 - **Keep the prompt harness-neutral.** A co-author trailer, a footer, a helper subagent's name or a model source

@@ -602,6 +602,47 @@ def check_rule_sets(root: Path) -> list[str]:
     return findings
 
 
+PRINCIPLE_ROW = re.compile(r"^\| \[`([\w-]+\.md)`\]\(\1\) \| `([A-Z]+)-\*` \|", re.M)
+
+
+def check_principles(root: Path) -> list[str]:
+    """Every agent principle has its row in principles/README.md, with the prefix its rules use; every rule the kit
+    cites with such a prefix exists; and every agent file names its mode (references/principles/README.md)."""
+    folder = root / "kit/references/principles"
+    if not (folder / "README.md").exists():
+        return []
+    findings: list[str] = []
+    rows = dict(PRINCIPLE_ROW.findall((folder / "README.md").read_text()))
+    defined: set[str] = set()
+    for path in sorted(folder.glob("*.md")):
+        if path.name == "README.md":
+            continue
+        if path.name not in rows:
+            findings.append(f"{_rel(path, root)}: has no row in principles/README.md")
+        for rule, _ in RULE_DEFINED.findall(path.read_text()):
+            if rule in defined:
+                findings.append(f"{_rel(path, root)}: {rule} is defined twice")
+            if path.name in rows and rule.split("-")[0] != rows[path.name]:
+                findings.append(f"{_rel(path, root)}: {rule} does not use the prefix {rows[path.name]} of its row")
+            defined.add(rule)
+    for name in sorted(set(rows) - {p.name for p in folder.glob("*.md")}):
+        findings.append(f"kit/references/principles/README.md: lists {name}, which does not exist")
+    if rows:
+        cited = re.compile(rf"\b(?:{'|'.join(sorted(set(rows.values())))})-\d+\b")
+        for path in sorted(root.glob("kit/**/*.md")):
+            for number, line in enumerate(_read(path), 1):
+                for rule in cited.findall(line):
+                    if rule not in defined:
+                        findings.append(f"{_rel(path, root)}:{number}: cites {rule}, which no agent principle defines")
+    for path in _agent_files(root):
+        if path.name == "README.md":
+            continue
+        section = re.search(r"^## Decisions\n(.*?)(?=^## |\Z)", path.read_text(), re.M | re.S)
+        if not section or "Your mode" not in section.group(1):
+            findings.append(f"{_rel(path, root)}: names no mode in a `## Decisions` section (principles/decision.md)")
+    return findings
+
+
 def _version(text: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", text)[:3])
 
@@ -990,6 +1031,7 @@ KIT_CHECKS = (
     check_qa_checklist,
     check_presenter_only_shows,
     check_rule_sets,
+    check_principles,
     check_tight_style,
 )
 PROJECT_CHECKS = (

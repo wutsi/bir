@@ -60,6 +60,44 @@ class CheckKitTest(unittest.TestCase):
     def test_clean_tree(self):
         self.assertEqual([], self.findings())
 
+    def write_principles(self, rule="DEC-1", agent="\n## Decisions\n\nYour mode is Decide.\n"):
+        self.write("kit/references/principles/README.md",
+                   "| Principle | Rules | Governs |\n|---|---|---|\n| [`decision.md`](decision.md) | `DEC-*` | x |\n")
+        self.write("kit/references/principles/decision.md", f"# Decision\n\n- **{rule} (MUST).** Decide.\n")
+        self.write("kit/agents/x.md", AGENT + agent)
+
+    def test_principles_clean(self):
+        self.write_principles()
+        self.assertEqual([], self.findings())
+
+    def test_principle_rule_cited_but_not_defined(self):
+        self.write_principles()
+        self.write("kit/skills/s/SKILL.md", SKILL + "\nFollow `DEC-9`.\n")
+        self.assertTrue(any("cites DEC-9" in f for f in self.findings()))
+
+    def test_principle_rule_with_another_prefix(self):
+        self.write_principles(rule="FOO-1")
+        self.assertTrue(any("does not use the prefix DEC" in f for f in self.findings()))
+
+    def test_principle_without_a_row(self):
+        self.write_principles()
+        self.write("kit/references/principles/other.md", "# Other\n")
+        self.assertTrue(any("other.md: has no row" in f for f in self.findings()))
+
+    def test_principle_row_without_a_file(self):
+        self.write_principles()
+        (self.bir / "kit/references/principles/decision.md").unlink()
+        self.assertTrue(any("lists decision.md, which does not exist" in f for f in self.findings()))
+
+    def test_principle_rule_defined_twice(self):
+        self.write_principles()
+        self.write("kit/references/principles/decision.md", "- **DEC-1 (MUST).** A.\n- **DEC-1 (MUST).** B.\n")
+        self.assertTrue(any("DEC-1 is defined twice" in f for f in self.findings()))
+
+    def test_agent_that_names_no_mode(self):
+        self.write_principles(agent="")
+        self.assertTrue(any("names no mode" in f for f in self.findings()))
+
     def test_hard_coded_co_author_trailer(self):
         self.write("kit/agents/x.md", AGENT + "\nEnd with `Co-authored-by: OpenCode <noreply@opencode.ai>`.\n")
         self.assertTrue(any("harness-specific attribution" in f for f in self.findings()))

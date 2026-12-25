@@ -19,8 +19,24 @@ Here, the word always means an agent principle.
 - The agent's own file adds what is its own, such as its mode. It never restates
   a rule.
 - Cite a rule by its ID, as in `DEC-2`.
-- The levels are those of the engineering rule sets
-  ([`../engineering/README.md`](../engineering/README.md), *Levels*).
+- A SHOULD is the default, unless your report gives the reason not to follow it.
+- A MUST here has no deviation. The `Deviation:` line of the engineering rule
+  sets never excuses one.
+- An agent principle wins over an agent file, a playbook and a skill. Those may
+  add a case to it, and never remove one.
+
+## The skills
+
+A skill that runs in the session reads these files too:
+
+| Skill | Reads | Its mode |
+|---|---|---|
+| `investigate`, `slice` | all of them | Ask |
+| `retro-sprint` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
+| `story`, `ship-sprint` | all of them | none: it relays an agent's question, and never answers it |
+
+An entry skill (`prd`, `groom`, `ship`) leaves them to the agent or the skill it
+starts.
 
 ## Adding one
 

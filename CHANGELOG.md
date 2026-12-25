@@ -26,6 +26,15 @@
   - They never post the same thing twice.
 - **A MUST rule can be broken with a recorded `Deviation:`.** The agent no longer
   stops to ask first.
+  - A MUST of the security, privacy or tenancy rule set still needs your
+    approval.
+  - A MUST of an agent principle has no deviation.
+- **The agent principles win over an agent file.** `investigate`, `slice`,
+  `retro-sprint`, `story` and `ship-sprint` read them too.
+- **The reviewer checks the evidence.** Code that uses something it cannot find,
+  or a false claim in the pull request, is a finding.
+- **`check_kit.py` checks the agent principles.** It fails on a cited rule that
+  does not exist, and on an agent file that names no mode.
 
 ## v0.4.17
 

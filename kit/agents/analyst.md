@@ -207,6 +207,8 @@ These rules apply when `GLOSSARY.md` exists
   PRD as `prototype.md` says.
 
 Update the description with `gh issue edit`.
+Read it again just before, and keep what changed since your first read
+(`WRT-1`).
 Shorten the title too, when a clearer one fits.
 Write the body to `/tmp/analyst-<owner>-<repo>-<id>.md` first, and pass it with
 `--body-file`.

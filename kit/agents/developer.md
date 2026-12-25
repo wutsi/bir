@@ -205,6 +205,9 @@ Execute the plan with one of these, following
 Dispatch each implementation agent in the foreground.
 Independent steps go in one step, where they still run together.
 Never use the background flag.
+Give each one the rules of `~/.bir/kit/references/principles/evidence.md`,
+*Helpers*.
+An open question it returns is yours to settle (*Decisions*).
 Why: your report ends the phase, so no report may name an agent still running.
 
 **A UI story.**

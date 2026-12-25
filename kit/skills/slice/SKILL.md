@@ -25,6 +25,8 @@ You dispatch no agent.
 Read the repository's agent instructions (`AGENTS.md`) and the project profile.
 Their rules win.
 The profile supplies every board value.
+Read the agent principles too (`~/.bir/kit/references/principles/README.md`).
+Your mode is Ask.
 
 **The PRD.**
 The argument is `PRD-NNN` or a path.

@@ -190,6 +190,7 @@ on ([`references/principles/decision.md`](references/principles/decision.md)).
 | `designer`, `developer`, `reviewer`, `deployer`, `presenter` | Decide |
 
 - You always approve a new or changed prototype. No timer approves one for you.
+- You always approve a deviation from a security, privacy or tenancy MUST.
 - You always approve a change to an acceptance criterion. Under `ship-sprint`,
   the timer above applies to it.
 - The analyst's and the developer's decisions are `Decided — …` items in the

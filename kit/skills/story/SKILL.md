@@ -38,7 +38,7 @@ Never guess the story or the pull request.
 - the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
   read from the environment;
 - the references `~/.bir/kit/references/README.md` describes, notably the GitHub
-  API budget (`GHB-*`).
+  API budget (`GHB-*`) and the agent principles.
 
 Their rules win.
 The profile supplies `tracker.statuses.*`, `repository.story_ref` and
@@ -286,6 +286,8 @@ Report:
 - the unticked items left: every item not ticked, whatever its suffix. An item
   from a plan groomed before QA was manual (a `ui` or `api` entry) has no
   suffix, and is the user's too.
+- the `Decided — …` and `Assumed — …` items among them, on their own: each is an
+  answer to confirm, with no script to run.
 - the description's `**QA:**` link, under its `**Plan:**` line. Each script
   there says where to start, what to do and what to see.
 

@@ -522,6 +522,14 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("`tester`", head)
         self.assertIn("`tester`", body)
 
+    def test_ship_ends_at_the_tester(self):
+        chain = (BIR / "kit/skills/story/ship.md").read_text()
+        for text in ("## The tester", "qa-checklist.py state", "deployer `NEXT: none`"):
+            self.assertIn(text, chain)
+        rows = [line for line in (BIR / "kit/skills/story/SKILL.md").read_text().splitlines() if line.startswith("| `ship ")]
+        self.assertTrue(any("`deployer` → `tester`" in row for row in rows), rows)
+        self.assertFalse(any("tester" in row for row in rows if "--to-review" in row), rows)
+
     def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
         self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
         self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",

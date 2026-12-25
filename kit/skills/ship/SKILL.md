@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Use when the user says `ship <story-id>` or `ship sprint` — take groomed stories from Ready to merged and deployed, waiting for the user's manual QA and move to Done. `ship <story-id>` ships one story (the `story` skill's `ship` mode, `--to-review` stops at the approved pull request); `ship sprint` ships every story in Ready in parallel lanes (`ship-sprint`), `ship sprint <id> <id>…` only those.
+description: Use when the user says `ship <story-id>` or `ship sprint` — take groomed stories from Ready to merged, deployed and verified, and to Done when every check passed. `ship <story-id>` ships one story (the `story` skill's `ship` mode, `--to-review` stops at the approved pull request); `ship sprint` ships every story in Ready in parallel lanes (`ship-sprint`), `ship sprint <id> <id>…` only those.
 ---
 
 # Ship
@@ -31,10 +31,11 @@ This skill only chooses it.
 ## Report
 
 1. What the skill reports.
-2. For each story in Testing, what is left for the user:
+2. For each story, its verdicts, the tester's comment and its status.
+3. For each story in Testing, what is left for the user:
    - the unticked QA items left in its `## QA` checklist (the story skill's
      *Your QA*);
    - the plan's **QA:** link;
    - where the story is deployed.
-3. Then the user's QA, and the move to Done. A QA failure is a bug the user
-   files and grooms.
+4. A story still in Testing waits for the user's QA, and for the user's move to
+   Done. A QA failure is a bug the user files and grooms.

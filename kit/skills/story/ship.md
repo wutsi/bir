@@ -91,7 +91,8 @@ Resolve the start point in this order. The first row that matches wins.
 | State | Start with |
 |---|---|
 | `tracker.statuses.in_testing`, the story's local branch or worktree still there (`git worktree list`, `git branch --list <branch>`) | `deployer` (`merge <pr>`): its own route retries the cleanup |
-| `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (`SKILL.md`, *Your QA*); the move to `tracker.statuses.done` is the user's |
+| `tracker.statuses.in_testing`, and *The tester* says to dispatch it | `tester` |
+| `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (`SKILL.md`, *Your QA*) |
 | `tracker.statuses.done` | report done and stop |
 | an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories (a shipped story's open sub-issue is a QA bug: the rows above report it first) |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
@@ -120,11 +121,47 @@ Resolve the start point in this order. The first row that matches wins.
 | reviewer `NEXT: merge <pr>` | dispatch the deployer |
 | deployer `NEXT: review <pr>` | dispatch the reviewer |
 | deployer `NEXT: implement <id>` | dispatch the developer (the conflict handoff) |
-| deployer `NEXT: none` | end the chain, as below |
+| deployer `NEXT: none` | *The tester*, below |
+| tester, `OUTCOME: done` | end the chain, as below |
 
-**The chain ends** with the story in `tracker.statuses.in_testing` and the QA
-left to the user (*Your QA*).
-This holds only when the deployer's report shows the story's worktree and local
-branch removed.
+Go on from the deployer only when its report shows the story's worktree and
+local branch removed.
+
+**The chain ends** with the story in one of these:
+
+- `tracker.statuses.done`, when the tester moved it there;
+- `tracker.statuses.in_testing`, with what is left to the user (*Your QA*).
 
 Relay each gate, and resume the same session. On `blocked`, stop the chain.
+
+## The tester
+
+The `tester` verifies the deployed story, ticks what passed, and moves a fully
+verified story to `tracker.statuses.done`.
+Dispatch it as `tester <story-id>`.
+
+**An environment is configured** when the profile has `environment.test.urls` or
+`environment.sandbox`.
+
+Read what is left for the tester:
+
+```bash
+python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|ready unticked=<n>, or unknown
+```
+
+| You come from | Dispatch the tester when one of these holds |
+|---|---|
+| the deployer's `done`, in this chain | `ready`; or an environment is configured, and the word is `none` or `pending` |
+| the start-point table | `ready`; or an environment is configured, and the word is `pending`; or an environment is configured, and the word is `none` with `unticked` above 0 |
+
+- `pending` counts even when nothing is unticked. Why: a covered item that
+  failed may still have to be unticked.
+- On `unknown`, stop and report that GitHub could not be read.
+- If no environment is configured, end the chain. Say that nothing was verified,
+  because the profile has neither `environment.test.urls` nor
+  `environment.sandbox`.
+
+| The tester reports | Do |
+|---|---|
+| `OUTCOME: done` | end the chain, whatever the verdicts. Report its `STATUS`, its `NEXT`, the count of each verdict and the comment's URL |
+| `OUTCOME: blocked` | stop the chain. Say that the story is deployed and not verified, why, and that `ship <id>` tries again |

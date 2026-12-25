@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Use only when the user types `verify <story-id> [--env local|sandbox|test|production] [--dry-run]` or asks for this skill by name. Never use it from another skill, from an agent or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Posts one comment on the ticket with a verdict and its evidence for each criterion (`--dry-run` only prints it). Never fixes, ticks, moves or files anything. Not for a code review (`story`'s `review`) or a bug's cause (`investigate`).
+description: Use only when the user types `verify <story-id> [--env local|sandbox|test|production] [--dry-run]` or asks for this skill by name. Never use it from another skill, from an agent other than `tester` or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Posts one comment on the ticket with a verdict and its evidence for each criterion (`--dry-run` only prints it). Never fixes, ticks, moves or files anything. Not for a code review (`story`'s `review`) or a bug's cause (`investigate`).
 ---
 
 # Verify
@@ -11,8 +11,11 @@ You only report: one comment on the issue for each run.
 The user ticks the checklist and moves the story to done.
 You dispatch no agent.
 
-**Only the user starts this skill.**
-If another skill, an agent or a dispatch prompt sent you here, stop and say so.
+**Only the user starts this skill, with one exception.**
+The `tester` agent follows it after a deployment, and
+`~/.bir/kit/agents/tester.md` says what differs for it.
+If another skill, another agent or a dispatch prompt sent you here, stop and say
+so.
 
 **Argument:** `$ARGUMENTS` is one story id (`42` or `#42`), with an optional
 `--env local|sandbox|test|production` and an optional `--dry-run`.

@@ -64,6 +64,7 @@ recommendation.
 | `developer` | a story comment, the story's `## QA` checklist, and a `## Decisions` section of the pull request body |
 | `reviewer` | the body of its review |
 | `deployer` | a pull request comment |
+| `tester` | its verification comment on the story |
 | `designer` | its design note, which the user reads before approving the prototype |
 | `product` | the decision log of the PRD (its §9) |
 

@@ -13,8 +13,8 @@ the `retro-sprint` skill reads them and explains them. Durations are in seconds.
   shipped or dropped, or the last line), each phase (a `phase.start` to the `phase.end` of the same session), the
   agent time per agent, the gates (`gate.open` to `gate.answer`: your time), the wait for a lane (each first
   `story.wait` to the next `lane.assign`), the merge queue (`merge.staged` to the deployer's `phase.start`), the review
-  rounds, the plan revisions and the deployer's handoffs; the agents' notes (`phase.note`: friction by kind, and
-  where the code left the plan) and the reviewer's blocking findings by category (a `phase.end`'s `findings`), as the
+  rounds, the plan revisions, the deployer's handoffs and the tester's verdicts (`story.verified`);
+  the agents' notes (`phase.note`: friction by kind, and where the code left the plan) and the reviewer's blocking findings by category (a `phase.end`'s `findings`), as the
   agents reported them.
 - The comparison: the sprint's metrics per shipped story against the previous 7 finished sprint folders beside it,
   their median and the change, and each sprint's history row.
@@ -37,7 +37,7 @@ from pathlib import Path
 EVENTS = {
     "run.start", "run.resume", "run.wakeup", "run.stop", "run.end", "story.queued", "story.skipped", "story.wait",
     "lane.assign", "lane.free", "phase.start", "phase.end", "gate.open", "gate.answer", "merge.staged",
-    "merge.handoff", "story.shipped", "story.dropped", "phase.note", "plan.drift",
+    "merge.handoff", "story.shipped", "story.verified", "story.dropped", "phase.note", "plan.drift",
 }
 # A note's kind: a FRICTION kind of agent-report.md, or `off-plan` (its OFF_PLAN).
 NOTE_KINDS = {"plan", "repo", "kit", "env", "tooling", "off-plan"}
@@ -129,7 +129,7 @@ def _story(stories: dict, number: int) -> dict:
     return stories.setdefault(number, {
         "id": number, "outcome": None, "skipped": False, "reason": None, "first_assign": None, "closed_at": None,
         "phases": [], "agent_seconds": {}, "gates": [], "wait_seconds": 0, "merge_queue_seconds": 0,
-        "review_rounds": 0, "revises": 0, "handoffs": [], "qa_left": None, "pr": None,
+        "review_rounds": 0, "revises": 0, "handoffs": [], "qa_left": None, "verified": None, "pr": None,
         "notes": [], "findings": {}, "_gate": None, "_wait": None, "_staged": None,
     })
 
@@ -243,6 +243,14 @@ def metrics(events: list[dict], sprint: str) -> dict:
         elif kind == "story.shipped":
             s["outcome"], s["closed_at"], s["qa_left"] = "shipped", at, e.get("qa_left")
             s["pr"] = e.get("pr") or s["pr"]
+        elif kind == "story.verified":
+            s["verified"] = {"env": e.get("env")}
+            for key in ("pass", "fail", "not_verified"):
+                count = e.get(key, "")
+                if not count.isdigit():
+                    anomalies.append(f"#{s['id']} story.verified: {key} {count or '-'} is not a number")
+                s["verified"][key] = int(count) if count.isdigit() else 0
+            s["qa_left"] = e.get("qa_left", s["qa_left"])
         elif kind == "story.dropped":
             s["outcome"], s["closed_at"], s["reason"] = "dropped", at, e.get("reason")
 
@@ -266,7 +274,8 @@ def metrics(events: list[dict], sprint: str) -> dict:
             "id": s["id"], "outcome": outcome, "reason": s["reason"], "pr": s["pr"], "lead_seconds": lead,
             "agent_seconds": s["agent_seconds"], "gates": s["gates"], "wait_seconds": int(s["wait_seconds"]),
             "merge_queue_seconds": int(s["merge_queue_seconds"]), "review_rounds": s["review_rounds"],
-            "revises": s["revises"], "handoffs": s["handoffs"], "qa_left": s["qa_left"], "notes": s["notes"],
+            "revises": s["revises"], "handoffs": s["handoffs"], "qa_left": s["qa_left"],
+            "verified": s["verified"], "notes": s["notes"],
             "findings": s["findings"], "phases": s["phases"],
         })
 

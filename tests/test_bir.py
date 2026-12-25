@@ -114,7 +114,7 @@ class BirTest(ScratchHome):
     def test_an_upgrade_removes_an_agent_the_kit_no_longer_has(self):
         self.assertEqual(0, self.bir("install").returncode)
         manifest = self.manifest()
-        old = [self.home / ".agents/agents/tester.md", self.home / ".claude/agents/tester.md"]
+        old = [self.home / ".agents/agents/presenter.md", self.home / ".claude/agents/presenter.md"]
         old[0].write_text("an agent from an older kit\n")
         old[1].symlink_to(old[0])
         manifest["files"][str(old[0])] = ""

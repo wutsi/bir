@@ -19,9 +19,10 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 | 💻 **developer** | Takes a ready story and its prototype, implements it and opens a PR |
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |
+| 🧪 **tester** | Checks each shipped story against its acceptance criteria |
 
 ```
-idea → PRD → prototype → stories → code → review → deploy → QA
+idea → PRD → prototype → stories → code → review → deploy → verify → QA
 ```
 
 ## Install
@@ -45,7 +46,7 @@ slice  PRD-001         → stories on the board
 investigate <symptom>  → a bug's root cause, filed as a story with its evidence
 groom  42              → a story ready to build
 revise 42              → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
-ship   42 | sprint     → merged, deployed, ready for your manual QA
+ship   42 | sprint     → merged, deployed and verified; what is left to check is yours
 verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
 retro-sprint           → after a sprint: where the time went, and what to change
 ```
@@ -71,7 +72,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 ```
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
-│   ├── agents/               the six agents, one harness-neutral prompt each
+│   ├── agents/               the seven agents, one harness-neutral prompt each
 │   ├── skills/               the skills you call: prd, slice, investigate, groom, verify, story, ship, ship-sprint, retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web

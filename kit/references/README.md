@@ -45,6 +45,7 @@ The references are:
 | `developer` | `coding`, `api-and-data`, `security`, `tenancy`, `web`, `operations` and `privacy`, each when the code touches its subject |
 | `reviewer` | `coding`, `api-and-data`, `security`, `tenancy`, `web`, `operations` and `privacy` |
 | `deployer` | none |
+| `tester` | none |
 
 `tenancy` applies only to a multi-tenant repository; a single-tenant one skips
 it.

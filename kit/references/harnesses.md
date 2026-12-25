@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `story`, `ship-sprint` and `prd` skills, which dispatch the analyst, developer, reviewer, deployer and `product` agent, add two lines to the dispatch
+The `story`, `ship-sprint` and `prd` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
 prompt. The designer writes no commit or comment, so its dispatchers pass neither:
 
 ```text
@@ -50,7 +50,7 @@ guarantee.
 |---|---|---|
 | 1. The repository's GitHub rules (rulesets, branch protection) | every harness, every token | Whatever the repository configures. The minimum: no force-push to and no deletion of the default branch. |
 | 2. The rendered agent frontmatter | its harness | On OpenCode, each agent's edit paths, denied commands and allowed subagents; on Claude Code, only the actions an agent may not use at all (`disallowedTools`). The command rules match command text, so an equivalent command phrased differently (`gh api …/merge` for `gh pr merge`, a `+<refspec>` push for `--force`) is not caught. |
-| 3. The agent's instructions | every harness | Everything else — the reviewer never merges, the deployer merges only an approved head, nobody moves a story to Done — and, on Claude Code, the path- and command-bound rules of layer 2. |
+| 3. The agent's instructions | every harness | Everything else — the reviewer never merges, the deployer merges only an approved head, only the tester moves a story to Done, once it is fully verified — and, on Claude Code, the path- and command-bound rules of layer 2. |
 
 GitHub cannot hold approvals or per-agent limits while every agent works under one GitHub identity: GitHub refuses a
 user's approval of their own pull request (the reviewer then posts its verdict as a comment), and a bypass granted to

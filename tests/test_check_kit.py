@@ -507,14 +507,58 @@ class CheckKitTest(unittest.TestCase):
         text = (BIR / "kit/skills/story/SKILL.md").read_text()
         self.assertIn("`qa <story-id>`", text)
 
-    def test_a_leftover_tester_agent_in_the_project_is_flagged(self):
+    def test_the_tester_is_an_agent_again(self):
         self.write(".claude/agents/tester.md", "---\nname: tester\n---\n")
-        self.assertIn(".claude/agents/tester.md: the tester agent was removed (QA is manual): delete it", self.findings())
-
-    def test_a_tester_model_in_the_profile_is_flagged(self):
         self.write(".agents/project-profile.yaml", PROFILE + "    tester: sonnet\n")
-        self.assertIn(".agents/project-profile.yaml: agent_models.claude.tester names the removed tester agent: delete it",
-                      self.findings())
+        self.assertEqual([], [f for f in self.findings() if "tester agent" in f])
+
+    def test_the_tester_names_the_checklist_item(self):
+        self.write("kit/agents/tester.md", AGENT)
+        self.assertIn("kit/agents/tester.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+                      check_kit.main(None, self.bir))
+
+    def test_verify_names_its_one_agent(self):
+        _, head, body = (BIR / "kit/skills/verify/SKILL.md").read_text().split("---", 2)
+        self.assertIn("`tester`", head)
+        self.assertIn("`tester`", body)
+
+    def test_ship_ends_at_the_tester(self):
+        chain = (BIR / "kit/skills/story/ship.md").read_text()
+        for text in ("## The tester", "qa-checklist.py state", "deployer `NEXT: none`"):
+            self.assertIn(text, chain)
+        rows = [line for line in (BIR / "kit/skills/story/SKILL.md").read_text().splitlines() if line.startswith("| `ship ")]
+        self.assertTrue(any("`deployer` → `tester`" in row for row in rows), rows)
+        self.assertFalse(any("tester" in row for row in rows if "--to-review" in row), rows)
+
+    def test_a_sprint_holds_back_the_dependents_of_a_failed_story(self):
+        for name, texts in {
+            "SKILL.md": ("**One verification at a time.**",),
+            "run-file.md": ("## Verify queue", "failed verification of #<id>"),
+            "adding-a-story.md": ("failed verification",),
+        }.items():
+            text = (BIR / "kit/skills/ship-sprint" / name).read_text()
+            for expected in texts:
+                self.assertIn(expected, text, name)
+
+    @staticmethod
+    def flat(name):
+        """A kit file's text on one line: a phrase may be wrapped anywhere."""
+        return " ".join((BIR / name).read_text().split())
+
+    def test_a_re_run_keeps_the_verify_queue_and_the_hold(self):
+        self.assertIn("Queue again every story of the *Verify queue*, whatever its state",
+                      self.flat("kit/skills/ship-sprint/run-file.md"))
+        self.assertIn("except one dropped for `failed verification of #<id>`", self.flat("kit/skills/ship-sprint/SKILL.md"))
+
+    def test_a_blocked_tester_can_be_tried_again(self):
+        chain = self.flat("kit/skills/story/ship.md")
+        self.assertNotIn("`unticked` above 0", chain)
+        self.assertIn("In a sprint, treat `unknown` as a tester's `blocked`", chain)
+
+    def test_a_failure_stays_visible_after_the_tester(self):
+        self.assertIn("the verdict of the tester's last comment", self.flat("kit/skills/story/SKILL.md"))
+        self.assertIn("already in `tracker.statuses.done`", self.flat("kit/agents/tester.md"))
+        self.assertIn("Its **Next:** line", self.flat("kit/agents/tester.md"))
 
     def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
         self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
@@ -652,7 +696,7 @@ class CheckKitTest(unittest.TestCase):
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
             ("kit/LIFECYCLE.md", "**Evidence on request, with `verify`:**"),
-            ("kit/agents/README.md", "The six agent definitions"),
+            ("kit/agents/README.md", "The seven agent definitions"),
         ):
             with self.subTest(file=name):
                 path = BIR / name

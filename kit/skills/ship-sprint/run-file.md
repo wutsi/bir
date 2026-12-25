@@ -59,7 +59,7 @@ it again.
 ```markdown
 # Sprint <date>
 
-Resume: ship-sprint --resume <sprint-id>; lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>, <GATE>); merges: <pr>, <pr>; waiting: #<id>, #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>)
+Resume: ship-sprint --resume <sprint-id>; lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>, <GATE>); merges: <pr>, <pr>; verify: #<id>, #<id>; waiting: #<id>, #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>), #<id> (failed verification of #<id>)
 Ids: <the explicit ids the run started with, or none>
 Lanes: <n> of <cap> — merges: 1 at a time
 
@@ -72,10 +72,15 @@ Lanes: <n> of <cap> — merges: 1 at a time
 | PR | Story | Staged at |
 |---|---|---|
 
+## Verify queue
+
+| Story | Shipped at |
+|---|---|
+
 ## Progress
 
-| # | Status | PR | Phase | Outcome | QA left | Notes |
-|---|---|---|---|---|---|---|
+| # | Status | PR | Phase | Outcome | Verified | QA left | Notes |
+|---|---|---|---|---|---|---|---|
 
 ## Open gates
 
@@ -90,8 +95,15 @@ That includes the `Resume:` line, which names:
 - every running or gated phase: its story, agent and session id, one clause
   each;
 - the merge queue, in order;
+- the verify queue, in order, the running tester's story first;
 - every story still waiting, in queue order;
 - every dropped story, with its reason.
+
+Remove a story from the *Verify queue* only once its tester's report is
+recorded in *Progress*.
+
+The *Verified* column holds the environment and the count of each verdict
+(`test: 3 pass, 1 fail, 0 not verified`), or why the story was not verified.
 
 The `Ids:` line records the explicit ids the run started with.
 A re-run keeps them.
@@ -124,10 +136,17 @@ Why: publishing the local folder would replace the newer record.
 
 Then:
 
-1. Skip the stories already shipped.
+1. Skip the stories already shipped, except for their verification:
+   - Queue again every story of the *Verify queue*, whatever its state. Dispatch
+     its tester even on `applied`: it then reports from its comment. Why: a
+     `FAIL` found just before the stop would be lost.
+   - Add each other story this sprint shipped when the `story` skill's
+     `ship.md`, *The tester*, says to dispatch the tester.
 2. Queue again the stories still waiting, and the running, gated, staged and
    dropped ones. The start-point table resumes each where it stopped, or skips
    it while its cause stands.
+   Never queue again a story dropped for `failed verification of #<id>`. Why:
+   the hold lasts for the sprint. `ship <id>` ships it once the user decides.
 3. Finish or drop the merge queue.
 4. Re-check the blockers and the resource locks.
 5. Continue each story from the `story` skill's *Ship* start-point table. It

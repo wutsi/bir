@@ -100,6 +100,27 @@ class MetricsTest(unittest.TestCase):
         events, self.bad = retro.read_log(LOG.splitlines())
         self.metrics = retro.metrics(events, "2026-12-19-sprint")
 
+    def verified(self, fields):
+        line = f'2026-12-19T13:20:00Z event="story.verified" story="1" env="test" {fields} qa_left="1"'
+        events, bad = retro.read_log((LOG + line + "\n").splitlines())
+        self.assertEqual([], bad)
+        return retro.metrics(events, "2026-12-19-sprint")
+
+    def test_a_verified_story_replaces_the_items_left(self):
+        one = story(self.verified('pass="2" fail="1" not_verified="0"'), 1)
+        self.assertEqual({"env": "test", "pass": 2, "fail": 1, "not_verified": 0}, one["verified"])
+        self.assertEqual(("1", "shipped"), (one["qa_left"], one["outcome"]))
+        self.assertEqual(story(self.metrics, 1)["lead_seconds"], one["lead_seconds"])
+
+    def test_a_story_never_verified(self):
+        one = story(self.metrics, 1)
+        self.assertEqual((None, "2"), (one["verified"], one["qa_left"]))
+
+    def test_a_verdict_count_that_is_not_a_number_is_an_anomaly(self):
+        found = self.verified('pass="two" fail="1" not_verified="0"')
+        self.assertEqual({"env": "test", "pass": 0, "fail": 1, "not_verified": 0}, story(found, 1)["verified"])
+        self.assertIn("#1 story.verified: pass two is not a number", found["anomalies"])
+
     def test_the_run(self):
         run = self.metrics["run"]
         self.assertTrue(run["ended"])

@@ -1,6 +1,6 @@
 ---
 name: story
-description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer and deployer agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
+description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and tester agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
 ---
 
 # Story workflow
@@ -55,10 +55,11 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>`; or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none`; or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
-| `ship <story-id>` | `developer` → `reviewer` → `deployer` | the chain in *Ship* |
+| `ship <story-id>` | `developer` → `reviewer` → `deployer` → `tester` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
 
 - `analyst` is dispatched for `groom` and `revise` only.
+- `tester` is dispatched for `ship` only, as `ship.md`, *The tester*, says.
 - `designer` is a child of the analyst (a story) or of the `product` agent (a
   PRD). Never dispatch it from this skill.
 
@@ -75,7 +76,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   running, the phase is not finished. Resume its session, and never treat it as
   done.
 - **Use the harness's subagent tool** with the agent ID above (`analyst`,
-  `developer`, `reviewer`, `deployer`). Never a generic agent, never `fork`.
+  `developer`, `reviewer`, `deployer`, `tester`). Never a generic agent, never
+  `fork`.
   Pass:
   - the mode's id;
   - the repository path;
@@ -107,7 +109,7 @@ Act on the report:
 
 | The report | Do |
 |---|---|
-| `OUTCOME: done` | in `ship`, follow `NEXT`; in an explicit mode, report the result and stop |
+| `OUTCOME: done` | in `ship`, follow `NEXT`, except the tester's, which is for the user; in an explicit mode, report the result and stop |
 | `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `ship-sprint` stages its stories the same way, on its own routing |
 | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | dispatch as *A plan gate* says, below |
 | `OUTCOME: gate`, any other `GATE` | show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`); send their answer to the same child session, and wait |
@@ -210,8 +212,9 @@ local branch.
 
 - The card moves from `tracker.statuses.review` to `tracker.statuses.deploying`
   at the merge.
-- It ends in `tracker.statuses.in_testing`, not Done. The QA and the move to
-  Done are the user's (*Your QA*).
+- It ends in `tracker.statuses.in_testing`, not Done. This mode dispatches no
+  tester. Say that `ship <id>` verifies the story, and that the user may run the
+  QA instead (*Your QA*).
 - A deployment still red after its restarts leaves the story in
   `tracker.statuses.deploying` and the issue open.
   Report the failing run and every attempt.
@@ -231,18 +234,28 @@ report.
 
 The `qa <story-id>` mode is retired. If the user asks for it:
 
-1. Say that the user runs the QA.
-2. Say that `verify <story-id>` reports the evidence for each criterion.
+1. Say that `ship <story-id>` verifies a deployed story and ticks what passed.
+2. Say that `verify <story-id>` only reports the evidence for each criterion.
 3. Report what this section names for that story.
 
-The user runs the QA by hand after a deployment.
+The user checks what the tester left, by hand.
 `verify <story-id>` can gather the evidence when the user asks.
 It ticks nothing.
 
-A story in `tracker.statuses.in_testing` carries its `## QA` checklist.
-The deployer has ticked its `(covered by tests)` items.
+A story in `tracker.statuses.in_testing` carries its `## QA` checklist:
+
+- The deployer has ticked its `(covered by tests)` items. The tester unticks one
+  that failed.
+- The tester has ticked each other `AC<n>` item that passed, and added where:
+  `verified on test` or `verified on sandbox`.
+- `verified on sandbox` does not show that the deployed version works. Tell the
+  user to check that item on test.
+
 Report:
 
+- the verdict of the tester's last comment, and each criterion that failed. A
+  failure counts even when every item is ticked: a bug's reproduction has no
+  item, and the tester never unticks an item the user ticked.
 - the unticked items left: every item not ticked, whatever its suffix. An item
   from a plan groomed before QA was manual (a `ui` or `api` entry) has no
   suffix, and is the user's too.
@@ -251,14 +264,25 @@ Report:
 - the description's `**QA:**` link, under its `**Plan:**` line. Each script
   there says where to start, what to do and what to see.
 
-On a failure, the user files the bug, and grooms it. The bug:
+On a failure, the tester's comment has the evidence.
+Suggest `investigate <the failure>`, which files the bug.
+The user then grooms it. The bug:
 
 - is labelled `tracker.issue_labels.bug`;
 - carries the failing entry under `## Failing QA` in its body;
 - is on the board in `tracker.statuses.triaged`;
 - blocks the story.
 
-Once every item is ticked, the user moves the story to `tracker.statuses.done`.
+Once the bug has shipped, the user checks the original criterion again with
+`verify <id> --env test`, and ticks it.
+
+**The move to `tracker.statuses.done`:**
+
+- The tester makes it when every criterion passed and no item is unticked.
+- When every criterion passed and only the `Decided — …` or `Assumed — …` items
+  are left, the user ticks them. `ship <id>` then moves the story.
+- In any other case, the user moves it once every item is ticked and no failure
+  is left.
 
 ## Ship
 
@@ -275,6 +299,7 @@ Report:
 - the mode, the phases run and the outcome;
 - the pull request and plan links;
 - the story status;
+- the count of each verdict, and the tester's comment;
 - the unticked QA items left, and the plan's **QA:** link;
 - the story's worktree and branch cleanup;
 - what is left for the user.
@@ -303,6 +328,7 @@ One of these holds, and the user knows why:
   removed.
 - The reviewer handed a pass to the developer, and the chain is at the
   developer.
+- In `ship`, the tester reported `done`, or no environment is configured for it.
 - With `--to-review`, the reviewer approved, and the report is
   `OUTCOME: staged`.
 - The chain stopped on `blocked` (a branch the deployer could not delete

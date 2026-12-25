@@ -87,6 +87,7 @@ It writes `.bir/sprints/<id>/metrics.json`, and prints a summary:
   - agent time per agent, and your gate time;
   - its wait for a lane, and the merge queue;
   - review rounds, plan revisions and handoffs;
+  - the tester's verdicts (`verified`), and the QA items left;
   - its blocking findings by category;
   - the agents' notes: friction by kind, and where the code left the plan;
 - the comparison with the previous 7 finished sprints: each metric's value,

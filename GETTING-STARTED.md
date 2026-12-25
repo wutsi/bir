@@ -204,9 +204,9 @@ terminal: open Claude Code or OpenCode **in your project's folder** and type the
    moves to Ready.
 3. **`ship <id>`:** the developer implements it and opens a pull request; the reviewer reviews it, for a few rounds at most
    (`review.rounds`), after which it hands the rest to you; the deployer merges it and waits for the deployment. The
-   story moves to In Testing.
-4. **QA:** the story's `## QA` checklist lists what is left to check (the deployer has already ticked what the tests
-   cover). Its **QA:** link opens the scripts: where to start, what to do, what you should see. Run them on your test
+   story moves to In Testing. The tester then checks it, if your profile has a test environment or a sandbox: it posts the
+   evidence, ticks what passed, and moves the story to Done when nothing is left.
+4. **QA:** the story's `## QA` checklist lists what is left to check (the agents have already ticked what passed). Its **QA:** link opens the scripts: where to start, what to do, what you should see. Run them on your test
    environment, tick each, and move the story to Done. If a check fails, file a bug: see
    [LIFECYCLE step 6](kit/LIFECYCLE.md#6--qa).
 

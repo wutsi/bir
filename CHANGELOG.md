@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **`ship` verifies each story after its deployment.** The new `tester` agent
+  runs `verify` on TEST, or in the sandbox when TEST is not usable.
+  - It posts the evidence on the story, then ticks each criterion that passed.
+    A `(manual)` item gains `verified on test` or `verified on sandbox`.
+  - A `(covered by tests)` item that fails is unticked.
+  - It moves the story to Done when every criterion passed and no QA item is
+    unticked. Otherwise the story stays in testing, and you check what is left.
+  - It files no bug.
+  - `ship-sprint` verifies one story at a time. After a failure, it holds back
+    the waiting stories that depend on it, for that sprint.
+  - With neither `environment.test.urls` nor `environment.sandbox` in your
+    profile, nothing is verified and `ship` says so.
+  - Add `agent_models.claude.tester` to your profile (`sonnet` in the template).
+  - Delete an old project copy of `tester.md`. It would replace the new agent.
 - **The demo and the `presenter` agent are removed.** `demo <story-id>` is no
   longer a mode of `story`, and `ship` runs no demo before the merge.
   - Use `verify <story-id>` for screenshots and a verdict on each criterion.

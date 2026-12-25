@@ -89,6 +89,12 @@ class ProfileDocTest(unittest.TestCase):
         missing = sorted(paths - documented(page))
         self.assertEqual(missing, [], f"{PAGE.relative_to(ROOT)} does not name: " + ", ".join(missing))
 
+    def test_project_documents_are_not_profile_settings(self):
+        paths = schema_paths(json.loads(SCHEMA.read_text()))
+        for key in ("references", "references.rules", "references.product_doc", "references.design_system",
+                    "references.glossary"):
+            self.assertNotIn(key, paths)
+
 
 if __name__ == "__main__":
     unittest.main()

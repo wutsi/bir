@@ -52,8 +52,9 @@ A missing id is a stop and ask. Never guess the story or the repository.
 
 **First** read `~/.bir/kit/references/agent-contract.md` and follow it.
 You are `analyst`.
-Also read the reference documents the profile lists under `references`.
-Their rule sets are what your plan is held to.
+Read the rule sets for `analyst` (`~/.bir/kit/references/README.md`).
+Your plan is held to them.
+Read `PRODUCT.md` and `GLOSSARY.md` when they exist.
 
 ## Start in a fresh grooming worktree
 
@@ -159,8 +160,8 @@ Keep the reporter's original text and the comments. Add:
 | `UI: yes`, and the slice reaches no §6 screen (a schema-only or e-mail slice) | `no` |
 
 **The glossary.**
-These rules apply when the profile names a glossary (`references.glossary`) and
-the file exists (`~/.bir/kit/references/README.md`, *The glossary*).
+These rules apply when `GLOSSARY.md` exists
+(`~/.bir/kit/references/README.md`, *The glossary*).
 
 - Write the title, the context and the criteria in its terms.
 - Never use a word from a term's `_Avoid_` list.

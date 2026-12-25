@@ -113,20 +113,6 @@ plan in `.bir/prd/<NNN>-<slug>/plans/`, any other in `.bir/plans/`.
 | `plans.naming.title` | string | no | — | How `<title>` is built from the story's title, in words, e.g. lowercase, accents removed, non-alphanumeric runs collapsed to `-`. |
 | `plans.naming.max_title_length` | integer | no | — | The longest `<title>`, e.g. `60`. |
 
-## `references`
-
-| Setting | Type | Required | Default | What it does |
-| --- | --- | --- | --- | --- |
-| `references` | object | yes | — | The rules the project is held to and your own documents. |
-| `references.rules` | list of IDs | yes | — | The kit's engineering rule sets the agents apply: `coding`, `security`, `api-and-data`, `web`, `operations`, `privacy`, `tenancy` (add it for a multi-tenant system). An unlisted rule set is read by nobody. See [`references/README.md`](references/README.md). |
-| `references.product_doc` | path | no | — | Your product document, `PRODUCT.md`: what the product is, its users, the problems it solves. The product agent reads it first. |
-| `references.design_system` | path | no | — | Your design system, `DESIGN.md`. The designer builds prototypes from it. |
-| `references.glossary` | path | no | — | Your domain language, `GLOSSARY.md`: one term per entry, with the words to avoid. Every agent names things with it. |
-| `references.<name>` | path | no | — | Any other project document you want the agents to know of. |
-
-These documents are yours: no agent ever writes them, and a file that does not
-exist yet is skipped.
-
 ## `deployment`
 
 What the deployer waits for after a merge.

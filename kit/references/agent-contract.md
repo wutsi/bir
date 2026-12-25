@@ -10,8 +10,12 @@ wins.
    touches, and the project profile (`.agents/project-profile.yaml`). Read each `${NAME}` in it from the environment.
 2. Read the references `~/.bir/kit/references/README.md` resolves.
    - Always: `github-api-budget.md`, `harnesses.md` and `records.md`.
-   - The rule sets and project documents the profile lists under `references`: when your file says they hold your work.
-   - The designer always reads the `web` rule set's principles *Prototype design process* and *Design system and content*, listed or not.
+   - The rule sets for your role (`~/.bir/kit/references/README.md`, *Rules per
+     agent*): when your file says they hold your work.
+   - The project documents `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`: when
+     your file names them and the file exists.
+   - The designer always reads the `web` rule set's principles *Prototype design
+     process* and *Design system and content*, listed or not.
 3. Their rules win over your instructions. The profile overrides your generic defaults.
 4. Stop and ask when the profile is missing, its `platform` is not `github`, or a value your instructions need is
    absent. Never guess.

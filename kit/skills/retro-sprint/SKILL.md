@@ -33,8 +33,7 @@ Without it, take the newest sprint: the last id, in name order, under
 - the repository's agent instructions (`AGENTS.md`);
 - the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
   read from the environment;
-- the reference documents the profile lists under `references`, resolved as
-  `~/.bir/kit/references/README.md` says;
+- the references `~/.bir/kit/references/README.md` describes;
 - `~/.bir/kit/references/records.md`: where the records live, and how they are
   read;
 - `~/.bir/kit/references/github-api-budget.md` (`GHB-*`);

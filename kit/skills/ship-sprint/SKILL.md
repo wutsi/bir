@@ -63,9 +63,8 @@ Look for one locally and on the `bir` branch (`record.py list`, *Run file*).
 - the repository's agent instructions (`AGENTS.md`);
 - the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
   read from the environment;
-- the reference documents the profile lists under `references`, resolved as
-  `~/.bir/kit/references/README.md` says, notably the GitHub API budget
-  (`GHB-*`) and the harnesses;
+- the references `~/.bir/kit/references/README.md` describes, notably the GitHub
+  API budget (`GHB-*`) and the harnesses;
 - the `story` skill (`~/.bir/kit/skills/story/SKILL.md`).
 
 The `story` skill's *Dispatch*, and its *Ship* start-point table and routing

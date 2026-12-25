@@ -73,7 +73,7 @@ It stays compatible with whichever of them deploys first (`API-3`, `API-5`).
 
 What the diff adds is named in one of these:
 
-- the glossary's terms (`references.glossary`, when the file exists);
+- the glossary's terms (`GLOSSARY.md`, when the file exists);
 - the names the story's PRD proposes in its §10.
 
 A word from a term's `_Avoid_` list:
@@ -83,7 +83,7 @@ A word from a term's `_Avoid_` list:
 | a published API, a schema, an event, a field or UI text | a finding: it is hard to revert, or a user sees it |
 | an internal name or a comment | a note |
 
-A diff that touches the glossary's path, or adds a `GLOSSARY.md` or
+A diff that touches `GLOSSARY.md`, or adds another `GLOSSARY.md` or
 `GLOSSARY-MAP.md`, is a finding.
 Why: the glossary is the user's, never changed in a PR
 (`~/.bir/kit/references/README.md`, *The glossary*).

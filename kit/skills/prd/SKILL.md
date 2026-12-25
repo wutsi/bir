@@ -40,8 +40,7 @@ Read `.agents/project-profile.yaml`, each `${NAME}` in it read from the
 environment.
 
 **The product document.**
-When the profile names a `references.product_doc` and that file exists, read it
-before the first question.
+When `PRODUCT.md` exists, read it before the first question.
 
 - Treat what it answers as settled.
 - Link to it, rather than copy it.
@@ -50,8 +49,7 @@ before the first question.
 - Never create or edit the product document.
 
 **The glossary.**
-When the profile names a `references.glossary` and that file exists, read it
-before the first question too.
+When `GLOSSARY.md` exists, read it before the first question too.
 
 - It is the domain language every PRD speaks (`~/.bir/kit/references/README.md`,
   *The glossary*).
@@ -128,7 +126,7 @@ settled.
 In the worktree, this prints nothing:
 
 ```bash
-git status --porcelain --ignored -- <references.glossary> ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' ':(glob)**/docs/adr/**'
+git status --porcelain --ignored -- GLOSSARY.md ':(glob)**/GLOSSARY.md' ':(glob)**/GLOSSARY-MAP.md' ':(glob)**/docs/adr/**'
 ```
 
 Anything the command prints was written by a skill.

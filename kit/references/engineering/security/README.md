@@ -60,8 +60,8 @@ wins where the two differ.
 - **SEC-6** (SHOULD): Outbound calls are allow-listed by destination and bounded.
 - **SEC-7** (SHOULD): A dependency or base-image update gets the same review as code.
 
-Tenant isolation (`TEN-*`) is its own rule set, [`../tenancy/README.md`](../tenancy/README.md), read only by a
-multi-tenant repository that lists `tenancy` in the profile's `references.rules`.
+Tenant isolation (`TEN-*`) is its own rule set,
+[`../tenancy/README.md`](../tenancy/README.md), for a multi-tenant repository.
 
 ## When the principles collide
 

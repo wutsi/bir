@@ -22,14 +22,16 @@ name.
 
 ## Design
 
-- Add optional `verify.reactor`, a string path to the reactor root relative to
+- Add optional `verify.maven`, an object for Maven-only options. Its keys are
+  `reactor` and `formatter`.
+- Add `verify.maven.reactor`, a string path to the reactor root relative to
   the repository root. `"."` means the repository root. Absent means each
   component is its own build.
-- Add optional `verify.formatter`, `spotless` (default) or `ktlint`. It picks
+- Add `verify.maven.formatter`, `spotless` (default) or `ktlint`. It picks
   the goal for the `format` mode: `spotless:apply` or
   `antrun:run@ktlint-format`.
-- `components[].verify.reactor` and `components[].verify.formatter` override
-  the profile values key by key, as every other `verify` key does.
+- `components[].verify.maven` overrides the profile values key by key, as
+  every other `verify` key does. The nested `maven` map merges key by key.
 - A reactor command uses the wrapper at the reactor root, then the repository
   root, then `mvn`. A reactor other than `.` adds `-f <reactor>/pom.xml`.
 - A component below the reactor runs with `-pl <module>`, where `<module>` is

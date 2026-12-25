@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.13
 
 - **`ship-sprint` no longer runs the demo.** A sprint dispatches the deployer
   directly before each merge, even with `demo.auto` set.

@@ -126,9 +126,12 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.
 
-When the sprint is over, `retro-sprint` reads its events log and writes `.bir/sprints/<id>/retro.md`: where the time
-went (the agents, your gates, waits for a lane, the merge queue), why, and what to change in the process, the work or
-the kit. It only proposes: the changes are yours to make.
+When the sprint logs `run.end`, `ship-sprint` runs `retro-sprint`.
+It reads the events log and writes `.bir/sprints/<id>/retro.md`.
+The file says where the time went: the agents, your gates, waits for a lane,
+the merge queue.
+It also says why, and what to change in the process, the work or the kit.
+It only proposes: the changes are yours to make.
 
 ### 5.1 · Implement
 

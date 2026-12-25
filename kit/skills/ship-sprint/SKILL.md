@@ -25,8 +25,8 @@ Your work:
 - record progress.
 
 You never code, review, merge, push or edit the board yourself.
-The one push that is yours is the sprint record, and only through `record.py`
-(*Run file*).
+Your pushes go through `record.py`: the sprint record (*Run file*), then the
+retro's files (*After `run.end`*).
 
 There is one level of orchestration.
 You dispatch every phase agent directly.
@@ -679,6 +679,18 @@ A stop never kills a phase already running.
 - Dispatch nothing new: not the next phase of its story, and not the merge of a
   pull request it stages.
 
+## After `run.end`
+
+Once `run.end` is logged and the sprint folder is published, run
+`retro-sprint` for the finished sprint:
+
+1. Read `~/.bir/kit/skills/retro-sprint/SKILL.md`.
+2. Follow it with `<sprint-id>` as its argument, to its *Done when*.
+3. Put its report in this run's report (*Report*).
+
+A retro that stops and asks does not reopen the run.
+Say why it stopped in the report.
+
 ## Report
 
 One table, with these columns:
@@ -696,7 +708,7 @@ Then:
 - the sprint folder, and its published URL on the `bir` branch (or why the
   publish failed);
 - the command to resume (`ship-sprint --resume <sprint-id>`), or, once `run.end`
-  is logged, `retro-sprint <id>` for its retro.
+  is logged, the retro's report (*After `run.end`*).
 
 Do not repeat the agents' tool output.
 
@@ -725,7 +737,8 @@ One of these holds.
   its reason in the run file;
 - the merge queue is empty;
 - `run.end` is logged;
-- the sprint folder is published, or the report says why its publish failed.
+- the sprint folder is published, or the report says why its publish failed;
+- the `retro-sprint` procedure ran, or its report says why it stopped.
 
 **The run stopped** on a gate or a block. The run file names:
 

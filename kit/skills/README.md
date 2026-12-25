@@ -48,6 +48,7 @@ What each one does:
     routing.
   - It merges the approved PRs one at a time, through the deployer.
   - It leaves each deployed story's QA to the user, and records progress.
+  - Once `run.end` is logged, it runs `retro-sprint` for the sprint.
   - Background subagents run its lanes in parallel. Without them it runs one
     lane.
 - **`prd`**

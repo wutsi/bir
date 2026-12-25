@@ -14,6 +14,7 @@ You dispatch its developer and reviewer one phase at a time, and the analyst's
 `revise` on a plan gate.
 
 You merge the approved pull requests one at a time, each through a deployer.
+You have the shipped stories verified one at a time, each by a tester.
 
 Your work:
 
@@ -97,6 +98,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
   timers:
   - up to `sprint.lanes` phase agents;
   - one deployer in the merge slot;
+  - one tester in the verify slot;
   - an `analyst revise` per plan-gated story;
   - the gated phases resumed while every lane is full.
 
@@ -142,8 +144,10 @@ Build it in this order:
      `tracker.statuses.backlog`.
 4. **Check the blockers.** Every `blockedBy` node must be closed.
    - The deployer closes a story when it ships, at
-     `tracker.statuses.in_testing`. Its pending manual QA does not gate a
-     dependent.
+     `tracker.statuses.in_testing`. Its pending verification and QA do not gate
+     a dependent.
+   - A closed blocker whose verification failed in this run is not cleared: see
+     *A failed verification*.
    - A blocker in the queue is ordered before its dependent.
    - For any other blocker, apply *An open blocker*, below, before the first
      dispatch.
@@ -237,6 +241,18 @@ It is dispatched only when no other deployer is running.
 - Merge in approval order. Why: a story starts only once its blockers are
   closed, so its branch already carries them. Approval order cannot put a story
   ahead of its blocker.
+
+**One verification at a time.**
+A tester verifies a story the deployer shipped.
+It is dispatched only when no other tester is running.
+
+- The verify slot is not a lane and not the merge slot. It takes no lock.
+- A story joins the verify queue when it ships and the `story` skill's
+  `ship.md`, *The tester*, says to dispatch the tester. The queue keeps the
+  order the stories shipped in.
+- Why one: sandboxes use fixed ports, and test accounts are shared.
+- The lanes, the merges and the dependents do not wait for it.
+- The slot is free when its tester reports.
 
 **A lane stays busy from its first phase to its last.**
 Dispatch the next phase at once, in the same lane and under the locks it already
@@ -378,13 +394,15 @@ table, read once per story when its lane starts.
 **A merge** is `deployer <pr-number>`, dispatched only when no other agent holds
 the merge slot.
 
-**The user runs the QA**, by hand, after the run or while it goes on (the
-`story` skill's *Your QA*).
-Dispatch no agent for it.
+**A verification** is `tester <story-id>`, dispatched only when no other agent
+holds the verify slot.
+
+**The user checks what the tester left**, by hand, after the run or while it
+goes on (the `story` skill's *Your QA*).
 
 - A story the deployer moved to `tracker.statuses.in_testing` is shipped for the
   run.
-- Its dependents keep shipping.
+- Its dependents keep shipping, except after *A failed verification*.
 - The user files a QA failure as a bug.
 - A run file written before QA became manual may still carry a `qa:` resume
   clause, a QA queue or a `QA` column.
@@ -457,6 +475,8 @@ It is numbered in its command (`sleep 840 # alarm 7`).
    - The user stops that session, and tells this one `drop #<id>`. Drop the
      story (*A blocked story is dropped*), and log `story.dropped` with
      `reason=stuck`.
+     A stuck tester's story is shipped: do not drop it. Treat its phase as a
+     tester's `blocked`.
 
 4. Show every gate still open again, labelled, with its notification. Why: a
    question shown once can be lost.
@@ -512,7 +532,10 @@ Re-read it from the snapshot
 
 **Its `blockedBy`.**
 Re-read it.
-When a blocker is still open, apply *An open blocker* (*Queue*).
+
+- When a blocker is still open, apply *An open blocker* (*Queue*).
+- When a blocker's verification failed in this run, hold the story back (*A
+  failed verification*).
 
 **An epic.**
 If an item gained open sub-issues since the snapshot, skip it, and report it as
@@ -571,6 +594,7 @@ Log in this order:
    - a gate's `gate.open` and `lane.free` for a phase in a lane;
    - a staged story's `merge.staged` and `lane.free`;
    - a deployer's `story.shipped` or `merge.handoff`;
+   - a tester's `story.verified`, on `done` only;
    - a drop's `story.dropped`;
    - a stop's `run.stop`.
 
@@ -580,7 +604,10 @@ Log in this order:
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round; dispatch the developer in *The story's lane*, below |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | *A staged story*, below |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | *A spent review*, below |
-| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `story` skill's *Your QA*); then the next merge or story |
+| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `story` skill's *Your QA*); add it to the verify queue (*One verification at a time*); then the next merge, verification or story |
+| tester `OUTCOME: done`, no failed criterion, `STATUS` is `tracker.statuses.done` or `tracker.statuses.in_testing` | record the count of each verdict and the unticked QA items left; then the next verification |
+| tester `OUTCOME: done`, a failed criterion, `STATUS` is `tracker.statuses.in_testing` | the same, then *A failed verification*, below |
+| tester `OUTCOME: blocked` | record the reason and `ship <id>`; then the next verification. The story stays shipped: drop nothing, and do not stop the run |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>`: a mechanical conflict resolved (a new head), or a head no review approved | *A deployer handoff*, below, to the reviewer |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict, a version collision or the exhausted cap, nothing pushed | *A deployer handoff*, below, to the developer |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES`, labelled with the story id and the agent; then *A plan gate*, below |
@@ -606,6 +633,20 @@ After a resumed gated phase, it is the next free lane.
 1. Record the findings.
 2. Drop the story (*A blocked story is dropped*). The other lanes carry on.
 3. Tell the user to fix the findings, then rerun `review <pr>`.
+
+**A failed verification** holds back the stories built on the failed one.
+A dependent is a story whose `blockedBy` reaches the failed story, directly or
+through another held-back story.
+
+| The dependent | Do |
+|---|---|
+| never had a lane in this run | drop it with the reason `failed verification of #<id>`, and log `story.dropped`. It stays in `tracker.statuses.ready` |
+| had a lane | let it carry on, and name it in the report |
+
+- The failed story stays shipped. Never drop it.
+- The hold lasts for this sprint, its re-runs included.
+- Never file the bug, and never edit a dependent's `blockedBy`. The report gives
+  the user the command.
 
 **A deployer handoff:**
 
@@ -701,11 +742,18 @@ Say why it stopped in the report.
 One table, with these columns:
 
 - story, lane, title, PR, status, last phase, outcome;
+- the verdicts: where it was verified, and the count of each, or why it was not
+  verified;
 - the unticked QA items left, with the plan's **QA:** link.
 
 Then:
 
-- the merge queue left over;
+- the merge queue and the verify queue left over;
+- each failed verification: the failed criteria, the tester's comment, and
+  `investigate <the failure>`;
+- each story held back by one, with the command that blocks it on the bug once
+  the bug is filed: `gh issue edit <dependent> --add-blocked-by <bug>`;
+- each dependent of a failed story that carried on;
 - the epics, with their child progress;
 - the stories skipped, deferred or dropped, and why (a dependent names the story
   it was dropped with);
@@ -738,9 +786,10 @@ One of these holds.
 
 **The run finished:**
 
-- every queued story is `tracker.statuses.in_testing`, dropped or skipped, with
-  its reason in the run file;
+- every queued story is `tracker.statuses.in_testing`,
+  `tracker.statuses.done`, dropped or skipped, with its reason in the run file;
 - the merge queue is empty;
+- the verify queue is empty, and no tester is running;
 - `run.end` is logged;
 - the sprint folder is published, or the report says why its publish failed;
 - the `retro-sprint` procedure ran, or its report says why it stopped.
@@ -749,5 +798,5 @@ One of these holds.
 
 - the state of every lane;
 - every gated phase;
-- the merge queue;
+- the merge queue and the verify queue;
 - the exact resume point.

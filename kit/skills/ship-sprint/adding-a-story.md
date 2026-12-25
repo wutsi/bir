@@ -16,7 +16,8 @@ Take an added story through all of the queue's own steps:
    - not in `tracker.statuses.ready`;
    - already shipped;
    - an epic;
-   - behind a blocker neither closed nor in the run.
+   - behind a blocker neither closed nor in the run;
+   - dependent on a story with a failed verification in this run.
 
    Then tell the user why, and the command that fixes it (`groom <id>`,
    `ship <blocker>`).

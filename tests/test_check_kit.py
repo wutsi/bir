@@ -530,6 +530,16 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("`deployer` → `tester`" in row for row in rows), rows)
         self.assertFalse(any("tester" in row for row in rows if "--to-review" in row), rows)
 
+    def test_a_sprint_holds_back_the_dependents_of_a_failed_story(self):
+        for name, texts in {
+            "SKILL.md": ("**One verification at a time.**",),
+            "run-file.md": ("## Verify queue", "failed verification of #<id>"),
+            "adding-a-story.md": ("failed verification",),
+        }.items():
+            text = (BIR / "kit/skills/ship-sprint" / name).read_text()
+            for expected in texts:
+                self.assertIn(expected, text, name)
+
     def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
         self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
         self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",

@@ -289,7 +289,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Demo (screenshots of the manual scripts) | 5 or 6        | presenter (`demo <id>`, auto)| the story's comments; the run on the `bir` branch        | you                            |
-| A bug's root cause and evidence          | before 4      | `investigate`                | the bug's issue body; `.bir/stories/<id>/evidence/`, `bir` branch | you, analyst          |
+| A bug's root cause and evidence          | before 4      | `investigate`                | the bug's issue body and its attachments                 | you, analyst          |
 | Bug                                      | 6 · QA        | you, or `investigate`        | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `retro-sprint`            |
 | Sprint retro (`retro.md`, metrics)       | after 5       | `retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |

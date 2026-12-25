@@ -10,10 +10,10 @@ When the component or profile sets `verify.tool: maven`, bir supplies the comman
 - `compile`: `-B -ntp -Pfast test-compile`
 - `fast`: `-B -ntp -Pfast test -Dtest=<classes> -DfailIfNoTests=false`, classes from the `--tests` files
 - `full`: `-B -ntp verify`
-- `format`: `-B -ntp spotless:apply`, or `antrun:run@ktlint-format` with `verify.formatter: ktlint`
+- `format`: `-B -ntp spotless:apply`, or `antrun:run@ktlint-format` with `verify.maven.formatter: ktlint`
 
 `./mvnw` is used from the component, else the repository, else `mvn`; a component path other than `.` adds
-`-f <path>/pom.xml`. With `verify.reactor`, bir runs from the reactor root instead: `-f <reactor>/pom.xml` when the
+`-f <path>/pom.xml`. With `verify.maven.reactor`, bir runs from the reactor root instead: `-f <reactor>/pom.xml` when the
 reactor is not `.`, and `-pl <module>` for a component below it. `compile`, `fast` and `full` add `-am`; `format` does
 not. Reactor `fast` adds `-Dsurefire.failIfNoSpecifiedTests=false`.
 
@@ -151,15 +151,29 @@ def _block(lines: list[tuple[int, str]], name: str) -> tuple[str, list[tuple[int
 
 
 def _parse_map(block: list[tuple[int, str]]) -> dict[str, str]:
-    if not block:
-        return {}
-    base = min(indent for indent, _ in block)
     mapping: dict[str, str] = {}
-    for indent, text in block:
-        if indent != base or ":" not in text:
+    index = 0
+    while index < len(block):
+        indent, text = block[index]
+        index += 1
+        if ":" not in text:
             continue
         key, _, raw = text.partition(":")
-        mapping[key.strip()] = _scalar(raw)
+        key = key.strip()
+        value = raw.strip()
+        if value:
+            mapping[key] = _scalar(value)
+            continue
+        end = index
+        while end < len(block) and block[end][0] > indent:
+            end += 1
+        nested = block[index:end]
+        index = end
+        if nested:
+            for subkey, subvalue in _parse_map(nested).items():
+                mapping[f"{key}.{subkey}"] = subvalue
+        else:
+            mapping[key] = ""
     return mapping
 
 
@@ -167,45 +181,45 @@ def _parse_components(block: list[tuple[int, str]]) -> list[dict]:
     entries: list[dict] = []
     current: dict | None = None
     base = 0
-    in_verify = False
-
-    def set_field(entry: dict, text: str) -> bool:
-        key, sep, raw = text.partition(":")
-        if not sep:
-            return False
-        key = key.strip()
-        if key == "verify":
-            flow = _flow_map(raw)
-            if flow is not None:
-                entry["verify"] = flow
-                return False
-            entry.setdefault("verify", {})
-            return True
-        entry[key] = _scalar(raw)
-        return False
-
-    for indent, text in block:
+    index = 0
+    while index < len(block):
+        indent, text = block[index]
         if text == "-" or text.startswith("- "):
             if current is not None:
                 entries.append(current)
             current = {"verify": {}}
             base = indent
-            in_verify = False
             body = text[1:].strip()
             if body:
-                in_verify = set_field(current, body)
-        elif current is not None and indent == base + 2:
-            in_verify = set_field(current, text)
-        elif current is not None and in_verify and indent >= base + 4:
-            key, sep, raw = text.partition(":")
-            if sep:
-                current["verify"][key.strip()] = _scalar(raw)
+                key, sep, raw = body.partition(":")
+                if sep and key.strip() != "verify":
+                    current[key.strip()] = _scalar(raw)
+            index += 1
+            continue
+        if current is not None and indent == base + 2 and ":" in text:
+            key, _, raw = text.partition(":")
+            key = key.strip()
+            if key == "verify":
+                flow = _flow_map(raw)
+                if flow is not None:
+                    current["verify"] = flow
+                    index += 1
+                else:
+                    end = index + 1
+                    while end < len(block) and block[end][0] > indent:
+                        end += 1
+                    current["verify"] = _parse_map(block[index + 1:end])
+                    index = end
+                continue
+            current[key] = _scalar(raw)
+        index += 1
     if current is not None:
         entries.append(current)
     return entries
 
 
 def load_profile(root: Path) -> tuple[dict[str, str], list[dict]]:
+    # Nested Maven options (`maven.reactor`, `maven.formatter`) are flattened so a component overrides them key by key.
     path = root / PROFILE
     if not path.exists():
         raise VerifyError(f"{PROFILE}: missing")
@@ -302,7 +316,8 @@ def maven_argv(root: Path, path: str, mode: str, tests: list[str], offline: bool
         goals = MAVEN_FORMATTERS.get(formatter)
         if goals is None:
             raise VerifyError(
-                f"unsupported verify.formatter {formatter!r} (supported: {', '.join(sorted(MAVEN_FORMATTERS))})"
+                f"unsupported verify.maven.formatter {formatter!r} "
+                f"(supported: {', '.join(sorted(MAVEN_FORMATTERS))})"
             )
         argv.extend(goals)
     else:
@@ -366,8 +381,8 @@ def execute(args) -> int:
         raise VerifyError(f"component {args.component!r}: no verify.{args.mode} command and no verify.tool")
     if tool not in TOOLS:
         raise VerifyError(f"unsupported verify.tool {tool!r} (supported: {', '.join(sorted(TOOLS))})")
-    reactor = expand(effective.get("reactor", "") or "").strip()
-    formatter = expand(effective.get("formatter", "") or "").strip() or "spotless"
+    reactor = expand(effective.get("maven.reactor", "") or "").strip()
+    formatter = expand(effective.get("maven.formatter", "") or "").strip() or "spotless"
     if not args.online:
         code, output = run(
             maven_argv(root, path, args.mode, args.tests, offline=True, reactor=reactor, formatter=formatter), root

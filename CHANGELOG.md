@@ -3,10 +3,10 @@
 ## Unreleased
 
 - **The Maven verify tool supports reactor repositories, `-Pfast` and named formatters.**
-  - `verify.reactor` names a Maven reactor root; each component runs as its module with `-pl <module> -am`.
+  - `verify.maven.reactor` names a Maven reactor root; each component runs as its module with `-pl <module> -am`.
   - `compile` and `fast` add `-Pfast` by default.
-  - `verify.formatter` picks `spotless` (default) or `ktlint` for the `format` mode.
-  - `components[].verify.reactor` and `components[].verify.formatter` override the profile key by key.
+  - `verify.maven.formatter` picks `spotless` (default) or `ktlint` for the `format` mode.
+  - `components[].verify.maven` overrides the profile options key by key.
 
 ## v0.4.14
 

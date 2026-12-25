@@ -149,8 +149,9 @@ Without `tool`, `full`, `fast` and `compile` are required.
 | --- | --- | --- | --- | --- |
 | `verify` | object | yes | — | The default commands, for every component. |
 | `verify.tool` | `maven` | no | — | The build tool. bir supplies `compile`, `fast`, `full` and `format` and runs them through `~/.bir/kit/scripts/verify.py`. |
-| `verify.reactor` | string | no | — | A Maven reactor root, relative to the repository root (`.` for the root). Absent: each component is its own build. |
-| `verify.formatter` | `spotless` · `ktlint` | no | `spotless` | The Maven formatter `format` runs. `spotless` runs `spotless:apply`; `ktlint` runs `antrun:run@ktlint-format`. |
+| `verify.maven` | object | no | — | Maven-only options, used with `tool: maven`. A component's own `components[].verify.maven` overrides them key by key. |
+| `verify.maven.reactor` | string | no | — | A Maven reactor root, relative to the repository root (`.` for the root). Absent: each component is its own build. |
+| `verify.maven.formatter` | `spotless` · `ktlint` | no | `spotless` | The Maven formatter `format` runs. `spotless` runs `spotless:apply`; `ktlint` runs `antrun:run@ktlint-format`. |
 | `verify.full` | string | no | — | The whole suite, the formatter check and the coverage gate. CI should run the same on a pull request. The developer runs it locally only for a component no check covers. |
 | `verify.fast` | string | no | — | Only the tests a change touches (`{tests}`). Run while working, and must pass before every push. |
 | `verify.compile` | string | no | — | Builds without testing. |
@@ -163,7 +164,7 @@ With `verify.tool: maven`, bir maps each mode to a Maven command.
 It uses `./mvnw` from the component, else the repository, else `mvn`.
 A component path other than `.` adds `-f <path>/pom.xml`.
 
-With `verify.reactor`, bir runs from the reactor root instead.
+With `verify.maven.reactor`, bir runs from the reactor root instead.
 A reactor other than `.` adds `-f <reactor>/pom.xml`.
 A component below the reactor adds `-pl <module>`, its path relative to the
 reactor root, and `-am` for `compile`, `fast` and `full`.
@@ -184,14 +185,15 @@ It takes `--tests <path>` for each touched test file.
 It takes `--online` to skip the offline attempt on a cold cache such as CI.
 It runs the Maven command with `-o` first, then online on an offline miss.
 An online run retries HTTP 429 up to three attempts with backoff.
-The formatter default is `spotless`; set `verify.formatter` to `ktlint`.
+The formatter default is `spotless`; set `verify.maven.formatter` to `ktlint`.
 Set `verify.format` for another formatter.
 
 ```yaml
 verify:
   tool: maven
-  reactor: "."
-  formatter: ktlint
+  maven:
+    reactor: "."
+    formatter: ktlint
   coverage_gate: false
   notes: ""
 ```
@@ -227,8 +229,9 @@ A file outside every component's `path` counts as touching them all, except in
 | `components[].locks` | list of names | no | — | The `locks` its verification holds. |
 | `components[].verify` | object | no | — | Its own commands, overriding `verify` key by key. |
 | `components[].verify.tool` | `maven` | no | — | As `verify.tool`. |
-| `components[].verify.reactor` | string | no | — | As `verify.reactor`. |
-| `components[].verify.formatter` | `spotless` · `ktlint` | no | `spotless` | As `verify.formatter`. |
+| `components[].verify.maven` | object | no | — | As `verify.maven`. |
+| `components[].verify.maven.reactor` | string | no | — | As `verify.maven.reactor`. |
+| `components[].verify.maven.formatter` | `spotless` · `ktlint` | no | `spotless` | As `verify.maven.formatter`. |
 | `components[].verify.full` | string | no | — | As `verify.full`. |
 | `components[].verify.fast` | string | no | — | As `verify.fast`. |
 | `components[].verify.compile` | string | no | — | As `verify.compile`. |

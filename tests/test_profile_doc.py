@@ -108,14 +108,17 @@ class ProfileDocTest(unittest.TestCase):
 
     def test_verify_maven_options(self):
         schema = json.loads(SCHEMA.read_text())
-        verify = schema["$defs"]["verify"]["properties"]
-        self.assertEqual("string", verify["reactor"]["type"])
-        self.assertEqual(["spotless", "ktlint"], verify["formatter"]["enum"])
+        verify = schema["$defs"]["verify"]["properties"]["maven"]
+        self.assertEqual("object", verify["type"])
+        self.assertEqual("string", verify["properties"]["reactor"]["type"])
+        self.assertEqual(["spotless", "ktlint"], verify["properties"]["formatter"]["enum"])
         paths = schema_paths(schema)
-        self.assertIn("verify.reactor", paths)
-        self.assertIn("verify.formatter", paths)
-        self.assertIn("components[].verify.reactor", paths)
-        self.assertIn("components[].verify.formatter", paths)
+        self.assertIn("verify.maven", paths)
+        self.assertIn("verify.maven.reactor", paths)
+        self.assertIn("verify.maven.formatter", paths)
+        self.assertIn("components[].verify.maven", paths)
+        self.assertIn("components[].verify.maven.reactor", paths)
+        self.assertIn("components[].verify.maven.formatter", paths)
 
     def test_project_documents_are_not_profile_settings(self):
         paths = schema_paths(json.loads(SCHEMA.read_text()))

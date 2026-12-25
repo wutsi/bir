@@ -77,7 +77,7 @@ Pass the raw value. Never escape or quote it yourself.
 | `merge.staged` | `#id` | the pull request joins the merge queue | `pr`, `position` |
 | `merge.handoff` | `#id` | a deployer hands the pull request back: a conflict, or a head no review approved | `pr`, `kind` (`mechanical`, `semantic` for a conflict or a version collision, or `unapproved`), `next` |
 | `story.shipped` | `#id` | the deployer's `done` with the story in `tracker.statuses.in_testing` | `pr`, `qa_left` (the unticked QA items) |
-| `story.verified` | `#id` | the tester's `done` | `env` (`test` or `sandbox`), `pass`, `fail`, `not_verified` (counts), `qa_left` (the unticked QA items) |
+| `story.verified` | `#id` | the tester's `done` | `env` (`test`, `sandbox`, or `none` when every criterion is covered by tests), `pass`, `fail`, `not_verified` (counts), `qa_left` (the unticked QA items) |
 | `story.dropped` | `#id` | the story is dropped: blocked itself, waiting on a dropped story, or a stuck phase the user dropped (`reason=stuck`) | `reason`, `blocked_by`, `unblock` (the command) |
 
 A `phase.start` that resumes a session carries `resume=yes`.

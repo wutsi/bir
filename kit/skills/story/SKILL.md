@@ -244,8 +244,8 @@ It ticks nothing.
 
 A story in `tracker.statuses.in_testing` carries its `## QA` checklist:
 
-- The deployer has ticked its `(covered by tests)` items. The tester unticks one
-  that failed.
+- The deployer has ticked its `(covered by tests)` items. The tester does not
+  run their tests again.
 - The tester has ticked each other `AC<n>` item that passed, and added where:
   `verified on test` or `verified on sandbox`.
 - `verified on sandbox` does not show that the deployed version works. Tell the
@@ -278,7 +278,8 @@ Once the bug has shipped, the user checks the original criterion again with
 
 **The move to `tracker.statuses.done`:**
 
-- The tester makes it when every criterion passed and no item is unticked.
+- The tester makes it when every criterion it checked passed and no item is
+  unticked. A story fully covered by tests needs no environment for it.
 - When every criterion passed and only the `Decided — …` or `Assumed — …` items
   are left, the user ticks them. `ship <id>` then moves the story.
 - In any other case, the user moves it once every item is ticked and no failure
@@ -328,7 +329,8 @@ One of these holds, and the user knows why:
   removed.
 - The reviewer handed a pass to the developer, and the chain is at the
   developer.
-- In `ship`, the tester reported `done`, or no environment is configured for it.
+- In `ship`, the tester reported `done`, or it needs an environment and none is
+  configured.
 - With `--to-review`, the reviewer approved, and the report is
   `OUTCOME: staged`.
 - The chain stopped on `blocked` (a branch the deployer could not delete

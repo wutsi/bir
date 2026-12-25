@@ -143,16 +143,24 @@ Dispatch it as `tester <story-id>`.
 **An environment is configured** when the profile has `environment.test.urls` or
 `environment.sandbox`.
 
+**No environment is needed** when both hold:
+
+- the script below prints `manual=0`: every criterion is covered by tests;
+- the issue does not have the label `tracker.issue_labels.bug`. Why: the tester
+  replays a bug's reproduction.
+
+`manual=unknown` is not 0.
+
 Read what is left for the tester:
 
 ```bash
-python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|ready unticked=<n>, or unknown
+python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|ready unticked=<n> manual=<n>, or unknown
 ```
 
 | The word | Dispatch the tester |
 |---|---|
 | `ready` | yes |
-| `none` or `pending` | when an environment is configured |
+| `none` or `pending` | when an environment is configured, or when none is needed |
 | `applied` | no |
 | `unknown` | no: stop, and report that GitHub could not be read |
 
@@ -161,9 +169,9 @@ python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|r
 - It holds even when `unticked` is 0. Why: a story whose tester was blocked must
   be verified when the user runs `ship <id>` again.
 - In a sprint, treat `unknown` as a tester's `blocked`. It never stops the run.
-- If no environment is configured, end the chain. Say that nothing was verified,
-  because the profile has neither `environment.test.urls` nor
-  `environment.sandbox`.
+- If an environment is needed and none is configured, end the chain. Say that
+  nothing was verified, because the profile has neither
+  `environment.test.urls` nor `environment.sandbox`.
 
 | The tester reports | Do |
 |---|---|

@@ -555,6 +555,12 @@ class CheckKitTest(unittest.TestCase):
         self.assertNotIn("`unticked` above 0", chain)
         self.assertIn("In a sprint, treat `unknown` as a tester's `blocked`", chain)
 
+    def test_the_tester_does_not_run_the_covered_tests_again(self):
+        self.assertIn("Never run its tests again", self.flat("kit/agents/tester.md"))
+        self.assertIn("`manual=0`", self.flat("kit/skills/story/ship.md"))
+        for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/playbooks/analyst/qa.md", "kit/skills/story/SKILL.md"):
+            self.assertNotRegex(self.flat(name), r"unticks (one|it|a `)", name)
+
     def test_a_failure_stays_visible_after_the_tester(self):
         self.assertIn("the verdict of the tester's last comment", self.flat("kit/skills/story/SKILL.md"))
         self.assertIn("already in `tracker.statuses.done`", self.flat("kit/agents/tester.md"))

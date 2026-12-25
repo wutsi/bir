@@ -295,8 +295,10 @@ On production, it only reads.
 
 The `tester` agent runs `verify` on each story `ship` deploys.
 It uses `test`, then the sandbox.
-With neither `environment.test.urls` nor `environment.sandbox`, `ship` verifies
-nothing.
+It does not run the tests of a covered criterion again.
+A story fully covered by tests needs no environment, unless it is a bug.
+With neither `environment.test.urls` nor `environment.sandbox`, `ship` does not
+verify any other story.
 
 `environment.sandbox` is opt-in.
 With it, `verify` and `investigate` start the app on this machine, as

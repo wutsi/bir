@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **The `tester` no longer reruns covered tests.** They passed on the pull
+  request before the merge.
+  - It checks the `manual` criteria, and a bug's reproduction.
+  - Its comment lists each other criterion as `covered by tests, not rerun`.
+  - It never changes a `(covered by tests)` item. Before, it unticked one that
+    failed.
+  - A story fully covered by tests moves to Done when no QA item is unticked. It
+    needs neither TEST nor a sandbox, unless it is a bug.
+  - `verify`, when you run it yourself, still runs the covered tests.
+  - `qa-checklist.py state` also prints `manual=<n>`, the number of criteria not
+    covered by tests.
+
 ## v0.4.21
 
 - **`ship` verifies each story after its deployment.** The new `tester` agent

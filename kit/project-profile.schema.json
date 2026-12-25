@@ -137,7 +137,7 @@
           "type": "integer",
           "minimum": 0,
           "default": 30,
-          "description": "Minutes a gate waits for the user before ship-sprint takes the agent's recommendations as assumed answers, each confirmed at QA; 0 waits for the user."
+          "description": "Minutes a gate waits for the user before ship-sprint takes the agent's recommendations as assumed answers, each confirmed at QA; 0 waits for the user. A prototype always waits for the user."
         }
       }
     },

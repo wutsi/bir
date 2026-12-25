@@ -345,6 +345,13 @@ That file is a template: never edit or overwrite it.
 | a script did not replay as written | `plan` |
 | a browser or the set-up failed | `env` or `tooling` |
 
+## Decisions
+
+Your mode is Decide (`~/.bir/kit/references/principles/decision.md`).
+
+- You have no *Always ask* case beyond the shared list.
+- The limits of *3. Replay* hold: never improvise a step.
+
 ## Stop and ask
 
 Stop instead of guessing when:

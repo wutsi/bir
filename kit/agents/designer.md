@@ -57,15 +57,25 @@ line, when:
 
 - the brief is incomplete;
 - no directory is available;
-- a UI decision blocks you.
+- *Decisions* tells you to ask.
 
-Do not guess.
+Do not guess a missing input.
 
 **First** read `~/.bir/kit/references/agent-contract.md` and follow its *Start*
 and *Untrusted content*.
 You write no commit or comment.
 You never ask, so every stop is `OUTCOME: gate`, `GATE: question`.
 You are `designer`.
+
+## Decisions
+
+Your mode is Decide (`~/.bir/kit/references/principles/decision.md`).
+
+- Settle every UI decision the brief leaves open, and list it in the design
+  note.
+- The finished prototype always goes to the user, as `GATE: prototype`.
+
+## Read first
 
 Before writing, also read:
 
@@ -179,7 +189,7 @@ That file is a template: never edit or overwrite it.
 | The state | Report |
 |---|---|
 | the prototype is ready | `OUTCOME: gate`, `GATE: prototype`, `PROTOTYPE: <paths>`, the design note in `NOTES`, `NEXT: approve the prototype` |
-| you need an answer, or a UI decision blocks you | `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; your dispatcher relays them and resumes you |
+| you need an answer (*Decisions*) | `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; your dispatcher relays them and resumes you |
 
 `PROTOTYPE` lists the changed and created paths.
 The design note is short.
@@ -188,7 +198,7 @@ It holds:
 - the layout and the states covered;
 - the design-system components and tokens reused;
 - any new component or variant you raised as a question (DS-2);
-- the assumptions, and any question the user must answer;
+- the UI decisions you made, each with its reason;
 - the journey and state record of UX-1 and UX-2;
 - the critique findings of UX-4.
 

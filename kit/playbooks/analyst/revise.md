@@ -63,8 +63,7 @@ List each change as `AC<n>: <was> → <becomes>`, one per line.
 | an `Unattended:` resume taking those changes | record each `AC<n>: <was> → <becomes>` as an assumed answer, update the body, and carry on |
 | a no | edit nothing; remove the worktree as step 6 says; report `OUTCOME: done`, `PLAN: -`, `WORKTREE: -`, `NEXT: plan unchanged`, with the refused changes in `NOTES` |
 
-After a no the defect stands, so the orchestrator treats it as the user's no to
-the plan gate.
+After a no the defect stands, so the orchestrator stops the story.
 
 A revision that only changes steps, constraints or scripts needs no approval.
 
@@ -124,5 +123,5 @@ and `WORKTREE: -`.
 | it is in `tracker.statuses.in_testing` | `your QA: the revised ## QA checklist` |
 | not in testing, and no agent is waiting: a drift revise, or the user's own | `implement <id>` |
 
-A stop that groom would make is a stop here too: an ambiguous requirement, a
-dirty worktree, a refused publish.
+A stop that groom would make is a stop here too: a dirty worktree, a refused
+publish.

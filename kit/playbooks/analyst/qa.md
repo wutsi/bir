@@ -148,6 +148,7 @@ Who ticks an item:
   `- [ ] AC3 — <title> (manual) — #6555`.
 - Any other item starts unticked.
 - An `- [ ] Assumed — …` item (`agent-report.md`, *An assumed answer*) is not
-  from the plan. Keep it, its box included, after the `AC<n>` items.
+  from the plan. Neither is a `- [ ] Decided — …` item (`decision.md`).
+  Keep both kinds, their boxes included, after the `AC<n>` items.
 - On a story in `tracker.statuses.in_testing`, tick at once a `manual` entry
   that becomes `covered`: its tests are already merged.

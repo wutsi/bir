@@ -512,7 +512,7 @@ body.shownotes #notes{display:block}
 </div>
 <div class="flowrules">
 <div class="card rise d3"><h3>A blocked story never stops the sprint</h3><p class="small">It is set aside with the stories that depend on it; the rest carry on.</p></div>
-<div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you.</p></div>
+<div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you. A prototype always waits for you.</p></div>
 <div class="card rise d5"><h3>QA happens beside the sprint, by you</h3><p class="small">A deployed story waits in In testing for you. A failure is a bug you file.</p></div>
 </div>
 <aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again with ship-sprint --resume. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
@@ -527,7 +527,7 @@ body.shownotes #notes{display:block}
 <div class="phase rise d3"><p class="who">deployer</p><h3>Deploy</h3><p class="small">Merges, waits for the deployment workflows, closes the story.</p><p class="moves">→ Deploying<br>→ In testing</p></div>
 <div class="phase you rise d4"><p class="who">you</p><h3>QA</h3><p class="small">Read the demo’s screenshots, then follow the scripts on TEST, tick and file any bug.</p><p class="moves">→ Done</p></div>
 </div>
-<div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands.</p></div>
+<div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>. A plan defect is revised without asking you. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands, except for a prototype.</p></div>
 <aside>ship runs the four agent phases one after another and stops at the deployment. With environment.sandbox.auto, ship runs the presenter on the approved head right before the merge, so the story reaches testing with its screenshots. Each starts clean, so no agent carries another one's assumptions. QA is manual on purpose: the deployer ticks the covered items, the rest are yours, with any recommendation a sprint assumed for you to confirm. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
 </section>
 <section id="events">
@@ -575,7 +575,7 @@ body.shownotes #notes{display:block}
 <div class="c rise d3"><p class="when">Triage</p><p>Decide which stories are worth building</p></div>
 <div class="c rise d3"><p class="when">Groom</p><p>Answer the gates; approve any criterion change</p></div>
 <div class="c rise d3"><p class="when">Ship</p><p>Start a sprint, or ship one story</p></div>
-<div class="c rise d4"><p class="when">QA</p><p>Run the scripts on TEST, confirm what was assumed, file any bug</p></div>
+<div class="c rise d4"><p class="when">QA</p><p>Run the scripts on TEST, confirm what was decided or assumed, file any bug</p></div>
 <div class="c rise d4"><p class="when">Done</p><p>Move the card to done: no agent ever does</p></div>
 <div class="c rise d5"><p class="when">Learn</p><p>Read the retro; adopt the proposals you agree with</p></div>
 </div>

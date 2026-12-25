@@ -24,6 +24,17 @@ A plan defect is not the author's to fix. Neither of you may edit the plan.
 - Is every planned behavior present?
 - Are deviations justified improvements?
 
+**The decisions.**
+Read the `Decided: …` lines of the story's comments and of the pull request.
+When there is one, read the story's PRD too: its epic's `**PRD:**` link
+(`~/.bir/kit/references/records.md`).
+
+- A decision that contradicts the PRD, a criterion or the approved prototype is
+  a finding.
+- An open question the diff settles with no recorded decision is a finding
+  (`DEC-3`).
+- A decision you would have made differently is a note, never a finding.
+
 ## Code quality
 
 - separation of concerns;

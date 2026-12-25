@@ -66,7 +66,9 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 
 **The agent does:** 
 1. The `analyst` reads the story, the code it touches and the PRD it cites. 
-2. It asks the questions a developer would otherwise get stuck on. 
+2. It settles the questions a developer would otherwise get stuck on.
+   With a ready PRD, it decides them, and lists each as a `Decided — …` item in the
+   story's `## QA` checklist. Without one, it asks you.
 3. It rewrites the story with acceptance criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype 
 (or has the designer build or extend one)
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
@@ -102,7 +104,8 @@ Add `--dry-run` to print the bug without filing it.
 | The approved prototype (UI stories)                         | the `bir` branch: a PRD story's in its PRD's `prototype/`, otherwise `.bir/stories/<id>/prototype/` |
 | The card moved to **ready**                                 | the board                                                                  |
 
-> **Your call:** answer its questions; approve the prototype when it asks. Read the plan if you want to steer the
+> **Your call:** answer any question it asks; approve the prototype.
+> No timer ever approves a prototype for you. Read the plan if you want to steer the
 > implementation. This is the cheapest moment to change course.
 
 ### 4.1 · Revise the plan
@@ -111,8 +114,8 @@ Add `--dry-run` to print the bug without filing it.
 `GATE: plan` naming the plan line, or you find a `manual` script that cannot be followed as written.
 No agent but the analyst edits a plan.
 
-**You say:** `revise <story-id>`, or just answer yes when `ship` asks whether to revise it. Without a gate, add the
-defect in your words.
+**You say:** `revise <story-id>`, with the defect in your words.
+`ship` and `ship-sprint` revise a plan on their own when an agent gates on it.
 
 **The agent does:**
 1. The `analyst` changes only what the defect needs, on the `bir` branch, at the plan's path, and rebuilds the
@@ -128,7 +131,7 @@ defect in your words.
 A story in **in testing** has merged code: only its `## QA` section can be revised. A story in **deploying** or
 **done** cannot; file a new story.
 
-> **Your call:** whether to revise, and any acceptance-criteria change.
+> **Your call:** any acceptance-criteria change.
 
 ## 5 · Ship
 
@@ -171,7 +174,8 @@ the production code.
 | The pull request, referencing the story                                       | GitHub         |
 | The card moved to **in progress**, then **review**                            | the board      |
 
-> **Your call:** none, unless it raises a `GATE: question`, or a `GATE: plan` when the plan turns out to be wrong (4.1).
+> **Your call:** none, unless it raises a `GATE: question`. It decides what the plan leaves open, and lists each
+> decision in the pull request and in the `## QA` checklist.
 
 ### 5.2 · Review
 

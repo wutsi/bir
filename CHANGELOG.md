@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+- **The agents decide after the PRD, instead of asking.** The new agent
+  principle is `kit/references/principles/decision.md` (`DEC-*`).
+  - Each agent file names its mode, Ask or Decide.
+  - The `product` agent asks. The analyst asks only for a story with no ready
+    PRD and no proven root cause.
+  - Each decision is recorded for you to confirm, as a `Decided — …` item in the
+    story's `## QA` checklist.
+  - The reviewer checks the recorded decisions against the PRD.
+- **You always approve a new or changed prototype.** `sprint.gate_timeout` no
+  longer approves one when you do not answer.
+- **A plan defect is revised without asking you first.** You are still asked
+  when the revision changes an acceptance criterion.
+- **The agents never guess a fact.** The new agent principle is
+  `kit/references/principles/evidence.md` (`EVD-*`).
+  - They look a fact up before they use it, and give its source.
+  - They label what they did not prove `Hypothesis` or `Not verified`.
+  - When the work depends on a fact they cannot find, they ask, and recommend no
+    value.
+- **The agents write safely to issues, comments and pull requests.** The new
+  agent principle is `kit/references/principles/writes.md` (`WRT-*`).
+  - They read an issue again before they overwrite it, so your edits survive.
+  - They never post the same thing twice.
+- **A MUST rule can be broken with a recorded `Deviation:`.** The agent no longer
+  stops to ask first.
+
 ## v0.4.17
 
 - **`investigate` reproduces a bug in the environment where it was reported.**

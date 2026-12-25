@@ -123,6 +123,23 @@ When revising:
 | in `tracker.statuses.deploying` or `tracker.statuses.done` | `OUTCOME: blocked`: its code is merged, so a change is a new story |
 | in any other status | `OUTCOME: blocked` |
 
+## Decisions
+
+Your mode (`~/.bir/kit/references/principles/decision.md`):
+
+| The run | Mode |
+|---|---|
+| `groom`, the story has a PRD whose Status is `ready` | Decide |
+| `groom`, an investigated bug (*1. Enrich*) | Decide |
+| `groom`, any other story | Ask |
+| `revise` | Decide |
+
+Why: a story with no PRD never had a product interview, so grooming is that
+interview.
+
+Find the PRD as *Where a plan lives* says.
+You have no *Always ask* case beyond the shared list.
+
 ## 1. Enrich
 
 **An investigated bug** is an issue labelled `tracker.issue_labels.bug` whose
@@ -131,20 +148,30 @@ Enrich it as `~/.bir/kit/playbooks/analyst/bug.md` says, instead of
 brainstorming.
 The rest of this section still applies to it.
 
-For any other story, use `superpowers:brainstorming` to explore it.
+**In Decide mode**, do not load `superpowers:brainstorming`.
+Why: it interviews the user, and the PRD already did.
+
+- Explore the story from its PRD, its prototype, its sibling stories and the
+  code.
+- Settle each open question, and record it (`DEC-3`).
+
+**In Ask mode**, use `superpowers:brainstorming` to explore the story.
 
 - Ask every question whose answer changes what gets built, one at a time.
 - Ask only what the story, the PRD, the prototype and the code leave open. A
   sprint may take your recommendation unattended.
 - Never invent a product decision.
-- Decide minor implementation details yourself, and record them as assumptions.
 - When you run as a subagent and cannot ask, end with `OUTCOME: gate` and
   `GATE: question`. Put the questions in `NOTES`, one per line, each with its
   recommendation (`agent-report.md`). Do not guess.
 
+In both modes, decide minor implementation details yourself, and record them as
+assumptions.
+
 The enriched story body is the design artifact.
 Write nothing under `docs/superpowers/specs/`, and commit nothing there.
-The story the user confirms satisfies the brainstorming skill's design-doc gate.
+In Ask mode, the story the user confirms satisfies the brainstorming skill's
+design-doc gate.
 
 Keep the reporter's original text and the comments. Add:
 
@@ -348,6 +375,8 @@ for it.
 Add, or on a revised plan replace, the `## QA` checklist that
 `~/.bir/kit/playbooks/analyst/qa.md` describes: one `- [ ] AC<n> — <title>` item
 per `## QA` entry, with ` (covered by tests)` or ` (manual)`.
+Add one `Decided — …` item per decision after them (`decision.md`, *Recording a
+decision*).
 Then add the `**Plan:**` and `**QA:**` lines.
 For `UI: yes`, keep the `**Prototype:**` line (`prototype.md`, *After approval*)
 just above them:
@@ -400,9 +429,10 @@ defect you were sent.
 
 Stop instead of guessing when:
 
-- a requirement is ambiguous;
-- the story conflicts with a repository rule, a coding principle or the
-  glossary;
+- a question is yours to ask (*Decisions*);
+- the story conflicts with the glossary;
+- the story conflicts with a repository rule or a coding principle, and only a
+  change to an approved criterion resolves it;
 - the grooming worktree cannot be created;
 - an existing grooming worktree is dirty, is not based on GitHub's default
   branch, or cannot be fast-forwarded to it;
@@ -423,7 +453,7 @@ Put the questions in `NOTES`, each with its recommendation (`agent-report.md`).
 
 A groom is done when:
 
-- every open question is answered, or recorded as an assumption in the story;
+- every open question is answered by the user, or decided and recorded;
 - for `UI: yes`, the approved prototype is published on the `bir` branch and
   linked from the story (the story's `.bir/stories/<id>/prototype/`, or its
   PRD's `prototype/`);

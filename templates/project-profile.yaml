@@ -44,8 +44,8 @@ sprint:
   # Minutes each phase in flight may go without a sign of progress (a commit, a changed file) before its deadline.
   # One alarm wakes `ship-sprint` at the earliest deadline; a phase that ended without a report is resumed.
   watchdog: 15
-  # Minutes a gate (an agent's question, a prototype, a plan defect) waits for you before `ship-sprint` takes the
-  # agent's recommendations as assumed answers. Each lands in the story's QA checklist for you to confirm. 0 waits.
+  # Minutes an agent's question waits for you before `ship-sprint` takes the agent's recommendations as assumed
+  # answers. Each lands in the story's QA checklist for you to confirm. 0 waits. A prototype always waits for you.
   gate_timeout: 30
 
 review:

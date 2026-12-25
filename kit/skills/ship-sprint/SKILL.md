@@ -462,7 +462,8 @@ It is numbered in its command (`sleep 840 # alarm 7`).
 
 4. Show every gate still open again, labelled, with its notification. Why: a
    question shown once can be lost.
-5. Start a timer for an open gate that has none (*Unattended gates*).
+5. Start a timer for an open gate that has none, except a `GATE: prototype`
+   (*Unattended gates*).
 6. Start the next alarm.
 
 A phase's own report ends its wait the moment it arrives.
@@ -470,7 +471,11 @@ The deadlines only cover the case where none does.
 
 ## Unattended gates
 
-A gate waits for the user only so long. When it opens:
+A gate waits for the user only so long.
+A `GATE: prototype` is the exception: it waits until the user answers (`DEC-5`).
+A `GATE: plan` never waits: *A plan gate* says what to do.
+
+When a gate other than a `GATE: plan` opens:
 
 1. Log `gate.open`.
 2. Show its `NOTES`, labelled with the story id and the agent.
@@ -478,12 +483,12 @@ A gate waits for the user only so long. When it opens:
    `~/.bir/kit/references/harnesses.md`'s table, *The harnesses*):
    `<story> gated (<agent>, <GATE>): <first question>`.
 4. Publish the run file.
-5. Start the gate's timer.
+5. Start the gate's timer, unless it is a `GATE: prototype`.
 
 The timer is a background shell running a `sleep` of `sprint.gate_timeout`
 minutes, and nothing else.
 
-- There is one per open gate.
+- There is one per open gate that has a timer.
 - Its command is labelled with the story and the gate's number in the run
   (`sleep 1800 # gate #42 3`).
 - A timer acts only on the gate its label names. When that gate was answered,
@@ -617,22 +622,24 @@ After a resumed gated phase, it is the next free lane.
 
 1. Show `NOTES`, labelled with the story id and the agent. Why: several phases
    can gate at once.
-2. Start its timer (*Unattended gates*).
+2. Start its timer, unless it is a `GATE: prototype` (*Unattended gates*).
 3. Send the user's answer, or the timer's assumed one, to that session, and wait
    again.
 
 **A plan gate** (a developer's or a reviewer's `GATE: plan`):
 
-| The user | Do |
-|---|---|
-| yes | dispatch `analyst revise <id>` with the defect, in the background and in no lane; the story gives up its lane and its locks, as any gated phase |
-| no | record it, and drop the story, as a blocked phase |
+1. Log `gate.open`, then `gate.answer` with `decision=revise`. Do not ask the
+   user (`~/.bir/kit/references/principles/decision.md`).
+2. Dispatch `analyst revise <id>` with the defect, in the background and in no
+   lane. The story gives up its lane and its locks, as any gated phase.
+3. If the same defect gates again after its revision, treat it as *Any other
+   gate* instead: ask the user whether to revise again or drop the story.
 
 The analyst's revise then reports:
 
 | The analyst | Do |
 |---|---|
-| `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change) | drop the story, as on a no |
+| `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change) | record it, and drop the story, as a blocked phase |
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | re-read its touched components, take its locks, then resume the gated session (below) |
 
 Before that resume:

@@ -169,13 +169,31 @@ who renumbers the story's own file.
 ## Plan defects
 
 Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan wrong ends its run with
-`OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator asks the user, dispatches `analyst revise <id>`,
-and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
+`OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator dispatches `analyst revise <id>` without
+asking the user, and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
 criterion needs the user's approval before the story body is edited. Under `ship-sprint`, an unanswered criterion change
 takes the recommendation after `sprint.gate_timeout` minutes (0 disables), listed as an `Assumed — …` QA item
 (`skills/ship-sprint/unattended-gates.md`). A revision is not a review round and does not
 reset the count.
+
+## Decisions
+
+The PRD is where you decide the product.
+After it, the agents decide what is left open, record each decision and carry
+on ([`references/principles/decision.md`](references/principles/decision.md)).
+
+| Agent | Mode |
+|---|---|
+| `product` | Ask |
+| `analyst` | Decide for a story with a ready PRD or an investigated bug, otherwise Ask |
+| `designer`, `developer`, `reviewer`, `deployer`, `presenter` | Decide |
+
+- You always approve a new or changed prototype. No timer approves one for you.
+- You always approve a change to an acceptance criterion. Under `ship-sprint`,
+  the timer above applies to it.
+- The analyst's and the developer's decisions are `Decided — …` items in the
+  story's `## QA` checklist, for you to confirm.
 
 ## Attribution
 

@@ -99,7 +99,8 @@ wins where the two differ.
 | A design skill's rule vs this document | **The stricter value wins.** The skills own method and thresholds; this document owns behaviour, access and truth. |
 | Prototype craft vs the production port | **The prototype holds the look; `DS-5` carries it across.** A template is not re-critiqued. |
 
-When a case is genuinely not covered here, stop and ask the human rather than picking a side silently.
+When a case is genuinely not covered here, never pick a side silently.
+Settle it as [`../../principles/decision.md`](../../principles/decision.md) says.
 
 ## Definition of done
 

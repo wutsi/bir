@@ -40,7 +40,7 @@ Every rule carries an ID and one of three levels:
 
 | Level | Meaning for the agent doing the work | Meaning for the reviewer |
 | --- | --- | --- |
-| **MUST** | Do it, or stop and ask. | Blocking finding. |
+| **MUST** | Do it, or record a `Deviation:`. | Blocking finding. |
 | **SHOULD** | Do it unless there is a reason not to. | Finding, unless the PR states the reason. |
 | **CONSIDER** | Weigh it, decide, move on. | Suggestion at most. |
 
@@ -61,7 +61,8 @@ A deviation with a real reason is engineering. A deviation without one is a find
 These rules are project-agnostic. Before applying them, read the repository's agent instructions and the touched
 module's: they supply the names, frameworks and invariants the rule sets deliberately omit. Where a rule is phrased
 generically, it binds to whatever those files designate; each set's index names its own generic terms. If they are
-silent, the binding is undecided: ask, do not choose.
+silent, the binding is an open question: settle it as
+[`../principles/decision.md`](../principles/decision.md) says.
 
 **BIND-1 (MUST).** If the repository has no mechanism that a rule depends on, report it — do not invent one as part of
 an unrelated story.

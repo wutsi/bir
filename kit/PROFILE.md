@@ -91,7 +91,7 @@ Used by `ship sprint`, which ships every Ready story in parallel lanes.
 | `sprint` | object | no | — | The sprint runner. |
 | `sprint.lanes` | integer ≥ 1 | no | `4` | Stories shipped at once. Each lane is a full agent session, so this also multiplies the spend. `locks` still serialize the stories that share a resource. |
 | `sprint.watchdog` | integer ≥ 1, minutes | no | `15` | How long a phase may go without a report or a sign of progress (a commit, a changed file) before the sprint checks it: a finished one is resumed, a live one left alone, one silent twice in a row shown to you as stuck. |
-| `sprint.gate_timeout` | integer ≥ 0, minutes | no | `30` | How long a question, a prototype or a plan defect waits for you before the sprint takes the agent's recommendation as the answer, each listed in the story's QA checklist for you to confirm. `0` waits for you. |
+| `sprint.gate_timeout` | integer ≥ 0, minutes | no | `30` | How long a question waits for you before the sprint takes the agent's recommendation as the answer, each listed in the story's QA checklist for you to confirm. `0` waits for you. A prototype always waits for you. |
 
 ## `review`
 

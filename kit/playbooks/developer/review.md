@@ -25,7 +25,7 @@ The story stays in `tracker.statuses.review`.
    |---|---|
    | right | fix it under *2. Implement* and *3. Commit and verify*: a test for a behavior change, conventional commits |
    | wrong | do not change the code; answer why (step 4) |
-   | needs a product decision | stop and ask: `OUTCOME: gate`, `GATE: question`; resume with the answer |
+   | needs a product decision | decide it and record it (`~/.bir/kit/references/principles/decision.md`); when *Always ask* lists it, `OUTCOME: gate`, `GATE: question`, and resume with the answer |
    | the plan is the defect | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, naming the plan line; once the `analyst` has revised it, re-read the plan where the story's `**Plan:**` line now points, and carry on |
 
 3. **Verify** with the targeted tests of *3. Commit and verify*.

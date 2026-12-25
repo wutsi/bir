@@ -29,8 +29,8 @@ Never plan a fix for a root cause that does not hold.
 - Take the acceptance criteria from `## Expected` and `## Reproduction`. `AC1`
   is the behavior the fix restores.
 - Add a criterion for each other place `## Impact` names with the same cause.
-- Ask the user when two fixes would behave differently for a user. Recommend
-  one.
+- When two fixes would behave differently for a user, decide which one, and
+  record it (`~/.bir/kit/references/principles/decision.md`).
 - Leave any other improvement out of scope, and name it there.
 
 ## Plan the fix

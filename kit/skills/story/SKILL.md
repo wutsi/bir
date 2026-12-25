@@ -120,13 +120,14 @@ Act on the report:
 **A plan gate.**
 A phase agent found a defect in the plan, which it may not edit.
 
-1. Show the user the defect in `NOTES`, and ask whether to revise it.
-2. On yes, run the `revise` mode with that defect.
+1. Show the user the defect in `NOTES`. Do not ask whether to revise it
+   (`~/.bir/kit/references/principles/decision.md`).
+2. Run the `revise` mode with that defect. Relay the analyst's own gates.
    - When the analyst reports `NEXT: plan unchanged` (the user refused its
-     acceptance-criteria change), treat it as a no. The defect is still there.
+     acceptance-criteria change), stop and report. The defect is still there.
    - Otherwise send the gated session
      `The plan is revised: re-read it where the story's Plan line points, then carry on`.
-3. On no, stop and report.
+3. If the same defect gates again after its revision, ask the user.
 
 A revision never counts as a review round, and the story keeps its status.
 

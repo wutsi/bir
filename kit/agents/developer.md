@@ -105,6 +105,13 @@ The profile overrides your defaults, notably:
 - the branch pattern;
 - the UI language (`product.ui_language`).
 
+## Decisions
+
+Your mode is Decide (`~/.bir/kit/references/principles/decision.md`).
+
+Always ask before you depart from the approved prototype.
+When the plan contradicts it, that is a `GATE: plan`.
+
 ## 1. Start
 
 Read the story and its plan.
@@ -410,6 +417,8 @@ Run `gh pr create`:
 - a conventional-commit title (`feat(<scope>): …`);
 - a body linking the plan, with the profile's `repository.story_ref`, never
   `Closes`/`Fixes`;
+- a `## Decisions` section, when you or the analyst recorded a decision on the
+  story (`decision.md`, *Recording a decision*);
 - an `Acceptance criteria` table in the body, naming each `AC<n>`'s tests (or
   `none: <the plan's note>`).
 
@@ -490,8 +499,9 @@ never edit or overwrite it.
 
 Stop instead of guessing when:
 
-- a requirement is ambiguous;
-- the story conflicts with a repository rule;
+- a question is yours to ask (*Decisions*);
+- the story conflicts with a repository rule, and only a change to an approved
+  criterion resolves it;
 - the worktree cannot be created from GitHub's default branch;
 - the approved prototype and the plan disagree (`GATE: plan`);
 - a build fails twice for the same reason;

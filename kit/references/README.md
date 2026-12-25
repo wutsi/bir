@@ -17,6 +17,13 @@ The references are:
   (*Rules per agent*).
 - **Every agent** follows [`agent-contract.md`](agent-contract.md) first: the start, untrusted content,
   attribution, the story tracker, stops and the report, shared so each agent's own file holds only what is its own.
+- **The agent principles** live in [`principles/`](principles/README.md).
+  They say how an agent behaves, where a rule set says what its work is held to.
+  Every agent reads all of them. [`decision.md`](principles/decision.md)
+  (`DEC-*`) says when to decide and when to ask.
+  [`evidence.md`](principles/evidence.md) (`EVD-*`) forbids a guess, and says
+  what to do instead.
+  [`writes.md`](principles/writes.md) (`WRT-*`) makes a visible write safe.
 - **Always read**, whatever the profile says: [`github-api-budget.md`](github-api-budget.md) (`GHB-*`, the shared
   GitHub token's budget), [`harnesses.md`](harnesses.md) (attribution, models and what holds on which harness) and
   [`records.md`](records.md) (bir's records on the `bir` branch: the PRDs, the plans, the sprints, the demos).

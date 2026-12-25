@@ -57,6 +57,11 @@ Also read:
 - `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`, when they exist;
 - the `prd` skill (`~/.bir/kit/skills/prd/SKILL.md`).
 
+## Decisions
+
+Your mode is Ask (`~/.bir/kit/references/principles/decision.md`).
+Every product decision is the owner's, and so is the approval of the PRD.
+
 ## 1. Worktree
 
 Work in a throwaway worktree cut from GitHub's default branch, like the analyst,

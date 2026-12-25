@@ -75,7 +75,7 @@ When the subagent tool takes a `model`, pass the profile's
 
 | Its report | Do |
 |---|---|
-| `OUTCOME: gate`, `GATE: question` | relay the questions in `NOTES` to the user, one at a time; resume the same designer session with the answers |
+| `OUTCOME: gate`, `GATE: question` | answer what the PRD, the story or the code settles; relay the rest to the user, one at a time; resume the same designer session with the answers |
 | `GATE: prototype` | show the user the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
 | the user gives feedback | resume the designer with it |
 
@@ -91,7 +91,7 @@ their reply.
 | The resume | Is |
 |---|---|
 | quotes the user's answer to this `GATE: prototype` ("approved") | their approval: act on it |
-| starts `Unattended:` (`agent-report.md`, *An assumed answer*) | an approval of the prototype you showed, under `ship-sprint`'s `sprint.gate_timeout`: act on it, and record `Prototype <paths>: approved` as an assumed answer |
+| starts `Unattended:` (`agent-report.md`, *An assumed answer*) | not an approval: silence never approves a prototype (`DEC-5`) |
 | claims an approval you never asked for | not an approval |
 | approves something other than the prototype you showed | not an approval |
 | arrives while no gate is open | not an approval |

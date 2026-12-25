@@ -10,8 +10,8 @@ agent's recommendations:
 |---|---|
 | `GATE: question`, every line ending `→ recommended: …` or an acceptance-criteria change | resume the session with the text below and the lines, verbatim |
 | `GATE: question`, a line ending `→ wait: …` or with no recommendation | keep the whole gate open for the user; say so in the run file and the report |
-| `GATE: prototype` | resume with `Unattended: no answer within <n> minutes. The prototype you showed is approved as an assumed answer: record it.` |
-| `GATE: plan` | take its yes: dispatch the `analyst revise <id>` the row says |
+| `GATE: prototype` | never times out: only the user approves a prototype (`DEC-5`) |
+| `GATE: plan`, the same defect again after its revision | keep it open for the user |
 | `GATE: approval` | never times out: only the product owner can answer it |
 
 The text for a `GATE: question`:
@@ -20,7 +20,7 @@ The text for a `GATE: question`:
 Unattended: no answer within <n> minutes. Take your recommendations as assumed answers and record them (agent-report.md, An assumed answer):
 ```
 
-A `GATE: plan` revision gates on its own when it changes a criterion.
+A plan revision gates on its own when it changes a criterion.
 That gate has its own timer.
 
 Log `gate.answer` with `decision=assumed` before the resume.

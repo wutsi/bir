@@ -559,7 +559,7 @@ RULE_DEFINED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+) \((MUST|SHOULD|CONSIDER)
 RULE_INDEXED = re.compile(r"^- \*\*([A-Z][A-Z0-9]*-\d+)\*\* \((MUST|SHOULD|CONSIDER)\): ", re.M)
 RULE_GROUP = re.compile(r"^### .*\]\(([\w-]+\.md)\)\s*$", re.M)
 # The shared text of engineering/README.md that a rule set's own files must not copy.
-SHARED_RULE_TEXT = ("| **MUST** | Do it, or stop and ask.", "You may break a MUST. You may not break it silently.",
+SHARED_RULE_TEXT = ("| **MUST** | Do it, or record a `Deviation:`.", "You may break a MUST. You may not break it silently.",
                     "**BIND-1 (MUST).**")
 
 
@@ -792,6 +792,10 @@ TIGHT_FILES = (
     "kit/skills/prd/prd-template.md",
     "kit/skills/README.md",
     "kit/PROFILE.md",
+    "kit/references/principles/README.md",
+    "kit/references/principles/decision.md",
+    "kit/references/principles/evidence.md",
+    "kit/references/principles/writes.md",
 )
 TIGHT_MAX_WORDS = 30
 TIGHT_MAX_LINE = 80

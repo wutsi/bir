@@ -118,7 +118,8 @@ Rules conflict. Do not improvise; apply this order.
 | This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
 | Any principle vs a module boundary | **The boundary wins.** Contracts, shared modules, tenancy, authentication and signing are architecture, not style. |
 
-When a case is genuinely not covered here, stop and ask the human rather than picking a side silently.
+When a case is genuinely not covered here, never pick a side silently.
+Settle it as [`../../principles/decision.md`](../../principles/decision.md) says.
 
 ## Definition of done
 

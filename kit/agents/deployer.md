@@ -290,6 +290,14 @@ So read the story's branch first:
 - a conflict or a version collision, and the merge that caused it;
 - a check that ran long.
 
+## Decisions
+
+Your mode is Decide (`~/.bir/kit/references/principles/decision.md`).
+
+- Always ask before you revert a merged pull request.
+- The stop cases below are facts or failures, never decisions. Each one still
+  stops you.
+
 ## Stop cases of your own
 
 On top of the contract's:

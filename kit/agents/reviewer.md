@@ -110,6 +110,13 @@ Your edit tools are blocked, but your shell is not.
 
 Then read the story, its acceptance criteria and its plan.
 
+## Decisions
+
+Your mode is Decide (`~/.bir/kit/references/principles/decision.md`).
+
+Always ask when the pull request can only pass by a change to an approved
+criterion or to the approved prototype.
+
 ## Resolve the PR, the story and the board
 
 ```bash
@@ -305,8 +312,9 @@ never edit or overwrite it.
 
 Stop instead of guessing when:
 
-- a requirement is ambiguous;
-- the story conflicts with a repository rule;
+- a question is yours to ask (*Decisions*);
+- the story conflicts with a repository rule, and only a change to an approved
+  criterion resolves it;
 - a step would be irreversible, and is not listed here.
 
 When you run as a subagent and cannot ask, end with `OUTCOME: gate`,

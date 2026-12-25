@@ -10,6 +10,7 @@ wins.
    touches, and the project profile (`.agents/project-profile.yaml`). Read each `${NAME}` in it from the environment.
 2. Read the references `~/.bir/kit/references/README.md` resolves.
    - Always: `github-api-budget.md`, `harnesses.md` and `records.md`.
+   - Always: every agent principle in `principles/`. They say how you behave.
    - The rule sets for your role (`~/.bir/kit/references/README.md`, *Rules per
      agent*): when your file says they hold your work.
    - The project documents `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`: when
@@ -62,8 +63,10 @@ bash $B set-status <id> "<status name>"    # the value of a tracker.statuses key
 ## Stop and ask
 
 - An error ends with `OUTCOME: blocked` and the reason in `NOTES`.
-- A decision only the user can make ends with `OUTCOME: gate`, `GATE: question`, the question in `NOTES` when you run
-  as a subagent and cannot ask.
+- `principles/decision.md` says which questions you decide, and which you ask.
+- `principles/evidence.md` says what to do when a fact is missing.
+- A question for the user ends with `OUTCOME: gate`, `GATE: question`.
+  Put it in `NOTES`. This holds when you run as a subagent and cannot ask.
 
 ## Report
 

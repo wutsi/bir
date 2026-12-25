@@ -67,7 +67,7 @@ See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
 | `tracker.statuses.review` | string | yes | — | Its pull request is open. |
 | `tracker.statuses.deploying` | string | yes | — | Merged, waiting for the deployment. |
 | `tracker.statuses.in_testing` | string | yes | — | Deployed, waiting for your QA. |
-| `tracker.statuses.done` | string | yes | — | Your QA passed. |
+| `tracker.statuses.done` | string | yes | — | The QA passed. The `tester` moves a fully verified story here; you move any other. |
 | `tracker.issue_labels` | object | yes | — | The labels bir files issues with. |
 | `tracker.issue_labels.epic` | string | yes | — | The label of an epic `slice` files. |
 | `tracker.issue_labels.story` | string | yes | — | The label of a story `slice` files. |
@@ -293,6 +293,11 @@ Otherwise it uses the sandbox, then a local worktree.
 On test, it writes only what a story's QA script says.
 On production, it only reads.
 
+The `tester` agent runs `verify` on each story `ship` deploys.
+It uses `test`, then the sandbox.
+With neither `environment.test.urls` nor `environment.sandbox`, `ship` verifies
+nothing.
+
 `environment.sandbox` is opt-in.
 With it, `verify` and `investigate` start the app on this machine, as
 [`playbooks/environment/app.md`](playbooks/environment/app.md) says.
@@ -346,7 +351,7 @@ The template's commented `environment` block is a complete `sandbox` example.
 | --- | --- | --- | --- | --- |
 | `agent_models` | object | no | — | The model each agent runs on. Absent: no model is passed, and each agent runs on the session's. |
 | `agent_models.claude` | map | no | — | Under Claude Code. OpenCode reads its models from the project's `opencode.jsonc` instead. |
-| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
+| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`, `tester`): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
 
 ## `qa`
 

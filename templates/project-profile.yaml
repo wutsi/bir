@@ -125,6 +125,7 @@ conflicts:
 #   # Each environment has its own URLs, origins, personas and screenshot settings.
 #   # `investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
 #   # `verify` checks the fix there once it is deployed, and otherwise in `sandbox`.
+#   # `ship`'s `tester` checks each deployed story in `test`, and otherwise in `sandbox`.
 #   sandbox:
 #     # Opt-in: `verify` and `investigate` start the app on this machine (kit/playbooks/environment/app.md).
 #     mocked: false                # true: the backend is a mock, so the sandbox proves nothing about the backend
@@ -179,3 +180,4 @@ agent_models:
     developer: sonnet
     reviewer: opus
     deployer: haiku
+    tester: sonnet

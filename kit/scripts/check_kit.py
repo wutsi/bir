@@ -200,7 +200,7 @@ def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
 
 
 def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
-    """A project profile still holding the `qa` block of the removed tester: QA is manual, so nothing reads it."""
+    """A project profile still holding the `qa` block of the first tester: nothing reads it."""
     if "qa" not in {key.split(".")[0] for key in _profile_keys(project)}:
         return []
     return [f"{PROFILE}: the qa block is no longer used (QA is manual): delete it"]
@@ -208,7 +208,7 @@ def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
 
 # Agents the kit once had, and what became of each. A project copy of one still claims its old dispatch, and a harness
 # may pick it; a profile model for one sets nothing.
-RETIRED_AGENTS = {"tester": "was removed (QA is manual)", "presenter": "was removed (`verify` checks a story)"}
+RETIRED_AGENTS = {"presenter": "was removed (`verify` checks a story)"}
 RENAMED_AGENTS = {"product-manager": "product"}
 
 
@@ -770,16 +770,18 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
 
 
 # The story's `## QA` checklist: the analyst writes its items, the deployer ticks the covered ones by their `AC<n>`
-# through qa-checklist.py, and a person ticks the manual ones. A file naming another shape would write items the other cannot find.
+# through qa-checklist.py, and the tester, through the same script, the ones it verified. A file naming another shape
+# would write items the other cannot find.
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
 QA_COVERED_SUFFIX = "` (covered by tests)`"
 QA_CHECKLIST_FILES = (
-    "kit/agents/analyst.md", "kit/playbooks/analyst/qa.md", "kit/agents/deployer.md", "kit/scripts/qa-checklist.py",
+    "kit/agents/analyst.md", "kit/playbooks/analyst/qa.md", "kit/agents/deployer.md", "kit/agents/tester.md",
+    "kit/scripts/qa-checklist.py",
 )
 
 
 def check_qa_checklist(root: Path) -> list[str]:
-    """The analyst and the deployer name the same checklist item; a file absent from the kit is not a finding."""
+    """The analyst, the deployer and the tester name the same checklist item; a file absent from the kit is not a finding."""
     findings = []
     for name in QA_CHECKLIST_FILES:
         if not (root / name).exists():
@@ -823,6 +825,7 @@ TIGHT_FILES = (
     "kit/playbooks/reviewer/rerun.md",
     "kit/agents/deployer.md",
     "kit/playbooks/deployer/conflict.md",
+    "kit/agents/tester.md",
     "kit/agents/product.md",
     "kit/skills/prd/SKILL.md",
     "kit/skills/slice/SKILL.md",

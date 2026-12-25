@@ -507,14 +507,20 @@ class CheckKitTest(unittest.TestCase):
         text = (BIR / "kit/skills/story/SKILL.md").read_text()
         self.assertIn("`qa <story-id>`", text)
 
-    def test_a_leftover_tester_agent_in_the_project_is_flagged(self):
+    def test_the_tester_is_an_agent_again(self):
         self.write(".claude/agents/tester.md", "---\nname: tester\n---\n")
-        self.assertIn(".claude/agents/tester.md: the tester agent was removed (QA is manual): delete it", self.findings())
-
-    def test_a_tester_model_in_the_profile_is_flagged(self):
         self.write(".agents/project-profile.yaml", PROFILE + "    tester: sonnet\n")
-        self.assertIn(".agents/project-profile.yaml: agent_models.claude.tester names the removed tester agent: delete it",
-                      self.findings())
+        self.assertEqual([], [f for f in self.findings() if "tester agent" in f])
+
+    def test_the_tester_names_the_checklist_item(self):
+        self.write("kit/agents/tester.md", AGENT)
+        self.assertIn("kit/agents/tester.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+                      check_kit.main(None, self.bir))
+
+    def test_verify_names_its_one_agent(self):
+        _, head, body = (BIR / "kit/skills/verify/SKILL.md").read_text().split("---", 2)
+        self.assertIn("`tester`", head)
+        self.assertIn("`tester`", body)
 
     def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
         self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")

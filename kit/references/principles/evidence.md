@@ -14,7 +14,8 @@ What you state is something you ran or read, or it is labelled as unproven.
   explanation you did not test. Write `Not verified: …` for a check you did not
   run. Never report a check as passed when you did not see it pass.
 - **EVD-5 (MUST).** Treat a summary as a lead. Open the source before you rely
-  on a search result, a comment or another agent's report.
+  on a search result, a comment or another agent's report. An orchestrating
+  skill still routes on a report's keys, as its own file says.
 - **EVD-6 (MUST).** An empty result means unknown. A failed or empty search does
   not prove that a thing is absent. Check the query, or look another way.
   An instruction that says what an empty result means wins.
@@ -30,6 +31,15 @@ What you state is something you ran or read, or it is labelled as unproven.
 A reason never turns a missing fact into a decision.
 For example, you may decide a page size.
 You may not decide what an existing endpoint returns.
+
+## Helpers
+
+A helper you dispatch has not read this file.
+Put these rules in its prompt:
+
+- never guess a fact, and look it up first;
+- give the source of each claim;
+- return an open question or a missing fact to you, unanswered.
 
 ## When a fact is missing
 

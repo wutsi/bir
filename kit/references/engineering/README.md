@@ -40,7 +40,7 @@ Every rule carries an ID and one of three levels:
 
 | Level | Meaning for the agent doing the work | Meaning for the reviewer |
 | --- | --- | --- |
-| **MUST** | Do it, or record a `Deviation:`. | Blocking finding. |
+| **MUST** | Do it, or record a `Deviation:` (*Deviation protocol*). | Blocking finding. |
 | **SHOULD** | Do it unless there is a reason not to. | Finding, unless the PR states the reason. |
 | **CONSIDER** | Weigh it, decide, move on. | Suggestion at most. |
 
@@ -55,6 +55,12 @@ two implementations (e-mail and messaging) in the same story.
 ```
 
 A deviation with a real reason is engineering. A deviation without one is a finding.
+
+**Security, privacy and tenancy.**
+A deviation from a MUST of one of these three sets needs the user's approval
+first ([`../principles/decision.md`](../principles/decision.md), *Always ask*).
+Record the approval in a story comment.
+The `Deviation:` line ends with `(approved by the user: <the comment's link>)`.
 
 ## Binding
 

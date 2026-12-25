@@ -86,7 +86,7 @@ wins where the two differ.
 | Privacy vs YAGNI | **A retention job for data you already hold is not scope creep.** |
 | Privacy vs marketing | **Truth wins.** An unverified claim is a finding, not a tone. |
 | Privacy vs security | **Neither weakens the other.** Access control and data minimisation are the same requirement seen from two sides. |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md); nothing in another rule set licenses weakening a rule here. |
 | Legal requirement vs product | **The law wins.** Escalate; a PR does not grant a deviation from it. |
 
 When a case is genuinely not covered here, never pick a side silently.

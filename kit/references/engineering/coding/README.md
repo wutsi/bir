@@ -115,7 +115,7 @@ Rules conflict. Do not improvise; apply this order.
 | TDD vs KISS | **Write the minimum to green, then stop.** Minimum-to-green may be ugly, deliberately, and it stays until a planned step cleans it (TDD-6). |
 | KISS-1 vs KISS-5 | **The module's pattern wins for structure.** KISS-1 judges only the code the change adds inside it. |
 | DOC vs KISS | Document the *why* only. Documenting the *what* duplicates the code (DRY-1). |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md); nothing in another rule set licenses weakening a rule here. |
 | Any principle vs a module boundary | **The boundary wins.** Contracts, shared modules, tenancy, authentication and signing are architecture, not style. |
 
 When a case is genuinely not covered here, never pick a side silently.

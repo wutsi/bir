@@ -15,7 +15,8 @@ in the template alike.
 
 - **UX-1 (MUST).** Journey first. Read the journey map the repository keeps for the module, and name in the
   prototype's design note the flow, the audience it serves, and the emotional risk points this story touches. A flow
-  the map does not cover is a question for the human, not an invention: say so in the note and ask.
+  the map does not cover comes from the PRD or the story. Name that source in
+  the note. When neither describes the flow, ask: never invent it.
 - **UX-2 (MUST).** States come from the map's pain points, not from the happy path. Enumerate the states
   [`design-system-and-content.md`](design-system-and-content.md) names — empty, loading, error, success, partial, denied
   — plus the interrupted-and-returning state the risk points imply, and name each in the design note. A state the map

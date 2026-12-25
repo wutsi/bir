@@ -17,14 +17,16 @@ The protocol's tiers map onto this playbook's two kinds:
 - its *Finding* tier becomes an `F<n>` too;
 - its *Suggestion* tier becomes an `N<n>`.
 
-*Domain language* (`checks.md`) is the one other source: the glossary rule of
+*Domain language* (`checks.md`) is another source: the glossary rule of
 `~/.bir/kit/references/README.md`.
 It blocks only by the tests below: a name that cannot be reverted cheaply, or a
 word a user sees.
 
-The table's last four blocking rows are the kit's own blockers, beyond the rule
+*The decisions* and *Evidence* (`checks.md`) block too.
+Their rules are the agent principles (`~/.bir/kit/references/principles/`).
+
+The table's last six blocking rows are the kit's own blockers, beyond the rule
 sets.
-They are an acceptance criterion, a bug, a red check and a defect a user sees.
 
 | A **finding** (`F<n>`) blocks | A **note** (`N<n>`) never blocks |
 |---|---|
@@ -34,6 +36,8 @@ They are an acceptance criterion, a bug, a red check and a defect a user sees.
 | an acceptance criterion not met, or not proven by its test | a typo in a comment or an internal name |
 | a bug | |
 | a red check | |
+| a decision that *The decisions* rejects, or one not recorded | a decision you would have made differently |
+| a claim or a dependency that *Evidence* rejects | |
 | a defect a user sees (a typo in UI text, an error message or a published API name included) | |
 
 - When in doubt, it is a note.
@@ -125,7 +129,7 @@ The author fixes every finding of the pass, a missing test included.
   who fixes it.
 
 On a finding that needs a product decision, say so in the finding.
-The author takes the decision with the user.
+The author settles it as `~/.bir/kit/references/principles/decision.md` says.
 A plan defect is never a finding: report it as *Plan soundness* (`checks.md`)
 says.
 

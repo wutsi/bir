@@ -71,7 +71,7 @@ Tenant isolation (`TEN-*`) is its own rule set,
 | Security vs YAGNI | **Security wins.** A control the data's classification requires is not speculative. |
 | Security vs DRY | **Security wins.** Two identical checks in different trust boundaries are not the same knowledge. |
 | Security vs UX | **Neither trades the control for a click.** Prefer the flow that does not need the data; if the data is needed, ask for it properly. |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md); nothing in another rule set licenses weakening a rule here. |
 | Any rule vs a module boundary | **The boundary wins.** Isolation, authentication and signing are architecture, not style. |
 
 When a case is genuinely not covered here, never pick a side silently.

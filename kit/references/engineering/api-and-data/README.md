@@ -56,7 +56,7 @@ wins where the two differ.
 | API-2 vs KISS | **The separate wire type wins.** Sharing the entity is the complexity, not the mapping. |
 | DATA-6 vs SOC | **One concern per change.** A destructive migration is its own story, even when it shares a domain. |
 | Contract clarity vs DRY | **One meaning per type.** A field reused for two purposes is a contract defect, not a reuse. |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md); nothing in another rule set licenses weakening a rule here. |
 | Any rule vs a module boundary | **The boundary wins.** Contracts and shared modules are architecture, not style. |
 
 When a case is genuinely not covered here, never pick a side silently.

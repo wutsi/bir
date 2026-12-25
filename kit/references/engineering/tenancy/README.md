@@ -37,7 +37,7 @@ wins where the two differ.
 | Conflict | Resolution |
 | --- | --- |
 | Tenant isolation vs DRY | **Isolation wins.** A cross-tenant abstraction is not a DRY win. |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md). |
 | Any rule vs a module boundary | **The boundary wins.** Tenancy is architecture, not style. |
 
 ## Definition of done

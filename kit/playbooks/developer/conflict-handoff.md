@@ -18,6 +18,8 @@ The story stays in `tracker.statuses.review`.
    - The plan is the authority for what each side meant.
    - A semantic choice the plan does not settle is your judgment. Record it in
      the merge commit's body.
+   - When that choice is an open question, record it as
+     `~/.bir/kit/references/principles/decision.md` says too.
    - Build and test the resolution. Never trust a textual merge.
 3. Run *4. Push and open the PR*'s *Ordered files* check, and renumber what it
    reports. A version collision is a handoff with no conflicting path: the merge

@@ -1,6 +1,9 @@
 # References: the rule sets and project documents
 
-Every agent and skill reads the three always-read references below before acting.
+Every agent and skill reads the three always-read references below before
+acting.
+Every agent also reads the agent principles.
+[`principles/README.md`](principles/README.md) says which skills do.
 Each agent reads only its own rule sets (*Rules per agent* below).
 It reads the project documents at fixed paths when they exist and its own file
 says they hold its work.

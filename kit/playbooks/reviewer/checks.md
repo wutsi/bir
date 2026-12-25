@@ -35,6 +35,21 @@ When there is one, read the story's PRD too: its epic's `**PRD:**` link
   (`DEC-3`).
 - A decision you would have made differently is a note, never a finding.
 
+## Evidence
+
+Hold the diff and the pull request's text to
+`~/.bir/kit/references/principles/evidence.md`.
+Each of these is a finding:
+
+- The code uses an endpoint, a field, a configuration key or a library call that
+  you cannot find in the repository or in its documentation (`EVD-1`).
+- The pull request claims a result that the diff or the checks contradict
+  (`EVD-4`).
+- A `Not verified: …` line covers an acceptance criterion.
+
+Look it up yourself before you raise one.
+Name where you looked.
+
 ## Code quality
 
 - separation of concerns;

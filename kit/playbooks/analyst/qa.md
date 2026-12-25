@@ -125,7 +125,8 @@ comes just before `**Plan:**`.
 ```
 
 The checklist is the QA at a glance.
-It adds nothing the plan does not say: the plan stays the source.
+Its `AC<n>` items add nothing the plan does not say: the plan stays the source.
+A `Decided — …` or `Assumed — …` item records an answer, and is not a check.
 
 - It has one `- [ ] AC<n> — <title>` item per entry of the plan's `## QA`, in
   its order.
@@ -139,6 +140,7 @@ Who ticks an item:
 |---|---|
 | `covered` | the deployer, when it moves the story to testing |
 | `manual` | the user, once they have checked it on TEST; they link the bug they filed when it fails |
+| `Decided — …` or `Assumed — …` | the user, when they agree with the answer |
 
 **On a revised plan**, rebuild the checklist from the plan:
 

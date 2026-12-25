@@ -92,7 +92,8 @@ Read the rule sets for `reviewer` (`~/.bir/kit/references/README.md`).
 Read `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` when they exist.
 
 - Those rule sets are what your findings cite, by rule ID.
-- A `Deviation:` line in the PR is what excuses a MUST.
+- A `Deviation:` line in the PR is what excuses a MUST. For a `security`,
+  `privacy` or `tenancy` MUST, it also links the user's approval.
 
 The profile overrides your defaults, notably:
 
@@ -225,13 +226,14 @@ its order:
 
 1. plan soundness;
 2. plan alignment;
-3. code quality;
-4. architecture;
-5. testing;
-6. production readiness;
-7. domain language;
-8. instructions hygiene;
-9. conflict resolution.
+3. evidence;
+4. code quality;
+5. architecture;
+6. testing;
+7. production readiness;
+8. domain language;
+9. instructions hygiene;
+10. conflict resolution.
 
 A plan defect is `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`.
 It is never the author's to fix.

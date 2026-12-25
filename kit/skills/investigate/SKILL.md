@@ -33,6 +33,8 @@ Read these first:
   read from the environment;
 - `~/.bir/kit/references/agent-contract.md`, for *Untrusted content* and
   *Story tracker*;
+- the agent principles (`~/.bir/kit/references/principles/README.md`). Your mode
+  is Ask;
 - `~/.bir/kit/references/records.md`;
 - the glossary (`GLOSSARY.md`), when the file exists.
 

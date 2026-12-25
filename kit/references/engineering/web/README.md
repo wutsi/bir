@@ -31,7 +31,7 @@ wins where the two differ.
 ### Prototype design process: [`prototype-design-process.md`](prototype-design-process.md)
 
 - **UX-1** (MUST): Journey first: name in the design note the flow, audience and emotional risk points from the module's
-  journey map, and ask when the map does not cover the flow.
+  journey map; take a flow the map lacks from the PRD or the story, and ask when neither has it.
 - **UX-2** (MUST): States come from the map's pain points, not from the happy path, and each is named in the design
   note.
 - **UX-3** (MUST): Build the prototype from the repository's design tokens and brand document, in the product language,
@@ -94,7 +94,7 @@ wins where the two differ.
 | DS-4 vs marketing | **Truth wins.** No claim without the code, the data or the approval behind it. |
 | WEB-5 vs DRY | **One message per meaning.** A string reused under a second meaning is a copy defect, not reuse. |
 | Performance vs feature | **The budget is part of the feature.** A feature that breaks the first view is not done. |
-| This document vs another rule set | **The stricter rule wins.** A genuine tie stops and asks; nothing in another rule set licenses weakening a rule here. |
+| This document vs another rule set | **The stricter rule wins.** A genuine tie follows [`decision.md`](../../principles/decision.md); nothing in another rule set licenses weakening a rule here. |
 | This document vs the prototype | **The approved prototype wins on appearance; these rules win on behaviour, access and truth.** |
 | A design skill's rule vs this document | **The stricter value wins.** The skills own method and thresholds; this document owns behaviour, access and truth. |
 | Prototype craft vs the production port | **The prototype holds the look; `DS-5` carries it across.** A template is not re-critiqued. |

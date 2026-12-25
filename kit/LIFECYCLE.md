@@ -245,7 +245,7 @@ The demo signs in with the profile's demo accounts, never the one you test
 with, so it uses up none of your scripts' preconditions.
 
 **You do:** open the story. Its `## QA` checklist shows where QA stands: the deployer has ticked the items the code's
-tests cover, `(covered by tests)`. The `(manual)` items, and any unticked item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section
+tests cover, `(covered by tests)`. The `(manual)` items, and any unticked `AC<n>` item with no suffix (from a plan groomed before QA was manual), are yours: follow each script from the plan's `## QA` section
 (the story's **QA:** link) on TEST — where to start, what to do, what to see, and the prototype page to compare with —
 and tick it when every `expect` holds.
 
@@ -253,6 +253,8 @@ and tick it when every `expect` holds.
 one the agents enforce (moving to done stays yours).
 
 - **A check passes:** tick it. When all are ticked, move the card to **done**.
+- **A `Decided — …` or `Assumed — …` item:** an answer an agent gave for you.
+  It has no script. Tick it when you agree, or file a bug when you do not.
 - **A check fails:** file a bug: labelled with the profile's `tracker.issue_labels.bug`, a sub-issue of the story's
   epic (or of the story, with no epic), added to the board in **triaged**, and mark the story *blocked by* it. Its
   body says what failed, so grooming can reuse the script:

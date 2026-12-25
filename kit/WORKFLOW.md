@@ -33,16 +33,18 @@ the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a su
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes
 that link. The story stays in `in_testing` until its bug ships; then you check it again and move it to done.
 
-**A demo, before testing.** `demo <story-id>` has the `presenter` run the app on this machine from the story's pull
-request head, behind the profile's `demo.before` steps (typically a demo or mock backend), replay the story's `manual`
-UI scripts and post a screenshot of each step on the story, the `expect` lines and the prototype beside the last one:
-what you read to decide whether each criterion passes. Entries covered by
-tests are never replayed. With `demo.auto`, `ship` runs it on the approved head
+**A demo, before testing.** `demo <story-id>` has the `presenter` run the app
+on this machine from the story's pull request head, behind the profile's
+`environment.sandbox.before` steps (typically a demo or mock backend), replay
+the story's `manual` UI scripts and post a screenshot of each step on the
+story, the `expect` lines and the prototype beside the last one: what you read
+to decide whether each criterion passes. Entries covered by tests are never
+replayed. With `environment.sandbox.auto`, `ship` runs it on the approved head
 right before the merge, so the story reaches testing with its screenshots; it
 never blocks the merge. It changes nothing on the board or in the checklist.
-The checks are still
-yours. It needs the profile's `demo` block (`urls`, `before`, personas, viewports); each published run is a record on
-the `bir` branch, `.bir/demos/<story>/local/<run>/`, one per story.
+The checks are still yours. It needs the profile's `environment.sandbox` block
+(`urls`, `before`, personas, viewports); each published run is a record on the
+`bir` branch, `.bir/demos/<story>/local/<run>/`, one per story.
 
 **The repository's branches.** bir writes to two, and only through its agents and scripts. A plan groomed before
 the `bir` branch stays on the retired design branch its link names, read there and never written again; a PRD written
@@ -64,7 +66,7 @@ its screenshots on the retired `demo` branch, which bir no longer writes:
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
-| `presenter` | Runs the app on this machine from the story's pull request head, replays its `manual` UI QA scripts and posts them as screenshots on the story (`demo <story-id>`, or before the merge with `demo.auto`): for your QA, never a verification | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/record.py`, a run to the `bir` branch; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
+| `presenter` | Runs the app on this machine from the story's pull request head, replays its `manual` UI QA scripts and posts them as screenshots on the story (`demo <story-id>`, or before the merge with `environment.sandbox.auto`): for your QA, never a verification | may edit only under `.bir/demos/`, and pushes only through `kit/scripts/record.py`, a run to the `bir` branch; never edits the story's description, never moves the card, never files an issue, never judges a check; its `NEXT` is always `none` |
 
 The skill is the supported way to run an agent: `groom`, `ship`, `story` and
 `ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and

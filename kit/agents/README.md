@@ -2,7 +2,7 @@
 
 The seven agent definitions that run the workflow — `product`, `analyst`, `designer`, `developer`, `reviewer`,
 `deployer`, `presenter`. QA after a deployment is the user's, by hand, from the plan's `## QA` entries; the
-`presenter` only shows those scripts working, run on this machine from the pull request head, as screenshots (`demo <story-id>`, or before the merge with `demo.auto`), and never verifies anything. Their roles, models and permissions are in
+`presenter` only shows those scripts working, run on this machine from the pull request head, as screenshots (`demo <story-id>`, or before the merge with `environment.sandbox.auto`), and never verifies anything. Their roles, models and permissions are in
 [`../WORKFLOW.md`](../WORKFLOW.md#the-agents); this page covers what each one needs in order
 to run.
 

@@ -5,7 +5,7 @@ Personas* of `presenter.md`).
 
 ## The persona
 
-An entry's `as` is a key of `demo.personas`.
+An entry's `as` is a key of `environment.sandbox.personas`.
 
 - Text that is not a key, from an older plan, is matched against each persona's
   `description`.
@@ -23,9 +23,9 @@ Each entry, in each viewport, gets its own browser session, named
 Open it with:
 
 - `--device`, or `--size <width>x<height>`, from the viewport;
-- `--origin` for every other URL in `demo.urls`;
-- `--origin` for every URL in `demo.origins`: the app's API, CDN or identity
-  provider;
+- `--origin` for every other URL in `environment.sandbox.urls`;
+- `--origin` for every URL in `environment.sandbox.origins`: the app's API,
+  CDN or identity provider;
 - `--origin` for the persona's login origin.
 
 The persona's `auth` decides the rest:
@@ -63,6 +63,6 @@ Report it as *couldn't replay*, with the command's last lines of output.
 Then open the session:
 
 ```bash
-python3 ~/.bir/kit/scripts/demo.py open --run <run> --session ac2-mobile --url <demo.urls.<component>><path> \
+python3 ~/.bir/kit/scripts/demo.py open --run <run> --session ac2-mobile --url <environment.sandbox.urls.<component>><path> \
   --device "iPhone 13" --origin <other origins> --secret DEMO_ADMIN_USER --secret DEMO_ADMIN_PASSWORD
 ```

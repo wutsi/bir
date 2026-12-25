@@ -56,9 +56,9 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>`; or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none`; or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
-| `ship <story-id>` | `developer` → `reviewer` → (`presenter`, with `demo.auto`) → `deployer` | the chain in *Ship* |
+| `ship <story-id>` | `developer` → `reviewer` → (`presenter`, with `environment.sandbox.auto`) → `deployer` | the chain in *Ship* |
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
-| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES`; `ship` also dispatches it before the deployer, with `demo.auto` (`ship.md`, *The demo before testing*) |
+| `demo <story-id>` | `presenter` | `OUTCOME: done`, `NEXT: none`, the comment URL (or the dry run's contact sheet) in `NOTES`; `ship` also dispatches it before the deployer, with `environment.sandbox.auto` (`ship.md`, *The demo before testing*) |
 
 - `analyst` is dispatched for `groom` and `revise` only.
 - `designer` is a child of the analyst (a story) or of the `product` agent (a
@@ -236,7 +236,7 @@ Dispatch `presenter demo <story-id>` with the flags the user gave (`--viewport`,
 The presenter:
 
 - runs the app on this machine, from the story's open pull request head, behind
-  the profile's `demo.before` steps;
+  the profile's `environment.sandbox.before` steps;
 - replays the plan's `manual` UI scripts, never an entry covered by tests;
 - posts the screenshots on the story, for its tester to read when deciding
   whether each criterion passes.
@@ -257,7 +257,8 @@ The user reads a *couldn't replay* in `NOTES`.
   it.
 
 A demo never blocks anything.
-Besides this mode, only `ship` dispatches the presenter, with `demo.auto`.
+Besides this mode, only `ship` dispatches the presenter, with
+`environment.sandbox.auto`.
 
 A published demo is a record on the `bir` branch
 (`.bir/demos/<story>/local/<run>/`).

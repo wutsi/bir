@@ -14,8 +14,8 @@ python3 ~/.bir/kit/scripts/demo.py render --run <run>
 ```json
 {
   "story": 123, "title": "<the story's title>", "target": "local", "run": "20261218T101500Z",
-  "url": "<demo.urls of the primary entry's component>", "commit": "<the pull request's head>", "pr": 45,
-  "mocked": "<demo.mocked, default false>",
+  "url": "<environment.sandbox.urls of the primary entry's component>", "commit": "<the pull request's head>", "pr": 45,
+  "mocked": "<environment.sandbox.mocked, default false>",
   "viewports": [{"name": "mobile", "width": 390}, {"name": "desktop", "width": 1440}],
   "entries": [{
     "ac": "AC2", "title": "<the entry's title>", "as": "admin",

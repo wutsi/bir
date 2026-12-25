@@ -50,12 +50,12 @@ A `manual` entry has these fields:
 | Field | Meaning |
 | --- | --- |
 | `ac`, `type`, `title` | the criterion's label, `manual`, and one line shown in the story's checklist |
-| `as` | which test account to use: when the profile has `demo.personas`, one of its keys (`admin`), the role whose `description` fits; otherwise in words (`a first-time user`, `an admin of tenant 1`). Never a credential |
+| `as` | which test account to use: when the profile has `environment.sandbox.personas`, one of its keys (`admin`), the role whose `description` fits; otherwise in words (`a first-time user`, `an admin of tenant 1`). Never a credential |
 | `start` | where the person starts, as `<components[].name>: <path>`: the name of the component whose TEST deployment it is, never its `kind`. For example `app: /orders/new`, or `app: POST /v1/orders` with its body |
 | `steps` | what to do, one action per line, in the product's words (`Click "Pay"`), never a selector |
 | `expect` | what the person must see, one observable result per line: text visible, an element present or absent, a URL, a count, a status, a response field. Never an implementation detail, never a judgement ("looks good") |
 | `prototype` | when the criterion ends on a screen the approved prototype shows: that page's repo-root path, to compare with |
-| `viewports` | optional: the `demo.viewports` names the criterion is about, when it is about some devices only (`[mobile]` for "on mobile the filters collapse into a sheet"); omitted, a demo uses the profile's defaults |
+| `viewports` | optional: the `environment.sandbox.viewports` names the criterion is about, when it is about some devices only (`[mobile]` for "on mobile the filters collapse into a sheet"); omitted, a demo uses the profile's defaults |
 | `note` | optional: anything the person needs that the steps do not say |
 
 **Every script is order-independent and re-runnable.**
@@ -71,8 +71,8 @@ A clean precondition (an empty list, a first-time user) comes from one of these:
 - Take it from the story, or from the repository's `AGENTS.md`.
 - When neither names one, ask the user which to use.
 - Never invent an account, and never write a credential.
-- A `demo.personas` key names a role, not an account. The person runs the script
-  with their own account of that role.
+- An `environment.sandbox.personas` key names a role, not an account. The
+  person runs the script with their own account of that role.
   A demo (`demo <id>`) runs it with the profile's demo account, so the two never
   share one.
 - A script whose precondition is a new user needs a persona with `fresh` to be

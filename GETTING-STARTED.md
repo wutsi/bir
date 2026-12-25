@@ -131,7 +131,8 @@ components:
 ```
 
 **Fine at defaults for now:** everything else. Check `repository.default_branch` and
-`repository.merge_method`, which must match your repository. `demo` is optional and off until you fill it in.
+`repository.merge_method`, which must match your repository. `environment.sandbox`
+is optional and off until you fill it in.
 
 A value can name an environment variable as `${NAME}`, for a value that differs per machine. Never put a password or
 a token in the profile.

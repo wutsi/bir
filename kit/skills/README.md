@@ -129,7 +129,7 @@ A run needs:
 - the four phase agents registered (`analyst`, `developer`, `reviewer`,
   `deployer`);
 - the `presenter` registered, for `story`'s `demo` and `ship`
-  (`demo.auto`);
+  (`environment.sandbox.auto`);
 - the three design skills, for a `UI: yes` story.
 
 A missing agent, skill or profile value is a stop, never a fallback.

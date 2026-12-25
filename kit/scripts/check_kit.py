@@ -197,6 +197,13 @@ def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
     return findings
 
 
+def check_allow_writes(root: Path, project: Path) -> list[str]:
+    """`allow_writes` is for `test` alone: production is always read-only, and the sandbox never needs it."""
+    keys = _profile_keys(project)
+    return [f"{PROFILE}: `environment.{name}.allow_writes` has no effect: only `environment.test` reads it; delete it"
+            for name in ("sandbox", "production") if f"environment.{name}.allow_writes" in keys]
+
+
 def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
     """A project profile still holding the `qa` block of the removed tester: QA is manual, so nothing reads it."""
     if "qa" not in {key.split(".")[0] for key in _profile_keys(project)}:
@@ -995,6 +1002,7 @@ PROJECT_CHECKS = (
     check_retired_plan_keys,
     check_retired_docs_publish,
     check_retired_demo_keys,
+    check_allow_writes,
     check_profile_required,
     check_profile_keys,
     check_min_version,

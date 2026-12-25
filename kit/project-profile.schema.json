@@ -203,7 +203,7 @@
     },
     "environment": {
       "type": "object",
-      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and demo settings. The demo reads only sandbox for now.",
+      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and demo settings. The demo reads only sandbox; `investigate` reproduces a bug in the environment that reported it.",
       "propertyNames": {
         "enum": ["sandbox", "test", "production"]
       },
@@ -363,8 +363,13 @@
   "$defs": {
     "environment": {
       "type": "object",
-      "description": "One environment's target settings: URLs, origins, personas and demo settings. The demo reads only `sandbox` for now.",
+      "description": "One environment's target settings: URLs, origins, personas and demo settings. The demo reads only `sandbox`; `investigate` reproduces a bug in the environment that reported it.",
       "properties": {
+        "allow_writes": {
+          "type": "boolean",
+          "default": false,
+          "description": "For `test` only. true: `investigate` may run steps that write there, through the product and on data it created. Production is always read-only, and the sandbox never needs it."
+        },
         "auto": {
           "type": "boolean",
           "default": false,

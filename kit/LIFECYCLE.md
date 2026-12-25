@@ -84,6 +84,8 @@ Say `investigate <symptom>`, or `investigate <issue-id>` for a bug already
 filed.
 It reproduces the bug, proves the root cause and files the findings with their
 evidence.
+It starts in the environment where the bug was reported, when the profile
+configures it, and falls back to the sandbox.
 It files nothing when it finds no root cause.
 Add `--dry-run` to print the bug without filing it.
 

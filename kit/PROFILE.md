@@ -279,7 +279,13 @@ components:
 
 Where the product runs: `sandbox`, `test` or `production`.
 Each environment has its own URLs, origins, personas and demo settings.
-The demo reads only `environment.sandbox` for now.
+The demo reads only `environment.sandbox`.
+
+`investigate` reproduces a bug in the environment where it was reported, when
+that environment has its `urls`.
+It falls back to the sandbox, then to a local worktree.
+It only reads on production.
+It only reads on test too, unless `environment.test.allow_writes` is `true`.
 
 `environment.sandbox` is opt-in.
 Without it, `demo` is not available.
@@ -299,6 +305,7 @@ The template's commented `environment` block is a complete `sandbox` example.
 | --- | --- | --- | --- | --- |
 | `environment` | object | no | — | The environments. |
 | `environment.<name>` | object | no | — | One environment: `sandbox`, `test` or `production`. |
+| `environment.<name>.allow_writes` | boolean | no | `false` | For `test` only. `true`: `investigate` may run steps that write there, through the product and on data it created. |
 | `environment.<name>.auto` | boolean | no | `false` | `true`: `ship` runs the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
 | `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
 | `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. |

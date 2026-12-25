@@ -78,6 +78,8 @@ What each one does:
 - **`investigate`**
   - It reproduces the bug and proves its root cause with
     `systematic-debugging`, and stops before the fix.
+  - It starts in the environment where the bug was reported, and falls back to
+    the sandbox.
   - It files the bug in Triaged, or updates the existing issue.
   - It publishes the evidence files to the `bir` branch.
   - It files nothing without a root cause.

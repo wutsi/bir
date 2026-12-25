@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- **`investigate` reproduces a bug in the environment where it was reported.**
+  It uses that environment's `urls` and personas from the profile.
+  - It falls back to `environment.sandbox`, then to a local worktree.
+  - After a fallback, it files the bug only with evidence from the reported
+    environment.
+  - The bug's `## Reproduction` says where it was reproduced.
+- **The new `environment.test.allow_writes` setting lets `investigate` write on
+  test.** The default is `false`, so test stays read-only.
+  - It writes only through the product, and only on data it created.
+  - Production is always read-only. `check_kit.py` flags the setting under any
+    environment other than `test`.
+
 ## v0.4.16
 
 - **The new `investigate` skill finds a bug's root cause before anyone plans the

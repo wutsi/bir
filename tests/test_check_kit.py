@@ -567,6 +567,28 @@ class CheckKitTest(unittest.TestCase):
         self._git_project()
         self.assertEqual([], self.findings())
 
+    def test_test_may_allow_writes(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\nenvironment:\n  test:\n    allow_writes: true\n")
+        self.write(".gitignore", ".bir/\n")
+        self._git_project()
+        self.assertEqual([], self.findings())
+
+    def test_no_other_environment_may_allow_writes(self):
+        for name in ("sandbox", "production"):
+            with self.subTest(environment=name):
+                self.write(".agents/project-profile.yaml",
+                           PROFILE + f"\nenvironment:\n  {name}:\n    allow_writes: true\n")
+                self.assertIn(f".agents/project-profile.yaml: `environment.{name}.allow_writes` has no effect: only "
+                              "`environment.test` reads it; delete it", self.findings())
+
+    def test_the_real_kit_is_clean_for_a_profile_with_one_environment(self):
+        template = (BIR / "templates/project-profile.yaml").read_text()
+        for name in ("sandbox", "test", "production"):
+            with self.subTest(environment=name):
+                self.write(".agents/project-profile.yaml",
+                           template + f"\nenvironment:\n  {name}:\n    urls:\n      app: http://localhost:3000\n")
+                self.assertEqual([], check_kit.main(self.root, BIR))
+
     def test_the_kit_never_names_a_demo_profile_key(self):
         self.write("kit/skills/x/SKILL.md",
                    "---\nname: x\ndescription: x\n---\nRead `demo.auto` first.\n")

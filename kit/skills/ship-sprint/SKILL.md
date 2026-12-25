@@ -70,8 +70,7 @@ Look for one locally and on the `bir` branch (`record.py list`, *Run file*).
 
 The `story` skill's *Dispatch*, and its *Ship* start-point table and routing
 (`~/.bir/kit/skills/story/ship.md`), apply here too.
-When *Dispatch*, *Before each dispatch* or *Reports* in this file says
-otherwise, follow this file.
+When this file says otherwise, follow this file.
 
 The profile supplies `tracker.project`, `tracker.statuses.*`,
 `repository.story_ref`, `repository.default_branch` and `components`.
@@ -98,8 +97,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
   the run's only background dispatches, besides the wake-up alarm and the gates'
   timers:
   - up to `sprint.lanes` phase agents;
-  - one agent in the merge slot (the deployer, or with `demo.auto` the presenter
-    before it);
+  - one deployer in the merge slot;
   - an `analyst revise` per plan-gated story;
   - the gated phases resumed while every lane is full.
 
@@ -232,6 +230,8 @@ The deployer then does one of these:
 **One merge at a time.**
 A deployer merges a staged pull request.
 It is dispatched only when no other deployer is running.
+A sprint runs no demo, whatever `demo.auto` says.
+Dispatch the deployer directly.
 
 - The merge is not a lane, and does not count against the lane cap.
 - It builds nothing locally. The deployer only merges, watches CI and restarts a
@@ -275,24 +275,6 @@ It takes the next free lane under its locks.
 
 - Log `story.wait` when it waits, as for any story.
 - Log `lane.assign` when it takes the lane.
-
-**The demo before the merge**, with `demo.auto` in the profile.
-
-1. The merge slot first dispatches `presenter demo <id>` on the queue head's
-   pull request. Skip it when *The demo before testing* says so
-   (`~/.bir/kit/skills/story/ship.md`).
-2. Then it dispatches the deployer, **whatever the presenter reported**.
-
-The presenter runs the app on this machine.
-The slot runs one agent at a time, so two demos never share the app's ports.
-
-Record the presenter's comment URL in the run file.
-Record its `blocked` reason or its gate's questions in the run file and the
-report.
-Never relay them, and never wait on them.
-
-- For its gate, log no `gate.open`, and start no timer.
-- The gate is closed once you record it. Never log a `gate.answer` for it.
 
 **The merge slot is free when its deployer reports** `done`, `handoff` or
 `blocked`.
@@ -398,8 +380,6 @@ table, read once per story when its lane starts.
 
 **A merge** is `deployer <pr-number>`, dispatched only when no other agent holds
 the merge slot.
-With `demo.auto`, it comes after `presenter demo <id>` (*The demo before the
-merge*).
 
 **The user runs the QA**, by hand, after the run or while it goes on (the
 `story` skill's *Your QA*).
@@ -586,8 +566,7 @@ Log in this order:
 1. its `phase.end`, before you act on the row;
 2. a `phase.note` per `FRICTION` and `OFF_PLAN` entry;
 3. the events the row causes (*Events log*):
-   - a gate's `gate.open` (never the presenter's), and `lane.free` for a phase
-     in a lane;
+   - a gate's `gate.open` and `lane.free` for a phase in a lane;
    - a staged story's `merge.staged` and `lane.free`;
    - a deployer's `story.shipped` or `merge.handoff`;
    - a drop's `story.dropped`;
@@ -599,7 +578,6 @@ Log in this order:
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round; dispatch the developer in *The story's lane*, below |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | *A staged story*, below |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | *A spent review*, below |
-| presenter, any report, in the merge slot | record it as *The demo before the merge* says; dispatch the deployer for the same pull request |
 | deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `story` skill's *Your QA*); then the next merge or story |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>`: a mechanical conflict resolved (a new head), or a head no review approved | *A deployer handoff*, below, to the reviewer |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict, a version collision or the exhausted cap, nothing pushed | *A deployer handoff*, below, to the developer |

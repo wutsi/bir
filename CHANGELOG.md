@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **`ship-sprint` no longer runs the demo.** A sprint dispatches the deployer
+  directly before each merge, even with `demo.auto` set.
+  - `demo <story-id>` and `ship` with `demo.auto` still run the presenter.
+
 ## v0.4.12
 
 - **The developer opens the pull request sooner.** CI now runs the full verify,

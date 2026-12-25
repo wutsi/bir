@@ -135,7 +135,7 @@ conflicts:
 #   # Opt-in: `demo <story-id>` replays a story's manual UI QA scripts on this machine, from its pull request head, and
 #   # posts them as screenshots on the story — a walkthrough for the person who runs QA, never a verification
 #   # (kit/agents/presenter.md).
-#   auto: false                  # true: ship and ship-sprint run it on the approved head, right before the merge
+#   auto: false                  # true: ship runs it on the approved head, right before the merge
 #   mocked: false                # true: the backend is a mock; the comment's header says so
 #   urls:                        # each `kind: web` component's URL on this machine
 #     app: http://localhost:3000

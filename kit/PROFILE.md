@@ -253,7 +253,7 @@ It is a walkthrough for whoever runs QA, never a verification.
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
 | `demo` | object | no | — | The demo. |
-| `demo.auto` | boolean | no | `false` | `true`: `ship` and `ship sprint` run the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
+| `demo.auto` | boolean | no | `false` | `true`: `ship` runs the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
 | `demo.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
 | `demo.urls` | map | no | — | Each `web` component's URL on this machine. |
 | `demo.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |

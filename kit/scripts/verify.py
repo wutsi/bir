@@ -5,17 +5,20 @@ Usage:
 
 Modes: `compile`, `fast`, `full`, `format`. A component's `verify` overrides the profile's key by key.
 
-When the component or profile sets `verify.tool: maven`, bir supplies the command:
+When the component or profile sets `verify.tool: maven`, bir supplies the command. `compile` and `fast` add `-Pfast`:
 
-- `compile`: `-B -ntp test-compile`
-- `fast`: `-B -ntp test -Dtest=<classes> -DfailIfNoTests=false`, classes from the `--tests` files
+- `compile`: `-B -ntp -Pfast test-compile`
+- `fast`: `-B -ntp -Pfast test -Dtest=<classes> -DfailIfNoTests=false`, classes from the `--tests` files
 - `full`: `-B -ntp verify`
-- `format`: `-B -ntp spotless:apply`
+- `format`: `-B -ntp spotless:apply`, or `antrun:run@ktlint-format` with `verify.formatter: ktlint`
 
-`./mvnw` is used when the component or repository has it, else `mvn`; a component path other than `.` adds
-`-f <path>/pom.xml`. An explicit `full`, `fast`, `compile` or `format` string in the profile overrides the tool's
-command for that mode, with `{path}` and `{tests}` replaced (classes for Maven). An explicit command runs without the
-offline attempt.
+`./mvnw` is used from the component, else the repository, else `mvn`; a component path other than `.` adds
+`-f <path>/pom.xml`. With `verify.reactor`, bir runs from the reactor root instead: `-f <reactor>/pom.xml` when the
+reactor is not `.`, and `-pl <module>` for a component below it. `compile`, `fast` and `full` add `-am`; `format` does
+not. Reactor `fast` adds `-Dsurefire.failIfNoSpecifiedTests=false`.
+
+An explicit `full`, `fast`, `compile` or `format` string in the profile overrides the tool's command for that mode,
+with `{path}` and `{tests}` replaced (classes for Maven). An explicit command runs without the offline attempt.
 
 A tool command runs with `-o` first. When Maven reports that the repository system or an artifact is offline, the
 command runs online instead. An online run that answers HTTP 429 waits and retries, up to three attempts; it honors a
@@ -42,7 +45,10 @@ TOOLS = {"maven"}
 MAVEN_COMMANDS = {
     "compile": ["test-compile"],
     "full": ["verify"],
-    "format": ["spotless:apply"],
+}
+MAVEN_FORMATTERS = {
+    "spotless": ["spotless:apply"],
+    "ktlint": ["antrun:run@ktlint-format"],
 }
 VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 OFFLINE_MISS = re.compile(r"offline mode|repository system is offline", re.IGNORECASE)
@@ -241,24 +247,64 @@ def test_classes(tests: list[str]) -> list[str]:
     return classes
 
 
-def maven_argv(root: Path, path: str, mode: str, tests: list[str], offline: bool) -> list[str]:
-    component_dir = root / path
-    if (component_dir / "mvnw").is_file():
-        relative = PurePosixPath(path)
-        wrapper = "./mvnw" if path in (".", "") else f"./{(relative / 'mvnw').as_posix()}"
-    elif (root / "mvnw").is_file():
-        wrapper = "./mvnw"
-    else:
-        wrapper = "mvn"
-    argv = [wrapper, "-B", "-ntp"]
+def _normalize(path: str) -> str:
+    value = PurePosixPath(path).as_posix()
+    return "" if value == "." else value
+
+
+def _wrapper(root: Path, directory: str) -> str:
+    if directory and (root / directory / "mvnw").is_file():
+        return f"./{(PurePosixPath(directory) / 'mvnw').as_posix()}"
+    if (root / "mvnw").is_file():
+        return "./mvnw"
+    return "mvn"
+
+
+def _module_path(path: str, reactor_root: str) -> str:
+    component = _normalize(path)
+    if not reactor_root:
+        return component
+    if component == reactor_root:
+        return ""
+    prefix = reactor_root + "/"
+    if component.startswith(prefix):
+        return component[len(prefix):]
+    raise VerifyError(f"component path {path!r} is not under reactor {reactor_root!r}")
+
+
+def maven_argv(root: Path, path: str, mode: str, tests: list[str], offline: bool,
+               reactor: str = "", formatter: str = "spotless") -> list[str]:
+    in_reactor = bool(reactor)
+    reactor_root = _normalize(reactor) if in_reactor else ""
+    component = _normalize(path)
+    module = _module_path(path, reactor_root) if in_reactor else ""
+    argv = [_wrapper(root, reactor_root if in_reactor else component), "-B", "-ntp"]
     if offline:
         argv.append("-o")
-    if path not in (".", ""):
-        argv.extend(["-f", (PurePosixPath(path) / "pom.xml").as_posix()])
+    if mode in ("compile", "fast"):
+        argv.append("-Pfast")
+    if in_reactor:
+        if reactor_root:
+            argv.extend(["-f", (PurePosixPath(reactor_root) / "pom.xml").as_posix()])
+        if module:
+            argv.extend(["-pl", module])
+            if mode != "format":
+                argv.append("-am")
+    elif component:
+        argv.extend(["-f", (PurePosixPath(component) / "pom.xml").as_posix()])
     if mode == "fast":
         if not tests:
             raise VerifyError("fast needs at least one test file (--tests)")
         argv.extend(["test", f"-Dtest={','.join(test_classes(tests))}", "-DfailIfNoTests=false"])
+        if in_reactor:
+            argv.append("-Dsurefire.failIfNoSpecifiedTests=false")
+    elif mode == "format":
+        goals = MAVEN_FORMATTERS.get(formatter)
+        if goals is None:
+            raise VerifyError(
+                f"unsupported verify.formatter {formatter!r} (supported: {', '.join(sorted(MAVEN_FORMATTERS))})"
+            )
+        argv.extend(goals)
     else:
         argv.extend(MAVEN_COMMANDS[mode])
     return argv
@@ -320,12 +366,18 @@ def execute(args) -> int:
         raise VerifyError(f"component {args.component!r}: no verify.{args.mode} command and no verify.tool")
     if tool not in TOOLS:
         raise VerifyError(f"unsupported verify.tool {tool!r} (supported: {', '.join(sorted(TOOLS))})")
+    reactor = expand(effective.get("reactor", "") or "").strip()
+    formatter = expand(effective.get("formatter", "") or "").strip() or "spotless"
     if not args.online:
-        code, output = run(maven_argv(root, path, args.mode, args.tests, offline=True), root)
+        code, output = run(
+            maven_argv(root, path, args.mode, args.tests, offline=True, reactor=reactor, formatter=formatter), root
+        )
         if code == 0 or not OFFLINE_MISS.search(output):
             return code
         print("verify: not in the offline cache, retrying online", file=sys.stderr, flush=True)
-    return run_online(maven_argv(root, path, args.mode, args.tests, offline=False), root)
+    return run_online(
+        maven_argv(root, path, args.mode, args.tests, offline=False, reactor=reactor, formatter=formatter), root
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

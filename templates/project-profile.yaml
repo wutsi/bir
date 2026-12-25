@@ -84,6 +84,7 @@ branch:
 verify:
   # CHANGE ME: the default commands for every component; a component's own `verify` overrides them key by key.
   # Set `tool: maven` to let bir supply compile, fast, full and format instead of the commands below.
+  # With `tool: maven`, `reactor` names a Maven reactor root and `formatter` is spotless (default) or ktlint.
   # Placeholders: {path} is the component's path, {tests} the tests the change touches.
   full: "make -C {path} verify"          # whole suite + formatter check + coverage gate
   fast: "make -C {path} test TESTS='{tests}'"

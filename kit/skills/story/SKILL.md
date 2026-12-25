@@ -274,10 +274,13 @@ nothing.
 The `qa <story-id>` mode is retired. If the user asks for it:
 
 1. Say that the user runs the QA.
-2. Say that `demo <story-id>` posts a walkthrough of its manual scripts.
+2. Say that `demo <story-id>` posts a walkthrough of its manual scripts, and
+   that `verify <story-id>` reports the evidence for each criterion.
 3. Report what this section names for that story.
 
-The user runs the QA by hand after a deployment. No agent runs it.
+The user runs the QA by hand after a deployment.
+`verify <story-id>` can gather the evidence when the user asks.
+It ticks nothing.
 
 A story in `tracker.statuses.in_testing` carries its `## QA` checklist.
 The deployer has ticked its `(covered by tests)` items.

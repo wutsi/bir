@@ -287,6 +287,12 @@ It falls back to the sandbox, then to a local worktree.
 It only reads on test and production.
 Give their personas accounts with few rights.
 
+`verify` checks a bug in the environment where it was found, when the fix is
+deployed there.
+Otherwise it uses the sandbox, then a local worktree.
+On test, it writes only what a story's QA script says.
+On production, it only reads.
+
 `environment.sandbox` is opt-in.
 Without it, `demo` is not available.
 With it, `demo <story-id>` has the presenter

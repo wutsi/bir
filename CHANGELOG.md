@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **The new `verify` skill checks a story's acceptance criteria.** Say
+  `verify <story-id> [--env local|sandbox|test|production]`.
+  - Each criterion gets `PASS`, `FAIL` or `NOT VERIFIED`, with evidence from
+    that run.
+  - Without `--env`, it checks a bug where the bug was found, when the fix is
+    deployed there. Otherwise it uses the sandbox, then a local worktree.
+  - It only reports. You still tick the QA checklist and move the story.
+  - `investigate` now writes `Reported in: <environment>` in a bug, and `verify`
+    reads it.
+
 ## v0.4.18
 
 - **The agents decide after the PRD, instead of asking.** The new agent

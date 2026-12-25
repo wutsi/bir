@@ -1,6 +1,6 @@
 # The repository skills
 
-Eight skills ship with this repository. These are the words a user types:
+Nine skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Eight skills ship with this repository. These are the words a user types:
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
 | `demo <story-id>` | [`story`](story/SKILL.md#demo-story-id) | its `demo` mode: the presenter replays the manual QA scripts on this machine, from the PR head, as screenshots |
+| `verify <story-id> [--env <name>]` | [`verify`](verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion |
 | `retro-sprint [<sprint-id>]` | [`retro-sprint`](retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
 `revise` and `demo` are modes of `story`. `ship sprint` runs `ship-sprint`.
@@ -25,6 +26,7 @@ The rest of this page is about the skills that do the work:
   requirements document a feature is designed and planned from.
 - `slice` cuts that document into an epic and its vertical-slice stories.
 - `investigate` finds a bug's root cause and files it as a story for `groom`.
+- `verify` checks a story's acceptance criteria and reports the evidence.
 - `retro-sprint` reads a finished sprint's events log and writes its retro.
 
 The agents need rendering, and the skills do not.
@@ -39,6 +41,7 @@ directory, so an edit here is live at once.
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`investigate`](investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
+| [`verify`](verify/SKILL.md) | proving that **one** story or bug fix meets its acceptance criteria | no agent |
 
 What each one does:
 
@@ -85,6 +88,13 @@ What each one does:
     to any branch.
   - It files nothing without a root cause.
   - With `--dry-run`, it prints the bug and writes nothing to GitHub.
+- **`verify`**
+  - It gives each criterion `PASS`, `FAIL` or `NOT VERIFIED`, with evidence from
+    its own run.
+  - It checks a bug where the bug was found, when the fix is deployed there.
+    Otherwise it uses the sandbox, then a local worktree.
+  - It stops when the environment given with `--env` is not usable.
+  - It only reports. It ticks, moves, files and posts nothing.
 
 The two story skills are orchestrators.
 The main thread never writes code, commits, pushes, reviews, merges or edits the
@@ -103,6 +113,8 @@ The other skills are not orchestrators:
   dispatches no agent.
 - `investigate` runs where it is invoked. It dispatches no agent, and leaves
   `groom` to the user.
+- `verify` runs where it is invoked. It dispatches no agent, and leaves the QA
+  decision to the user.
 - `retro-sprint` reads and proposes. It writes only the retro.
 
 ## Running them
@@ -117,6 +129,7 @@ investigate the invoice total is wrong after a refund
 groom 123
 ship 123
 ship sprint
+verify 123
 retro-sprint
 ```
 
@@ -161,6 +174,8 @@ A missing agent, skill or profile value is a stop, never a fallback.
 `investigate` loads `superpowers:systematic-debugging`.
 A missing skill is a stop, not a fallback.
 
+`verify` loads no skill.
+
 `slice` loads no skill.
 It reads the profile's board values, `GLOSSARY.md` and the plans on the `bir`
 branch.
@@ -176,6 +191,8 @@ The list below applies to the two story skills. The others need less:
   split.
 - `investigate` needs the skill above, and a `gh` login with board write access.
   It needs `gh` 2.99.0 or later to attach screenshots and videos.
+- `verify` needs a `gh` login with read access, and `playwright-cli` to check a
+  page.
 
 The two story skills need:
 

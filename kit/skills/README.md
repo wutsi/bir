@@ -11,7 +11,7 @@ Nine skills ship with this repository. These are the words a user types:
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
 | `demo <story-id>` | [`story`](story/SKILL.md#demo-story-id) | its `demo` mode: the presenter replays the manual QA scripts on this machine, from the PR head, as screenshots |
-| `verify <story-id> [--env <name>]` | [`verify`](verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion |
+| `verify <story-id> [--env <name>] [--dry-run]` | [`verify`](verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
 | `retro-sprint [<sprint-id>]` | [`retro-sprint`](retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
 `revise` and `demo` are modes of `story`. `ship sprint` runs `ship-sprint`.
@@ -94,7 +94,9 @@ What each one does:
   - It checks a bug where the bug was found, when the fix is deployed there.
     Otherwise it uses the sandbox, then a local worktree.
   - It stops when the environment given with `--env` is not usable.
-  - It only reports. It ticks, moves, files and posts nothing.
+  - It posts one comment on the story for each run, with the evidence.
+  - With `--dry-run`, it prints the result and writes nothing to GitHub.
+  - It ticks, moves and files nothing.
 
 The two story skills are orchestrators.
 The main thread never writes code, commits, pushes, reviews, merges or edits the
@@ -191,8 +193,8 @@ The list below applies to the two story skills. The others need less:
   split.
 - `investigate` needs the skill above, and a `gh` login with board write access.
   It needs `gh` 2.99.0 or later to attach screenshots and videos.
-- `verify` needs a `gh` login with read access, and `playwright-cli` to check a
-  page.
+- `verify` needs a `gh` login that can comment, and `playwright-cli` to check a
+  page. It needs `gh` 2.99.0 or later to attach screenshots.
 
 The two story skills need:
 

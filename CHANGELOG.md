@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **`verify` posts its result on the story.** Each run adds one comment, with a
+  verdict and its evidence for each criterion.
+  - Screenshots are attached. Logs, test output and responses are in the
+    comment, as text.
+  - Credentials and personal data are removed first.
+  - `verify <story-id> --dry-run` prints the result and writes nothing to
+    GitHub.
+
 ## v0.4.19
 
 - **The new `verify` skill checks a story's acceptance criteria.** Say

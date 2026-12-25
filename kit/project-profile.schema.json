@@ -248,7 +248,7 @@
         "auto": {
           "type": "boolean",
           "default": false,
-          "description": "true: `ship` and `ship-sprint` run the demo on the approved pull request head, right before the merge, so the story reaches testing with its screenshots."
+          "description": "true: `ship` runs the demo on the approved pull request head, right before the merge, so the story reaches testing with its screenshots."
         },
         "mocked": {
           "type": "boolean",

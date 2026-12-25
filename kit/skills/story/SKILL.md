@@ -258,8 +258,7 @@ The user reads a *couldn't replay* in `NOTES`.
   it.
 
 A demo never blocks anything.
-Besides this mode, only `ship` and `ship-sprint` dispatch the presenter, with
-`demo.auto`.
+Besides this mode, only `ship` dispatches the presenter, with `demo.auto`.
 
 A published demo is a record on the `bir` branch
 (`.bir/demos/<story>/local/<run>/`).

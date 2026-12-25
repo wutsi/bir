@@ -32,7 +32,7 @@ directory, so an edit here is live at once.
 | Skill | When to invoke it | Dispatches |
 | --- | --- | --- |
 | [`story`](story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `presenter` (`demo`), and the analyst's `designer` |
-| [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate), `presenter` (with `demo.auto`, before each merge) |
+| [`ship-sprint`](ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `analyst` (`revise`, on a plan gate) |
 | [`prd`](prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | the `product` runs it; the `designer` builds the prototype |
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
@@ -124,7 +124,8 @@ A run needs:
 
 - the four phase agents registered (`analyst`, `developer`, `reviewer`,
   `deployer`);
-- the `presenter` registered, for `demo` and `demo.auto`;
+- the `presenter` registered, for `story`'s `demo` and `ship`
+  (`demo.auto`);
 - the three design skills, for a `UI: yes` story.
 
 A missing agent, skill or profile value is a stop, never a fallback.
@@ -164,7 +165,7 @@ The two story skills need:
 - **Background subagents at the root**, for `ship-sprint`. Without background,
   it runs one lane and says so. It runs:
   - up to the profile's `sprint.lanes` phase agents (four when absent);
-  - one deployer (or, with `demo.auto`, the presenter before it);
+  - one deployer;
   - an `analyst revise`.
 
   Each phase agent dispatches its helpers in the foreground, so it cannot end

@@ -1,6 +1,6 @@
 ---
 name: presenter
-description: Dispatched by the `story` skill (`demo <story-id>`, and in `ship` with `demo.auto`) or by `ship-sprint` (with `demo.auto`), never chosen directly. Replays a story's manual UI QA scripts on this machine, from its pull request head, and posts them on the story as captioned screenshots — a walkthrough for the person who runs QA, never a verification.
+description: Dispatched by the `story` skill (`demo <story-id>`, and in `ship` with `demo.auto`), never chosen directly. Replays a story's manual UI QA scripts on this machine, from its pull request head, and posts them on the story as captioned screenshots — a walkthrough for the person who runs QA, never a verification.
 permissions:
     -   action: edit
         resource: "*"

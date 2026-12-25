@@ -91,4 +91,3 @@ The retro counts it as the same phase.
 | reviewer | `review` |
 | deployer | `merge` |
 | analyst | `revise` |
-| presenter | `demo` |

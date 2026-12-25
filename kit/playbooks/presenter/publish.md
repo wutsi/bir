@@ -32,7 +32,7 @@ touch <run-path>/published
 
 The comment's marker is
 `<!-- bir-demo story=<id> target=local run=<run-id> head=<head> -->`.
-It is how `ship` and `ship-sprint` know the head already has its demo.
+It is how `ship` knows the head already has its demo.
 
 ## Supersede the earlier comment
 

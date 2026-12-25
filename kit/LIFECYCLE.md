@@ -204,8 +204,9 @@ QA is yours, by hand, on purpose: the agents agree the checks with you at groomi
 **Screenshots first, with a demo:** `demo <story-id>` runs the app on this machine from the story's pull request head
 (behind the profile's `demo.before` steps, typically a demo backend), replays its `manual` UI scripts — mobile first,
 then desktop, as the profile's `demo.viewports` say — and posts a screenshot of each step on the story, with the
-`expect` lines and the prototype next to the last one. With `demo.auto`, `ship` and `ship-sprint` run it before the
-merge, so the screenshots are on the story when it reaches testing. It is not a check: it ticks nothing. You read the
+`expect` lines and the prototype next to the last one. With `demo.auto`, `ship`
+runs it before the merge, so the screenshots are on the story when it reaches
+testing. It is not a check: it ticks nothing. You read the
 screenshots and decide whether each criterion passes, then check on TEST what a demo backend cannot show. `demo <id> --dry-run` keeps the run on your
 machine (`.bir/demos/`) to look at first, and `demo <id> --publish` posts it as it is. A *couldn't replay* in it is
 yours to read, like a failed check below: a script that cannot be followed, or a bug. The demo signs in with the

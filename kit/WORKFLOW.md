@@ -36,9 +36,11 @@ that link. The story stays in `in_testing` until its bug ships; then you check i
 **A demo, before testing.** `demo <story-id>` has the `presenter` run the app on this machine from the story's pull
 request head, behind the profile's `demo.before` steps (typically a demo or mock backend), replay the story's `manual`
 UI scripts and post a screenshot of each step on the story, the `expect` lines and the prototype beside the last one:
-what you read to decide whether each criterion passes. Entries covered by tests are never replayed. With `demo.auto`,
-`ship` and `ship-sprint` run it on the approved head right before the merge, so the story reaches testing with its
-screenshots; it never blocks the merge. It changes nothing on the board or in the checklist — the checks are still
+what you read to decide whether each criterion passes. Entries covered by
+tests are never replayed. With `demo.auto`, `ship` runs it on the approved head
+right before the merge, so the story reaches testing with its screenshots; it
+never blocks the merge. It changes nothing on the board or in the checklist.
+The checks are still
 yours. It needs the profile's `demo` block (`urls`, `before`, personas, viewports); each published run is a record on
 the `bir` branch, `.bir/demos/<story>/local/<run>/`, one per story.
 

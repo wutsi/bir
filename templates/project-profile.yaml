@@ -164,7 +164,6 @@ conflicts:
 #     image: { format: webp, quality: 75, max_per_run: 40 }
 #   # `test` and `production` use the same settings. `investigate` reads their urls, origins and personas.
 #   test:
-#     allow_writes: false          # true: investigate may run steps that write on test; production is always read-only
 #     urls: { app: "${APP_TEST_URL}" }
 #     origins: []
 #     personas: {}

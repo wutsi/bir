@@ -77,8 +77,8 @@ If the skill is missing, stop and report.
 - You may add logs, a throwaway test or a trial change in the worktree, to test
   a hypothesis.
 - Never commit or push from the worktree.
-- Never change configuration, or deploy, on a shared or production environment.
-- Never change data there, except on test as *Writes on test* allows.
+- Never change data or configuration on a shared or production environment.
+  Read only there.
 - Keep each piece of evidence as you find it: the command, its output, the log
   lines, the screenshot.
 - Record each hypothesis you rule out, and what ruled it out.
@@ -98,15 +98,14 @@ Take the first row that applies:
 | `environment.sandbox` is configured | in the sandbox |
 | any other | in the worktree, with a throwaway test or the app run locally |
 
-You may run the steps on production only when every step reads.
-On test, you may also run steps that write when *Writes on test* allows it.
+You may run the steps on test or production only when every step reads.
 
 **Sign in** as the persona of that environment that fits the reporter's role.
 Follow `~/.bir/kit/playbooks/presenter/personas.md`, *The session* and *The
 persona commands*, with that environment's settings.
 
 - Use a fresh folder outside the repository as `<run>`.
-- A persona's `fresh` command creates a user, so it is a step that writes.
+- Run a persona's `fresh` command only in the sandbox. Why: it creates a user.
 - If no persona fits, ask the user. Never use a person's account.
 
 **In the sandbox**, run the commit deployed in the reported environment.
@@ -125,17 +124,6 @@ reported environment:
   Compare the configuration, the data and the deployed commit of both places.
 - If `environment.sandbox.mocked` is `true`, the sandbox neither confirms nor
   rules out a cause in the backend.
-
-### Writes on test
-
-`environment.test.allow_writes` decides, and its default is `false`.
-When it is `true`, you may run a step that writes on test, within these limits:
-
-- Write only through the product's own UI or API, signed in as a persona.
-- Change only the data you created for this investigation.
-- Undo what you created when the product lets you. Report what is left.
-
-The setting never applies to production.
 
 ### When the root cause is found
 
@@ -274,7 +262,6 @@ Give the result first, in one sentence. Then give:
 
 - the root cause and what confirmed it, or what is still missing;
 - where you reproduced it, and why there after a fallback;
-- the data you left on test, if any;
 - the impact;
 - the issue's link, when you filed or updated one.
 

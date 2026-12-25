@@ -229,10 +229,19 @@
     "verify": {
       "type": "object",
       "$ref": "#/$defs/verify",
-      "required": [
-        "full",
-        "fast",
-        "compile"
+      "anyOf": [
+        {
+          "required": [
+            "tool"
+          ]
+        },
+        {
+          "required": [
+            "full",
+            "fast",
+            "compile"
+          ]
+        }
       ]
     },
     "components": {
@@ -578,8 +587,14 @@
     },
     "verify": {
       "type": "object",
-      "description": "Commands with {path} (the component path) and {tests} (the touched tests) placeholders.",
+      "description": "Commands with {path} (the component path) and {tests} (the touched tests) placeholders, or a build tool that supplies them.",
       "properties": {
+        "tool": {
+          "enum": [
+            "maven"
+          ],
+          "description": "Build tool whose commands bir runs. Explicit full, fast, compile and format strings override its commands."
+        },
         "full": {
           "type": "string"
         },

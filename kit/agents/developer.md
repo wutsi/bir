@@ -262,7 +262,7 @@ fields, test names and UI copy.
   reach has none.
 
 **While iterating**, run only the tests the change touches: the component's
-`verify.fast`, with `{tests}` filled in.
+`verify.fast`, with `{tests}` set to the touched test files.
 
 - Run `verify.compile` for a compile-only check.
 - Never run the whole suite (`verify.full`) while iterating.
@@ -280,8 +280,14 @@ fields, test names and UI copy.
 - every component that depends on one of those (`depends_on`, transitively).
   Why: a library change is verified where it is used.
 
-A command is the component's own `verify` key, else the profile's `verify`
-default, with `{path}` set to the component's path.
+**How to run a mode.** When the component or profile sets `verify.tool`, run
+`python3 ~/.bir/kit/scripts/verify.py <mode> <component>` from the repository
+root. Pass each touched test file with `--tests <path>` for `fast`.
+The script resolves the tool's command and handles offline fallback and 429
+retries.
+An explicit command is the component's own `verify` key, else the profile's
+`verify` default, with `{path}` set to the component's path.
+When `verify.tool` is absent, run that command directly.
 `verify.notes` says what it needs locally.
 
 **A `kind: library` component** is built from source by its dependents, never
@@ -318,7 +324,8 @@ unrelated: `git status` is clean.
    - Leave the user's own documents, and any prototype page outside this story's
      delta. List those in the PR body.
    - Why: each leftover the reviewer finds costs a review round.
-2. When `verify.format` is set, run it in each touched component.
+2. Run the format mode in each touched component when `verify.format` or
+   `verify.tool` is set.
    It applies the formatter's fixes, which CI would otherwise fail on.
 3. Then use `superpowers:verification-before-completion` with the targeted
    tests. They are green in each touched component.
@@ -423,7 +430,7 @@ Run this after every push of the branch. CI runs the full verify.
    Wait 60 seconds, and look again before accepting it.
 2. Find each touched component that no check builds and tests.
    Read the workflows in `.github/workflows/` that the pull request started.
-3. When there is one, start its `verify.full` in the background shell
+3. When there is one, start its full verify in the background shell
    (`~/.bir/kit/references/harnesses.md`).
    Do not edit the worktree while it runs.
 4. Wait for the checks: `gh pr checks <pr> --watch`.

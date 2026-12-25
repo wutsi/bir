@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.18
 
 - **The agents decide after the PRD, instead of asking.** The new agent
   principle is `kit/references/principles/decision.md` (`DEC-*`).

@@ -77,10 +77,13 @@ If the skill is missing, stop and report.
 - You may add logs, a throwaway test or a trial change in the worktree, to test
   a hypothesis.
 - Never commit or push from the worktree.
+- Never commit or push evidence to any branch, the `bir` branch included.
 - Never change data or configuration on a shared or production environment.
   Read only there.
 - Keep each piece of evidence as you find it: the command, its output, the log
   lines, the screenshot.
+- Write the evidence files to `/tmp/investigate-<topic>/`, outside the
+  repository.
 - Record each hypothesis you rule out, and what ruled it out.
 
 ### Where to reproduce
@@ -192,9 +195,20 @@ Ruled out: <each rejected hypothesis, and what rejected it>
 
 ## Evidence
 
-- <what it shows>: <a short excerpt, or a link to the file>
+- <what it shows>: <a short excerpt>
+
+![<what it shows>](./<screenshot>.png)
+
+<details><summary><what the log shows></summary>
+
+<the log lines that matter, in a code block>
+
+</details>
 ```
 
+- Put logs and command output in the body, as text. Why: `gh` attaches only
+  images and videos.
+- Keep only the lines that matter. GitHub limits a body to 65,536 characters.
 - When the expected behavior is written nowhere, ask the user. Never invent it.
 - Write no acceptance criteria, `UI:` flag or plan. The analyst writes them at
   grooming.
@@ -205,43 +219,40 @@ Ruled out: <each rejected hypothesis, and what rejected it>
 **File it** in this order:
 
 1. Create the issue, or update the existing one with `gh issue edit`.
-   - Pass the body with `--body-file`.
+   - Write the body to `/tmp/investigate-<topic>/body.md`, and pass it with
+     `--body-file`.
+   - Attach each screenshot and video with
+     `--attach /tmp/investigate-<topic>/<file>`.
+     `gh` replaces its path in the body with the uploaded file's URL.
    - Label it `tracker.issue_labels.bug`.
 2. Add a new issue to the board (`gh-board.sh add`), in
    `tracker.statuses.triaged`. An existing issue keeps its status.
 3. For a check that failed on a story in `tracker.statuses.in_testing`, link the
    bug as `~/.bir/kit/LIFECYCLE.md`, *6 · QA*, says. Include its
    `## Failing QA` section, its parent and its `blocked by` link.
-4. Publish the evidence files, when there are any. A short excerpt stays in the
-   body.
-   1. Write them to `.bir/stories/<id>/evidence/` in the worktree.
-   2. Publish that folder alone, with the attribution trailers of
-      `~/.bir/kit/references/harnesses.md`:
 
-      ```bash
-      python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path .bir/stories/<id>/evidence \
-        --repo <owner>/<repo> --message "docs(bug): evidence for #<id>" --trailer <trailers>
-      ```
+**If an attachment fails**, the issue still exists. Never create it again.
 
-   3. Link each file from `## Evidence`:
-      `https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/evidence/<file>`.
+1. Run `gh issue edit <id>` once more, with the same body and every `--attach`.
+2. If it fails again, describe the missing files in the body, without their
+   local paths.
+3. Report the error and the local path of each missing file.
 
-   If `record.py` refuses the publish, report it and keep the worktree.
+`--attach` needs `gh` 2.99.0 or later. With an older `gh`, start at step 2.
 
 ## Dry run
 
 A dry run writes nothing to GitHub: no issue, comment, label, board change or
-published record.
+attachment.
 
 1. Clean the evidence, and write the title and the body, as *3. File* says.
-2. Copy the evidence files to `/tmp/investigate-<topic>/`, when there are any.
-   `## Evidence` names those paths instead of links.
+2. Keep the evidence files in `/tmp/investigate-<topic>/`, when there are any.
+   `## Evidence` names those paths.
 3. Print the title and the full body.
 4. Say what a live run would do: create a new bug, or update issue `#<id>`.
 
 When the user then asks to file it, run *3. File* with the same findings.
 Do not investigate again.
-Cut a new worktree when there are evidence files to publish.
 
 ## 4. Clean up
 
@@ -255,6 +266,8 @@ Do this for every result:
    created.
 3. Remove the worktree with `git worktree remove`. Never use `--force`.
    If it does not remove cleanly, report it.
+4. Delete `/tmp/investigate-<topic>/` when every file is attached.
+   Keep it after a dry run or a failed attachment, and report its path.
 
 ## Report
 
@@ -285,7 +298,9 @@ the check.
 
 - The result is one of the rows of *2. Act on the result*, and it is reported.
 - For a root cause found in live mode, the bug is on the board.
-  Every section is filled, and every evidence link works.
+  Every section is filled.
+  Every screenshot and video is attached, or its failure is reported.
+- No evidence is on any branch.
 - For a dry run, the bug is printed in full, and GitHub is unchanged.
 - No fix, plan or acceptance criterion was written.
 - The worktree is removed, or reported.

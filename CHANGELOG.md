@@ -10,6 +10,14 @@
   - It only reads on test and production. A bug whose steps write goes to the
     sandbox.
   - The bug's `## Reproduction` says where it was reproduced.
+- **`investigate` attaches a bug's evidence to its issue.** It no longer pushes
+  evidence files to the `bir` branch.
+  - Screenshots and videos are attached with `gh --attach`, which needs `gh`
+    2.99.0 or later.
+  - Logs and command output go in the issue body.
+  - If an attachment fails, the skill reports it and keeps the file on this
+    machine.
+  - Evidence already on a `bir` branch stays there.
 
 ## v0.4.16
 

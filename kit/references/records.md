@@ -11,7 +11,6 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `slice` (§11), the analyst (a §9 delta row) |
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher          |
 | A story's prototype (no PRD)   | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst             |
-| A bug's evidence               | `.bir/stories/<id>/evidence/`                  | `investigate`                                      |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |

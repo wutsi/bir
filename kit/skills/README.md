@@ -81,7 +81,8 @@ What each one does:
   - It starts in the environment where the bug was reported, and falls back to
     the sandbox.
   - It files the bug in Triaged, or updates the existing issue.
-  - It publishes the evidence files to the `bir` branch.
+  - It attaches the screenshots and videos to the issue. It pushes no evidence
+    to any branch.
   - It files nothing without a root cause.
   - With `--dry-run`, it prints the bug and writes nothing to GitHub.
 
@@ -174,6 +175,7 @@ The list below applies to the two story skills. The others need less:
 - `slice` needs a `gh` login with board write access, and a user to approve the
   split.
 - `investigate` needs the skill above, and a `gh` login with board write access.
+  It needs `gh` 2.99.0 or later to attach screenshots and videos.
 
 The two story skills need:
 

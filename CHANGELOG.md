@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The `prd` skill no longer reloads the profile or project documents.**
+  The `product` agent reads `.agents/project-profile.yaml`, `PRODUCT.md`,
+  `DESIGN.md` and `GLOSSARY.md` at its start. The skill carries only the rules
+  for using them.
+
 ## v0.4.13
 
 - **The old engineering pointer files are gone.** Every rule set lives under

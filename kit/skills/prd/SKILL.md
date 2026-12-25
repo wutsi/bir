@@ -35,24 +35,18 @@ When you **are** the `product`, the rest of this skill is your procedure.
 
 ## Inputs
 
-**The profile.**
-Read `.agents/project-profile.yaml`, each `${NAME}` in it read from the
-environment.
-
 **The product document.**
-When `PRODUCT.md` exists, read it before the first question.
+Treat what it answers as settled.
 
-- Treat what it answers as settled.
 - Link to it, rather than copy it.
 - If the feature would contradict it, stop, and put the contradiction to the
   user.
 - Never create or edit the product document.
 
 **The glossary.**
-When `GLOSSARY.md` exists, read it before the first question too.
+The glossary is the domain language every PRD speaks
+(`~/.bir/kit/references/README.md`, *The glossary*).
 
-- It is the domain language every PRD speaks (`~/.bir/kit/references/README.md`,
-  *The glossary*).
 - The user owns the glossary. Never create, edit or overwrite it, and never let
   a skill you load do so.
 

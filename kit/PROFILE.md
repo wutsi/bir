@@ -313,7 +313,7 @@ The template's commented `environment` block is a complete `sandbox` example.
 | `environment.<name>` | object | no | — | One environment: `sandbox`, `test` or `production`. |
 | `environment.<name>.auto` | boolean | no | `false` | `true`: `ship` runs the demo on the approved pull request, right before the merge, so the story reaches testing with its screenshots. It never blocks the merge. |
 | `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock; the demo's comment says so. |
-| `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. |
+| `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. Add a `service` component's URL for `verify` to check its API. |
 | `environment.<name>.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
 | `environment.<name>.before` | list | no | — | The set-up steps, in order: start the app (and its demo backend). Each runs in the pull request's worktree. |
 | `environment.<name>.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |

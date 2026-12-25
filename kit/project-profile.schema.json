@@ -380,7 +380,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Each `kind: web` component's URL in this environment, by component name."
+          "description": "Each `kind: web` component's URL in this environment, by component name. Add a `kind: service` component's URL for `verify` to check its API."
         },
         "before": {
           "type": "array",

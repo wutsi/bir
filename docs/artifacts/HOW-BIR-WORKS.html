@@ -174,7 +174,7 @@ section.tint .card{border-color:rgba(21,23,31,0.08)}
 .flowrules{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .flowrules .card h3{font-size:28px}
 /* phases */
-.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:40px}
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:40px}
 .phase{background:var(--paper);border:1px solid var(--border-1);border-radius:12px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px}
 .phase .who{font-family:var(--font-mono);font-weight:600;font-size:24px;color:var(--accent);margin:0}
 .phase h3{margin:0}
@@ -267,11 +267,11 @@ body.shownotes #notes{display:block}
 <p class="eyebrow rise">bir · the agent squad</p>
 <h1 class="rise d1">From idea to production, one card at a time</h1>
 <p class="lead rise d2">How the bir agents build software: grounded in PRODUCT.md, DESIGN.md and GLOSSARY.md, held to engineering rules by ID, and pulled across a kanban board.</p>
-<aside>bir is a squad of six AI agents. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
+<aside>bir is a squad of seven AI agents. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
 </section>
 <section id="squad" class="tint squad">
 <p class="eyebrow">The squad</p>
-<h2>Six agents, one mission: deliver software</h2>
+<h2>Seven agents, one mission: deliver software</h2>
 <div class="grid4">
 <div class="card rise"><p class="role">Define</p><h3>Product</h3><p class="small">Interviews you and writes the feature up as a PRD.</p></div>
 <div class="card rise d1"><p class="role">Design</p><h3>Designer</h3><p class="small">Builds a clickable HTML prototype from the PRD and DESIGN.md.</p></div>
@@ -279,9 +279,10 @@ body.shownotes #notes{display:block}
 <div class="card rise d3"><p class="role">Build</p><h3>Developer</h3><p class="small">Implements the plan tests first and opens the pull request.</p></div>
 <div class="card rise d1"><p class="role">Check</p><h3>Reviewer</h3><p class="small">Reviews the pull request against the story, the plan and the rules.</p></div>
 <div class="card rise d2"><p class="role">Release</p><h3>Deployer</h3><p class="small">Merges the approved head and makes sure it deploys.</p></div>
-<div class="card you rise d4"><p class="role">Decide and verify</p><h3>You</h3><p class="small">Approve, triage, answer the gates, run the manual QA and move cards to done.</p></div>
+<div class="card rise d3"><p class="role">Verify</p><h3>Tester</h3><p class="small">Checks each deployed story against its criteria and posts the evidence.</p></div>
+<div class="card you rise d4"><p class="role">Decide</p><h3>You</h3><p class="small">Approve, triage, answer the gates and check what the tester could not.</p></div>
 </div>
-<aside>Six agents, each with one job and a narrow set of permissions. The last card is the point: you own the decisions and the verification. QA is manual on purpose, so human attention goes to the specs and to checking the result.</aside>
+<aside>Seven agents, each with one job and a narrow set of permissions. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify.</aside>
 </section>
 <section id="commands">
 <p class="eyebrow">The flow</p>
@@ -290,11 +291,11 @@ body.shownotes #notes{display:block}
 <div class="cmd rise"><p class="step">1 · Define</p><p class="code">prd &lt;feature&gt;</p><p class="small">A PRD, and a prototype for a UI feature.</p></div>
 <div class="cmd rise d1"><p class="step">2 · Slice</p><p class="code">slice PRD-001</p><p class="small">An epic and its stories on the board, in dependency order.</p></div>
 <div class="cmd rise d2"><p class="step">3 · Groom</p><p class="code">groom 42</p><p class="small">A story ready to build: criteria, prototype, plan.</p></div>
-<div class="cmd rise d3"><p class="step">4 · Ship</p><p class="code">ship 42 | sprint</p><p class="small">Merged and deployed, ready for your manual QA.</p></div>
+<div class="cmd rise d3"><p class="step">4 · Ship</p><p class="code">ship 42 | sprint</p><p class="small">Merged, deployed and verified. What is left is yours.</p></div>
 <div class="cmd rise d4"><p class="step">5 · Learn</p><p class="code">retro-sprint</p><p class="small">What slowed the sprint, and what to change.</p></div>
 </div>
 <div class="chain rise d5">
-<span class="chip">idea</span><span class="arrow">→</span><span class="chip">PRD</span><span class="arrow">→</span><span class="chip">prototype</span><span class="arrow">→</span><span class="chip">stories</span><span class="arrow">→</span><span class="chip">code</span><span class="arrow">→</span><span class="chip">review</span><span class="arrow">→</span><span class="chip">deploy</span><span class="arrow">→</span><span class="chip">your QA</span><span class="arrow">→</span><span class="chip">retro</span>
+<span class="chip">idea</span><span class="arrow">→</span><span class="chip">PRD</span><span class="arrow">→</span><span class="chip">prototype</span><span class="arrow">→</span><span class="chip">stories</span><span class="arrow">→</span><span class="chip">code</span><span class="arrow">→</span><span class="chip">review</span><span class="arrow">→</span><span class="chip">deploy</span><span class="arrow">→</span><span class="chip">verify</span><span class="arrow">→</span><span class="chip">your QA</span><span class="arrow">→</span><span class="chip">retro</span>
 </div>
 <aside>Each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit.</aside>
 </section>
@@ -362,7 +363,7 @@ body.shownotes #notes{display:block}
 <p class="to">→</p>
 <div class="node"><span class="tag">DS-1 · A11Y</span><h3>Reviewed against the system</h3><p class="small">Tokens only, every state designed, contrast and keyboard checked.</p></div>
 <p class="to">→</p>
-<div class="node"><span class="tag">Your QA</span><h3>Checked against the prototype</h3><p class="small">Each manual script names the prototype page to compare the live screen with.</p></div>
+<div class="node"><span class="tag">QA</span><h3>Checked against the prototype</h3><p class="small">Each manual script names the prototype page to compare the live screen with.</p></div>
 </div>
 <aside>The prototype is the contract for the UI. It is built from DESIGN.md, critiqued against real renders, approved by you, ported, then checked by you against the live screens after deployment. A story with no PRD keeps its prototype on the bir branch, in .bir/stories/&lt;id&gt;/prototype/; the component’s standing prototype in docs/prototype/ changes only in the story’s pull request.</aside>
 </section>
@@ -400,15 +401,15 @@ body.shownotes #notes{display:block}
 </section>
 <section id="tests">
 <p class="eyebrow">Tests first</p>
-<h2>Every acceptance criterion is traced to a test, then to your check</h2>
+<h2>Every acceptance criterion is traced to a test, then to a check</h2>
 <div class="trace">
 <div class="node rise"><span class="tag">The story</span><p class="code">AC2: an order without a total is refused</p></div>
 <p class="to">→</p>
 <div class="node rise d1"><span class="tag">The developer’s test</span><p class="code">"AC2 - rejects an order without a total"</p></div>
 <p class="to">→</p>
-<div class="node rise d2"><span class="tag">The plan’s ## QA entry</span><p class="code">covered: ticked by the deployer · manual: you, on TEST</p></div>
+<div class="node rise d2"><span class="tag">The plan’s ## QA entry</span><p class="code">covered: ticked by the deployer · manual: the tester, on TEST</p></div>
 <p class="to">→</p>
-<div class="node key rise d3"><span class="tag">The story’s ## QA</span><p class="code">- [x] AC2 — ticked</p></div>
+<div class="node key rise d3"><span class="tag">The story’s ## QA</span><p class="code">- [x] AC2 — verified on test</p></div>
 </div>
 <div class="tdd">
 <div class="rule rise d2"><p class="tag">TDD-1 · MUST</p><p class="small">Write the failing test first, and report red → green in the PR.</p></div>
@@ -451,6 +452,7 @@ body.shownotes #notes{display:block}
 <tr><td class="a">developer</td><td>Implements stories, opens the pull request, fixes review findings</td></tr>
 <tr><td class="a">reviewer</td><td>Reviews pull requests against the story, the plan and the rules</td></tr>
 <tr><td class="a">deployer</td><td>Merges the approved pull request and waits for the deploy</td></tr>
+<tr><td class="a">tester</td><td>Verifies the deployed story, posts the evidence, ticks what passed</td></tr>
 </table>
 <div class="side rise d2">
 <p class="small">Every commit ends with the agent, harness and model that wrote it:</p>
@@ -475,11 +477,11 @@ body.shownotes #notes{display:block}
 <div class="col rise d1"><p class="status">In progress</p><div class="movers"><span class="chip agent">developer</span></div><div class="ticket"><p class="id">#43</p><p class="small">Branch being worked; its epic follows</p></div></div>
 <div class="col rise d2"><p class="status">In review</p><div class="movers"><span class="chip agent">developer</span></div><div class="ticket"><p class="id">#44</p><p class="small">Pull request open</p></div></div>
 <div class="col rise d2"><p class="status">Deploying</p><div class="movers"><span class="chip agent">deployer</span></div><div class="ticket"><p class="id">#45</p><p class="small">Merged, deploy running</p></div></div>
-<div class="col rise d3"><p class="status">In testing</p><div class="movers"><span class="chip agent">deployer</span></div><div class="ticket"><p class="id">#46</p><p class="small">Deployed, your QA waiting</p></div></div>
-<div class="col rise d3"><p class="status">Done</p><div class="movers"><span class="chip human">you</span></div><div class="ticket"><p class="id">#39</p><p class="small">QA passed</p></div></div>
+<div class="col rise d3"><p class="status">In testing</p><div class="movers"><span class="chip agent">deployer</span></div><div class="ticket"><p class="id">#46</p><p class="small">Deployed; the tester checks it, then you</p></div></div>
+<div class="col rise d3"><p class="status">Done</p><div class="movers"><span class="chip agent">tester</span><span class="chip human">you</span></div><div class="ticket"><p class="id">#39</p><p class="small">Every check passed</p></div></div>
 </div>
 <p class="small rise d4">Dark chips are people, light chips are agents. The labels come from tracker.statuses in the project profile: no agent hardcodes a board, a field or a status.</p>
-<aside>The board is the shared state. Triage and done are the two columns only a person moves. In testing is where your manual QA happens: a failure is a bug you file, back through grooming. When the developer starts an epic's first story, an epic still in Backlog, Triaged or Ready moves to In progress with it.</aside>
+<aside>The board is the shared state. Backlog and Triaged are the two columns only a person moves. In testing is where the tester checks the story. It moves the card to Done when every criterion passed and no QA item is unticked. Anything else waits there for you, and a failure is a bug you file, back through grooming. When the developer starts an epic's first story, an epic still in Backlog, Triaged or Ready moves to In progress with it.</aside>
 </section>
 <section id="ready" class="tint">
 <p class="eyebrow">Definition of ready</p>
@@ -511,22 +513,23 @@ body.shownotes #notes{display:block}
 <div class="flowrules">
 <div class="card rise d3"><h3>A blocked story never stops the sprint</h3><p class="small">It is set aside with the stories that depend on it; the rest carry on.</p></div>
 <div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you. A prototype always waits for you.</p></div>
-<div class="card rise d5"><h3>QA happens beside the sprint, by you</h3><p class="small">A deployed story waits in In testing for you. A failure is a bug you file.</p></div>
+<div class="card rise d5"><h3>Verification runs beside the sprint</h3><p class="small">One story at a time. A failure holds back the waiting stories that depend on it.</p></div>
 </div>
 <aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again with ship-sprint --resume. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
 </section>
 <section id="phases" class="tint">
-<p class="eyebrow">One story, five phases</p>
-<h2>Four agent sessions move the card; the last phase is yours</h2>
+<p class="eyebrow">One story, six phases</p>
+<h2>Five agents move the card; the rest is yours</h2>
 <div class="phases">
 <div class="phase rise"><p class="who">analyst</p><h3>Groom</h3><p class="small">Criteria, prototype, plan and QA scripts, published to the bir branch.</p><p class="moves">→ Ready</p></div>
 <div class="phase rise d1"><p class="who">developer</p><h3>Implement</h3><p class="small">Story branch, tests first, verify commands, then the pull request.</p><p class="moves">→ In progress, with its epic<br>→ In review</p></div>
 <div class="phase rise d2"><p class="who">reviewer</p><h3>Review</h3><p class="small">Findings cited by rule ID; approval of the exact head, checks green.</p><p class="moves">stays In review</p></div>
 <div class="phase rise d3"><p class="who">deployer</p><h3>Deploy</h3><p class="small">Merges, waits for the deployment workflows, closes the story.</p><p class="moves">→ Deploying<br>→ In testing</p></div>
-<div class="phase you rise d4"><p class="who">you</p><h3>QA</h3><p class="small">Follow the scripts on TEST, tick and file any bug.</p><p class="moves">→ Done</p></div>
+<div class="phase rise d4"><p class="who">tester</p><h3>Verify</h3><p class="small">Checks each criterion on TEST, else in the sandbox; ticks what passed.</p><p class="moves">→ Done, when nothing is left</p></div>
+<div class="phase you rise d5"><p class="who">you</p><h3>QA</h3><p class="small">Check what is left, and file any bug.</p><p class="moves">→ Done</p></div>
 </div>
 <div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>. A plan defect is revised without asking you. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands, except for a prototype.</p></div>
-<aside>ship runs the four agent phases one after another and stops at the deployment. Each starts clean, so no agent carries another one's assumptions. QA is manual on purpose: the deployer ticks the covered items, the rest are yours, with any recommendation a sprint assumed for you to confirm. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
+<aside>After groom, ship runs the other four agent phases one after another. Each starts clean, so no agent carries another one's assumptions. The deployer ticks the covered items. The tester ticks what passed and says where, on test or in the sandbox. A failure or a check it could not make is yours, with any recommendation a sprint assumed for you to confirm. With neither TEST nor a sandbox in the profile, nothing is verified and the QA is all yours. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
 </section>
 <section id="events">
 <p class="eyebrow">The events log</p>
@@ -573,8 +576,8 @@ body.shownotes #notes{display:block}
 <div class="c rise d3"><p class="when">Triage</p><p>Decide which stories are worth building</p></div>
 <div class="c rise d3"><p class="when">Groom</p><p>Answer the gates; approve any criterion change</p></div>
 <div class="c rise d3"><p class="when">Ship</p><p>Start a sprint, or ship one story</p></div>
-<div class="c rise d4"><p class="when">QA</p><p>Run the scripts on TEST, confirm what was decided or assumed, file any bug</p></div>
-<div class="c rise d4"><p class="when">Done</p><p>Move the card to done: no agent ever does</p></div>
+<div class="c rise d4"><p class="when">QA</p><p>Check what the tester left, confirm what was decided or assumed, file any bug</p></div>
+<div class="c rise d4"><p class="when">Done</p><p>Move the card when something was left; the tester moves the rest</p></div>
 <div class="c rise d5"><p class="when">Learn</p><p>Read the retro; adopt the proposals you agree with</p></div>
 </div>
 </section>

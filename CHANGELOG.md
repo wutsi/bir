@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.16
 
 - **The new `investigate` skill finds a bug's root cause before anyone plans the
   fix.** Say `investigate <symptom>` or `investigate <issue-id>`.

@@ -172,6 +172,8 @@ Use the glossary's terms.
 ```markdown
 ## Observed
 
+Reported in: <local | sandbox | test | production>
+
 <what happens, where, since when, and for whom>
 
 ## Expected

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Use when the user says `verify <story-id> [--env local|sandbox|test|production]`, or wants proof that a story or a bug fix meets its acceptance criteria. Reports a verdict and its evidence for each criterion. Never fixes, ticks, moves, files or posts anything. Not for screenshots only (`demo`), a code review (`story`'s `review`) or a bug's cause (`investigate`).
+description: Use only when the user types `verify <story-id> [--env local|sandbox|test|production]` or asks for this skill by name. Never use it from another skill, from an agent or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Reports a verdict and its evidence for each criterion. Never fixes, ticks, moves, files or posts anything. Not for screenshots only (`demo`), a code review (`story`'s `review`) or a bug's cause (`investigate`).
 ---
 
 # Verify
@@ -10,6 +10,9 @@ Check each acceptance criterion of one story, and show the evidence.
 You only report.
 The user ticks the checklist and moves the story to done.
 You dispatch no agent.
+
+**Only the user starts this skill.**
+If another skill, an agent or a dispatch prompt sent you here, stop and say so.
 
 **Argument:** `$ARGUMENTS` is one story id (`42` or `#42`), with an optional
 `--env local|sandbox|test|production`.

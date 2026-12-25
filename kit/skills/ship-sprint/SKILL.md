@@ -47,8 +47,10 @@ The nesting is the same as the `story` skill's.
 - Without ids, the queue takes every story in Ready.
 - An id that is not in Ready is not added.
 - The exception is a re-run. It queues again the stories its run file names as
-  waiting, running, gated, staged or dropped, whatever their status. Each
-  resumes from the start-point table (*Run file*).
+  waiting, running, gated, staged or dropped, whatever their status.
+  - Each resumes from the start-point table (*Run file*).
+  - It queues every dropped story
+    except one dropped for `failed verification of #<id>`.
 - A re-run keeps the explicit ids its run file records.
 
 **An unfinished sprint** is a sprint folder whose `events.log` has no `run.end`.

@@ -253,6 +253,9 @@ A story in `tracker.statuses.in_testing` carries its `## QA` checklist:
 
 Report:
 
+- the verdict of the tester's last comment, and each criterion that failed. A
+  failure counts even when every item is ticked: a bug's reproduction has no
+  item, and the tester never unticks an item the user ticked.
 - the unticked items left: every item not ticked, whatever its suffix. An item
   from a plan groomed before QA was manual (a `ui` or `api` entry) has no
   suffix, and is the user's too.
@@ -278,7 +281,8 @@ Once the bug has shipped, the user checks the original criterion again with
 - The tester makes it when every criterion passed and no item is unticked.
 - When every criterion passed and only the `Decided — …` or `Assumed — …` items
   are left, the user ticks them. `ship <id>` then moves the story.
-- In any other case, the user moves it once every item is ticked.
+- In any other case, the user moves it once every item is ticked and no failure
+  is left.
 
 ## Ship
 

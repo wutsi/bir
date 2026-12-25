@@ -540,6 +540,26 @@ class CheckKitTest(unittest.TestCase):
             for expected in texts:
                 self.assertIn(expected, text, name)
 
+    @staticmethod
+    def flat(name):
+        """A kit file's text on one line: a phrase may be wrapped anywhere."""
+        return " ".join((BIR / name).read_text().split())
+
+    def test_a_re_run_keeps_the_verify_queue_and_the_hold(self):
+        self.assertIn("Queue again every story of the *Verify queue*, whatever its state",
+                      self.flat("kit/skills/ship-sprint/run-file.md"))
+        self.assertIn("except one dropped for `failed verification of #<id>`", self.flat("kit/skills/ship-sprint/SKILL.md"))
+
+    def test_a_blocked_tester_can_be_tried_again(self):
+        chain = self.flat("kit/skills/story/ship.md")
+        self.assertNotIn("`unticked` above 0", chain)
+        self.assertIn("In a sprint, treat `unknown` as a tester's `blocked`", chain)
+
+    def test_a_failure_stays_visible_after_the_tester(self):
+        self.assertIn("the verdict of the tester's last comment", self.flat("kit/skills/story/SKILL.md"))
+        self.assertIn("already in `tracker.statuses.done`", self.flat("kit/agents/tester.md"))
+        self.assertIn("Its **Next:** line", self.flat("kit/agents/tester.md"))
+
     def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
         self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
         self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",

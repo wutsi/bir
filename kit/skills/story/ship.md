@@ -92,7 +92,7 @@ Resolve the start point in this order. The first row that matches wins.
 |---|---|
 | `tracker.statuses.in_testing`, the story's local branch or worktree still there (`git worktree list`, `git branch --list <branch>`) | `deployer` (`merge <pr>`): its own route retries the cleanup |
 | `tracker.statuses.in_testing`, and *The tester* says to dispatch it | `tester` |
-| `tracker.statuses.in_testing` | report shipped and stop, with the QA left to the user (`SKILL.md`, *Your QA*) |
+| `tracker.statuses.in_testing` | report shipped and stop, with the verdict of the tester's last comment and the QA left to the user (`SKILL.md`, *Your QA*) |
 | `tracker.statuses.done` | report done and stop |
 | an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories (a shipped story's open sub-issue is a QA bug: the rows above report it first) |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
@@ -149,14 +149,18 @@ Read what is left for the tester:
 python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|ready unticked=<n>, or unknown
 ```
 
-| You come from | Dispatch the tester when one of these holds |
+| The word | Dispatch the tester |
 |---|---|
-| the deployer's `done`, in this chain | `ready`; or an environment is configured, and the word is `none` or `pending` |
-| the start-point table | `ready`; or an environment is configured, and the word is `pending`; or an environment is configured, and the word is `none` with `unticked` above 0 |
+| `ready` | yes |
+| `none` or `pending` | when an environment is configured |
+| `applied` | no |
+| `unknown` | no: stop, and report that GitHub could not be read |
 
-- `pending` counts even when nothing is unticked. Why: a covered item that
-  failed may still have to be unticked.
-- On `unknown`, stop and report that GitHub could not be read.
+- The rule is the same after the deployer's `done` and from the start-point
+  table.
+- It holds even when `unticked` is 0. Why: a story whose tester was blocked must
+  be verified when the user runs `ship <id>` again.
+- In a sprint, treat `unknown` as a tester's `blocked`. It never stops the run.
 - If no environment is configured, end the chain. Say that nothing was verified,
   because the profile has neither `environment.test.urls` nor
   `environment.sandbox`.

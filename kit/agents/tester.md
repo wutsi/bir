@@ -70,6 +70,10 @@ The one exception is a persona's credentials, which you never read.
 - the story is in `tracker.statuses.in_testing`;
 - its pull request is merged.
 
+A story already in `tracker.statuses.done` with your comment on it was finished
+by an earlier run.
+Change nothing, and go to *Report* from that comment.
+
 ## 1. Resume
 
 ```bash
@@ -122,6 +126,9 @@ If it changed:
 **The comment.**
 
 - Its footer names the agent `tester`.
+- Its **Next:** line is the `NEXT` of *Report*, below, never the skill's own.
+  When every criterion passed, it is `none`, or the `Decided — …` and
+  `Assumed — …` items the user still has to confirm.
 - Add this marker on its own line, after the `bir-verify` one:
 
   ```text

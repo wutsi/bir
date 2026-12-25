@@ -99,6 +99,9 @@ That includes the `Resume:` line, which names:
 - every story still waiting, in queue order;
 - every dropped story, with its reason.
 
+Remove a story from the *Verify queue* only once its tester's report is
+recorded in *Progress*.
+
 The *Verified* column holds the environment and the count of each verdict
 (`test: 3 pass, 1 fail, 0 not verified`), or why the story was not verified.
 
@@ -133,9 +136,12 @@ Why: publishing the local folder would replace the newer record.
 
 Then:
 
-1. Skip the stories already shipped. Put one this sprint shipped back in the
-   verify queue when the `story` skill's `ship.md`, *The tester*, says so for
-   the start-point table.
+1. Skip the stories already shipped, except for their verification:
+   - Queue again every story of the *Verify queue*, whatever its state. Dispatch
+     its tester even on `applied`: it then reports from its comment. Why: a
+     `FAIL` found just before the stop would be lost.
+   - Add each other story this sprint shipped when the `story` skill's
+     `ship.md`, *The tester*, says to dispatch the tester.
 2. Queue again the stories still waiting, and the running, gated, staged and
    dropped ones. The start-point table resumes each where it stopped, or skips
    it while its cause stands.

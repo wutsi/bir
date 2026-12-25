@@ -55,7 +55,7 @@ TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
 class GhError(Exception):
-    """A read of GitHub failed."""
+    """A read of GitHub failed, or its reply is not what was asked for."""
 
 
 def _checklist(lines: list[str]):
@@ -122,10 +122,13 @@ def tester_comment(story: str) -> dict | None:
     if result.returncode:
         raise GhError(result.stderr.strip())
     found = None
-    for line in result.stdout.splitlines():
+    for line in result.stdout.split("\n"):  # never splitlines(): a comment may hold a U+0085 or a U+2028
         if not line.strip():
             continue
-        comment = json.loads(line)
+        try:
+            comment = json.loads(line)
+        except ValueError as error:
+            raise GhError(f"unreadable comments: {error}") from error
         body = comment["body"] or ""
         if comment["author_association"] not in TRUSTED or TESTER not in body:
             continue

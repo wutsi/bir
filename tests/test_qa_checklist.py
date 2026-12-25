@@ -188,6 +188,13 @@ class ApplyCommandTest(ScriptTest):
     def state(self, comments, body=QA):
         return self.outcome(self.call([(GET, [reply(body)]), (LIST, [reply(comments)])], "state"))
 
+    def test_a_line_separator_in_a_comment_is_read(self):
+        stray = json.dumps({"id": 3, "body": "a\u0085b\u2028c", "author_association": "NONE"}, ensure_ascii=False) + "\n"
+        self.assertEqual(self.state(stray + comment(MARK + FOOTER)), (0, "pending unticked=2"))
+
+    def test_a_reply_that_is_not_json_is_unreadable(self):
+        self.assertEqual(self.state("not json\n"), (1, "unknown"))
+
     def test_no_tester_comment(self):
         self.assertEqual(self.state(""), (0, "none unticked=2"))
 

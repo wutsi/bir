@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.17
 
 - **`investigate` reproduces a bug in the environment where it was reported.**
   It uses that environment's `urls` and personas from the profile.

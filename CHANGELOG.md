@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.22
 
 - **The `tester` no longer reruns covered tests.** They passed on the pull
   request before the merge.

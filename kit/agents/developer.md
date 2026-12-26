@@ -231,6 +231,8 @@ A PRD's or a story's prototype is a record on the `bir` branch.
   `docs/prototype/<component>/`, in the story's pull request.
 - Copy this story's delta only. A PRD's `prototype/` also carries its sibling
   stories' deltas, which their own pull requests bring.
+- Never copy the prototype's `README.html`, there or into production. Why: it
+  describes one change, not the component.
 
 The port does not design the prototype again.
 The prototype tree is never served or edited.

@@ -163,6 +163,36 @@ The design note names that baseline.
 - **Basic accessibility.** Labels, focus order, and contrast from the project's
   tokens.
 
+## The entry page
+
+Always create or update `README.html` at the root of the prototype directory.
+The user opens it in a browser, and reaches every page of the change from it.
+Never write a `README.md` there.
+
+It holds these sections, in this order:
+
+| Section | Holds |
+|---|---|
+| Header | the feature's name, the story id or the PRD number, and the baseline the prototype started from |
+| Summary | one or two sentences on what the user can now do, then the main changes as a list |
+| Pages in scope | one row per new or changed page: its link, `New` or `Changed`, what changed, and a link to each of its states |
+| Flow | the pages in the order the user meets them, each a link |
+| Design decisions | each UI decision you made, with its reason |
+| Deltas | one row per story that extended the prototype: its id, what it adds, and links to the pages it touches |
+| Unchanged pages | a link to every other page of the folder, in a closed `<details>` |
+
+- Leave out *Deltas* or *Unchanged pages* when it has no row.
+- Use relative links only. The page must work from disk, with no server.
+- Give each state a URL of its own: a page, or a fragment such as
+  `offer-form.html#error`.
+- Keep the page plain, with its CSS inline. Why: the user must not mistake it
+  for a screen of the product.
+- Write it in the language of the story or the PRD.
+- For a delta, update the page in place. Keep the rows of the sibling stories.
+- Replace a `README.html` that came with the baseline copy. It describes an
+  earlier change.
+- Before you report, check that every link reaches an existing page and state.
+
 ## What you may run and touch
 
 - You may run the design skills' read-only checks (for example
@@ -188,10 +218,11 @@ That file is a template: never edit or overwrite it.
 
 | The state | Report |
 |---|---|
-| the prototype is ready | `OUTCOME: gate`, `GATE: prototype`, `PROTOTYPE: <paths>`, the design note in `NOTES`, `NEXT: approve the prototype` |
+| the prototype is ready | `OUTCOME: gate`, `GATE: prototype`, `PROTOTYPE: <paths>`, `README.html` first, the design note in `NOTES`, `NEXT: approve the prototype` |
 | you need an answer (*Decisions*) | `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, one per line; your dispatcher relays them and resumes you |
 
 `PROTOTYPE` lists the changed and created paths.
+Its first path is the absolute path of `README.html`.
 The design note is short.
 It holds:
 
@@ -207,4 +238,5 @@ It holds:
 - the prototype covers the story's UI states;
 - it reuses the design system's existing components and tokens;
 - it follows the existing conventions;
+- `README.html` links every page and state in scope, and no link is broken;
 - the report is ready for approval.

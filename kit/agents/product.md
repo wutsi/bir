@@ -165,7 +165,7 @@ When the subagent tool takes a `model`, pass the profile's
 | The designer's gate | Do |
 |---|---|
 | `GATE: question` | relay it to the product owner, one question at a time, and resume the same designer session with the answers; if an answer changes the product, update the PRD and its decision log before resuming: the prototype never decides product |
-| `GATE: prototype` | relay it, show the changed paths, and resume with the owner's feedback, until approved |
+| `GATE: prototype` | relay it, show the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths, and resume with the owner's feedback, until approved |
 
 For `UI: no`, skip this step.
 

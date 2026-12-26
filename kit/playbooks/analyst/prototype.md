@@ -76,7 +76,7 @@ When the subagent tool takes a `model`, pass the profile's
 | Its report | Do |
 |---|---|
 | `OUTCOME: gate`, `GATE: question` | answer what the PRD, the story or the code settles; relay the rest to the user, one at a time; resume the same designer session with the answers |
-| `GATE: prototype` | show the user the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
+| `GATE: prototype` | show the user the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
 | the user gives feedback | resume the designer with it |
 
 Repeat until the user approves.

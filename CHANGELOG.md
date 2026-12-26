@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Every prototype has a `README.html` to open in your browser.** The `designer`
+  creates it, and updates it for each delta.
+  - It sums up the change, and links every page and state in scope.
+  - It also holds the flow, the design decisions and each story's delta.
+  - The prototype gate shows its absolute path first.
+  - The `developer` never copies it into `docs/prototype/<component>/` or
+    production.
+
 ## v0.4.22
 
 - **The `tester` no longer reruns covered tests.** They passed on the pull

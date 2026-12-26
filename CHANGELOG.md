@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.23
 
 - **Every prototype has a `README.html` to open in your browser.** The `designer`
   creates it, and updates it for each delta.

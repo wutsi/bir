@@ -124,8 +124,8 @@ A `UI: yes` story's `**Prototype:**` line
 - [ ] AC2 — <title> (covered by tests)
 
 **Prototype:** <paths>; delta: <what the delta adds, or none>
-**Plan:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md
-**QA:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md#qa
+**Plan:** https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/plan.md
+**QA:** https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/plan.md#qa
 ```
 
 The checklist is the QA at a glance.

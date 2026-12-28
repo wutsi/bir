@@ -60,7 +60,8 @@ Read it, and never write it (`~/.bir/kit/references/README.md`, *The glossary*).
 1. The issues:
    `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue "PRD-NNN" in:body'`.
 2. The plans, after `git fetch origin bir`:
-   `git grep -l "PRD-NNN" origin/bir -- .bir/plans .bir/prd/<NNN>-<slug>/plans`.
+   `git grep -l "PRD-NNN" origin/bir -- ':(glob).bir/stories/*/plan.md' .bir/plans .bir/prd/<NNN>-<slug>/plans`.
+   The last two folders hold the older plans.
 3. The same on the retired design branch, when the repository still has one, for
    the plans groomed before.
 4. Then the plans and open stories on the same domain, by the PRD's feature word

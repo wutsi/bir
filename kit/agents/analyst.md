@@ -75,7 +75,7 @@ Your mode (`~/.bir/kit/references/principles/decision.md`):
 Why: a story with no PRD never had a product interview, so grooming is that
 interview.
 
-Find the PRD as *Where a plan lives* says.
+Find the PRD as *The story's PRD* says.
 You have no *Always ask* case beyond the shared list.
 
 ## Report

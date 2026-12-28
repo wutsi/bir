@@ -111,11 +111,11 @@ def check_gates(root: Path) -> list[str]:
 
 RETIRED_KEYS = re.compile(
     r"\bprd\.dir\b|\bprototype\.dir\b|components\[\]\.prototype\b"
-    r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish)\b|\bdocs\.publish\b"
+    r"|\bdesign\.branch\b|\bplans\.(?:dir|prd_subdir|publish|naming)\b|\bdocs\.publish\b"
     r"|\breferences\.(?:product_doc|design_system|glossary|rules)\b"
 )
 # Keys a profile once set for the plans: they live on the `bir` branch now, at fixed `.bir/` paths.
-RETIRED_PLAN_KEYS = ("design.branch", "plans.dir", "plans.prd_subdir", "plans.publish")
+RETIRED_PLAN_KEYS = ("design.branch", "plans.dir", "plans.prd_subdir", "plans.publish", "plans.naming")
 RETIRED_PROJECT_DOCS = {
     "references.product_doc": "PRODUCT.md",
     "references.design_system": "DESIGN.md",
@@ -166,11 +166,11 @@ def check_retired_docs_publish(root: Path, project: Path) -> list[str]:
 
 
 def check_retired_plan_keys(root: Path, project: Path) -> list[str]:
-    """A project profile still setting where the plans go: they live on the `bir` branch, under `.bir/`."""
+    """A project profile still setting where the plans go, or their names: they live on the `bir` branch, under `.bir/`."""
     defined = _profile_keys(project)
     return [
-        f"{PROFILE}: `{key}` is no longer a setting: plans live on the bir branch, under .bir/plans/ and "
-        f".bir/prd/<NNN>-<slug>/plans/; delete it"
+        f"{PROFILE}: `{key}` is no longer a setting: a story's plan lives on the bir branch, "
+        f"at .bir/stories/<id>/plan.md; delete it"
         for key in RETIRED_PLAN_KEYS
         if key in defined
     ]
@@ -350,8 +350,7 @@ OPTIONAL_KEYS = {
     "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts",
     "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout",
     # Optional in the schema: a schema-valid profile may omit every one of them.
-    "tracker.story_title", "tracker.story_title.separator", "plans.naming.pattern", "plans.naming.title",
-    "plans.naming.max_title_length", "deployment.workflows", "conflicts.generated", "conflicts.ordered",
+    "tracker.story_title", "tracker.story_title.separator", "deployment.workflows", "conflicts.generated", "conflicts.ordered",
     "kit.min_version",
     "verify.tool", "verify.maven", "verify.maven.reactor", "verify.maven.formatter", "verify.full", "verify.fast",
     "verify.compile", "verify.format", "verify.coverage_gate", "verify.notes",

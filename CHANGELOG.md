@@ -29,6 +29,13 @@
   `draft` until you approve the change. The published copy stays as it is.
   - This includes a change that comes from your feedback on the prototype.
   - `bir-slice` now refuses a PRD that is not `ready`.
+- **Every story's plan is in `.bir/stories/<id>/plan.md`** on the `bir` branch,
+  with or without a PRD. A PRD's folder no longer holds plans.
+  - A plan now names its PRD.
+  - A plan groomed before stays where its story links it. A revision changes it
+    there.
+  - **Upgrade:** delete `plans` from `.agents/project-profile.yaml`.
+    `bir doctor` names it.
 - **The agents and the skills no longer contradict each other** in these places.
   - A `Final` review you fixed starts a new count of rounds. One line said that
     the count never starts again.

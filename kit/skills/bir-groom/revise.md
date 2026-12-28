@@ -93,8 +93,8 @@ It hands off, and carries on once the delta is approved.
 Write the revised plan with `plan.md` and `qa.md`.
 Its `## QA` stays one entry per `AC<n>`.
 
-Publish it at its path on the `bir` branch, as one new commit: *4. Publish*'s
-records publish.
+Publish it at its own path on the `bir` branch, where the story's `**Plan:**`
+line points. It is one new commit: *4. Publish*'s records publish.
 Include the story's `.bir/stories/<id>/prototype/` when the delta changed it.
 
 Three older layouts:

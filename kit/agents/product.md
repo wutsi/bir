@@ -196,7 +196,7 @@ After you are told that the prototype is approved, or after the PRD approval for
 1. Set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`).
    Its Status and the header's `**Status:**` read `ready`.
 2. Publish the index and the PRD's own paths, in one call. Never publish its
-   whole folder. Why: its `plans/` are the analyst's.
+   whole folder. Why: an older PRD's `plans/` are the analyst's.
 
    ```bash
    python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --repo <owner>/<repo> \

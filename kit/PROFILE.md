@@ -100,19 +100,6 @@ Used by `bir-ship sprint`, which ships every Ready story in parallel lanes.
 | `review` | object | no | — | The review loop ([`WORKFLOW.md`](WORKFLOW.md#the-review-loop)). |
 | `review.rounds` | integer ≥ 1 | no | `3` | Review rounds the reviewer may hand back to the developer before its one Final review. Only a blocking finding costs a round; a Final that still finds one stops the story for you. |
 
-## `plans`
-
-Plans are records on the `bir` branch: a story whose epic cites a PRD files its
-plan in `.bir/prd/<NNN>-<slug>/plans/`, any other in `.bir/plans/`.
-
-| Setting | Type | Required | Default | What it does |
-| --- | --- | --- | --- | --- |
-| `plans` | object | yes | — | Plan files. |
-| `plans.naming` | object | yes | — | How a plan's file is named. |
-| `plans.naming.pattern` | string | no | — | The file name, e.g. `<id>-<title>.md`. |
-| `plans.naming.title` | string | no | — | How `<title>` is built from the story's title, in words, e.g. lowercase, accents removed, non-alphanumeric runs collapsed to `-`. |
-| `plans.naming.max_title_length` | integer | no | — | The longest `<title>`, e.g. `60`. |
-
 ## `deployment`
 
 What the deployer waits for after a merge.

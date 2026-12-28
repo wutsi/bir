@@ -222,8 +222,7 @@ class CheckKitTest(unittest.TestCase):
                     "verify.maven", "verify.maven.reactor", "verify.maven.formatter", "verify.full",
                     "verify.fast",
                     "verify.compile",
-                    "verify.format", "verify.notes", "verify.coverage_gate", "plans.naming.pattern",
-                    "plans.naming.title", "plans.naming.max_title_length", "tracker.story_title.separator",
+                    "verify.format", "verify.notes", "verify.coverage_gate", "tracker.story_title.separator",
                     "kit.min_version"]
         self.write("kit/skills/s/SKILL.md", SKILL + "\n" + "".join(f"Read `{key}`.\n" for key in optional)
                    + "Read `tracker.project`.\n")
@@ -769,6 +768,12 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("in its own `.bir/stories/<id>/prototype/`, with or without a PRD",
                       self.flat("kit/skills/bir-prototype/story.md"))
 
+    def test_every_story_keeps_its_plan_in_its_own_folder(self):
+        skill = self.flat("kit/skills/bir-groom/SKILL.md")
+        self.assertIn("Write the plan to `.bir/stories/<id>/plan.md`, for every story, with or without a PRD.", skill)
+        self.assertIn("blob/bir/.bir/stories/<id>/plan.md#qa", skill)
+        self.assertNotIn("<plan-dir>", skill)
+
     def test_the_retired_qa_mode_is_in_the_story_skill_description(self):
         head = (BIR / "kit/skills/bir-story/SKILL.md").read_text().split("---")[1]
         self.assertIn("qa <story-id>", head)
@@ -851,10 +856,11 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], check_kit.main(None, BIR))
 
     def test_a_profile_still_placing_the_plans_is_told_to_drop_it(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "\ndesign:\n  branch: design\n")
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndesign:\n  branch: design\nplans:\n  naming:\n    pattern: x\n")
         found = self.findings()
-        self.assertIn(".agents/project-profile.yaml: `design.branch` is no longer a setting: plans live on the bir branch, "
-                      "under .bir/plans/ and .bir/prd/<NNN>-<slug>/plans/; delete it", found)
+        for key in ("design.branch", "plans.naming"):
+            self.assertIn(f".agents/project-profile.yaml: `{key}` is no longer a setting: a story's plan lives on the bir "
+                          "branch, at .bir/stories/<id>/plan.md; delete it", found)
 
     def test_a_profile_still_setting_docs_publish_is_told_to_drop_it(self):
         self.write(".agents/project-profile.yaml", PROFILE + "\ndocs:\n  publish: pr\n")

@@ -105,7 +105,7 @@ pull request. Use its canonical terms everywhere else in this PRD. -->
 - **Story:** <issue, when filed> · PRD-NNN
 - **Module(s):**
 - **Prototype directory:** `prototype/` in this PRD's folder
-- **Plans:** `plans/` in this PRD's folder
+- **Plans:** `.bir/stories/<id>/plan.md`, one per story
 - **Screens & states:** see §6 (do not repeat)
 - **Sample data:**
 - **Design constraints:** `DESIGN.md` governs components and tokens; UX-1/UX-2

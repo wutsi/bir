@@ -235,9 +235,9 @@ It is a symptom in the user's words, or an issue id.
    | `OUTCOME: done`, `root cause found`, `--dry-run` | show the title and the whole body; ask the user whether to file it; on a yes, resume the same session with `File it.` |
    | any other `OUTCOME: done` | report `NOTES`, and stop: nothing was filed. When the user gave an issue id, ask whether to post the report on it; on a yes, resume the same session with `Post the report on the issue.` |
 
-3. **The root cause.** Show the bug's link, its root cause, what confirmed it
-   and its impact. Then ask the user two things: whether they agree with the
-   root cause, and whether to groom the bug now.
+3. **The root cause.** Show the bug's link, its investigation's link, its
+   root cause, what confirmed it and its impact. Then ask the user two things:
+   whether they agree with the root cause, and whether to groom the bug now.
 
    | The user | Do |
    |---|---|

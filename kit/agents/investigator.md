@@ -58,7 +58,8 @@ A section this file names and does not hold is in that skill.
 
 **Never:**
 
-- commit or push, from any worktree;
+- commit or push, from any worktree. `record.py` publishes the bug's record, and
+  nothing else;
 - edit a file outside your temporary worktree, your `<run>` folder and
   `/tmp/investigate-<topic>/`;
 - change data or configuration on a shared or production environment;
@@ -81,7 +82,7 @@ Keep your worktree and your evidence until the answer.
 | the answers to your questions | carry on where you stopped |
 | the user disagrees with the root cause | *A disputed root cause* |
 | file it, after a dry run | *3. File*, with the same findings |
-| post the report on the issue | post it as one comment, and change nothing else on the issue |
+| post the report on the issue | publish the record, post the report as one comment that links it, and change nothing else on the issue |
 
 A new session that is given the answers, or a worktree, continues that run.
 Reuse the worktree when it exists.
@@ -106,8 +107,8 @@ Reuse the worktree when it exists.
 Then it holds:
 
 - **root cause found:** the cause, by file and line; what confirmed it; where
-  you reproduced it, and why there after a fallback; the impact; the issue's
-  link;
+  you reproduced it, and why there after a fallback; the impact. Then the links
+  of the issue and of its record;
 - **`--dry-run`:** the same, then the title and the full body, and what a live
   run would do;
 - **root cause not found:** what you tried, what you ruled out, and the evidence
@@ -116,7 +117,7 @@ Then it holds:
 - **already fixed:** the commit that fixed it;
 - **several root causes:** each bug's id and its cause. `STORY` and `NEXT` name
   the first one;
-- each attachment that failed, with its local path.
+- a record that could not be published, with the error and its local path.
 
 These may take `NOTES` past two lines.
 

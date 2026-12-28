@@ -3,6 +3,10 @@
 The analyst follows this playbook in *1. Enrich* of `SKILL.md`, for a bug
 whose body has a `## Root cause` section.
 The `bir-investigate` skill wrote that section.
+Its `**Investigation:**` line links the full record: the ruled-out hypotheses
+and the evidence.
+Read it too (`~/.bir/kit/references/records.md`, *Reading*).
+A bug investigated before has no such line, and holds them in its body.
 The bug's QA entries follow `qa.md`, *Grooming a bug*.
 
 ## Check the root cause
@@ -25,7 +29,8 @@ Never plan a fix for a root cause that does not hold.
 
 - Do not load `superpowers:brainstorming`. Why: the expected behavior is known,
   so there is no feature to explore.
-- Keep every section the investigation wrote, unchanged.
+- Keep every section the investigation wrote, and its `**Investigation:**` line,
+  unchanged.
 - Take the acceptance criteria from `## Expected` and `## Reproduction`. `AC1`
   is the behavior the fix restores.
 - Add a criterion for each other place `## Impact` names with the same cause.

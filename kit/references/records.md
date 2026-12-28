@@ -12,6 +12,7 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by the `product` agent; the `bir-prototype` skill |
 | A story's prototype            | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst; the `bir-prototype` skill |
 | A story's plan                 | `.bir/stories/<id>/plan.md`                    | the analyst                                        |
+| A bug's investigation          | `.bir/stories/<id>/investigation.md`, `evidences/` | the investigator                               |
 | A sprint                       | `.bir/sprints/<id>/`                           | `bir-ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `bir-retro-sprint`                                     |
 

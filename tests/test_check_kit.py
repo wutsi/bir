@@ -726,6 +726,14 @@ class CheckKitTest(unittest.TestCase):
             self.assertIn(f'resource: "{command}"\n    effect: deny', head, command)
         self.assertIn('- action: subagent\n    resource: "*"\n    effect: deny', head)
 
+    def test_an_investigation_is_published_beside_the_storys_other_records(self):
+        skill = self.flat("kit/skills/bir-investigate/SKILL.md")
+        self.assertIn("--path .bir/stories/<id>/investigation.md [--path .bir/stories/<id>/evidences]", skill)
+        self.assertIn("Never publish the whole `.bir/stories/<id>/`.", skill)
+        self.assertIn("**Clean the evidence first.**", skill)
+        self.assertNotIn("--attach", skill)
+        self.assertIn("`**Investigation:**`", self.flat("kit/skills/bir-groom/bug.md"))
+
     def test_a_failed_verification_starts_no_investigation(self):
         self.assertNotIn("investigator", self.ship_steps())
         self.assertNotIn("investigator", (BIR / "kit/agents/tester.md").read_text())

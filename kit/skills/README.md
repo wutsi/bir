@@ -103,8 +103,8 @@ What each one does:
   - It starts in the environment where the bug was reported, and falls back to
     the sandbox.
   - It files the bug in Triaged, or updates the existing issue.
-  - It attaches the screenshots and videos to the issue. It pushes no evidence
-    to any branch.
+  - It publishes the findings to `.bir/stories/<id>/investigation.md` and the
+    evidence to `.bir/stories/<id>/evidences/`, on the `bir` branch.
   - It files nothing without a root cause.
   - With `--dry-run`, it prints the bug and writes nothing to GitHub.
 - **`bir-prototype`**
@@ -209,8 +209,7 @@ The list below applies to the two story skills. The others need less:
 - `bir-slice` needs a `gh` login with board write access, and a user to approve
   the split.
 - `bir-investigate` needs the skill above, and a `gh` login with board write
-  access.
-  It needs `gh` 2.99.0 or later to attach screenshots and videos.
+  access that can push the `bir` branch.
 - `bir-prototype` needs the design skills above, a browser for its renders, and
   a `gh` login that can edit an issue and push the `bir` branch.
 - `bir-verify` needs a `gh` login that can comment, and `playwright-cli` to

@@ -94,11 +94,11 @@ class BirTest(ScratchHome):
         self.assertNotIn("\nmodel:", header)
         self.assertEqual([], [p for p in (self.home / ".agents/agents").iterdir() if p.is_dir()])
 
-    def test_bir_is_a_main_agent_that_can_dispatch(self):
+    def test_bir_is_a_main_agent_that_can_only_dispatch(self):
         self.assertEqual(0, self.bir("install").returncode)
         header = (self.home / ".claude/agents/bir.md").read_text().split("\n---\n", 1)[0]
         self.assertIn("\nmode: primary\n", header)
-        self.assertNotIn("disallowedTools", header)
+        self.assertIn("disallowedTools: Edit, Write, NotebookEdit, Bash, Skill\n", header)
         self.assertNotIn("\nmain:", header)
 
     def test_the_product_launches_no_subagent(self):

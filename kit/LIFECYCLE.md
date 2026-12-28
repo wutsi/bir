@@ -4,17 +4,15 @@ This page walks through a feature from idea to done. At each step it says what y
 what it leaves behind and where, and the decision that stays yours. The reference for the same flow (statuses,
 permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 
-Start your session with the `bir` agent: `claude --agent bir`, or pick it in OpenCode.
-It is the one agent you talk to.
-It runs the commands below, dispatches the agents and brings you their questions.
-You can type a command, or say what you want.
-A plain session runs the same commands.
-
 ---
 
 ## 1 · Define the feature
 
-**You say:** `bir-prd <feature>`
+**You say:** what the feature is, to the `bir` agent (`claude --agent bir`).
+In a plain session, `bir-prd <feature>` does the same.
+
+`bir` dispatches the `product`, then the `designer`, and brings you their questions.
+It handles this step only: the next ones run in a plain session.
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 

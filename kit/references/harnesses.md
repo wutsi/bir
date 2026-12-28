@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `bir-story`, `bir-ship-sprint` and `bir-prd` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
+The `bir` agent and the `bir-story`, `bir-ship-sprint` and `bir-prd` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
 prompt. The designer writes no commit or comment, so its dispatchers pass neither:
 
 ```text
@@ -41,7 +41,7 @@ Never copy an example value, and never guess.
 | Liveness (a sprint phase past its deadline) | none: the signs of progress alone | the background agent's task status: running or finished |
 | Notification (a gate opened) | none: the gate is only shown | the `PushNotification` tool, when the session has it; none otherwise |
 | Nesting limit | `experimental.subagent_depth` in `opencode.jsonc`, default 1 | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, default 3; an agent whose `tools:` omits `Agent` cannot dispatch |
-| The source's `permissions:` | rendered verbatim, enforced | rendered as `disallowedTools` for an action denied outright (no subagents, no edits, no shell, no questions); path- and command-bound rules hold as instructions only |
+| The source's `permissions:` | rendered verbatim, enforced | rendered as `disallowedTools` for an action denied outright (no subagents, no edits, no shell, no questions, no skills); path- and command-bound rules hold as instructions only |
 
 ## What holds where
 
@@ -62,7 +62,7 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
 implementation agents, the designer of the analyst): two levels below the main session, for `bir-story` and `bir-ship-sprint`
-alike. `bir-prd` needs one level: the main session dispatches the `product`, then the `designer`. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
+alike. The `bir` agent needs one level: the main session dispatches the `product`, then the `designer`. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
 
 ## Attribution
 

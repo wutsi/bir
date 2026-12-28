@@ -1,6 +1,6 @@
 ---
 name: product
-description: Dispatched by the `bir-prd` skill (`bir-prd <feature>`), never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature, and publishes it with the prototype the designer built.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-prd <feature>`, never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature, and publishes it with the prototype the designer built.
 permissions:
   - action: edit
     resource: "*"
@@ -148,8 +148,8 @@ The product document, the design system and the glossary are the owner's.
 
 Once the PRD is approved, end with the handoff report (*5. Report*).
 Keep the worktree, and publish nothing.
-The session that dispatched you has the `designer` build the prototype in
-`.bir/prd/<NNN>-<slug>/prototype/` of that worktree.
+The `bir` agent, or the session that dispatched you, has the `designer` build
+the prototype in `.bir/prd/<NNN>-<slug>/prototype/` of that worktree.
 
 It then resumes you, or dispatches you again with the PRD and the worktree:
 

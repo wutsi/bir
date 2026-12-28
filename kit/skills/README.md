@@ -4,7 +4,7 @@ Ten skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
-| `bir-prd <feature>` | [`bir-prd`](bir-prd/SKILL.md) | its *Entry* dispatches the `product`, then the `designer` for a UI feature |
+| `bir-prd <feature>` | [`bir-prd`](bir-prd/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `product`, then the `designer` for a UI feature |
 | `bir-slice PRD-NNN` | [`bir-slice`](bir-slice/SKILL.md) | its own procedure |
 | `bir-investigate <symptom or issue-id> [--dry-run]` | [`bir-investigate`](bir-investigate/SKILL.md) | its own procedure: a bug's root cause, filed as a story |
 | `bir-prototype <PRD-NNN or story-id>` | [`bir-prototype`](bir-prototype/SKILL.md) | its own procedure: a static prototype, approved and published |

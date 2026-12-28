@@ -19,9 +19,8 @@ Never guess it, and never accept a free-form idea: suggest `bir-prd <feature>`.
 | You are | Follow | The user's answers |
 |---|---|---|
 | in the user's session | every section but *Dispatch the build* | ask the user directly |
-| the `bir` agent, in the user's session | every section, with *Dispatch the build* in place of *Build the prototype* | ask the user directly, and relay the gates |
 | the `designer`, dispatched with a brief | *Build the prototype* and *Done when*; your agent file says the rest | return a gate |
-| the `analyst`, or the session that runs `bir-prd` | *Dispatch the build*, from your own file or that skill | relay the gates |
+| the `analyst` | *Dispatch the build*, from your own file | relay the gates |
 
 `story.md`, beside this file, holds what is specific to a story.
 The analyst follows it too, when it grooms.
@@ -324,15 +323,12 @@ Then the next command:
 
 ## Dispatch the build
 
-The `analyst`, the `bir` agent and the session that runs `bir-prd` never build
-the prototype themselves.
-Why: the renders and the critiques would fill their context.
+The `analyst` never builds the prototype itself.
+Why: the renders and the critiques would fill its context.
+For a PRD, the `bir` agent dispatches the `designer`, as its own file says.
 
-The brief is the one your own file or `bir-prd` describes.
-The `bir` agent running this skill alone writes what the *Input* of
-`~/.bir/kit/agents/designer.md` lists.
-
-Dispatch the first of these that is registered, with the brief:
+Dispatch the first of these that is registered, with the brief your own file
+describes:
 
 1. the `designer` subagent (the `subagent` tool, `agent: designer`);
 2. the harness's general-purpose helper (`~/.bir/kit/references/harnesses.md`).
@@ -345,7 +341,7 @@ Wait for its report:
 
 | Its report | Do |
 |---|---|
-| `OUTCOME: gate`, `GATE: question` | answer it or relay it, as your own file or `bir-prd` says, one question at a time; resume the same session with the answers |
+| `OUTCOME: gate`, `GATE: question` | answer it or relay it, as your own file says, one question at a time; resume the same session with the answers |
 | `GATE: prototype` | show the user the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
 | the user gives feedback | resume the same session with it |
 

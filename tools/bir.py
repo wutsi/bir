@@ -54,6 +54,7 @@ CLAUDE_TOOLS = {
     "shell": ["Bash"],
     "subagent": ["Agent"],
     "question": ["AskUserQuestion"],
+    "skill": ["Skill"],
 }
 # Third-party skills the agents load (README, *Required skills*), by source: the skills `doctor` looks for, and the
 # command `skills` runs per harness — `{skills}` is the harness's user skills directory, `{shared}` ~/.agents/skills, where

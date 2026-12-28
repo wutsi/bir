@@ -1,6 +1,7 @@
 """Tests for check_kit: one failing fixture per rule, with a scratch bir checkout and a scratch project."""
 
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -608,11 +609,10 @@ class CheckKitTest(unittest.TestCase):
     def test_a_missing_designer_falls_back_to_the_same_instructions(self):
         phrase = "You are the designer: follow ~/.bir/kit/agents/designer.md."
         self.assertIn(phrase, self.flat("kit/skills/bir-prototype/SKILL.md"))
-        for name in ("kit/skills/bir-prototype/story.md", "kit/skills/bir-prd/SKILL.md"):
-            self.assertIn("*Dispatch the build*", self.flat(name))
-            self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
-        for name in ("analyst", "bir"):
-            self.assertIn("resource: general effect: allow", self.flat(f"kit/agents/{name}.md"))
+        name = "kit/skills/bir-prototype/story.md"
+        self.assertIn("*Dispatch the build*", self.flat(name))
+        self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
+        self.assertIn("resource: general effect: allow", self.flat("kit/agents/analyst.md"))
 
     def test_the_product_dispatches_no_agent(self):
         head = (BIR / "kit/agents/product.md").read_text().split("\n---\n", 1)[0]
@@ -620,18 +620,24 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual(1, head.count("action: subagent"))
         self.assertIn("you never dispatch it", self.flat("kit/agents/product.md"))
 
-    def test_the_prd_skill_and_the_product_agree_on_the_handoff(self):
-        skill, product = self.flat("kit/skills/bir-prd/SKILL.md"), self.flat("kit/agents/product.md")
-        for text in (skill, product):
+    def test_bir_and_the_product_agree_on_the_handoff(self):
+        main, product = self.flat("kit/agents/bir.md"), self.flat("kit/agents/product.md")
+        for text in (main, product):
             self.assertIn("`OUTCOME: handoff`", text)
-        self.assertIn("The prototype is approved: publish.", skill)
+        self.assertIn("The prototype is approved: publish.", main)
+        self.assertIn("The prototype changes the product:", main)
         self.assertIn("| the prototype is approved | *4. Publish* |", product)
 
-    def test_bir_may_dispatch_every_other_agent(self):
+    def test_bir_dispatches_the_product_and_the_designer_alone(self):
         head = (BIR / "kit/agents/bir.md").read_text().split("\n---\n", 1)[0]
-        others = {p.stem for p in (BIR / "kit/agents").glob("*.md")} - {"README", "bir"}
-        for agent in others:
-            self.assertIn(f"- action: subagent\n    resource: {agent}\n    effect: allow", head)
+        allowed = re.findall(r"- action: subagent\n    resource: (\S+)\n    effect: allow", head)
+        self.assertEqual(["product", "designer"], allowed)
+
+    def test_the_prd_steps_live_in_bir_alone(self):
+        skill = self.flat("kit/skills/bir-prd/SKILL.md")
+        self.assertIn("~/.bir/kit/agents/bir.md", skill)
+        self.assertIn("## Create a PRD", (BIR / "kit/agents/bir.md").read_text())
+        self.assertNotIn("The prototype is approved: publish.", skill)
 
     def test_the_main_agent_says_it_is_never_dispatched(self):
         main = AGENT.replace("description: Dispatched by the story skill", "main: true\ndescription: The main agent")

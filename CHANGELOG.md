@@ -2,15 +2,17 @@
 
 ## Unreleased
 
-- **`bir` is the agent you talk to.** Start it with `claude --agent bir`, or pick
-  it in OpenCode, and say what you want.
-  - It runs the right `bir-*` skill, dispatches the other agents and brings you
-    their questions.
-  - It writes no PRD, prototype, plan or code itself.
-  - Every command still works in a plain session.
-- **The `product` no longer dispatches the `designer`.** `bir-prd` dispatches
-  the `product`, then the `designer`, then has the `product` publish both.
+- **The `bir` agent creates a PRD and its prototype with you.** Start it with
+  `claude --agent bir`, or pick it in OpenCode, and describe the feature.
+  - It dispatches the `product`, then the `designer`, and brings you their
+    questions.
+  - It only orchestrates: it runs no skill and no command, and edits no file.
+  - It handles no other step yet. Type the other commands in a plain session.
+  - `bir-prd <feature>` in a plain session follows the same steps.
+- **The `product` no longer dispatches the `designer`.**
   - Your questions and approvals pass through one agent instead of two.
+  - The `product` publishes the PRD and the prototype together, once you
+    approved both.
   - An answer that changes the product goes back to the `product` first.
   - The `analyst` still dispatches the `designer` for a story.
 - **Every bir skill now starts with `bir-`**, so none collides with another

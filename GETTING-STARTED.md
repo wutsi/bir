@@ -187,8 +187,7 @@ have not finished step 4.
 ## 6 · Your first story
 
 Start with a small change before writing a full feature. You type `bir-groom` and `bir-ship` to your coding agent, not the
-terminal: **in your project's folder**, run `claude --agent bir`, or open OpenCode and pick the `bir` agent, and type them
-as a message. They work in a plain session too.
+terminal: open Claude Code or OpenCode **in your project's folder** and type them as a message.
 
 1. **File a story** from the terminal, or on GitHub: a title and a paragraph is enough, added to your board.
 
@@ -213,7 +212,7 @@ as a message. They work in a plain session too.
 
 Every step ends by telling you the next command.
 
-**Next:** a whole feature starts with `bir-prd <feature>`: the product agent interviews you and writes the PRD, then
+**Next:** a whole feature starts with `bir-prd <feature>`, or with the `bir` agent (`claude --agent bir`): the product agent interviews you and writes the PRD, then
 `bir-slice PRD-001` turns it into stories. [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) walks through every step.
 
 ---

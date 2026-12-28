@@ -2,7 +2,8 @@
 
 The eight agent definitions that run the workflow are `bir`, `product`,
 `analyst`, `designer`, `developer`, `reviewer`, `deployer` and `tester`.
-`bir` is the main agent: the user starts it, and it dispatches the others.
+`bir` is the main agent: the user starts it, and it dispatches the `product` and
+the `designer`.
 The `tester` checks a deployed story from the plan's `## QA` entries, and the
 user checks what it leaves.
 Their roles, models and permissions are in
@@ -15,8 +16,8 @@ reads this directory: `tools/bir.py install` renders each harness's copy into it
 the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.claude` for Claude Code; the
 repository values in [`templates/project-profile.yaml`](../../templates/project-profile.yaml).
 
-`designer` is dispatched by the session that runs `bir-prd` for a PRD, by `bir` for `bir-prototype`, and by the
-`analyst` for a story. No other agent does. When it is not registered, they dispatch the general-purpose helper with the
+`designer` is dispatched by `bir` for a PRD, and by the `analyst` for a story. No other agent does. When it is not
+registered, `bir` reports it, and the `analyst` dispatches the general-purpose helper with the
 same instructions. Which step dispatches whom is in
 [`../LIFECYCLE.md`](../LIFECYCLE.md). Every
 dispatched agent's final message is its report, in the shape of [`../agent-report.md`](../agent-report.md) — that file is a
@@ -33,7 +34,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 
 | Agent | Skills it must be able to load |
 | --- | --- |
-| `bir` | the `bir-*` skills |
+| `bir` | none — it only dispatches the `product` and the `designer` |
 | `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest) |
 | `analyst` | `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |

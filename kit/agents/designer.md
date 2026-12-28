@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Dispatched by the `bir-prd` skill (a PRD), the `bir` agent or the `analyst` (a story), never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation.
+description: Dispatched by the `bir` agent (a PRD) or the `analyst` (a story), never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation.
 subagent_only: true
 permissions:
   - action: edit
@@ -41,8 +41,7 @@ If the skill is not registered, read it at
 This file says what differs for you.
 You write no commit or comment.
 
-**Input:** a design brief from the session that runs `bir-prd` (a PRD), the
-`bir` agent or the analyst (a story).
+**Input:** a design brief from the `bir` agent (a PRD) or the analyst (a story).
 It holds:
 
 - the story id and title, or the PRD path;

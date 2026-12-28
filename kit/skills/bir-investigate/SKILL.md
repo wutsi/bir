@@ -5,16 +5,30 @@ description: Use when the user says `bir-investigate <symptom or issue-id> [--dr
 
 # Investigate
 
-The first step for a bug: **`bir-investigate`** → `bir-groom` → `bir-ship`.
-
 Establish what is actually happening, and why.
 
-You investigate and file. You never fix the bug, write its plan or groom it.
-You dispatch no agent.
+## Entry: `bir-investigate <symptom or issue-id> [--dry-run]`
+
+The first step for a bug: **`bir-investigate`** → `bir-groom` → `bir-ship`.
+
+When you are **not** the `investigator` agent, you are the entry point.
+Do not investigate the bug yourself.
 
 **Argument:** `$ARGUMENTS` is a symptom in the user's words, or an issue id
 (`42` or `#42`), with an optional `--dry-run`.
 If the symptom or the id is missing, ask what the user sees.
+
+Then follow `~/.bir/kit/agents/bir.md` from its *Investigate a bug* to its end,
+as the `bir` agent would.
+It owns the dispatch of the `investigator`, the gates and the next command.
+
+When you **are** the `investigator`, the rest of this skill is your procedure.
+Your agent file says what you report.
+
+## The two modes
+
+You investigate and file. You never fix the bug, write its plan or groom it.
+You dispatch no agent.
 
 | Mode | A root cause is found |
 |---|---|
@@ -258,6 +272,19 @@ attachment.
 When the user then asks to file it, run *3. File* with the same findings.
 Do not investigate again.
 
+## A disputed root cause
+
+`The user disagrees with the root cause: <why>` sends you back to *1. Find the
+root cause*, with that reason as a hypothesis to test.
+
+- Test it as any other. Never accept it because the user said it.
+- A different root cause replaces the old one: correct the filed bug, and move
+  the old cause to `Ruled out`.
+- The same root cause stays: add the test that rejects the user's reason to
+  `Ruled out`, and say so in the report.
+- When neither can be proven, say in the bug that its root cause is not
+  established, and report `root cause not found`.
+
 ## 4. Clean up
 
 Do this for every result:
@@ -282,19 +309,8 @@ Give the result first, in one sentence. Then give:
 - the impact;
 - the issue's link, when you filed or updated one.
 
-When you filed a bug, end with the next command:
-
-```text
-Read the root cause on #<id>. If you agree: bir-groom <id>
-```
-
-After a dry run that found the root cause, end with this instead:
-
-```text
-Dry run: nothing was filed. To file this bug, say: file it
-```
-
-Stop there. Never run `bir-groom` yourself.
+Your agent file gives its shape.
+Never run `bir-groom` yourself.
 Why: a plan built on a wrong root cause looks right, and the user's reading is
 the check.
 

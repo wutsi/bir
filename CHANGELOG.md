@@ -11,7 +11,7 @@
     agents' reports, and never opens the PRD or the prototype.
   - Once the PRD is published, it offers to slice it into stories.
   - Once the stories are filed, it offers to groom the first one.
-  - It handles no bug, no plan revision and no sprint yet. Type those commands
+  - It handles no plan revision and no sprint yet. Type those commands
     in a plain session.
   - `bir-prd <feature>` in a plain session follows the same steps.
 - **The `product` slices a PRD into stories**, when `bir` dispatches it for
@@ -34,6 +34,16 @@
   - A story that stopped part-way carries on where it was.
   - `bir-ship 42` in a plain session follows the same steps. `bir-ship sprint`
     still needs a plain session.
+- **The `bir` agent has a bug investigated.** Describe what you see, or give the
+  issue's id.
+  - It dispatches the new `investigator`, which proves the root cause and files
+    the bug with its evidence.
+  - It then asks whether you agree with the root cause. It grooms the bug only
+    after your yes.
+  - If you disagree, the `investigator` tests your reason and corrects the bug.
+  - `bir-investigate <symptom>` in a plain session follows the same steps.
+  - A check the `tester` fails starts no investigation. You ask for it.
+  - Set its model in `agent_models.claude.investigator`. `opus` suits it.
 - **`bir-implement 42`, `bir-review 57` and `bir-deploy 57` run one phase
   alone.** `bir-implement` also fixes the findings of a review.
   - They are the procedures of the `developer`, the `reviewer` and the

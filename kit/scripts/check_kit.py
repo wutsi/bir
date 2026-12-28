@@ -19,7 +19,7 @@ from pathlib import Path
 AGENT_OUTCOMES = {"done", "handoff", "gate", "blocked"}
 SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
 # The skills that are an agent's procedure: its report uses the agents' outcomes, never an orchestrator's `staged`.
-AGENT_SKILLS = ("bir-groom", "bir-implement", "bir-review", "bir-deploy")
+AGENT_SKILLS = ("bir-groom", "bir-implement", "bir-review", "bir-deploy", "bir-investigate")
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/<max>", r"[0-9]\+/[0-9]\+"}
 PROFILE_ROOTS = (
@@ -837,6 +837,7 @@ TIGHT_FILES = (
     "kit/skills/bir-deploy/SKILL.md",
     "kit/skills/bir-deploy/conflict.md",
     "kit/agents/tester.md",
+    "kit/agents/investigator.md",
     "kit/agents/product.md",
     "kit/agents/bir.md",
     "kit/skills/bir-prd/SKILL.md",

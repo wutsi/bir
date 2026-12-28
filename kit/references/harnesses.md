@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `bir` agent and the `bir-story`, `bir-ship`, `bir-ship-sprint`, `bir-prd` and `bir-groom` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
+The `bir` agent and the `bir-story`, `bir-ship`, `bir-ship-sprint`, `bir-prd`, `bir-investigate` and `bir-groom` skills, which dispatch the analyst, developer, reviewer, deployer, tester, investigator and `product` agent, add two lines to the dispatch
 prompt. The designer writes no commit or comment, so its dispatchers pass neither:
 
 ```text
@@ -86,4 +86,4 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`bir-slice`, `bir-prd`, `bir-prototype`, `bir-investigate`, `bir-verify`, `bir-ship-sprint`, `bir-retro-sprint`) names the session's agent, never the skill.
+- **A skill run in the session** (`bir-slice`, `bir-prd`, `bir-prototype`, `bir-verify`, `bir-ship-sprint`, `bir-retro-sprint`) names the session's agent, never the skill.

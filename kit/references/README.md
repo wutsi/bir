@@ -47,6 +47,7 @@ The references are:
 | `reviewer` | `coding`, `api-and-data`, `security`, `tenancy`, `web`, `operations` and `privacy` |
 | `deployer` | none |
 | `tester` | none |
+| `investigator` | none |
 
 `tenancy` applies only to a multi-tenant repository; a single-tenant one skips
 it.

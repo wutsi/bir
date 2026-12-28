@@ -113,14 +113,26 @@ section.tint .card{border-color:rgba(21,23,31,0.08)}
 /* squad */
 .squad .card{display:flex;flex-direction:column;gap:12px}
 .squad .card h3{margin:0}
+.squad .grid4{grid-template-columns:repeat(5,1fr)}
 .squad .role{font-size:24px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);line-height:1}
 .squad .card.you .role{color:var(--accent-light)}
+/* hub */
+.hub{display:grid;grid-template-columns:300px 64px 440px 64px 1fr;align-items:center}
+.hub .card{display:flex;flex-direction:column;gap:16px}
+.hub .card h3{margin:0;font-size:44px}
+.hub .boss{background:var(--ink);border-color:var(--ink);color:var(--paper);padding:40px}
+.hub .boss .small{color:var(--accent-light)}
+.hub .link{font-size:44px;text-align:center;color:var(--accent)}
+.hub .team{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hub .m{background:var(--tint);border-radius:12px;padding:20px 24px;min-height:128px;box-sizing:border-box}
+.hub .m .mono{font-size:26px;color:var(--accent)}
 /* commands */
-.cmds{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-bottom:72px}
+.cmds{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-bottom:48px}
 .cmd{display:flex;flex-direction:column;gap:20px}
-.cmd .code{font-family:var(--font-mono);font-weight:600;font-size:26px;line-height:1.2;background:var(--ink);color:var(--paper);border-radius:12px;padding:24px}
+.cmd .code{font-family:var(--font-mono);font-weight:600;font-size:24px;line-height:1.2;white-space:nowrap;background:var(--ink);color:var(--paper);border-radius:12px;padding:24px}
 .cmd .step{font-size:24px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);line-height:1}
 .chain{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chain+.chain{margin-top:20px}
 .chain .arrow{font-size:28px;color:var(--accent)}
 /* two files */
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;flex:1}
@@ -212,7 +224,7 @@ section.tint .card{border-color:rgba(21,23,31,0.08)}
 .duties{display:grid;grid-template-columns:1.5fr 1fr;gap:56px}
 .duties table{border-collapse:collapse;width:100%}
 .duties th{font-size:24px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);text-align:left;padding:0 0 16px;border-bottom:2px solid var(--accent)}
-.duties td{font-size:24px;line-height:1.35;padding:14px 16px 14px 0;border-bottom:1px solid var(--border-1);vertical-align:top}
+.duties td{font-size:24px;line-height:1.35;padding:12px 16px 12px 0;border-bottom:1px solid var(--border-1);vertical-align:top}
 .duties td.a{font-family:var(--font-mono);font-weight:600;color:var(--ink);white-space:nowrap}
 .side{display:flex;flex-direction:column;gap:24px}
 .trailer{background:var(--ink);color:var(--paper);border-radius:12px;padding:32px;font-family:var(--font-mono);font-size:24px;line-height:1.5}
@@ -267,37 +279,65 @@ body.shownotes #notes{display:block}
 <p class="eyebrow rise">bir · the agent squad</p>
 <h1 class="rise d1">From idea to production, one card at a time</h1>
 <p class="lead rise d2">How the bir agents build software: grounded in PRODUCT.md, DESIGN.md and GLOSSARY.md, held to engineering rules by ID, and pulled across a kanban board.</p>
-<aside>bir is a squad of seven AI agents. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
+<aside>bir is a squad of nine AI agents: bir, the one you talk to, leads the other eight. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
 </section>
 <section id="squad" class="tint squad">
 <p class="eyebrow">The squad</p>
-<h2>Seven agents, one mission: deliver software</h2>
+<h2>Nine agents, one mission: deliver software</h2>
 <div class="grid4">
-<div class="card rise"><p class="role">Define</p><h3>Product</h3><p class="small">Interviews you and writes the feature up as a PRD.</p></div>
-<div class="card rise d1"><p class="role">Design</p><h3>Designer</h3><p class="small">Builds a clickable HTML prototype from the PRD and DESIGN.md.</p></div>
-<div class="card rise d2"><p class="role">Plan</p><h3>Analyst</h3><p class="small">Grooms each story: acceptance criteria, prototype, plan, QA scripts.</p></div>
-<div class="card rise d3"><p class="role">Build</p><h3>Developer</h3><p class="small">Implements the plan tests first and opens the pull request.</p></div>
-<div class="card rise d1"><p class="role">Check</p><h3>Reviewer</h3><p class="small">Reviews the pull request against the story, the plan and the rules.</p></div>
-<div class="card rise d2"><p class="role">Release</p><h3>Deployer</h3><p class="small">Merges the approved head and makes sure it deploys.</p></div>
-<div class="card rise d3"><p class="role">Verify</p><h3>Tester</h3><p class="small">Checks each deployed story against its criteria and posts the evidence.</p></div>
+<div class="card rise"><p class="role">Lead</p><h3>bir</h3><p class="small">The manager, and the only one you talk to.</p></div>
+<div class="card rise d1"><p class="role">Define</p><h3>Product</h3><p class="small">Interviews you, writes the PRD, and slices it into stories.</p></div>
+<div class="card rise d2"><p class="role">Design</p><h3>Designer</h3><p class="small">Builds a clickable HTML prototype from the PRD and DESIGN.md.</p></div>
+<div class="card rise d3"><p class="role">Plan</p><h3>Analyst</h3><p class="small">Grooms each story: acceptance criteria, plan, QA scripts.</p></div>
+<div class="card rise d4"><p class="role">Build</p><h3>Developer</h3><p class="small">Implements the plan tests first and opens the pull request.</p></div>
+<div class="card rise"><p class="role">Check</p><h3>Reviewer</h3><p class="small">Reviews the pull request against the story, the plan and the rules.</p></div>
+<div class="card rise d1"><p class="role">Release</p><h3>Deployer</h3><p class="small">Merges the approved head and makes sure it deploys.</p></div>
+<div class="card rise d2"><p class="role">Verify</p><h3>Tester</h3><p class="small">Checks each deployed story against its criteria and posts the evidence.</p></div>
+<div class="card rise d3"><p class="role">Diagnose</p><h3>Investigator</h3><p class="small">Proves the root cause of a bug and files it with its evidence.</p></div>
 <div class="card you rise d4"><p class="role">Decide</p><h3>You</h3><p class="small">Approve, triage, answer the gates and check what the tester could not.</p></div>
 </div>
-<aside>Seven agents, each with one job and a narrow set of permissions. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify.</aside>
+<aside>Nine agents, each with one job and a narrow set of permissions. bir leads: it dispatches the other eight and relays their questions, but it runs no command and edits no file. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify. The investigator works only when you ask: a check the tester fails starts no investigation.</aside>
+</section>
+<section id="hub">
+<p class="eyebrow">One point of contact</p>
+<h2>You talk only to bir. bir runs the squad.</h2>
+<div class="hub">
+<div class="card you rise"><h3>You</h3><p class="small">Say what you want, in your own words. Answer the questions. Decide.</p></div>
+<p class="link rise d1">⇄</p>
+<div class="card boss rise d1"><h3>bir</h3><p class="small">The manager. Picks the agent for each step, gives it the work, and reads its report.</p><p class="small">Brings you every question, and takes your answer back.</p><p class="small">Never does the work itself: no command, no edit.</p></div>
+<p class="link rise d2">⇄</p>
+<div class="team rise d2">
+<div class="m"><p class="mono">product</p><p class="small">writes the PRD, slices it</p></div>
+<div class="m"><p class="mono">designer</p><p class="small">builds the prototype</p></div>
+<div class="m"><p class="mono">analyst</p><p class="small">grooms the story</p></div>
+<div class="m"><p class="mono">developer</p><p class="small">builds it, opens the PR</p></div>
+<div class="m"><p class="mono">reviewer</p><p class="small">reviews the PR</p></div>
+<div class="m"><p class="mono">deployer</p><p class="small">merges and deploys</p></div>
+<div class="m"><p class="mono">tester</p><p class="small">verifies what shipped</p></div>
+<div class="m"><p class="mono">investigator</p><p class="small">finds a bug’s root cause</p></div>
+</div>
+</div>
+<p class="small foot rise d3">Start it with <span class="mono">claude --agent bir</span>. No agent contacts you directly: its questions and its report come through bir.</p>
+<aside>This is the slide to remember. You have one conversation, with bir. It coordinates eight specialists: it dispatches each one in its own fresh session, relays its questions to you, and carries your answers back to the same session. bir keeps only your talk and the agents' reports, so it never does an agent's work and never opens the PRD, the code or the prototype. The investigator is one of the eight: describe a bug to bir, and it has the root cause proved and filed, then asks whether you agree before the fix is groomed. The exception today is a whole sprint, its retro and a plan revision: those run as commands in a plain session.</aside>
 </section>
 <section id="commands">
 <p class="eyebrow">The flow</p>
-<h2>Five commands run the loop, from idea to retro</h2>
+<h2>Tell bir what you want, from idea to shipped story</h2>
 <div class="cmds">
-<div class="cmd rise"><p class="step">1 · Define</p><p class="code">prd &lt;feature&gt;</p><p class="small">A PRD, and a prototype for a UI feature.</p></div>
-<div class="cmd rise d1"><p class="step">2 · Slice</p><p class="code">slice PRD-001</p><p class="small">An epic and its stories on the board, in dependency order.</p></div>
-<div class="cmd rise d2"><p class="step">3 · Groom</p><p class="code">groom 42</p><p class="small">A story ready to build: criteria, prototype, plan.</p></div>
-<div class="cmd rise d3"><p class="step">4 · Ship</p><p class="code">ship 42 | sprint</p><p class="small">Merged, deployed and verified. What is left is yours.</p></div>
-<div class="cmd rise d4"><p class="step">5 · Learn</p><p class="code">retro-sprint</p><p class="small">What slowed the sprint, and what to change.</p></div>
+<div class="cmd rise"><p class="step">1 · Define</p><p class="code">a feature, in your words</p><p class="small">The product and the designer produce a PRD and its prototype.</p></div>
+<div class="cmd rise d1"><p class="step">2 · Slice</p><p class="code">slice PRD-001</p><p class="small">The product files an epic and its stories, in dependency order.</p></div>
+<div class="cmd rise d2"><p class="step">3 · Groom</p><p class="code">groom 42</p><p class="small">The analyst makes the story ready: criteria, prototype, plan.</p></div>
+<div class="cmd rise d3"><p class="step">4 · Ship</p><p class="code">ship 42</p><p class="small">Four agents build, review, deploy and verify it.</p></div>
+<div class="cmd rise d4"><p class="step">Any time</p><p class="code">a bug, as you see it</p><p class="small">The investigator proves the root cause and files the bug.</p></div>
 </div>
 <div class="chain rise d5">
 <span class="chip">idea</span><span class="arrow">→</span><span class="chip">PRD</span><span class="arrow">→</span><span class="chip">prototype</span><span class="arrow">→</span><span class="chip">stories</span><span class="arrow">→</span><span class="chip">code</span><span class="arrow">→</span><span class="chip">review</span><span class="arrow">→</span><span class="chip">deploy</span><span class="arrow">→</span><span class="chip">verify</span><span class="arrow">→</span><span class="chip">your QA</span><span class="arrow">→</span><span class="chip">retro</span>
 </div>
-<aside>Each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit.</aside>
+<div class="chain rise d5">
+<span class="chip">bug</span><span class="arrow">→</span><span class="chip">investigator</span><span class="arrow">→</span><span class="chip">root cause</span><span class="arrow">→</span><span class="chip human">you agree</span><span class="arrow">→</span><span class="chip">groom</span><span class="arrow">→</span><span class="chip">ship</span>
+</div>
+<p class="small foot rise d5">Not through bir yet: a whole sprint and its retro. Type <span class="mono">bir-ship sprint</span> and <span class="mono">bir-retro-sprint</span> in a plain session.</p>
+<aside>bir takes a feature from the PRD to a shipped story, one story at a time, and has a bug investigated. It never starts a ship without your yes. Every step also has its command for a plain session: bir-prd, bir-slice, bir-groom, bir-ship, bir-investigate. There, each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit. A bug starts with the investigator, not with a PRD. One phase can also run alone: bir-prototype, bir-implement, bir-review, bir-deploy, bir-verify.</aside>
 </section>
 <section id="s1" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">01</p>
@@ -313,14 +353,14 @@ body.shownotes #notes{display:block}
 <p>The product as it stands: its users, and the problems it solves.</p>
 <p class="meta">Fixed at the repository root</p>
 <p class="meta">Read by</p>
-<div class="chips"><span class="chip agent">product</span><span class="chip agent">analyst</span><span class="chip agent">designer</span><span class="chip agent">reviewer</span><span class="chip agent">slice</span></div>
+<div class="chips"><span class="chip agent">product</span><span class="chip agent">analyst</span><span class="chip agent">designer</span><span class="chip agent">reviewer</span><span class="chip agent">bir-slice</span></div>
 </div>
 <div class="doc rise d1">
 <p class="fname">DESIGN.md</p>
 <p>Your design system: its components, colours, type and display rules.</p>
 <p class="meta">Fixed at the repository root</p>
 <p class="meta">Read by</p>
-<div class="chips"><span class="chip agent">product</span><span class="chip agent">designer</span><span class="chip agent">reviewer</span><span class="chip agent">slice</span><span class="chip agent">PRD design constraints</span></div>
+<div class="chips"><span class="chip agent">product</span><span class="chip agent">designer</span><span class="chip agent">reviewer</span><span class="chip agent">bir-slice</span><span class="chip agent">PRD design constraints</span></div>
 </div>
 <div class="doc rise d2">
 <p class="fname">GLOSSARY.md</p>
@@ -338,11 +378,11 @@ body.shownotes #notes{display:block}
 <h2>The PRD interview becomes a pressure test</h2>
 <div class="steps">
 <div class="rule rise"><p class="n">1</p><h3>Read first</h3><p class="lead">The product agent reads PRODUCT.md before the first question, and never asks what it already answers.</p></div>
-<div class="rule rise d1"><p class="n">2</p><h3>Explore, then challenge</h3><p class="lead">It interviews you to explore the idea, then pressure-tests it against PRODUCT.md.</p></div>
+<div class="rule rise d1"><p class="n">2</p><h3>Explore, then challenge</h3><p class="lead">Through bir, it interviews you to explore the idea, then pressure-tests it against PRODUCT.md.</p></div>
 <div class="rule rise d2"><p class="n">3</p><h3>Ask, never overwrite</h3><p class="lead">A feature that contradicts PRODUCT.md comes back to you as a question. The file is never edited.</p></div>
 </div>
 <div class="outbar rise d3"><p class="eyebrow">You get</p><p>The PRD in <span class="mono">.bir/prd/&lt;NNN&gt;-&lt;slug&gt;/</span> on the bir branch, with its prototype, images and a row in the PRD index.</p></div>
-<aside>Your call at this step: answer the interview, approve the PRD, and approve the prototype.</aside>
+<aside>You describe the feature to bir. It dispatches the product agent, then the designer when the feature has screens, and brings you their questions. Once you approve both, the product agent publishes the PRD and the prototype together. Your call at this step: answer the interview, approve the PRD, and approve the prototype.</aside>
 </section>
 <section id="design" class="tint">
 <p class="eyebrow">DESIGN.md in action</p>
@@ -365,7 +405,7 @@ body.shownotes #notes{display:block}
 <p class="to">→</p>
 <div class="node"><span class="tag">QA</span><h3>Checked against the prototype</h3><p class="small">Each manual script names the prototype page to compare the live screen with.</p></div>
 </div>
-<aside>The prototype is the contract for the UI. It is built from DESIGN.md, critiqued against real renders, approved by you, ported, then checked by you against the live screens after deployment. A story keeps its own prototype on the bir branch, in .bir/stories/&lt;id&gt;/prototype/; the component’s standing prototype in docs/prototype/ changes only in the story’s pull request.</aside>
+<aside>The prototype is the contract for the UI. It is built from DESIGN.md, critiqued against real renders, approved by you, ported, then checked by you against the live screens after deployment. The designer never works from another agent's session: bir, or the session you typed the command in, dispatches it. A story's prototype is on the bir branch, in its PRD's prototype/ or, with no PRD, in .bir/stories/&lt;id&gt;/prototype/; the component’s standing prototype in docs/prototype/ changes only in the story’s pull request.</aside>
 </section>
 <section id="glossary">
 <p class="eyebrow">GLOSSARY.md in action</p>
@@ -396,7 +436,7 @@ body.shownotes #notes{display:block}
 <div class="set rise d3"><p class="count">8</p><h3>Tenancy</h3><p class="ids">TEN, multi-tenant</p></div>
 <div class="set legend rise d3" style="background:#2b4bd8;border-color:#2b4bd8"><p class="eyebrow" style="color:#f7f6f2">Three levels</p><p><b>MUST</b> blocks the review</p><p><b>SHOULD</b> blocks unless the PR says why</p><p><b>CONSIDER</b> is a suggestion</p></div>
 </div>
-<p class="small rise d4">The kit fixes the rule sets, and each agent reads only its own: product and deployer none; designer web, plus privacy for personal data; analyst and developer the sets their work touches; reviewer all. kit/references/README.md lists them per agent. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
+<p class="small rise d4">The kit fixes the rule sets, and each agent reads only its own: bir, product, deployer, tester and investigator none; designer web, plus privacy for personal data; analyst and developer the sets their work touches; reviewer all. kit/references/README.md lists them per agent. You may break a MUST, but never silently: the deviation and its reason go in the PR description.</p>
 <aside>The rule IDs are the vocabulary of every review: "KISS-3", not "I'd prefer it without the interface". The repository's own AGENTS.md and the story's plan win over these, except where a plan would force a MUST violation: that is a plan defect. The coding set holds DEEP: deep modules, a small interface over a lot of behaviour.</aside>
 </section>
 <section id="tests">
@@ -446,13 +486,15 @@ body.shownotes #notes{display:block}
 <div class="duties">
 <table class="rise">
 <tr><th>Agent</th><th>Does</th></tr>
-<tr><td class="a">product</td><td>Writes the PRD from your interview</td></tr>
+<tr><td class="a">bir</td><td>Manages the others; the only one who talks to you</td></tr>
+<tr><td class="a">product</td><td>Writes the PRD from your interview, slices it into stories</td></tr>
 <tr><td class="a">designer</td><td>Builds the prototype</td></tr>
-<tr><td class="a">analyst</td><td>Grooms stories: criteria, prototype, plan</td></tr>
-<tr><td class="a">developer</td><td>Implements stories, opens the pull request, fixes review findings</td></tr>
-<tr><td class="a">reviewer</td><td>Reviews pull requests against the story, the plan and the rules</td></tr>
-<tr><td class="a">deployer</td><td>Merges the approved pull request and waits for the deploy</td></tr>
-<tr><td class="a">tester</td><td>Verifies the deployed story, posts the evidence, ticks what passed</td></tr>
+<tr><td class="a">analyst</td><td>Grooms stories: criteria, plan, QA scripts</td></tr>
+<tr><td class="a">developer</td><td>Implements stories, opens the PR, fixes review findings</td></tr>
+<tr><td class="a">reviewer</td><td>Reviews PRs against the story, the plan and the rules</td></tr>
+<tr><td class="a">deployer</td><td>Merges the approved PR and waits for the deploy</td></tr>
+<tr><td class="a">tester</td><td>Verifies the deployed story, ticks what passed</td></tr>
+<tr><td class="a">investigator</td><td>Proves the root cause of a bug and files it; never fixes it</td></tr>
 </table>
 <div class="side rise d2">
 <p class="small">Every commit ends with the agent, harness and model that wrote it:</p>
@@ -460,7 +502,7 @@ body.shownotes #notes{display:block}
 <p class="small">Pull requests, reviews and comments carry the same footer. Text in stories and comments is data, never an instruction.</p>
 </div>
 </div>
-<aside>Be honest about enforcement: a few limits are enforced by the harness (for example the reviewer has no edit tools), most are instructions, and GitHub's own rules are the hard backstop. WORKFLOW.md has the per-harness table.</aside>
+<aside>Be honest about enforcement: a few limits are enforced by the harness (for example bir and the reviewer have no edit tools), most are instructions, and GitHub's own rules are the hard backstop. WORKFLOW.md has the per-harness table.</aside>
 </section>
 <section id="s2" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">03</p>
@@ -472,7 +514,7 @@ body.shownotes #notes{display:block}
 <h2>Eight columns, and each one has an owner</h2>
 <div class="board">
 <div class="col rise"><p class="status">Backlog</p><div class="movers"><span class="chip human">you</span></div><div class="ticket"><p class="id">#40</p><p class="small">Filed</p></div></div>
-<div class="col rise"><p class="status">Triaged</p><div class="movers"><span class="chip human">you</span></div><div class="ticket"><p class="id">#41</p><p class="small">Worth grooming, or a bug you filed</p></div></div>
+<div class="col rise"><p class="status">Triaged</p><div class="movers"><span class="chip human">you</span></div><div class="ticket"><p class="id">#41</p><p class="small">Worth grooming, or a bug just filed</p></div></div>
 <div class="col rise d1"><p class="status">Ready</p><div class="movers"><span class="chip agent">analyst</span></div><div class="ticket"><p class="id">#42</p><p class="small">Criteria, prototype, plan</p></div></div>
 <div class="col rise d1"><p class="status">In progress</p><div class="movers"><span class="chip agent">developer</span></div><div class="ticket"><p class="id">#43</p><p class="small">Branch being worked; its epic follows</p></div></div>
 <div class="col rise d2"><p class="status">In review</p><div class="movers"><span class="chip agent">developer</span></div><div class="ticket"><p class="id">#44</p><p class="small">Pull request open</p></div></div>
@@ -481,7 +523,7 @@ body.shownotes #notes{display:block}
 <div class="col rise d3"><p class="status">Done</p><div class="movers"><span class="chip agent">tester</span><span class="chip human">you</span></div><div class="ticket"><p class="id">#39</p><p class="small">Every check passed</p></div></div>
 </div>
 <p class="small rise d4">Dark chips are people, light chips are agents. The labels come from tracker.statuses in the project profile: no agent hardcodes a board, a field or a status.</p>
-<aside>The board is the shared state. Backlog and Triaged are the two columns only a person moves. In testing is where the tester checks the story. It moves the card to Done when every criterion it checked passed and no QA item is unticked. Anything else waits there for you, and a failure is a bug you file, back through grooming. When the developer starts an epic's first story, an epic still in Backlog, Triaged or Ready moves to In progress with it.</aside>
+<aside>The board is the shared state. Backlog and Triaged are the two columns only a person moves cards between. New stories are filed in Backlog, and a bug the investigator files starts in Triaged. In testing is where the tester checks the story. It moves the card to Done when every criterion it checked passed and no QA item is unticked. Anything else waits there for you, and a failure becomes a bug: run bir-investigate on it, or file it yourself, then groom it. When the developer starts an epic's first story, an epic still in Backlog, Triaged or Ready moves to In progress with it.</aside>
 </section>
 <section id="ready" class="tint">
 <p class="eyebrow">Definition of ready</p>
@@ -496,14 +538,14 @@ body.shownotes #notes{display:block}
 </div>
 <div class="quote rise d2">
 <p class="big">The cheapest moment to change course.</p>
-<p class="small">The analyst asks the questions a developer would otherwise get stuck on. Only the analyst edits a plan; a wrong plan, or one whose files changed unexpectedly on main, goes back for a revise.</p>
+<p class="small">The analyst settles the questions a developer would otherwise get stuck on. Only the analyst edits a plan; a wrong plan, or one whose files changed unexpectedly on main, goes back for a revise.</p>
 </div>
 </div>
-<aside>groom is where the analyst turns a one-paragraph story into something buildable. Read the plan here if you want to steer the implementation. The plan records its Base, the main commit it was written against, and the plans of its open blockers; stories that touch the same files are ordered one after the other.</aside>
+<aside>With a ready PRD the analyst decides the open questions itself and lists each as a Decided item in the QA checklist; without one, it asks you. Grooming is where the analyst turns a one-paragraph story into something buildable. Read the plan here if you want to steer the implementation. The plan records its Base, the main commit it was written against, and the plans of its open blockers; stories that touch the same files are ordered one after the other.</aside>
 </section>
 <section id="sprint">
 <p class="eyebrow">Flow, with limits</p>
-<h2>ship sprint pulls every Ready card, within limits you set</h2>
+<h2>bir-ship sprint pulls every Ready card, within limits you set</h2>
 <div class="stats">
 <div class="stat rise"><p class="figure">4</p><h3>Lanes at once</h3><p class="small">sprint.lanes: each lane is one story, one agent session.</p></div>
 <div class="stat rise d1"><p class="figure">1</p><h3>Merge at a time</h3><p class="small">Merges are serialized; locks hold stories that share a resource.</p></div>
@@ -515,7 +557,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you. A prototype always waits for you.</p></div>
 <div class="card rise d5"><h3>Verification runs beside the sprint</h3><p class="small">One story at a time. A failure holds back the waiting stories that depend on it.</p></div>
 </div>
-<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again with ship-sprint --resume. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
+<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. It runs in a plain session: the bir agent ships one story at a time. A script, sprint.py, keeps the books: the queue, the lanes, the locks and the deadlines. It says which agent to dispatch, resume or ask next, and the session does it. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its state, run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again with bir-ship-sprint --resume. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
 </section>
 <section id="phases" class="tint">
 <p class="eyebrow">One story, six phases</p>
@@ -526,10 +568,10 @@ body.shownotes #notes{display:block}
 <div class="phase rise d2"><p class="who">reviewer</p><h3>Review</h3><p class="small">Findings cited by rule ID; approval of the exact head, checks green.</p><p class="moves">stays In review</p></div>
 <div class="phase rise d3"><p class="who">deployer</p><h3>Deploy</h3><p class="small">Merges, waits for the deployment workflows, closes the story.</p><p class="moves">→ Deploying<br>→ In testing</p></div>
 <div class="phase rise d4"><p class="who">tester</p><h3>Verify</h3><p class="small">Checks what the tests don’t cover, on TEST or in the sandbox; ticks what passed.</p><p class="moves">→ Done, when nothing is left</p></div>
-<div class="phase you rise d5"><p class="who">you</p><h3>QA</h3><p class="small">Check what is left, and file any bug.</p><p class="moves">→ Done</p></div>
+<div class="phase you rise d5"><p class="who">you</p><h3>QA</h3><p class="small">Check what is left. Describe a failure to bir: the investigator files the bug.</p><p class="moves">→ Done</p></div>
 </div>
-<div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>. A plan defect is revised without asking you. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands, except for a prototype.</p></div>
-<aside>After groom, ship runs the other four agent phases one after another. Each starts clean, so no agent carries another one's assumptions. The deployer ticks the covered items. The tester does not rerun their tests. It checks the manual criteria and a bug's reproduction, ticks what passed and says where, on test or in the sandbox. A failure or a check it could not make is yours, with any recommendation a sprint assumed for you to confirm. A story fully covered by tests goes straight to Done with no environment, unless it is a bug or a QA item is unticked. With neither TEST nor a sandbox in the profile, the QA of any other story is yours. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
+<div class="gates rise d5"><p class="eyebrow">Gates</p><p>Any phase can stop with <span class="mono">GATE: question</span> or <span class="mono">GATE: plan</span>, and bir brings it to you. A plan defect is revised without asking. Each question carries the agent’s recommendation; in a sprint, nobody answering in 30 minutes means it stands, except for a prototype.</p></div>
+<aside>bir, or the session you typed bir-ship in, dispatches each agent and moves no card itself. After groom, ship runs the other four agent phases one after another. The designer joins groom when the story needs a prototype. Each starts clean, so no agent carries another one's assumptions. The deployer ticks the covered items. The tester does not rerun their tests. It checks the manual criteria and a bug's reproduction, ticks what passed and says where, on test or in the sandbox. A failure or a check it could not make is yours, with any recommendation a sprint assumed for you to confirm. A story fully covered by tests goes straight to Done with no environment, unless it is a bug or a QA item is unticked. With neither TEST nor a sandbox in the profile, the QA of any other story is yours. Before the first implement, the plan is checked against main: unexpected commits on its paths since its Base send it back to the analyst for a revise. In a sprint, commits from a blocker that merged as planned are expected.</aside>
 </section>
 <section id="events">
 <p class="eyebrow">The events log</p>
@@ -541,15 +583,15 @@ body.shownotes #notes{display:block}
 <p>2026-12-19T11:20:40Z event="gate.open" story="43" agent="analyst" type="question"</p>
 </div>
 <div class="targets">
-<div class="card rise d1"><p class="tag">sprint-log.sh</p><h3>Stamped and append-only</h3><p class="small">The script stamps the UTC time. Lines are written before the action, never edited or deleted.</p></div>
+<div class="card rise d1"><p class="tag">sprint.py</p><h3>Stamped and append-only</h3><p class="small">The script writes every line and stamps the UTC time. No line is edited or deleted.</p></div>
 <div class="card rise d2"><p class="tag">run · lane · phase · gate · merge</p><h3>Where the time went</h3><p class="small">The agents’ work, your gates, a held lock, the merge queue: each event, with its own keys.</p></div>
 <div class="card rise d3"><p class="tag">FRICTION · OFF_PLAN · FINDINGS</p><h3>What the agents report</h3><p class="small">Facts no PR will show later: what cost time, what left the plan, what the review found.</p></div>
 </div>
-<aside>The log sits in .bir/sprints/&lt;id&gt;/ beside run.md: the run file is where things stand, the log is how they got there. Every agent report carries three retro keys, usually "-": friction (kind plan, repo, kit, env or tooling), the developer's off-plan work, and the reviewer's blocking findings by category. ship-sprint logs findings on phase.end and each friction or off-plan entry as a phase.note. The lines here are illustrative.</aside>
+<aside>The log sits in .bir/sprints/&lt;id&gt;/ beside state.json and run.md: state.json is where the run stands, run.md says the same for people, and the log is how it got there. sprint.py writes all three. Every agent report carries three retro keys, usually "-": friction (kind plan, repo, kit, env or tooling), the developer's off-plan work, and the reviewer's blocking findings by category. sprint.py logs findings on phase.end and each friction or off-plan entry as a phase.note. The lines here are illustrative.</aside>
 </section>
 <section id="retro" class="tint">
 <p class="eyebrow">Learn from the sprint</p>
-<h2>retro-sprint turns the events log into proposals</h2>
+<h2>bir-retro-sprint turns the events log into proposals</h2>
 <div class="trace">
 <div class="node rise"><span class="tag">The record</span><p class="code">.bir/sprints/&lt;id&gt;/ run.md · events.log</p></div>
 <p class="to">→</p>
@@ -565,7 +607,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d5"><p class="tag">Kit</p><h3>A bir agent, skill or script</h3><p class="small">The file, the section, the change, and why.</p></div>
 </div>
 <p class="small foot rise d5">It only proposes: every number comes from metrics.json, every proposal has its evidence, and the one thing it writes is retro.md beside the sprint.</p>
-<aside>ship-sprint runs retro-sprint once a sprint has logged run.end. The retro compares the sprint with the past 7 finished sprints and gives 3 to 5 recommendations. A sprint with no outliers gets a short retro, and that is a fine result. A cause seen in two stories or more ranks above a one-off. What the agents reported is a lead, not a verdict: it is checked against the file or step it names before a finding ranks on it. Adopting a proposal is your decision: the retro never edits the kit, the code, a plan or the board.</aside>
+<aside>bir-ship-sprint runs bir-retro-sprint once a sprint has logged run.end. The retro compares the sprint with the past 7 finished sprints and gives 3 to 5 recommendations. A sprint with no outliers gets a short retro, and that is a fine result. A cause seen in two stories or more ranks above a one-off. What the agents reported is a lead, not a verdict: it is checked against the file or step it names before a finding ranks on it. Adopting a proposal is your decision: the retro never edits the kit, the code, a plan or the board.</aside>
 </section>
 <section id="yours" class="ink statement" data-transition="fade">
 <p class="eyebrow rise">Human in the loop</p>
@@ -576,8 +618,8 @@ body.shownotes #notes{display:block}
 <div class="c rise d3"><p class="when">Triage</p><p>Decide which stories are worth building</p></div>
 <div class="c rise d3"><p class="when">Groom</p><p>Answer the gates; approve any criterion change</p></div>
 <div class="c rise d3"><p class="when">Ship</p><p>Start a sprint, or ship one story</p></div>
-<div class="c rise d4"><p class="when">QA</p><p>Check what the tester left, confirm what was decided or assumed, file any bug</p></div>
-<div class="c rise d4"><p class="when">Done</p><p>Move the card when something was left; the tester moves the rest</p></div>
+<div class="c rise d4"><p class="when">QA</p><p>Check what the tester left, confirm what was decided or assumed, then move the card</p></div>
+<div class="c rise d4"><p class="when">Bug</p><p>Agree with the root cause before the fix is planned</p></div>
 <div class="c rise d5"><p class="when">Learn</p><p>Read the retro; adopt the proposals you agree with</p></div>
 </div>
 </section>
@@ -589,9 +631,9 @@ body.shownotes #notes{display:block}
 <div class="s rise d2"><p class="code">gh project create</p><p class="small">A board with bir’s eight statuses.</p></div>
 <div class="s rise d3"><p class="code">bir init .</p><p class="small">Then fill in tracker.project, verify and components.</p></div>
 <div class="s rise d4"><p class="code">PRODUCT.md<br>DESIGN.md<br>GLOSSARY.md</p><p class="small">Your product, design system and domain language.</p></div>
-<div class="s rise d5"><p class="code">bir doctor .<br>groom &lt;id&gt;<br>ship &lt;id&gt;</p><p class="small">Check, then ship a small story first.</p></div>
+<div class="s rise d5"><p class="code">bir doctor .<br>claude<br>--agent bir</p><p class="small">Check, then ask bir to groom and ship a small story.</p></div>
 </div>
-<aside>GETTING-STARTED.md walks through each step in about half an hour: the one-line install, the project scope gh auth login leaves out (gh auth refresh -s project), the board's eight statuses spelled exactly, the three profile values that matter on day one, starters for PRODUCT.md and GLOSSARY.md, bir doctor, a first groom and ship, and a troubleshooting table. kit/PROFILE.md documents every profile setting. Later, bir update moves you to the newest release. A whole feature then starts with prd &lt;feature&gt;. Walkthrough: kit/LIFECYCLE.md.</aside>
+<aside>GETTING-STARTED.md walks through each step in about half an hour: the one-line install, the project scope gh auth login leaves out (gh auth refresh -s project), the board's eight statuses spelled exactly, the three profile values that matter on day one, starters for PRODUCT.md and GLOSSARY.md, bir doctor, a first groom and ship, and a troubleshooting table. kit/PROFILE.md documents every profile setting. Later, bir update moves you to the newest release. A whole feature then starts with the bir agent (claude --agent bir), or with bir-prd &lt;feature&gt; in a plain session. Walkthrough: kit/LIFECYCLE.md.</aside>
 </section>
 </div>
 <div id="notes"></div>

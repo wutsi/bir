@@ -12,7 +12,8 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 In a plain session, `bir-prd <feature>` does the same.
 
 `bir` dispatches the `product`, then the `designer`, and brings you their questions.
-It handles this step, the slicing and the grooming: the others run in a plain session.
+It also slices the PRD, grooms and ships one story at a time, and has a bug investigated.
+A sprint, its retro and a plan revision run in a plain session.
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 

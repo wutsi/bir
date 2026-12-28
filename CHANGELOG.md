@@ -111,6 +111,11 @@
   - A story's changes no longer add a row to the PRD's §9, nor a *Deltas*
     section to `README.html`.
   - A story groomed before keeps the folder its `**Prototype:**` line names.
+- **The overview deck matches the kit again.** `docs/artifacts/HOW-BIR-WORKS.html`
+  shows the nine agents, led by `bir`.
+  - A new slide shows that you talk only to `bir`, which runs the other eight.
+  - The flow is what you say to `bir`. A bug's path has its own line.
+  - The sprint slides name `sprint.py` and the files it writes.
 
 ## v0.4.23
 

@@ -130,8 +130,7 @@ Before writing, read:
   personal data (`~/.bir/kit/references/README.md`);
 - the `web` rule set's principles *Prototype design process* and *Design system
   and content* (`prototype-design-process.md` and `design-system-and-content.md`
-  in `~/.bir/kit/references/engineering/web/`), whether or not the profile lists
-  `web`. They govern what you build;
+  in `~/.bir/kit/references/engineering/web/`). They govern what you build;
 - the design system (`DESIGN.md`), when it exists. Its components and display
   rules are the inventory you reuse;
 - the existing prototype pages and styles.

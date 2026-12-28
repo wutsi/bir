@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **The agents and skills agree on who does the QA after a deployment.** The
+  `deployer` now says that the `tester` verifies the story first. You check what
+  is left.
+- **The kit's pages match what the agents do.**
+  - The required agents include the `tester`.
+  - The `product` returns its questions as gates.
+  - The frontmatter keys include `main`.
+  - No file says that the profile lists the rule sets.
+
 ## v0.4.24
 
 - **The `bir` agent creates a PRD and its prototype with you.** Start it with

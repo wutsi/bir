@@ -207,15 +207,15 @@ The agents they dispatch do, and
 lists those skills.
 A run needs:
 
-- the four phase agents registered (`analyst`, `developer`, `reviewer`,
-  `deployer`);
+- the five phase agents registered (`analyst`, `developer`, `reviewer`,
+  `deployer`, `tester`);
 - the three design skills, for a `UI: yes` story.
 
 A missing agent, skill or profile value is a stop, never a fallback.
 The `designer` is the exception: the general-purpose helper replaces it.
 
-`bir-prd` is the exception. The `product` runs it directly, so it can ask the
-user.
+`bir-prd` is the procedure of the `product`.
+The `product` returns its questions as gates, and its dispatcher relays them.
 
 - It loads `brainstorming` and `grilling`. A missing skill is a stop, not a
   fallback.

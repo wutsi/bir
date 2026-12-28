@@ -36,7 +36,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | Agent | Skills it must be able to load |
 | --- | --- |
 | `bir` | none — it only dispatches the other agents |
-| `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest); `bir-slice` to slice a PRD |
+| `product` | `superpowers:brainstorming`, and the `bir-prd` skill, which also loads `grilling`; `bir-slice` to slice a PRD |
 | `analyst` | the `bir-groom` skill, `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | the `bir-implement` skill, `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | the `bir-review` skill — it reads, runs the repository's checks and posts its review |
@@ -64,7 +64,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 ### Skills in this repository
 
 `bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-ship-sprint` and `bir-retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
-`product` also loads `bir-prd`, and through it `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills),
+`grilling` comes from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
 the glossary and ADRs, and the glossary is the user's ([`../references/README.md`](../references/README.md#the-glossary)).
 
@@ -83,7 +83,7 @@ the same page.
   (linked from `~/.claude/agents/` and `~/.config/opencode/agents/`), which every install overwrites.
 - **No model in the agent files.** OpenCode's models are in `opencode.jsonc`, Claude Code's in the profile's
   `agent_models.claude`, which the story skills pass at dispatch. The frontmatter keys are `name`,
-  `description`, `subagent_only` and `permissions`; the renderer refuses any other.
+  `description`, `subagent_only`, `main` and `permissions`; the renderer refuses any other.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
   in [`templates/project-profile.yaml`](../../templates/project-profile.yaml); the static permissions are bound to the fixed layout
   (`.bir/prd/`, `.bir/stories/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).

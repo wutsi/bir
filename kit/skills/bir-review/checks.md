@@ -1,6 +1,6 @@
 # Reviewer: what to check
 
-The reviewer checks the diff against this list in *2. Review* of `reviewer.md`,
+The reviewer checks the diff against this list in *2. Review* of `SKILL.md`,
 in this order.
 
 ## Plan soundness

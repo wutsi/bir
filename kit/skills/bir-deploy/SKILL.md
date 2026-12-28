@@ -195,7 +195,7 @@ So read the story's branch first:
      ticks them.
 3. **Move the story:**
    `gh-board.sh set-status <id> "<tracker.statuses.in_testing>"`. The story is
-   not Done: the user runs the manual QA.
+   not Done: the `tester` or the user checks its `manual` QA items next.
 4. **Clean up**, from the main worktree, not from inside the story's:
    `bash ~/.bir/kit/scripts/story-cleanup.sh <branch>`.
 

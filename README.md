@@ -13,7 +13,7 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 
 | Agent | Mission |
 | --- | --- |
-| 🎖️ **bir** | The one you talk to: leads the product and the designer to your PRD and its prototype |
+| 🎖️ **bir** | The one you talk to: leads the product and the designer to your PRD, its prototype and its stories |
 | 🧭 **product** | Brainstorms the feature with you and writes it up as a PRD |
 | 🎨 **designer** | Builds an HTML prototype from the PRD |
 | 🔍 **analyst** | Gets each story ready for development: acceptance criteria, approved prototype, plan |
@@ -40,7 +40,7 @@ bir update
 ## Use it
 
 To specify a feature, start the `bir` agent in your project's folder (`claude --agent bir`, or pick it in OpenCode) and
-describe it in your own words. It creates the PRD and its prototype.
+describe it in your own words. It creates the PRD and its prototype, then its stories.
 
 For every step, open your coding agent in your project's folder and type:
 

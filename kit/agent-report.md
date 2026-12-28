@@ -53,8 +53,8 @@ NOTES: <one or two lines; for GATE: question, one question per line, each with i
   and one item per answer in the story description's `## QA` checklist, after the `AC<n>` items and before the
   `**Plan:**` line: `- [ ] Assumed — <question, a few words>: <answer>` (`gh issue edit <id> --body-file`; the analyst
   writes its own as part of its description edit). The user confirms each at QA, or files a bug or runs `revise <id>`.
-- `GATE: approval` — the product owner's approval of a finished document (the PRD); `NOTES` carries its path and
-  summary.
+- `GATE: approval` — the product owner's approval of a finished document (the PRD), or of a PRD's split into stories.
+  `NOTES` carries the document's path and summary, or the split's table, which may take it past two lines.
 - `OUTCOME: blocked` — the agent stopped on an error or an unresolvable conflict; `NOTES` says why.
 - `staged` is not an agent outcome: the `bir-story` skill reports it under `--to-review`, and a skill's own child contract
   may define others — they never appear in an agent's `OUTCOME`.

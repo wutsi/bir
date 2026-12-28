@@ -9,8 +9,14 @@
   - It only orchestrates: it runs no skill and no command, and edits no file.
   - Each agent works in its own context. `bir` keeps only your talk and the
     agents' reports, and never opens the PRD or the prototype.
+  - Once the PRD is published, it offers to slice it into stories.
   - It handles no other step yet. Type the other commands in a plain session.
   - `bir-prd <feature>` in a plain session follows the same steps.
+- **The `product` slices a PRD into stories**, when `bir` dispatches it for
+  `slice PRD-NNN`.
+  - It runs `bir-slice` in a new session, from the published PRD alone.
+  - It files nothing before you approve the split.
+  - `bir-slice PRD-NNN` in a plain session works as before.
 - **The `product` no longer dispatches the `designer`.**
   - Your questions and approvals pass through one agent instead of two.
   - The `product` publishes the PRD and the prototype together, once you

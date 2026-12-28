@@ -639,6 +639,15 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("Open the PRD, the prototype or the code", main)
         self.assertIn("For a PRD, the brief holds paths only", designer)
 
+    def test_the_product_slices_a_prd_through_the_skill(self):
+        main, product = self.flat("kit/agents/bir.md"), self.flat("kit/agents/product.md")
+        for text in (main, product):
+            self.assertIn("`slice PRD-NNN`", text)
+        self.assertIn("Run the `bir-slice` skill in full", product)
+        self.assertIn("File nothing before the owner approves the split.", product)
+        self.assertIn("in a **new session**", main)
+        self.assertIn("The `product` ends with `GATE: approval`.", self.flat("kit/skills/bir-slice/SKILL.md"))
+
     def test_the_prd_steps_live_in_bir_alone(self):
         skill = self.flat("kit/skills/bir-prd/SKILL.md")
         self.assertIn("~/.bir/kit/agents/bir.md", skill)

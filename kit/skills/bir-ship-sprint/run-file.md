@@ -111,6 +111,8 @@ A re-run keeps them.
 
 The *Open gates* table holds each open gate's questions from its `NOTES`,
 verbatim, and any answers so far.
+For an analyst's or a designer's gate, the *Questions* cell also names the
+defect the `revise` was sent and its worktree.
 Remove a gate's row once its answer reaches the session.
 
 ## A re-run
@@ -161,6 +163,9 @@ This is the `bir-story` skill's re-dispatch (its *A harness that cannot resume a
 child*).
 
 - Dispatch its agent from the start-point table.
+- For an analyst's or a designer's gate, dispatch `analyst revise <id>` instead,
+  with the defect and the worktree. It hands off again when the prototype is
+  not approved.
 - Pass the questions from the *Open gates* row, and the answers so far.
 - Why: a new orchestrator session usually cannot resume an earlier session's
   child.

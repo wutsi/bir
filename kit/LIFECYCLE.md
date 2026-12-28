@@ -12,7 +12,7 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 In a plain session, `bir-prd <feature>` does the same.
 
 `bir` dispatches the `product`, then the `designer`, and brings you their questions.
-It handles this step and the next one: the others run in a plain session.
+It handles this step, the slicing and the grooming: the others run in a plain session.
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
@@ -69,7 +69,11 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 
 ## 4 · Groom the story
 
-**You say:** `bir-groom <story-id>`
+**You say:** "groom <story-id>" to the `bir` agent, or yes when it offers to groom a story it just sliced.
+In a plain session, `bir-groom <story-id>` does the same.
+
+Either way, the session dispatches the `analyst`, and the `designer` when the story needs a prototype. It brings you
+their questions.
 
 **The agent does:** 
 1. The `analyst` reads the story, the code it touches and the PRD it cites. 
@@ -77,7 +81,7 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
    With a ready PRD, it decides them, and lists each as a `Decided — …` item in the
    story's `## QA` checklist. Without one, it asks you.
 3. It rewrites the story with acceptance criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype 
-(or has the designer build or extend one). To see the design before you groom, run `bir-prototype <story-id>`: `bir-groom`
+(or hands off, and the `designer` builds or extends one for you to approve). To see the design before you groom, run `bir-prototype <story-id>`: `bir-groom`
 reuses the prototype you approved
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.

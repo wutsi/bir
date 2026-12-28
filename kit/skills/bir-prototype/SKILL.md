@@ -18,12 +18,11 @@ Never guess it, and never accept a free-form idea: suggest `bir-prd <feature>`.
 
 | You are | Follow | The user's answers |
 |---|---|---|
-| in the user's session | every section but *Dispatch the build* | ask the user directly |
+| in the user's session | every section | ask the user directly |
 | the `designer`, dispatched with a brief | *Build the prototype* and *Done when*; your agent file says the rest | return a gate |
-| the `analyst` | *Dispatch the build*, from your own file | relay the gates |
 
 `story.md`, beside this file, holds what is specific to a story.
-The analyst follows it too, when it grooms.
+The `analyst` follows it too, when it grooms, and builds nothing itself.
 
 ## 1. Read the input
 
@@ -320,32 +319,6 @@ Then the next command:
 | a story | `bir-groom <id>` |
 | a PRD with no epic yet | `bir-slice PRD-NNN` |
 | a PRD already sliced | `bir-groom <id>`, for its stories still to groom |
-
-## Dispatch the build
-
-The `analyst` never builds the prototype itself.
-Why: the renders and the critiques would fill its context.
-For a PRD, the `bir` agent dispatches the `designer`, as its own file says.
-
-Dispatch the first of these that is registered, with the brief your own file
-describes:
-
-1. the `designer` subagent (the `subagent` tool, `agent: designer`);
-2. the harness's general-purpose helper (`~/.bir/kit/references/harnesses.md`).
-   Start its prompt with
-   `You are the designer: follow ~/.bir/kit/agents/designer.md.`
-
-When the subagent tool takes a `model`, pass the profile's
-`agent_models.<harness>.designer` (`claude` under Claude Code), if set.
-Wait for its report:
-
-| Its report | Do |
-|---|---|
-| `OUTCOME: gate`, `GATE: question` | answer it or relay it, as your own file says, one question at a time; resume the same session with the answers |
-| `GATE: prototype` | show the user the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
-| the user gives feedback | resume the same session with it |
-
-Repeat until the user approves.
 
 ## Done when
 

@@ -1,8 +1,8 @@
 # Analyst: revise a plan
 
 The analyst runs this playbook for `revise <story-id>`, after *Start in a fresh
-grooming worktree* and *Resolve the story and its board* in `analyst.md`.
-Section names below are `analyst.md`'s unless a file is named.
+grooming worktree* and *Resolve the story and its board* in `SKILL.md`.
+Section names below are `SKILL.md`'s unless a file is named.
 
 `revise <story-id>` changes the plan of a groomed story where it stands.
 It fixes one of these:
@@ -76,9 +76,13 @@ A defect elsewhere is a new story: report it.
 ## 4. A prototype delta
 
 A revision that needs a screen or a state the approved prototype does not show
-runs `~/.bir/kit/skills/bir-prototype/story.md` for that delta only.
-It gates on `GATE: prototype`, as there.
-Never change an approved prototype otherwise.
+follows *2. Prototype* for that delta only.
+It hands off, and carries on once the delta is approved.
+
+- Pass the criteria gate (§2 above) before the handoff.
+- A resume that changes the story goes through that gate too. Hand off again
+  after it.
+- Never change an approved prototype otherwise.
 
 ## 5. Write, publish and close the loop
 

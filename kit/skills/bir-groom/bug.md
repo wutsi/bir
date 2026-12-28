@@ -1,6 +1,6 @@
 # Analyst: grooming an investigated bug
 
-The analyst follows this playbook in *1. Enrich* of `analyst.md`, for a bug
+The analyst follows this playbook in *1. Enrich* of `SKILL.md`, for a bug
 whose body has a `## Root cause` section.
 The `bir-investigate` skill wrote that section.
 The bug's QA entries follow `qa.md`, *Grooming a bug*.

@@ -1,6 +1,6 @@
 ---
 name: bir-story
-description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and tester agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
+description: Use to take a story through its lifecycle by orchestrating the analyst, designer, developer, reviewer, deployer and tester agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
 ---
 
 # Story workflow
@@ -50,8 +50,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 
 | Mode | Agent | The agent's done |
 |---|---|---|
-| `groom <story-id>` | `analyst` | `STATUS: <tracker.statuses.ready>`, `NEXT: implement <id>` |
-| `revise <story-id>` | `analyst` | `PLAN: <URL>`, `STATUS` unchanged, `NEXT: re-read the plan, then resume` (or `your QA: …` for a story in testing); `NEXT: implement <id>` when no gated agent waits |
+| `groom <story-id>` | `analyst`, and `designer` on its handoff | `STATUS: <tracker.statuses.ready>`, `NEXT: implement <id>` |
+| `revise <story-id>` | `analyst`, and `designer` on its handoff | `PLAN: <URL>`, `STATUS` unchanged, `NEXT: re-read the plan, then resume` (or `your QA: …` for a story in testing); `NEXT: implement <id>` when no gated agent waits |
 | `implement <story-id>`, `push <story-id>` | `developer` | `NEXT: review <pr>` |
 | `review <pr-number>` | `reviewer` | `APPROVAL: yes`, `NEXT: merge <pr>`; or `OUTCOME: handoff`, `NEXT: implement <id>` |
 | `merge <pr-number>` | `deployer` | `STATUS: <tracker.statuses.in_testing>`, `NEXT: none`; or a handoff: `NEXT: review <pr>` (new head) or `NEXT: implement <id>` (semantic) |
@@ -60,8 +60,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 
 - `analyst` is dispatched for `groom` and `revise` only.
 - `tester` is dispatched for `ship` only, as `ship.md`, *The tester*, says.
-- `designer` is a child of the analyst for a story. The `bir` agent
-  dispatches it for a PRD. Never dispatch it from this skill.
+- `designer` is dispatched only on an `analyst` handoff, as *A prototype
+  handoff* says.
 
 ## Dispatch
 
@@ -76,8 +76,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   running, the phase is not finished. Resume its session, and never treat it as
   done.
 - **Use the harness's subagent tool** with the agent ID above (`analyst`,
-  `developer`, `reviewer`, `deployer`, `tester`). Never a generic agent, never
-  `fork`.
+  `designer`, `developer`, `reviewer`, `deployer`, `tester`). Never a generic
+  agent, never `fork`. *A prototype handoff* has the one exception.
   Pass:
   - the mode's id;
   - the repository path;
@@ -113,16 +113,25 @@ Act on the report:
 | `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `bir-ship-sprint` stages its stories the same way, on its own routing |
 | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | dispatch as *A plan gate* says, below |
 | `OUTCOME: gate`, any other `GATE` | show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`); send their answer to the same child session, and wait |
-| `OUTCOME: handoff` | the phase ended as expected and another agent continues: in `ship`, follow `NEXT`; in an explicit mode, report it and stop |
+| the analyst's `OUTCOME: handoff`, `NEXT: build the prototype` | *A prototype handoff*, below, in every mode |
+| any other `OUTCOME: handoff` | the phase ended as expected and another agent continues: in `ship`, follow `NEXT`; in an explicit mode, report it and stop |
 | `OUTCOME: blocked` | report `NOTES`, and stop |
 | an unknown agent | report the block (`<agent>` is not registered), and tell the user to register or reload the agents; never fall back to a generic agent, and never do the phase yourself |
+
+**A prototype handoff.**
+The analyst needs a prototype, or a delta, that it does not build.
+Follow *The prototype of a story* in `~/.bir/kit/agents/bir.md`, to the
+analyst's next report.
+The *Dispatch* of that file says how to replace a `designer` that is not
+registered.
 
 **A plan gate.**
 A phase agent found a defect in the plan, which it may not edit.
 
 1. Show the user the defect in `NOTES`. Do not ask whether to revise it
    (`~/.bir/kit/references/principles/decision.md`).
-2. Run the `revise` mode with that defect. Relay the analyst's own gates.
+2. Run the `revise` mode with that defect. Relay the analyst's own gates, and
+   follow its handoff.
    - When the analyst reports `NEXT: plan unchanged` (the user refused its
      acceptance-criteria change), stop and report. The defect is still there.
    - Otherwise send the gated session
@@ -155,15 +164,9 @@ Before it, check that the code the plan stands on has not moved since its
 
 ### `groom <story-id>`
 
-Grooming starts from `tracker.statuses.backlog` or `tracker.statuses.triaged`:
-dispatch `analyst <story-id>`.
-
-- If the issue has an open sub-issue, it is an epic, not a story. Stop and say
-  so. Read the issue's `sub_issues_summary` over REST; `completed` below `total`
-  means an open sub-issue.
-- Relay its question and prototype gates.
-- On done, report `PLAN`, `PROTOTYPE` and `STATUS`. The next action is
-  `implement <id>`.
+Follow `~/.bir/kit/agents/bir.md` from its *Groom a story* to its end, as the
+`bir` agent would.
+It owns the dispatches, the gates and the report.
 
 ### `revise <story-id> [<defect>]`
 
@@ -178,6 +181,8 @@ Dispatch `analyst revise <story-id>` with the defect.
   story.
 - A change to an acceptance criterion comes back as a `GATE: question`. Relay
   it, and resume with the answer.
+- A change that needs a screen or a state the approved prototype does not show
+  comes back as a handoff (*A prototype handoff*).
 - On done, report `PLAN` and what changed. The next action is the step that was
   waiting (`NEXT`). For a story in testing, it is the user's QA against the
   revised checklist.

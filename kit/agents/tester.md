@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Dispatched by the `bir-story` skill (`ship <id>`) or `bir-ship-sprint`, never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`), or by `bir-ship-sprint`, never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
 permissions:
     -   action: edit
         resource: "*"
@@ -124,6 +124,7 @@ Its table still says when an environment is usable.
 |---|---|
 | `test` is usable | `test` |
 | `sandbox` is usable | `sandbox`. Give the reason `test` was not usable |
+| the profile has neither `environment.test.urls` nor `environment.sandbox` | nowhere: post no comment, tick nothing, and go to *Report* |
 | any other | nowhere: post no comment, and report `blocked` with the reason for each |
 
 - Choose once, for the whole story.
@@ -209,6 +210,7 @@ It holds when there was nothing to check.
 | every criterion `PASS`, and an item is unticked | `done` | `tracker.statuses.in_testing` | `your QA: <the unticked items>` |
 | a `FAIL`, a bug's `BUG` included | `done` | `tracker.statuses.in_testing` | `bir-investigate <the failure>` |
 | no `FAIL`, and a `NOT VERIFIED` | `done` | `tracker.statuses.in_testing` | `your QA: <the criteria>` |
+| no environment in the profile | `done` | `tracker.statuses.in_testing` | `your QA: <the unticked items>` |
 | no usable environment, or any error | `blocked` | `tracker.statuses.in_testing` | `bir-ship <id>` |
 
 A `FAIL` is a result, not an error: your *Done when* is met.
@@ -216,9 +218,12 @@ A `FAIL` is a result, not an error: your *Done when* is met.
 `GATE: -`, `STORY: #<id>`, `PR`, and `-` for the other keys.
 `NOTES` holds:
 
+- with no environment in the profile, only `not verified: the profile has
+  neither environment.test.urls nor environment.sandbox`;
 - first, `verified on <env>: <n> pass, <n> fail, <n> not verified`, with `none`
   as the environment when there was nothing to check;
 - the number of criteria covered by tests;
+- when an item is left to the user, the story's `**QA:**` link;
 - the comment's URL;
 - each failed criterion, with what was expected and what was seen;
 - each `NOT VERIFIED` criterion, with its reason.

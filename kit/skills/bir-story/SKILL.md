@@ -13,7 +13,6 @@ You orchestrate one story through its lifecycle. The agents own the work. You:
 - follow its report.
 
 You never implement, review, merge, push, edit the board or touch git yourself.
-The one exception is the read-only fetch and log of *Plan drift*.
 
 **Arguments:** `$ARGUMENTS` is `<mode> <id>`.
 
@@ -59,7 +58,7 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 | `ship <story-id> --to-review` | `developer` → `reviewer` | `OUTCOME: staged`, `STATUS: <tracker.statuses.review>` |
 
 - `analyst` is dispatched for `groom` and `revise` only.
-- `tester` is dispatched for `ship` only, as `ship.md`, *The tester*, says.
+- `tester` is dispatched for `ship` only.
 - `designer` is dispatched only on an `analyst` handoff, as *A prototype
   handoff* says.
 
@@ -109,12 +108,12 @@ Act on the report:
 
 | The report | Do |
 |---|---|
-| `OUTCOME: done` | in `ship`, follow `NEXT`, except the tester's, which is for the user; in an explicit mode, report the result and stop |
+| `OUTCOME: done` | in `ship`, what *Ship* says; in an explicit mode, report the result and stop |
 | `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `bir-ship-sprint` stages its stories the same way, on its own routing |
 | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | dispatch as *A plan gate* says, below |
 | `OUTCOME: gate`, any other `GATE` | show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`); send their answer to the same child session, and wait |
 | the analyst's `OUTCOME: handoff`, `NEXT: build the prototype` | *A prototype handoff*, below, in every mode |
-| any other `OUTCOME: handoff` | the phase ended as expected and another agent continues: in `ship`, follow `NEXT`; in an explicit mode, report it and stop |
+| any other `OUTCOME: handoff` | the phase ended as expected and another agent continues: in `ship`, what *Ship* says; in an explicit mode, report it and stop |
 | `OUTCOME: blocked` | report `NOTES`, and stop |
 | an unknown agent | report the block (`<agent>` is not registered), and tell the user to register or reload the agents; never fall back to a generic agent, and never do the phase yourself |
 
@@ -127,18 +126,7 @@ registered.
 
 **A plan gate.**
 A phase agent found a defect in the plan, which it may not edit.
-
-1. Show the user the defect in `NOTES`. Do not ask whether to revise it
-   (`~/.bir/kit/references/principles/decision.md`).
-2. Run the `revise` mode with that defect. Relay the analyst's own gates, and
-   follow its handoff.
-   - When the analyst reports `NEXT: plan unchanged` (the user refused its
-     acceptance-criteria change), stop and report. The defect is still there.
-   - Otherwise send the gated session
-     `The plan is revised: re-read it where the story's Plan line points, then carry on`.
-3. If the same defect gates again after its revision, ask the user.
-
-A revision never counts as a review round, and the story keeps its status.
+Follow *A plan gate* in `~/.bir/kit/agents/bir.md`.
 
 **A harness that cannot resume a child** re-dispatches the same agent for the
 same phase.
@@ -147,18 +135,6 @@ same phase.
 - After any other gate, pass the questions already asked and the answers so far.
   The later phases rebuild their state from git, the pull request and the story.
   The analyst's answers exist only in its session.
-
-## Plan drift
-
-A first developer dispatch is one for a story with all of these:
-
-- no pull request;
-- no branch on `origin`;
-- no local branch or worktree (`git worktree list`);
-- a status of `tracker.statuses.ready` or `tracker.statuses.in_progress`.
-
-Before it, check that the code the plan stands on has not moved since its
-`**Base:**`, as `~/.bir/kit/skills/bir-story/plan-drift.md` says.
 
 ## Modes
 
@@ -188,13 +164,13 @@ Dispatch `analyst revise <story-id>` with the defect.
   revised checklist.
 - With no gated agent waiting, the analyst reports `NEXT: implement <id>`.
   Report `implement <id>` as the next action.
-  Under `ship`, dispatch the developer instead (*Plan drift*).
 - Under `ship`, a revision is part of a plan gate, not a start point.
 
 ### `implement <story-id>` and `push <story-id>`
 
-Dispatch `developer <story-id>`.
-Run *Plan drift* first when the story has no pull request yet.
+Dispatch `developer implement <story-id>`.
+On a first run, it checks that the default branch has not moved under the plan.
+It ends with a `GATE: plan` when it has (*A plan gate*).
 
 - `push` is the same mode, kept as an alias.
 - On done, report `PR` and `STATUS`. Next is `review <pr>`.
@@ -294,11 +270,13 @@ Once the bug has shipped, the user checks the original criterion again with
 
 ## Ship
 
-`ship <story-id>` runs the phases in sequence, each in a fresh agent session, as
-`~/.bir/kit/skills/bir-story/ship.md` says:
+Follow `~/.bir/kit/agents/bir.md` from its *Ship a story* to its end, as the
+`bir` agent would.
+It owns the dispatches, the gates and the routing.
 
-1. Resolve the start point from the start-point table.
-2. Follow each report's `NEXT`.
+- Pass `--to-review` on. The chain then ends at the reviewer's approval: report
+  `OUTCOME: staged`, with `PR` and the story's `STATUS`.
+- For what is left to the user, add what *Your QA* names.
 
 ## Report
 
@@ -322,7 +300,6 @@ Stop instead of guessing when:
 - the profile is missing, or its platform is not GitHub;
 - an agent is not registered;
 - an agent is blocked;
-- `ship` cannot resolve the status, or finds several pull requests;
 - a gate needs the user's answer.
 
 Never guess a story or a pull request.
@@ -336,8 +313,8 @@ One of these holds, and the user knows why:
   removed.
 - The reviewer handed a pass to the developer, and the chain is at the
   developer.
-- In `ship`, the tester reported `done`, or it needs an environment and none is
-  configured.
+- In `ship`, the tester reported `done`, or the developer reported nothing left
+  to ship.
 - With `--to-review`, the reviewer approved, and the report is
   `OUTCOME: staged`.
 - The chain stopped on `blocked` (a branch the deployer could not delete

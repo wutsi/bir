@@ -2,7 +2,7 @@
 
 The reviewer follows this playbook on a re-run, and on every review after
 round 1.
-Section names are `reviewer.md`'s.
+Section names are `SKILL.md`'s.
 
 ## Where the re-run stands
 

@@ -13,7 +13,7 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 
 | Agent | Mission |
 | --- | --- |
-| 🎖️ **bir** | The one you talk to: leads the product, the designer and the analyst to your PRD, its prototype and its stories ready to build |
+| 🎖️ **bir** | The one you talk to: leads the others, from your PRD and its prototype to each story shipped |
 | 🧭 **product** | Brainstorms the feature with you and writes it up as a PRD |
 | 🎨 **designer** | Builds an HTML prototype from the PRD |
 | 🔍 **analyst** | Gets each story ready for development: acceptance criteria, approved prototype, plan |
@@ -40,7 +40,7 @@ bir update
 ## Use it
 
 To specify a feature, start the `bir` agent in your project's folder (`claude --agent bir`, or pick it in OpenCode) and
-describe it in your own words. It creates the PRD and its prototype, then its stories, and grooms them one at a time.
+describe it in your own words. It creates the PRD and its prototype, then its stories, grooms them one at a time, and ships each one when you say so.
 
 For every step, open your coding agent in your project's folder and type:
 
@@ -52,6 +52,9 @@ bir-prototype 42 | PRD-001 → its screens as HTML pages, to approve before the 
 bir-groom 42               → a story ready to build
 revise 42                  → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
 bir-ship 42 | sprint       → merged, deployed and verified; what is left to check is yours
+bir-implement 42           → one phase alone: its code and pull request, or the fixes its review asked for
+bir-review 57              → one phase alone: the review of its pull request
+bir-deploy 57              → one phase alone: the approved pull request merged and deployed
 bir-verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
 bir-retro-sprint           → after a sprint: where the time went, and what to change
 ```
@@ -78,7 +81,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the eight agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
+│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
 │   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify and bir-investigate use), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)

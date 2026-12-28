@@ -18,6 +18,8 @@ from pathlib import Path
 
 AGENT_OUTCOMES = {"done", "handoff", "gate", "blocked"}
 SKILL_OUTCOMES = AGENT_OUTCOMES | {"staged"}
+# The skills that are an agent's procedure: its report uses the agents' outcomes, never an orchestrator's `staged`.
+AGENT_SKILLS = ("bir-groom", "bir-implement", "bir-review", "bir-deploy")
 ROUND_TOKENS = {"n", "<n>", "1", "2", "3", "Final"}
 CONFLICT_PATTERNS = {"<n>/<max>", r"[0-9]\+/[0-9]\+"}
 PROFILE_ROOTS = (
@@ -75,7 +77,8 @@ def _scan(root: Path):
 def check_outcomes(root: Path) -> list[str]:
     findings = []
     for path in _agent_files(root) + _skill_files(root) + _playbook_files(root):
-        allowed = SKILL_OUTCOMES if "kit/skills/" in path.as_posix() else AGENT_OUTCOMES
+        orchestrator = "kit/skills/" in path.as_posix() and path.parent.name not in AGENT_SKILLS
+        allowed = SKILL_OUTCOMES if orchestrator else AGENT_OUTCOMES
         for number, line in enumerate(_read(path), 1):
             for match in re.finditer(r"OUTCOME:\s*([A-Za-z]+(?:\|[A-Za-z]+)*)", line):
                 for token in match.group(1).split("|"):
@@ -296,7 +299,7 @@ def check_rounds(root: Path) -> list[str]:
 
 
 # The deployer resolves a conflict, and counts its passes, in the playbook it loads for one.
-DEPLOYER_CONFLICT = "kit/playbooks/deployer/conflict.md"
+DEPLOYER_CONFLICT = "kit/skills/bir-deploy/conflict.md"
 
 
 def check_conflict_passes(root: Path) -> list[str]:
@@ -308,7 +311,7 @@ def check_conflict_passes(root: Path) -> list[str]:
                 findings.append(
                     f"{_rel(path, root)}:{number}: unexpected Conflict-Pass value {value!r} (use <n>/<max>)"
                 )
-    for required in (DEPLOYER_CONFLICT, "kit/agents/reviewer.md"):
+    for required in (DEPLOYER_CONFLICT, "kit/skills/bir-review/SKILL.md"):
         path = root / required
         if path.exists() and "Conflict-Pass: " not in path.read_text():
             findings.append(f"{required}: missing the Conflict-Pass trailer")
@@ -377,13 +380,15 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
     return findings
 
 
-NEXT_MODES = {"implement", "review", "merge", "revise"}
-NEXT_TARGET = re.compile(r"NEXT:\s*(implement|review|merge|revise)\b")
+NEXT_MODES = {"implement", "review", "merge", "verify", "revise"}
+NEXT_TARGET = re.compile(r"NEXT:\s*(implement|review|merge|verify|revise)\b")
 NEXT_HANDLER = ("→", "dispatch", "record it")
 
 
 def _next_handled(root: Path, mode: str) -> bool:
-    for path in sorted(root.glob("kit/skills/bir-story/*.md")) + sorted(root.glob("kit/skills/bir-ship-sprint/*.md")):
+    routers = [root / "kit/agents/bir.md", *sorted(root.glob("kit/skills/bir-story/*.md")),
+               *sorted(root.glob("kit/skills/bir-ship-sprint/*.md"))]
+    for path in routers:
         for line in _read(path):
             if f"NEXT: {mode}" in line and any(marker in line for marker in NEXT_HANDLER):
                 return True
@@ -397,7 +402,7 @@ def check_next_targets(root: Path) -> list[str]:
     producer would have to mean it, and the report template lets a human-facing action be free-form.
     """
     return [
-        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir-story or bir-ship-sprint"
+        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir, bir-story or bir-ship-sprint"
         for path, number, line in _scan(root)
         for match in NEXT_TARGET.finditer(line)
         if not _next_handled(root, match.group(1))
@@ -700,7 +705,8 @@ def check_agent_frontmatter(root: Path) -> list[str]:
 # How a story links its plan: the analyst writes these lines into the story's description, and every agent after it
 # reads the plan from there. A reader naming another way would miss the plan.
 PLAN_LINK_WRITER = ("kit/skills/bir-groom/SKILL.md", ("**Plan:**", "**QA:**"))
-PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/skills/bir-story/SKILL.md")
+PLAN_LINK_READERS = ("kit/skills/bir-implement/SKILL.md", "kit/skills/bir-review/SKILL.md", "kit/skills/bir-deploy/SKILL.md",
+                     "kit/skills/bir-story/SKILL.md")
 
 
 def check_plan_link(root: Path) -> list[str]:
@@ -781,7 +787,7 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
 QA_COVERED_SUFFIX = "` (covered by tests)`"
 QA_CHECKLIST_FILES = (
-    "kit/skills/bir-groom/SKILL.md", "kit/skills/bir-groom/qa.md", "kit/agents/deployer.md", "kit/agents/tester.md",
+    "kit/skills/bir-groom/SKILL.md", "kit/skills/bir-groom/qa.md", "kit/skills/bir-deploy/SKILL.md", "kit/agents/tester.md",
     "kit/scripts/qa-checklist.py",
 )
 
@@ -813,8 +819,7 @@ TIGHT_FILES = (
     "kit/playbooks/environment/app.md",
     "kit/playbooks/environment/personas.md",
     "kit/skills/bir-story/SKILL.md",
-    "kit/skills/bir-story/ship.md",
-    "kit/skills/bir-story/plan-drift.md",
+    "kit/skills/bir-implement/plan-drift.md",
     "kit/skills/bir-ship-sprint/SKILL.md",
     "kit/skills/bir-ship-sprint/snapshot.md",
     "kit/skills/bir-ship-sprint/adding-a-story.md",
@@ -822,14 +827,17 @@ TIGHT_FILES = (
     "kit/skills/bir-ship-sprint/events-log.md",
     "kit/skills/bir-ship-sprint/unattended-gates.md",
     "kit/agents/developer.md",
-    "kit/playbooks/developer/review.md",
-    "kit/playbooks/developer/conflict-handoff.md",
+    "kit/skills/bir-implement/SKILL.md",
+    "kit/skills/bir-implement/review.md",
+    "kit/skills/bir-implement/conflict-handoff.md",
     "kit/agents/reviewer.md",
-    "kit/playbooks/reviewer/checks.md",
-    "kit/playbooks/reviewer/findings.md",
-    "kit/playbooks/reviewer/rerun.md",
+    "kit/skills/bir-review/SKILL.md",
+    "kit/skills/bir-review/checks.md",
+    "kit/skills/bir-review/findings.md",
+    "kit/skills/bir-review/rerun.md",
     "kit/agents/deployer.md",
-    "kit/playbooks/deployer/conflict.md",
+    "kit/skills/bir-deploy/SKILL.md",
+    "kit/skills/bir-deploy/conflict.md",
     "kit/agents/tester.md",
     "kit/agents/product.md",
     "kit/agents/bir.md",

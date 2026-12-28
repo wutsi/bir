@@ -6,7 +6,7 @@ The developer runs this playbook on the resume, when both hold:
 - the deployer's handoff comment is newer than it (its `created_at` against the
   review's `submitted_at`).
 
-Section names below are `developer.md`'s.
+Section names below are `SKILL.md`'s.
 
 The deployer resolved what it could, and left you the rest.
 Nothing is pushed.

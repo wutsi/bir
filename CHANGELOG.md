@@ -11,7 +11,8 @@
     agents' reports, and never opens the PRD or the prototype.
   - Once the PRD is published, it offers to slice it into stories.
   - Once the stories are filed, it offers to groom the first one.
-  - It handles no other step yet. Type the other commands in a plain session.
+  - It handles no bug, no plan revision and no sprint yet. Type those commands
+    in a plain session.
   - `bir-prd <feature>` in a plain session follows the same steps.
 - **The `product` slices a PRD into stories**, when `bir` dispatches it for
   `slice PRD-NNN`.
@@ -23,6 +24,28 @@
     prototype. The `analyst` then writes the plan.
   - It grooms one story at a time.
   - `bir-groom 42` in a plain session follows the same steps.
+- **The `bir` agent ships a story with you.** Ask it to ship `42`, or say yes
+  when it offers to ship the story it just groomed.
+  - It dispatches the `developer`, the `reviewer`, the `deployer` and the
+    `tester`, one after the other, and brings you their questions.
+  - It ships one story at a time, and never starts without your yes. Shipping
+    merges and deploys.
+  - Ask it to stop at the approved pull request to look at it first.
+  - A story that stopped part-way carries on where it was.
+  - `bir-ship 42` in a plain session follows the same steps. `bir-ship sprint`
+    still needs a plain session.
+- **`bir-implement 42`, `bir-review 57` and `bir-deploy 57` run one phase
+  alone.** `bir-implement` also fixes the findings of a review.
+  - They are the procedures of the `developer`, the `reviewer` and the
+    `deployer`. Their files left `kit/playbooks/`.
+- **A script finds the phase a story needs next.** `ship-state.py 42` prints it,
+  with the reason, and changes nothing.
+  - `bir-ship` and `bir-ship sprint` both use it.
+  - It no longer takes the pull request of `#420` for one of `#42`.
+- **The `developer` checks that the default branch has not moved under the
+  plan**, before it builds. The session that dispatches it no longer does.
+- **`bir-ship` always runs the `tester` after a deployment.** With no
+  environment in the profile, the `tester` says that nothing was verified.
 - **The `analyst` no longer dispatches the `designer`.**
   - It hands off with a brief, and carries on once you approved the prototype.
   - `revise` does the same. `bir-story` and `bir-ship-sprint` run the `designer`

@@ -134,5 +134,5 @@ It applies to these commits:
 Compare the merge commit against both parents: no side's intent is dropped.
 
 A `Conflict-Pass` commit's resolved paths are also all on the allowlist of the
-deployer's conflict playbook (`~/.bir/kit/playbooks/deployer/conflict.md`).
+deployer's conflict playbook (`~/.bir/kit/skills/bir-deploy/conflict.md`).
 The author's merge has no allowlist.

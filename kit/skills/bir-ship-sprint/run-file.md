@@ -143,17 +143,16 @@ Then:
    - Queue again every story of the *Verify queue*, whatever its state. Dispatch
      its tester even on `applied`: it then reports from its comment. Why: a
      `FAIL` found just before the stop would be lost.
-   - Add each other story this sprint shipped when the `bir-story` skill's
-     `ship.md`, *The tester*, says to dispatch the tester.
+   - Add each other story this sprint shipped whose start point is `verify`.
 2. Queue again the stories still waiting, and the running, gated, staged and
-   dropped ones. The start-point table resumes each where it stopped, or skips
+   dropped ones. Its start point resumes each where it stopped, or skips
    it while its cause stands.
    Never queue again a story dropped for `failed verification of #<id>`. Why:
    the hold lasts for the sprint. `bir-ship <id>` ships it once the user
    decides.
 3. Finish or drop the merge queue.
 4. Re-check the blockers and the resource locks.
-5. Continue each story from the `bir-story` skill's *Ship* start-point table. It
+5. Continue each story from its start point (`SKILL.md`, *Dispatch*). The script
    rebuilds the phase from git, the pull request and the board. The session ids
    only serve to resume a gate.
 
@@ -162,7 +161,7 @@ dispatched again.
 This is the `bir-story` skill's re-dispatch (its *A harness that cannot resume a
 child*).
 
-- Dispatch its agent from the start-point table.
+- Dispatch the agent of its start point.
 - For an analyst's or a designer's gate, dispatch `analyst revise <id>` instead,
   with the defect and the worktree. It hands off again when the prototype is
   not approved.
@@ -179,6 +178,6 @@ again once the cause is fixed:
   `tracker.statuses.in_testing`.
 
 Do not skip such a story as shipped.
-The start-point table dispatches its deployer, whose route retries the cleanup.
+Its start point is `merge`: the deployer's route retries the cleanup.
 
 **No folder**, local or published: start from a fresh snapshot.

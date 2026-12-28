@@ -80,7 +80,8 @@ checkout.
 - Fetch each branch once (`git fetch origin <branch>`), then run
   `git show origin/<branch>:<path>`.
 
-Collect its paths as the `bir-story` skill's *Plan drift* defines them:
+Collect its paths as `~/.bir/kit/skills/bir-implement/plan-drift.md`, *Read the
+plan*, defines them:
 
 - *File Structure*;
 - what *Global Constraints* reads or relies on;

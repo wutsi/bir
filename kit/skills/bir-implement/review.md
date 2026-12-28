@@ -3,7 +3,7 @@
 The developer runs this playbook on the In-review resume, when the last review
 starts with `Round n — Changes requested (author)` or
 `Final — Changes requested`.
-Section names below are `developer.md`'s.
+Section names below are `SKILL.md`'s.
 
 The story stays in `tracker.statuses.review`.
 

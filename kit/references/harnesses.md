@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `bir` agent and the `bir-story`, `bir-ship-sprint`, `bir-prd` and `bir-groom` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
+The `bir` agent and the `bir-story`, `bir-ship`, `bir-ship-sprint`, `bir-prd` and `bir-groom` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
 prompt. The designer writes no commit or comment, so its dispatchers pass neither:
 
 ```text
@@ -61,8 +61,8 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 ## Nesting
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
-implementation agents, the reviewer's explore helper): two levels below the main session, for `bir-story` and `bir-ship-sprint`
-alike. The `bir` agent needs one level: the main session dispatches the `product`, the `designer` and the `analyst`. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
+implementation agents, the reviewer's explore helper): two levels below the main session, for the `bir` agent,
+`bir-story` and `bir-ship-sprint` alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
 
 ## Attribution
 

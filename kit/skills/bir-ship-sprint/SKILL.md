@@ -48,7 +48,7 @@ The nesting is the same as the `bir-story` skill's.
 - An id that is not in Ready is not added.
 - The exception is a re-run. It queues again the stories its run file names as
   waiting, running, gated, staged or dropped, whatever their status.
-  - Each resumes from the start-point table (*Run file*).
+  - Each resumes from its start point (*Run file*).
   - It queues every dropped story
     except one dropped for `failed verification of #<id>`.
 - A re-run keeps the explicit ids its run file records.
@@ -70,8 +70,7 @@ Look for one locally and on the `bir` branch (`record.py list`, *Run file*).
   API budget (`GHB-*`), the harnesses and the agent principles;
 - the `bir-story` skill (`~/.bir/kit/skills/bir-story/SKILL.md`).
 
-The `bir-story` skill's *Dispatch*, and its *Ship* start-point table and routing
-(`~/.bir/kit/skills/bir-story/ship.md`), apply here too.
+The `bir-story` skill's *Dispatch* applies here too.
 When this file says otherwise, follow this file.
 
 The profile supplies `tracker.project`, `tracker.statuses.*`,
@@ -249,9 +248,9 @@ A tester verifies a story the deployer shipped.
 It is dispatched only when no other tester is running.
 
 - The verify slot is not a lane and not the merge slot. It takes no lock.
-- A story joins the verify queue when it ships and the `bir-story` skill's
-  `ship.md`, *The tester*, says to dispatch the tester. The queue keeps the
-  order the stories shipped in.
+- A story joins the verify queue when it ships and its start point is `verify`
+  (*Dispatch*). The queue keeps the order the stories shipped in.
+- On `unknown`, record it as a tester's `blocked`. It never stops the run.
 - Why one: sandboxes use fixed ports, and test accounts are shared.
 - The lanes, the merges and the dependents do not wait for it.
 - The slot is free when its tester reports.
@@ -376,14 +375,22 @@ When a report still names a running child, the phase is not finished.
 Resume that session.
 Never record the report, and never free the story's locks.
 
-**A story's first phase** comes from the `bir-story` skill's *Ship* start-point
-table, read once per story when its lane starts.
+**A story's first phase** comes from its start point, read once per story when
+its lane starts:
 
-- A start at the deployer is a staged story: an approved head, or a merge
-  already done. Add it to the merge queue, without dispatching anyone in the
-  lane.
-- A start that stops skips the story, and records why. Examples are Backlog, a
-  `Final` review, and a status the pull request contradicts.
+```bash
+python3 ~/.bir/kit/scripts/ship-state.py <story-id>
+```
+
+Its last line names the step, and its `why:` line says why.
+
+| The step | Do |
+|---|---|
+| `implement` | dispatch the developer for `implement <id>`, after *Plan drift* when `first=yes` |
+| `review` | dispatch the reviewer |
+| `merge` | the story is staged: add it to the merge queue, and dispatch no one in the lane |
+| `verify`, `shipped`, `done`, `stop` or `ask` | skip the story, and record the `why:` line |
+| `unknown`, or a crash | stop, and never guess |
 
 **A lane's next phase** follows that skill's routing:
 
@@ -530,7 +537,7 @@ Re-read it from the snapshot
   `tracker.statuses.done`), skip it, and update the run file.
 - The exception is a story in `tracker.statuses.in_testing` whose local branch
   or worktree still exists. It goes to the merge queue, for the deployer's
-  cleanup (the `bir-story` skill's *Ship* start-point table).
+  cleanup (its start point is `merge`).
 
 **Its `blockedBy`.**
 Re-read it.
@@ -544,11 +551,13 @@ If an item gained open sub-issues since the snapshot, skip it, and report it as
 an epic.
 
 **Plan drift.**
-Check it for a story's first phase at the developer, when that is a first
-developer dispatch as the `bir-story` skill's *Plan drift* defines it.
+Check it when the story's start point is `implement` with `first=yes`.
 
-Run the `bir-story` skill's *Plan drift* against the default branch as it is
-now, its blockers merged since the queue was built.
+Follow `~/.bir/kit/skills/bir-implement/plan-drift.md` against the default
+branch as it is now, its blockers merged since the queue was built.
+Then add the line `Drift: checked` to the prompt of that developer.
+Why: the developer checks it otherwise, and cannot read this run's `OFF_PLAN`
+entries.
 
 For a blocker that shipped in this run, the `OFF_PLAN` entries the check needs
 are in this run's events log.

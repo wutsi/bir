@@ -57,6 +57,13 @@ class SprintLogTest(unittest.TestCase):
         self.assertEqual(decoded, value)
         self.assertEqual((fields["event"], fields["story"]), ("gate.open", "3"))
 
+    def test_several_events_are_written_together_or_not_at_all(self):
+        self.assertEqual(self.call(str(self.sprint), "run.start", "-", "lanes=4", "--", "lane.assign", "#4", "lane=A").returncode, 0)
+        self.assertEqual([line.split(" ", 1)[1] for line in self.lines()],
+                         ['event="run.start" lanes="4"', 'event="lane.assign" story="4" lane="A"'])
+        self.assertNotEqual(self.call(str(self.sprint), "run.end", "-", "--", "nope", "-").returncode, 0)
+        self.assertEqual(len(self.lines()), 2)
+
     def test_rejects_the_reserved_keys(self):
         for pair in ("event=x", "story=1"):
             with self.subTest(pair=pair):

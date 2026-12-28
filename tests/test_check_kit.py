@@ -559,36 +559,26 @@ class CheckKitTest(unittest.TestCase):
         script = (BIR / "kit/scripts/ship-state.py").read_text()
         for step in sorted(set(re.findall(r'(?:return|else) "(\w+)", "', script)) | {"unknown"}):
             self.assertIn(f"`{step}`", section, step)
-        self.assertIn("ship-state.py <story-id>", (BIR / "kit/skills/bir-ship-sprint/SKILL.md").read_text())
+        self.assertIn("ship.decide(facts)", (BIR / "kit/scripts/sprint.py").read_text())  # a sprint reads the same steps
         self.assertIn("ship-state.py", section)
 
     def test_a_sprints_developer_does_not_check_the_drift_again(self):
         for name in ("bir-ship-sprint", "bir-implement"):
             self.assertIn("`Drift: checked`", self.flat(f"kit/skills/{name}/SKILL.md"), name)
 
-    def test_a_sprint_holds_back_the_dependents_of_a_failed_story(self):
-        for name, texts in {
-            "SKILL.md": ("**One verification at a time.**",),
-            "run-file.md": ("## Verify queue", "failed verification of #<id>"),
-            "adding-a-story.md": ("failed verification",),
-        }.items():
-            text = (BIR / "kit/skills/bir-ship-sprint" / name).read_text()
-            for expected in texts:
-                self.assertIn(expected, text, name)
-
     @staticmethod
     def flat(name):
         """A kit file's text on one line: a phrase may be wrapped anywhere."""
         return " ".join((BIR / name).read_text().split())
 
-    def test_a_re_run_keeps_the_verify_queue_and_the_hold(self):
-        self.assertIn("Queue again every story of the *Verify queue*, whatever its state",
-                      self.flat("kit/skills/bir-ship-sprint/run-file.md"))
-        self.assertIn("except one dropped for `failed verification of #<id>`", self.flat("kit/skills/bir-ship-sprint/SKILL.md"))
-
-    def test_a_blocked_tester_can_be_tried_again(self):
-        # The state script's own tests hold the rule for one story; a sprint reads the same script.
-        self.assertIn("On `unknown`, record it as a tester's `blocked`", self.flat("kit/skills/bir-ship-sprint/SKILL.md"))
+    def test_the_sprint_skill_knows_every_line_and_every_command_of_its_script(self):
+        script, skill = (BIR / "kit/scripts/sprint.py").read_text(), self.flat("kit/skills/bir-ship-sprint/SKILL.md")
+        for line in re.findall(r"^- `(\w+)", script[:script.index("from __future__")], re.M):
+            self.assertRegex(skill, rf"\| `{line}\b", line)
+        skill += self.flat("kit/skills/bir-ship-sprint/run-file.md")
+        commands = re.search(r'for name in \((\"start\".*?)\):', script, re.S).group(1)
+        for command in re.findall(r'"(\w+)"', commands):
+            self.assertRegex(skill, rf"(?:`|\$S |sprint\.py ){command}\b", command)
 
     def test_the_tester_does_not_run_the_covered_tests_again(self):
         self.assertIn("Never run its tests again", self.flat("kit/agents/tester.md"))

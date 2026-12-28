@@ -1,34 +1,26 @@
 # Ship sprint: the events log
 
-Every event of a run, written with `sprint-log.sh`, for the sprint's retro.
-Read at the start of a run: you log as you go.
-Section names are `SKILL.md`'s.
+Every event of a run, for the sprint's retro.
+Read it to understand a log.
+`sprint.py` writes every line: never add, edit or delete one.
 
-In the sprint folder, beside the run file, keep the events log,
-`.bir/sprints/<id>/events.log`.
-It has one line per event.
+It is `.bir/sprints/<id>/events.log`, beside the run file.
 A retro reads from it how long each story took, and where the time went.
 The time goes to the agents' work, your gates, a held lock or the merge queue.
 
-Write every line with the script, never by hand or with an editor:
-
-```bash
-bash ~/.bir/kit/scripts/sprint-log.sh .bir/sprints/<id> <event> <#id|-> [key=value ...]
-```
-
-It appends one line per event.
-The line starts with the UTC time, which the script stamps itself.
+There is one line per event.
+The line starts with the UTC time.
 Then comes every field as `key="value"`:
 
 - the event;
 - the story (absent for a run-level event);
-- the keys you pass.
+- its keys.
 
 ```
 2026-12-19T10:58:21Z event="phase.start" story="42" lane="A" agent="reviewer" session="s-3c4d" phase="review" round="1"
 ```
 
-Every value is quoted. The script escapes what would break it:
+Every value is quoted. These characters are escaped:
 
 | Character | Written as |
 |---|---|
@@ -37,22 +29,6 @@ Every value is quoted. The script escapes what would break it:
 | a line break | `\n` |
 | a carriage return | `\r` |
 | a tab | `\t` |
-
-Pass the raw value. Never escape or quote it yourself.
-
-## The rules
-
-- **Only append.** Never edit, reorder or delete a line. Never rewrite the file
-  on a re-run: a re-run appends to it.
-  The run file holds the current state. The log holds the history.
-- **Log before you act.** Write the line, then dispatch, ask or stop. Why: a run
-  that stops right after leaves the line behind. Log a report the moment you
-  read it, before you route it.
-- **Only the events below, and only their keys** (and `resume=yes`, below).
-  - Keep a value to one short clause. The full text stays in the report and the
-    run file.
-  - `session` is the session id you keep for the phase.
-  - `-` stands for no story.
 
 ## The events
 

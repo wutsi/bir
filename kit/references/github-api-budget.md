@@ -49,9 +49,9 @@ bash ~/.bir/kit/scripts/gh-board.sh clear                        # invalidate af
 ## GHB-2 (MUST) — REST first for issues and pull requests
 
 Everything GitHub exposes over REST is read over REST, through `gh api`. GraphQL is reserved for the board (GHB-1) and
-the few fields REST does not carry (the issue's `parent`). One exception: `bir-ship-sprint`'s snapshot enrichment needs
+the few fields REST does not carry (the issue's `parent`). One exception: `bir-ship-sprint`'s queue needs
 GraphQL for the parent and the Priority field anyway, so the same call reads the sub-issues and blockers too
-(`skills/bir-ship-sprint/snapshot.md`), rather than adding two REST calls per story.
+(`scripts/sprint.py`), rather than adding two REST calls per story.
 
 | Need | Use | Not |
 |---|---|---|

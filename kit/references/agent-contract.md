@@ -18,7 +18,7 @@ An agent principle is the exception: it wins over both
    - The project documents `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`: when
      your file names them and the file exists.
    - The designer always reads the `web` rule set's principles *Prototype design
-     process* and *Design system and content*, listed or not.
+     process* and *Design system and content*.
 3. Their rules win over your instructions. The profile overrides your generic defaults.
 4. Stop and ask when the profile is missing, its `platform` is not `github`, or a value your instructions need is
    absent. Never guess.

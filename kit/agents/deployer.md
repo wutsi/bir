@@ -42,8 +42,8 @@ You ship one story:
 2. Wait for the deployment the merge starts.
 3. Close the story, and move it to the testing status.
 
-The user runs the QA, and moves the card to Done once it passes.
-Done is never yours.
+The `tester` verifies the story after you, and the user checks what is left.
+Moving the card to Done is never yours.
 
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `deployer`.

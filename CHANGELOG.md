@@ -38,6 +38,15 @@
   alone.** `bir-implement` also fixes the findings of a review.
   - They are the procedures of the `developer`, the `reviewer` and the
     `deployer`. Their files left `kit/playbooks/`.
+- **A script keeps a sprint's books.** `sprint.py` computes the queue, fills the
+  lanes, and says which agent to dispatch, resume or ask next.
+  - `bir-ship-sprint` tells it what happened, and does what it prints. The rules
+    of a sprint are the same.
+  - The state is `state.json` in the sprint's folder. The script writes `run.md`
+    and `events.log` too.
+  - A sprint that an older bir started cannot be resumed. Start a new one with
+    its unfinished stories.
+  - `sprint-log.sh` writes several events in one call.
 - **A script finds the phase a story needs next.** `ship-state.py 42` prints it,
   with the reason, and changes nothing.
   - `bir-ship` and `bir-ship sprint` both use it.

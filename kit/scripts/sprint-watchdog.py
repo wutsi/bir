@@ -45,8 +45,8 @@ def git(*args: str, cwd: str | None = None) -> str | None:
     return None if result.returncode else result.stdout
 
 
-def state_path(sprint: str) -> Path:
-    common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
+def state_path(sprint: str, common: str | None = None) -> Path:
+    common = common or git("rev-parse", "--path-format=absolute", "--git-common-dir")
     if common is None:
         sys.exit("sprint-watchdog: run it in the repository's clone")
     return Path(common.strip()) / f"bir-watchdog-{Path(sprint).name}.json"
@@ -75,7 +75,8 @@ def alarm(phases: dict, now: float) -> str:
     return f"alarm {max(60, int(min(p['deadline'] for p in phases.values()) - now))}"
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, path: Path | None = None) -> int:
+    """`path` is the deadlines' file, when the caller knows it."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     start = sub.add_parser("start")
@@ -99,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     now = time.time() if args.now is None else args.now
-    path = state_path(args.sprint)
+    path = path or state_path(args.sprint)
     phases = {} if args.command == "reset" else load(path)
 
     if args.command == "start":

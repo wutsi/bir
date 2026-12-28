@@ -64,9 +64,9 @@ What each one does:
   - It validates the argument, and dispatches one agent per mode.
   - It relays the agent's gates, and follows its `NEXT`.
 - **`bir-ship-sprint`**
-  - It computes the queue, and fills the lanes under the resource locks.
-  - It finds each story's start point with `ship-state.py`, and runs each
-    lane's developer and reviewer itself.
+  - `sprint.py` computes the queue, fills the lanes under the resource locks,
+    and says which agent to dispatch next. The session does what it prints.
+  - Each story starts where `ship-state.py` says it stands.
   - It merges the approved PRs one at a time, through the deployer.
   - It has each deployed story verified, one at a time, through the tester.
   - It leaves the rest of the QA to the user, and records progress.
@@ -279,10 +279,11 @@ The two story skills need:
 `bir-ship-sprint` keeps each sprint in one folder,
 `.bir/sprints/YYYY-MM-DD-<slug>/`, ignored on the code's branches:
 
-- `run.md` holds its queue and progress. A re-run reads it first, so an
+- `state.json` holds its queue and progress. A re-run reads it first, so an
   interrupted sprint resumes instead of restarting.
+- `run.md` shows the same to people.
 - `events.log` holds one line per event, for a retro to read.
-  `kit/scripts/sprint-log.sh` writes it. The events are:
+  `kit/scripts/sprint.py` writes it. The events are:
   - a phase's start and end;
   - the friction and plan departures its agent reported;
   - a gate opened and answered;

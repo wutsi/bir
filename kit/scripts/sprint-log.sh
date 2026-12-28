@@ -3,6 +3,7 @@
 #
 # Usage:
 #   sprint-log.sh <sprint-dir> <event> <#id|-> [key=value ...]   # stamp the time, append one line
+#   sprint-log.sh <sprint-dir> <event> <#id|-> [key=value ...] -- <event> ...   # several lines: all of them, or none
 #   sprint-log.sh path <sprint-dir>                              # print the log's path
 #
 # The sprint folder is .bir/sprints/<YYYY-MM-DD-slug>/ and the log is its events.log. Each line is the UTC time, then every field as key="value":
@@ -41,10 +42,11 @@ format_value() {
   printf '"%s"' "$value"
 }
 
-append() {
-  [ "$#" -ge 3 ] || die "usage: sprint-log.sh <sprint-dir> <event> <#id|-> [key=value ...]"
-  local dir="$1" event="$2" story="$3"
-  shift 3
+# Check one event, and add its line to OUT.
+add_line() {
+  [ "$#" -ge 2 ] || die "usage: sprint-log.sh <sprint-dir> <event> <#id|-> [key=value ...] [-- <event> ...]"
+  local event="$1" story="$2"
+  shift 2
   [[ "$EVENTS" == *[[:space:]]"$event"[[:space:]]* ]] || die "unknown event: $event"
   [[ "$story" == "-" || "$story" =~ ^#[0-9]+$ ]] || die "the story is #<id> or -: $story"
 
@@ -57,10 +59,26 @@ append() {
     [[ "$key" != event && "$key" != story ]] || die "$key is set by the script: $pair"
     line+=" $key=$(format_value "${pair#*=}")"
   done
+  OUT+="$line"$'\n'
+}
 
-  local log
-  log="$(log_path "$dir")"
-  printf '%s\n' "$line" >>"$log"
+# A pair always has a =, so a lone -- can only end an event.
+append() {
+  local log word
+  local -a event=()
+  log="$(log_path "$1")"
+  shift
+  OUT=""
+  for word in "$@"; do
+    if [ "$word" = "--" ]; then
+      add_line ${event[@]+"${event[@]}"}
+      event=()
+    else
+      event+=("$word")
+    fi
+  done
+  add_line ${event[@]+"${event[@]}"}
+  printf '%s' "$OUT" >>"$log"
 }
 
 case "${1:-}" in
@@ -69,7 +87,7 @@ case "${1:-}" in
     log_path "$2"
     ;;
   "" | -h | --help)
-    sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *) append "$@" ;;
 esac

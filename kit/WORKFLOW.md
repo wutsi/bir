@@ -160,7 +160,7 @@ asking the user, and resumes the gated session, which re-reads the plan where th
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
 criterion needs the user's approval before the story body is edited. Under `bir-ship-sprint`, an unanswered criterion change
 takes the recommendation after `sprint.gate_timeout` minutes (0 disables), listed as an `Assumed — …` QA item
-(`skills/bir-ship-sprint/unattended-gates.md`). A revision is not a review round and does not
+(`skills/bir-ship-sprint/SKILL.md`, *Gates*). A revision is not a review round and does not
 reset the count.
 
 ## Decisions

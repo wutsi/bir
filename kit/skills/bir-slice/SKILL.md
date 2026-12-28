@@ -1,11 +1,11 @@
 ---
-name: slice
-description: Use when the user says `slice <PRD-NNN>`, or a PRD must become board work — the user asks to break a PRD into stories (`prd-to-story`, the old name), file an epic with its sub-issues, or slice a feature vertically for the tracker. Not for grooming, planning or implementing the stories it files.
+name: bir-slice
+description: Use when the user says `bir-slice <PRD-NNN>`, or a PRD must become board work — the user asks to break a PRD into stories (`prd-to-story`, the old name), file an epic with its sub-issues, or slice a feature vertically for the tracker. Not for grooming, planning or implementing the stories it files.
 ---
 
 # Slice
 
-Step 2 of the workflow: `prd` → **`slice`** → `groom` → `ship`.
+Step 2 of the workflow: `bir-prd` → **`bir-slice`** → `bir-groom` → `bir-ship`.
 
 One PRD becomes one epic and its sub-issues.
 
@@ -337,7 +337,7 @@ gh repo view --json nameWithOwner,defaultBranchRef            # for the PRD link
 6. **Report** the table with the numbers, then the next command:
 
    ```text
-   Next: groom <story-id>   (one story at a time, in the table's order)
+   Next: bir-groom <story-id>   (one story at a time, in the table's order)
    ```
 
 ## Re-run

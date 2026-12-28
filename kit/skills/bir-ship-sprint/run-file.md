@@ -13,7 +13,7 @@ It holds:
 
 - the run file `run.md`, written before the first dispatch;
 - the events log `events.log` (*Events log*);
-- later, the retro's `retro.md` and `metrics.json` (`retro-sprint`).
+- later, the retro's `retro.md` and `metrics.json` (`bir-retro-sprint`).
 
 The folder is the working copy.
 `bir init` ignores `.bir/` on the code's branches.
@@ -59,7 +59,7 @@ it again.
 ```markdown
 # Sprint <date>
 
-Resume: ship-sprint --resume <sprint-id>; lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>, <GATE>); merges: <pr>, <pr>; verify: #<id>, #<id>; waiting: #<id>, #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>), #<id> (failed verification of #<id>)
+Resume: bir-ship-sprint --resume <sprint-id>; lane A #<id> (<agent>, session <id>); lane B …; gated: #<id> (<agent>, session <id>, <GATE>); merges: <pr>, <pr>; verify: #<id>, #<id>; waiting: #<id>, #<id>; dropped: #<id> (<reason>), #<id> (blocked by #<id>), #<id> (failed verification of #<id>)
 Ids: <the explicit ids the run started with, or none>
 Lanes: <n> of <cap> — merges: 1 at a time
 
@@ -115,7 +115,7 @@ Remove a gate's row once its answer reaches the session.
 
 ## A re-run
 
-A re-run is `ship-sprint --resume [<sprint-id>]` (`SKILL.md`, *Arguments*).
+A re-run is `bir-ship-sprint --resume [<sprint-id>]` (`SKILL.md`, *Arguments*).
 It reads the run file first, and logs `run.resume`.
 
 **The folder is missing on this machine**, as for a sprint stopped elsewhere.
@@ -141,22 +141,23 @@ Then:
    - Queue again every story of the *Verify queue*, whatever its state. Dispatch
      its tester even on `applied`: it then reports from its comment. Why: a
      `FAIL` found just before the stop would be lost.
-   - Add each other story this sprint shipped when the `story` skill's
+   - Add each other story this sprint shipped when the `bir-story` skill's
      `ship.md`, *The tester*, says to dispatch the tester.
 2. Queue again the stories still waiting, and the running, gated, staged and
    dropped ones. The start-point table resumes each where it stopped, or skips
    it while its cause stands.
    Never queue again a story dropped for `failed verification of #<id>`. Why:
-   the hold lasts for the sprint. `ship <id>` ships it once the user decides.
+   the hold lasts for the sprint. `bir-ship <id>` ships it once the user
+   decides.
 3. Finish or drop the merge queue.
 4. Re-check the blockers and the resource locks.
-5. Continue each story from the `story` skill's *Ship* start-point table. It
+5. Continue each story from the `bir-story` skill's *Ship* start-point table. It
    rebuilds the phase from git, the pull request and the board. The session ids
    only serve to resume a gate.
 
 **A gated phase whose session cannot be resumed**, on a re-run only, is
 dispatched again.
-This is the `story` skill's re-dispatch (its *A harness that cannot resume a
+This is the `bir-story` skill's re-dispatch (its *A harness that cannot resume a
 child*).
 
 - Dispatch its agent from the start-point table.

@@ -69,10 +69,10 @@ See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
 | `tracker.statuses.in_testing` | string | yes | — | Deployed, waiting for your QA. |
 | `tracker.statuses.done` | string | yes | — | The QA passed. The `tester` moves a fully verified story here; you move any other. |
 | `tracker.issue_labels` | object | yes | — | The labels bir files issues with. |
-| `tracker.issue_labels.epic` | string | yes | — | The label of an epic `slice` files. |
-| `tracker.issue_labels.story` | string | yes | — | The label of a story `slice` files. |
+| `tracker.issue_labels.epic` | string | yes | — | The label of an epic `bir-slice` files. |
+| `tracker.issue_labels.story` | string | yes | — | The label of a story `bir-slice` files. |
 | `tracker.issue_labels.bug` | string | no | `bug` | The label of a bug you file when a QA check fails; grooming a bug reuses the failing script in its body. |
-| `tracker.story_title` | object | no | — | How `slice` titles stories: `<scope>: <capability>`, the scope being the `components[].title_prefix` of what the story touches. |
+| `tracker.story_title` | object | no | — | How `bir-slice` titles stories: `<scope>: <capability>`, the scope being the `components[].title_prefix` of what the story touches. |
 | `tracker.story_title.separator` | string | no | — | Joins the prefixes when a story touches several components, e.g. `", "` gives `api, web: …`. |
 
 ## `product`
@@ -84,7 +84,7 @@ See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
 
 ## `sprint`
 
-Used by `ship sprint`, which ships every Ready story in parallel lanes.
+Used by `bir-ship sprint`, which ships every Ready story in parallel lanes.
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ components:
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
-| `locks` | map | no | `{}` | Resources two verifications cannot use at once. `ship sprint` runs only one story at a time per lock, among the stories whose components hold it (`components[].locks`). |
+| `locks` | map | no | `{}` | Resources two verifications cannot use at once. `bir-ship sprint` runs only one story at a time per lock, among the stories whose components hold it (`components[].locks`). |
 | `locks.<name>` | string | — | — | Why it cannot be shared, e.g. `db: "the endpoint tests share one database schema"`. |
 
 ## `conflicts`
@@ -279,29 +279,29 @@ components:
 
 Where the product runs: `sandbox`, `test` or `production`.
 Each environment has its own URLs, origins, personas and screenshot settings.
-`verify` and `investigate` read them.
+`bir-verify` and `bir-investigate` read them.
 
-`investigate` reproduces a bug in the environment where it was reported, when
-that environment has its `urls`.
+`bir-investigate` reproduces a bug in the environment where it was reported,
+when that environment has its `urls`.
 It falls back to the sandbox, then to a local worktree.
 It only reads on test and production.
 Give their personas accounts with few rights.
 
-`verify` checks a bug in the environment where it was found, when the fix is
+`bir-verify` checks a bug in the environment where it was found, when the fix is
 deployed there.
 Otherwise it uses the sandbox, then a local worktree.
 On test, it writes only what a story's QA script says.
 On production, it only reads.
 
-The `tester` agent runs `verify` on each story `ship` deploys.
+The `tester` agent runs `bir-verify` on each story `bir-ship` deploys.
 It uses `test`, then the sandbox.
 It does not run the tests of a covered criterion again.
 A story fully covered by tests needs no environment, unless it is a bug.
-With neither `environment.test.urls` nor `environment.sandbox`, `ship` does not
-verify any other story.
+With neither `environment.test.urls` nor `environment.sandbox`, `bir-ship` does
+not verify any other story.
 
 `environment.sandbox` is opt-in.
-With it, `verify` and `investigate` start the app on this machine, as
+With it, `bir-verify` and `bir-investigate` start the app on this machine, as
 [`playbooks/environment/app.md`](playbooks/environment/app.md) says.
 
 The table's `<name>` is one of `sandbox`, `test` or `production`.
@@ -312,7 +312,7 @@ The template's commented `environment` block is a complete `sandbox` example.
 | `environment` | object | no | — | The environments. |
 | `environment.<name>` | object | no | — | One environment: `sandbox`, `test` or `production`. |
 | `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock, so the sandbox proves nothing about the backend. |
-| `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. Add a `service` component's URL for `verify` to check its API. |
+| `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. Add a `service` component's URL for `bir-verify` to check its API. |
 | `environment.<name>.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
 | `environment.<name>.before` | list | no | — | The set-up steps, in order: start the app (and its test backend). Each runs in the worktree of the commit being checked. |
 | `environment.<name>.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |

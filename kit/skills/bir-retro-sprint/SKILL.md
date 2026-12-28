@@ -1,6 +1,6 @@
 ---
-name: retro-sprint
-description: Use when asked for a retro of a sprint `ship-sprint` ran — e.g. "retro the sprint", "sprint retro", "retro-sprint", "what slowed the last sprint down". Reads the sprint's events log and run file, counts where the time went and what the agents reported, compares it with the past 7 sprints, follows the outliers into the pull requests, plans and gates, and writes the sprint's retro.md with proposals, 3 to 5 recommendations and the comparison. Not for shipping (use `ship-sprint`).
+name: bir-retro-sprint
+description: Use when asked for a retro of a sprint `bir-ship-sprint` ran — e.g. "retro the sprint", "sprint retro", "bir-retro-sprint", "what slowed the last sprint down". Reads the sprint's events log and run file, counts where the time went and what the agents reported, compares it with the past 7 sprints, follows the outliers into the pull requests, plans and gates, and writes the sprint's retro.md with proposals, 3 to 5 recommendations and the comparison. Not for shipping (use `bir-ship-sprint`).
 ---
 
 # Retro sprint
@@ -24,7 +24,7 @@ The retro only proposes.
 - Your one push is those two files, through `record.py` (*Publish*).
 
 **Arguments:** `$ARGUMENTS` is an optional sprint id, e.g.
-`retro-sprint 2026-12-19-checkout`.
+`bir-retro-sprint 2026-12-19-checkout`.
 Without it, take the newest sprint: the last id, in name order, under
 `.bir/sprints/` here, else among the published ones.
 
@@ -40,8 +40,8 @@ Without it, take the newest sprint: the last id, in name order, under
 - `~/.bir/kit/references/github-api-budget.md` (`GHB-*`);
 - `~/.bir/kit/references/harnesses.md` (*Attribution*).
 
-The events log's vocabulary is the `ship-sprint` skill's *Events log* table
-(`~/.bir/kit/skills/ship-sprint/events-log.md`).
+The events log's vocabulary is the `bir-ship-sprint` skill's *Events log* table
+(`~/.bir/kit/skills/bir-ship-sprint/events-log.md`).
 
 If the profile's `platform` is not `github`, write the retro from the sprint
 folder alone, and say so in its header.
@@ -282,7 +282,7 @@ Write `.bir/sprints/<id>/retro.md`:
 
 The retro is a record beside its sprint on the `bir` branch.
 Publish its two files, never the folder.
-Why: `run.md` and `events.log` are `ship-sprint`'s.
+Why: `run.md` and `events.log` are `bir-ship-sprint`'s.
 
 ```bash
 python3 ~/.bir/kit/scripts/record.py publish --path .bir/sprints/<id>/retro.md \

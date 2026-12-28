@@ -1,6 +1,6 @@
 ---
-name: ship-sprint
-description: Use when asked to ship a whole sprint — every story in Ready, several lanes in parallel with merges serialized — e.g. "ship the sprint", "ship all ready stories", "run the sprint", "ship-sprint". Not for one story (use `story`'s `ship`).
+name: bir-ship-sprint
+description: Use when asked to ship a whole sprint — every story in Ready, several lanes in parallel with merges serialized — e.g. "ship the sprint", "ship all ready stories", "run the sprint", "bir-ship-sprint". Not for one story (use `bir-story`'s `ship`).
 ---
 
 # Ship sprint
@@ -9,7 +9,7 @@ You ship the stories in `tracker.statuses.ready`, in up to `sprint.lanes`
 parallel lanes (four when the profile has no such value).
 
 A lane is one story going from `ready` to an approved pull request.
-You run the `story` skill's `ship <id> --to-review` chain for it yourself.
+You run the `bir-story` skill's `ship <id> --to-review` chain for it yourself.
 You dispatch its developer and reviewer one phase at a time, and the analyst's
 `revise` on a plan gate.
 
@@ -33,16 +33,16 @@ There is one level of orchestration.
 You dispatch every phase agent directly.
 Each may dispatch its own helpers: the developer's implementation agents, the
 analyst's designer.
-The nesting is the same as the `story` skill's.
+The nesting is the same as the `bir-story` skill's.
 
 **Arguments:** `$ARGUMENTS` is one of:
 
 | You say | It runs |
 |---|---|
-| `ship-sprint` | a new run on every story in Ready |
-| `ship-sprint 360 375` | a new run on those story ids |
-| `ship-sprint --resume <sprint-id>` | a re-run of that sprint |
-| `ship-sprint --resume` | a re-run of the newest unfinished sprint |
+| `bir-ship-sprint` | a new run on every story in Ready |
+| `bir-ship-sprint 360 375` | a new run on those story ids |
+| `bir-ship-sprint --resume <sprint-id>` | a re-run of that sprint |
+| `bir-ship-sprint --resume` | a re-run of the newest unfinished sprint |
 
 - Without ids, the queue takes every story in Ready.
 - An id that is not in Ready is not added.
@@ -58,7 +58,7 @@ Look for one locally and on the `bir` branch (`record.py list`, *Run file*).
 
 - `--resume` without an id takes the newest unfinished sprint. If there is none,
   stop and ask.
-- On a plain `ship-sprint` while an unfinished sprint exists, ask the user
+- On a plain `bir-ship-sprint` while an unfinished sprint exists, ask the user
   whether to resume it. Never guess.
 
 **Read first:**
@@ -68,10 +68,10 @@ Look for one locally and on the `bir` branch (`record.py list`, *Run file*).
   read from the environment;
 - the references `~/.bir/kit/references/README.md` describes, notably the GitHub
   API budget (`GHB-*`), the harnesses and the agent principles;
-- the `story` skill (`~/.bir/kit/skills/story/SKILL.md`).
+- the `bir-story` skill (`~/.bir/kit/skills/bir-story/SKILL.md`).
 
-The `story` skill's *Dispatch*, and its *Ship* start-point table and routing
-(`~/.bir/kit/skills/story/ship.md`), apply here too.
+The `bir-story` skill's *Dispatch*, and its *Ship* start-point table and routing
+(`~/.bir/kit/skills/bir-story/ship.md`), apply here too.
 When this file says otherwise, follow this file.
 
 The profile supplies `tracker.project`, `tracker.statuses.*`,
@@ -91,7 +91,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 ## Preconditions
 
 - **Nesting.** The harness must allow a subagent to dispatch its own. The phase
-  agents' helpers are one level below them, as under the `story` skill
+  agents' helpers are one level below them, as under the `bir-story` skill
   (`~/.bir/kit/references/harnesses.md`, *Nesting*). When a phase agent reports
   the nesting limit, the run is blocked. Report the harness setting it names,
   and stop.
@@ -115,7 +115,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 ## Snapshot
 
 Take the board snapshot, and enrich the Ready items, as
-`~/.bir/kit/skills/ship-sprint/snapshot.md` says:
+`~/.bir/kit/skills/bir-ship-sprint/snapshot.md` says:
 
 - one board snapshot, reused while it holds (GHB-1);
 - one GraphQL call per story, for its blockers, sub-issues and Priority;
@@ -174,11 +174,11 @@ dispatch a story's first phase:
 | neither closed nor in the queue | drop the story the same way, with its waiting dependents |
 
 In the last case, record in the run file `blocked by #<blocker>`, the blocker's
-state, and the `ship <blocker>` command to run first.
+state, and the `bir-ship <blocker>` command to run first.
 
 ### Adding a story to a running sprint
 
-Follow `~/.bir/kit/skills/ship-sprint/adding-a-story.md` only when the user
+Follow `~/.bir/kit/skills/bir-ship-sprint/adding-a-story.md` only when the user
 tells this session to add a story (`add #793`, "also ship 793").
 
 Never pick up a story that reaches Ready on the board while the run goes on.
@@ -187,7 +187,7 @@ If the user asks why it is not running, say so.
 ### Plan components
 
 Read each queued story's **touched components** from its plan, as
-`~/.bir/kit/skills/ship-sprint/snapshot.md`, *Plan components*, says.
+`~/.bir/kit/skills/bir-ship-sprint/snapshot.md`, *Plan components*, says.
 
 ## Lanes and resource locks
 
@@ -249,7 +249,7 @@ A tester verifies a story the deployer shipped.
 It is dispatched only when no other tester is running.
 
 - The verify slot is not a lane and not the merge slot. It takes no lock.
-- A story joins the verify queue when it ships and the `story` skill's
+- A story joins the verify queue when it ships and the `bir-story` skill's
   `ship.md`, *The tester*, says to dispatch the tester. The queue keeps the
   order the stories shipped in.
 - Why one: sandboxes use fixed ports, and test accounts are shared.
@@ -328,7 +328,7 @@ The sprint's folder `.bir/sprints/YYYY-MM-DD-<slug>/` holds `run.md` and
 It is published to the `bir` branch with `record.py` only.
 
 Write, update, publish and resume it as
-`~/.bir/kit/skills/ship-sprint/run-file.md` says.
+`~/.bir/kit/skills/bir-ship-sprint/run-file.md` says.
 
 - Update it after each report, and before stopping on a gate or a block.
 - Publish it at the points *Publish* lists in that file.
@@ -336,7 +336,7 @@ Write, update, publish and resume it as
 ## Events log
 
 Log every event with `sprint-log.sh`, as
-`~/.bir/kit/skills/ship-sprint/events-log.md` says.
+`~/.bir/kit/skills/bir-ship-sprint/events-log.md` says.
 
 - Only append.
 - Log before you act.
@@ -344,7 +344,7 @@ Log every event with `sprint-log.sh`, as
 
 ## Dispatch
 
-Dispatch each phase agent as the `story` skill's *Dispatch* says:
+Dispatch each phase agent as the `bir-story` skill's *Dispatch* says:
 
 - the agent ID, never a generic agent;
 - the prompt with the repository path, and the `Harness:` and `Model:` lines;
@@ -376,7 +376,7 @@ When a report still names a running child, the phase is not finished.
 Resume that session.
 Never record the report, and never free the story's locks.
 
-**A story's first phase** comes from the `story` skill's *Ship* start-point
+**A story's first phase** comes from the `bir-story` skill's *Ship* start-point
 table, read once per story when its lane starts.
 
 - A start at the deployer is a staged story: an approved head, or a merge
@@ -400,7 +400,7 @@ the merge slot.
 holds the verify slot.
 
 **The user checks what the tester left**, by hand, after the run or while it
-goes on (the `story` skill's *Your QA*).
+goes on (the `bir-story` skill's *Your QA*).
 
 - A story the deployer moved to `tracker.statuses.in_testing` is shipped for the
   run.
@@ -516,7 +516,7 @@ minutes, and nothing else.
 - `0` keeps a gate open until the user answers.
 
 When a timer finishes on a gate still open, follow
-`~/.bir/kit/skills/ship-sprint/unattended-gates.md`.
+`~/.bir/kit/skills/bir-ship-sprint/unattended-gates.md`.
 
 ## Before each dispatch
 
@@ -530,7 +530,7 @@ Re-read it from the snapshot
   `tracker.statuses.done`), skip it, and update the run file.
 - The exception is a story in `tracker.statuses.in_testing` whose local branch
   or worktree still exists. It goes to the merge queue, for the deployer's
-  cleanup (the `story` skill's *Ship* start-point table).
+  cleanup (the `bir-story` skill's *Ship* start-point table).
 
 **Its `blockedBy`.**
 Re-read it.
@@ -545,10 +545,10 @@ an epic.
 
 **Plan drift.**
 Check it for a story's first phase at the developer, when that is a first
-developer dispatch as the `story` skill's *Plan drift* defines it.
+developer dispatch as the `bir-story` skill's *Plan drift* defines it.
 
-Run the `story` skill's *Plan drift* against the default branch as it is now,
-its blockers merged since the queue was built.
+Run the `bir-story` skill's *Plan drift* against the default branch as it is
+now, its blockers merged since the queue was built.
 
 For a blocker that shipped in this run, the `OFF_PLAN` entries the check needs
 are in this run's events log.
@@ -564,7 +564,7 @@ The drift `revise`:
 
 | The analyst | Do |
 |---|---|
-| `done` with `NEXT: plan unchanged` | drop the story as blocked (where the `story` skill stops the chain), with `revise <id>` as the command that unblocks it |
+| `done` with `NEXT: plan unchanged` | drop the story as blocked (where the `bir-story` skill stops the chain), with `revise <id>` as the command that unblocks it |
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | dispatch the developer in its lane, or the next free one (*A story that needs a lane again*) |
 | `GATE: question` or `GATE: prototype` | treat it as any gate |
 
@@ -606,10 +606,10 @@ Log in this order:
 | reviewer `OUTCOME: handoff`, `NEXT: implement <id>` | record the round; dispatch the developer in *The story's lane*, below |
 | reviewer `OUTCOME: done`, `APPROVAL: yes`, `NEXT: merge <pr>`, `STATUS` is `tracker.statuses.review` | *A staged story*, below |
 | reviewer `OUTCOME: blocked`, `APPROVAL: no` on a `Final` review | *A spent review*, below |
-| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `story` skill's *Your QA*); add it to the verify queue (*One verification at a time*); then the next merge, verification or story |
+| deployer `OUTCOME: done`, `NEXT: none`, `STATUS` is `tracker.statuses.in_testing`, the story's worktree and local branch removed | record it; drop it from the merge queue; record the unticked QA items left in its checklist (the `bir-story` skill's *Your QA*); add it to the verify queue (*One verification at a time*); then the next merge, verification or story |
 | tester `OUTCOME: done`, no failed criterion, `STATUS` is `tracker.statuses.done` or `tracker.statuses.in_testing` | record the count of each verdict and the unticked QA items left; then the next verification |
 | tester `OUTCOME: done`, a failed criterion, `STATUS` is `tracker.statuses.in_testing` | the same, then *A failed verification*, below |
-| tester `OUTCOME: blocked` | record the reason and `ship <id>`; then the next verification. The story stays shipped: drop nothing, and do not stop the run |
+| tester `OUTCOME: blocked` | record the reason and `bir-ship <id>`; then the next verification. The story stays shipped: drop nothing, and do not stop the run |
 | deployer `OUTCOME: handoff`, `NEXT: review <pr>`: a mechanical conflict resolved (a new head), or a head no review approved | *A deployer handoff*, below, to the reviewer |
 | deployer `OUTCOME: handoff`, `NEXT: implement <id>`: a semantic conflict, a version collision or the exhausted cap, nothing pushed | *A deployer handoff*, below, to the developer |
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES`, labelled with the story id and the agent; then *A plan gate*, below |
@@ -730,9 +730,9 @@ A stop never kills a phase already running.
 ## After `run.end`
 
 Once `run.end` is logged and the sprint folder is published, run
-`retro-sprint` for the finished sprint:
+`bir-retro-sprint` for the finished sprint:
 
-1. Read `~/.bir/kit/skills/retro-sprint/SKILL.md`.
+1. Read `~/.bir/kit/skills/bir-retro-sprint/SKILL.md`.
 2. Follow it with `<sprint-id>` as its argument, to its *Done when*.
 3. Put its report in this run's report (*Report*).
 
@@ -752,7 +752,7 @@ Then:
 
 - the merge queue and the verify queue left over;
 - each failed verification: the failed criteria, the tester's comment, and
-  `investigate <the failure>`;
+  `bir-investigate <the failure>`;
 - each story held back by one, with the command that blocks it on the bug once
   the bug is filed: `gh issue edit <dependent> --add-blocked-by <bug>`;
 - each dependent of a failed story that carried on;
@@ -762,8 +762,8 @@ Then:
 - the leftover work;
 - the sprint folder, and its published URL on the `bir` branch (or why the
   publish failed);
-- the command to resume (`ship-sprint --resume <sprint-id>`), or, once `run.end`
-  is logged, the retro's report (*After `run.end`*).
+- the command to resume (`bir-ship-sprint --resume <sprint-id>`), or, once
+  `run.end` is logged, the retro's report (*After `run.end`*).
 
 Do not repeat the agents' tool output.
 
@@ -794,7 +794,7 @@ One of these holds.
 - the verify queue is empty, and no tester is running;
 - `run.end` is logged;
 - the sprint folder is published, or the report says why its publish failed;
-- the `retro-sprint` procedure ran, or its report says why it stopped.
+- the `bir-retro-sprint` procedure ran, or its report says why it stopped.
 
 **The run stopped** on a gate or a block. The run file names:
 

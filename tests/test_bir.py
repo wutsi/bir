@@ -68,11 +68,11 @@ class BirTest(ScratchHome):
         opencode = (self.home / ".config/opencode/agents/designer.md").read_text()
         self.assertIn("mode: subagent\n", opencode)
         self.assertIn("permissions:\n", opencode)
-        link = self.home / ".claude/skills/story"
-        self.assertEqual(str(self.home / ".agents/skills/story"), os.readlink(link))
-        self.assertEqual(str(self.home / ".bir/kit/skills/story"), os.readlink(self.home / ".agents/skills/story"))
+        link = self.home / ".claude/skills/bir-story"
+        self.assertEqual(str(self.home / ".agents/skills/bir-story"), os.readlink(link))
+        self.assertEqual(str(self.home / ".bir/kit/skills/bir-story"), os.readlink(self.home / ".agents/skills/bir-story"))
         self.assertTrue((link / "SKILL.md").exists())
-        self.assertTrue((self.home / ".agents/skills/ship-sprint/SKILL.md").exists())
+        self.assertTrue((self.home / ".agents/skills/bir-ship-sprint/SKILL.md").exists())
         self.assertFalse((self.home / ".config/opencode/skills").exists())
         self.assertEqual(["claude", "opencode"], self.manifest()["harnesses"])
 
@@ -132,13 +132,13 @@ class BirTest(ScratchHome):
 
     def test_opencode_alone_links_the_skills_into_the_shared_folder_only(self):
         self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
-        self.assertTrue((self.home / ".agents/skills/story/SKILL.md").exists())
-        self.assertFalse((self.home / ".claude/skills/story").exists())
+        self.assertTrue((self.home / ".agents/skills/bir-story/SKILL.md").exists())
+        self.assertFalse((self.home / ".claude/skills/bir-story").exists())
 
     def test_claude_alone_links_the_skills_into_both_folders(self):
         self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
-        self.assertTrue((self.home / ".agents/skills/story/SKILL.md").exists())
-        self.assertTrue((self.home / ".claude/skills/story/SKILL.md").exists())
+        self.assertTrue((self.home / ".agents/skills/bir-story/SKILL.md").exists())
+        self.assertTrue((self.home / ".claude/skills/bir-story/SKILL.md").exists())
 
     def legacy(self, name):
         return self.home / ".config/opencode/skills" / name
@@ -150,12 +150,18 @@ class BirTest(ScratchHome):
         _git(path, "remote", "add", "origin", origin)
 
     def test_install_takes_birs_links_out_of_the_old_opencode_folder(self):
-        self.legacy("story").parent.mkdir(parents=True)
-        self.legacy("story").symlink_to(self.home / ".bir/kit/skills/story")
+        self.legacy("bir-story").parent.mkdir(parents=True)
+        self.legacy("bir-story").symlink_to(self.home / ".bir/kit/skills/bir-story")
         result = self.bir("install")
         self.assertEqual(0, result.returncode, result.stdout)
-        self.assertFalse(self.legacy("story").is_symlink())
+        self.assertFalse(self.legacy("bir-story").is_symlink())
         self.assertIn("removed", result.stdout)
+
+    def test_install_takes_a_link_with_an_old_skill_name_out_of_the_old_opencode_folder(self):
+        self.legacy("story").parent.mkdir(parents=True)
+        self.legacy("story").symlink_to(self.home / ".bir/kit/skills/story")
+        self.assertEqual(0, self.bir("install").returncode)
+        self.assertFalse(self.legacy("story").is_symlink())
 
     def test_install_moves_a_skill_bir_cloned_into_the_shared_folder(self):
         self.clone_into(self.legacy("power-design"), "https://github.com/ItsssssJack/power-design.git")
@@ -181,9 +187,9 @@ class BirTest(ScratchHome):
 
     def test_an_old_direct_link_of_bir_in_claudes_folder_is_repointed(self):
         (self.home / ".claude/skills").mkdir(parents=True)
-        (self.home / ".claude/skills/story").symlink_to(self.home / ".bir/kit/skills/story")
+        (self.home / ".claude/skills/bir-story").symlink_to(self.home / ".bir/kit/skills/bir-story")
         self.assertEqual(0, self.bir("install").returncode)
-        self.assertEqual(str(self.home / ".agents/skills/story"), os.readlink(self.home / ".claude/skills/story"))
+        self.assertEqual(str(self.home / ".agents/skills/bir-story"), os.readlink(self.home / ".claude/skills/bir-story"))
 
     def test_your_own_skills_in_the_old_opencode_folder_stay(self):
         self.clone_into(self.legacy("power-design"), "https://github.com/someone/fork-of-power-design.git")
@@ -214,10 +220,18 @@ class BirTest(ScratchHome):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertFalse(old.is_symlink())
         self.assertNotIn(str(old), self.manifest()["links"])
-        self.assertTrue((self.home / ".claude/skills/slice/SKILL.md").exists())
+        self.assertTrue((self.home / ".claude/skills/bir-slice/SKILL.md").exists())
+
+    def test_a_skill_of_yours_without_the_prefix_does_not_collide(self):
+        mine = self.home / ".claude/skills/prd"
+        mine.mkdir(parents=True)
+        (mine / "SKILL.md").write_text("mine\n")
+        self.assertEqual(0, self.bir("install").returncode)
+        self.assertEqual("mine\n", (mine / "SKILL.md").read_text())
+        self.assertTrue((self.home / ".claude/skills/bir-prd/SKILL.md").exists())
 
     def test_a_skill_of_yours_is_never_overwritten(self):
-        mine = self.home / ".claude/skills/prd"
+        mine = self.home / ".claude/skills/bir-prd"
         mine.mkdir(parents=True)
         (mine / "SKILL.md").write_text("mine\n")
         result = self.bir("install")
@@ -227,12 +241,12 @@ class BirTest(ScratchHome):
         self.assertFalse((self.home / ".claude/agents/developer.md").exists())
 
     def test_force_moves_yours_aside(self):
-        mine = self.home / ".claude/skills/prd"
+        mine = self.home / ".claude/skills/bir-prd"
         mine.mkdir(parents=True)
         (mine / "SKILL.md").write_text("mine\n")
         self.assertEqual(0, self.bir("install", "--force").returncode)
-        self.assertEqual("mine\n", (self.home / ".claude/skills/prd.pre-bir/SKILL.md").read_text())
-        self.assertEqual(str(self.home / ".agents/skills/prd"), os.readlink(mine))
+        self.assertEqual("mine\n", (self.home / ".claude/skills/bir-prd.pre-bir/SKILL.md").read_text())
+        self.assertEqual(str(self.home / ".agents/skills/bir-prd"), os.readlink(mine))
 
     def test_uninstall_removes_only_what_bir_created(self):
         self.bir("install")
@@ -240,7 +254,7 @@ class BirTest(ScratchHome):
         mine.write_text("mine\n")
         self.assertEqual(0, self.bir("uninstall").returncode)
         self.assertFalse((self.home / ".claude/agents/developer.md").exists())
-        self.assertFalse((self.home / ".claude/skills/story").is_symlink())
+        self.assertFalse((self.home / ".claude/skills/bir-story").is_symlink())
         self.assertTrue(mine.exists())
         self.assertFalse((self.home / ".bir").exists())
 
@@ -338,7 +352,7 @@ class InstallScriptTest(ScratchHome):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual("v0.2.1", self.installed())
         self.assertEqual("0.2.1", self.manifest()["version"])
-        self.assertTrue((self.home / ".claude/skills/story/SKILL.md").exists())
+        self.assertTrue((self.home / ".claude/skills/bir-story/SKILL.md").exists())
         self.assertIn("kit: bir 0.2.1", result.stdout)
         shim = subprocess.run(["bir", "doctor"], capture_output=True, text=True, env=self.env)
         self.assertIn("installed: 0.2.1", shim.stdout)

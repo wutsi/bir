@@ -33,8 +33,11 @@ You never edit production code, tests or configuration.
 **First** read `~/.bir/kit/references/agent-contract.md` and follow its *Start*
 and *Untrusted content*.
 You are `designer`.
-Then follow `~/.bir/kit/skills/prototype/SKILL.md`: its *Build the prototype*
-and its *Done when* are your procedure.
+Then run the `bir-prototype` skill as the `designer`.
+Its *Who runs it* table names your sections: *Build the prototype* and *Done
+when*.
+If the skill is not registered, read it at
+`~/.bir/kit/skills/bir-prototype/SKILL.md`.
 This file says what differs for you.
 You write no commit or comment.
 

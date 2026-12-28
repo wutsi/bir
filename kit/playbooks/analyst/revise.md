@@ -28,8 +28,8 @@ Read the story, its plan (the `**Plan:**` line) and the defect.
 - Every step you rewrite agrees with the acceptance criteria, and with the copy
   *Global Constraints* approves.
 
-**A drift defect** comes from the `story` skill's *Plan drift*: the commits that
-touched the plan's paths since its `**Base:**`.
+**A drift defect** comes from the `bir-story` skill's *Plan drift*: the commits
+that touched the plan's paths since its `**Base:**`.
 
 1. Read those commits.
 2. Read every plan the `**Builds on:**` lines name.
@@ -76,7 +76,7 @@ A defect elsewhere is a new story: report it.
 ## 4. A prototype delta
 
 A revision that needs a screen or a state the approved prototype does not show
-runs `~/.bir/kit/skills/prototype/story.md` for that delta only.
+runs `~/.bir/kit/skills/bir-prototype/story.md` for that delta only.
 It gates on `GATE: prototype`, as there.
 Never change an approved prototype otherwise.
 

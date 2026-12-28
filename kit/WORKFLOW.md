@@ -24,14 +24,14 @@ ready. To file a story: create an issue with a title and a paragraph, add it to 
 leave it in the backlog. The analyst then rewrites the body, asks its questions, adds the acceptance criteria and the
 `UI: yes|no` flag, and has the prototype built when the story changes UI.
 
-To file a bug whose cause you do not know, run `investigate <symptom>`.
+To file a bug whose cause you do not know, run `bir-investigate <symptom>`.
 It files the bug in `triaged` with its root cause and evidence, ready to groom.
 
 An epic moves once on its own: when the developer moves its first story to `in_progress`, an epic still in
 `backlog`, `triaged` or `ready` moves to `in_progress` with it. Every later status of the epic stays yours.
 
-**QA is the tester's first, then yours.** `ship` has the `tester` check each deployed story on TEST, or in the sandbox. It
-checks only what the tests do not cover. It ticks what passed, and writes where. You follow the plan's scripts for what is left. `verify <story-id>` gathers the evidence
+**QA is the tester's first, then yours.** `bir-ship` has the `tester` check each deployed story on TEST, or in the sandbox. It
+checks only what the tests do not cover. It ticks what passed, and writes where. You follow the plan's scripts for what is left. `bir-verify <story-id>` gathers the evidence
 again when you ask, and ticks nothing. When a check fails, you file one bug, labelled `tracker.issue_labels.bug`, with
 the failing script under `## Failing QA` in its body (LIFECYCLE step 6), as a sub-issue of the story's epic (or of the
 story, with no epic), add it to the board in `triaged`, and mark the story *blocked by* it; a revision never removes
@@ -45,7 +45,7 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `slice`, the analyst, `ship-sprint` and `retro-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, the analyst, `bir-ship-sprint` and `bir-retro-sprint` |
 
 ## The agents
 
@@ -59,9 +59,9 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 | `tester` | Verifies a deployed story on TEST, or in the sandbox: posts the evidence, ticks the criteria that passed, and moves a fully verified story to done | may write only in its run folder and its temporary worktree; never changes code, commits, pushes, files a bug or ticks a `Decided — …` or `Assumed — …` item; never uses production |
 
-The skill is the supported way to run an agent: `groom`, `ship`, `story` and
-`ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
-relay the agent's gates. `prd` dispatches the `product`. Every agent's `description` says so, because a harness
+The skill is the supported way to run an agent: `bir-groom`, `bir-ship`, `bir-story` and
+`bir-ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
+relay the agent's gates. `bir-prd` dispatches the `product`. Every agent's `description` says so, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
 own. Starting one by hand (not the `designer`, which is subagent-only) is possible and degraded.
 It attributes its work to the harness and model it is certain of, otherwise `unknown` (`references/harnesses.md`).
@@ -80,7 +80,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
-| No agent writes `GLOSSARY.md`, nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
+| No agent writes `GLOSSARY.md`, nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `bir-prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; only the tester moves a story to done, and only a fully verified one; the review rounds | instruction only | instruction only |
 
 Only the first row holds on both harnesses. Against a command phrased differently, only the repository's GitHub rules
@@ -93,8 +93,8 @@ is in [*What holds where*](references/harnesses.md#what-holds-where). Models are
 sources: OpenCode's in the project's `opencode.jsonc` (`agents.<id>.model`), Claude Code's in the profile's
 `agent_models.claude`.
 
-The `designer` follows the [`prototype`](skills/prototype/SKILL.md) skill, which you can also run yourself:
-`prototype <PRD-NNN>` or `prototype <story-id>`. It runs three design skills in sequence — the journey, the visual language, then its own critique; the
+The `designer` follows the [`bir-prototype`](skills/bir-prototype/SKILL.md) skill, which you can also run yourself:
+`bir-prototype <PRD-NNN>` or `bir-prototype <story-id>`. It runs three design skills in sequence — the journey, the visual language, then its own critique; the
 skills each agent needs are in [`agents/README.md`](agents/README.md#required-skills). Their output is governed by the
 prototype process (`UX-1`–`UX-5`) in [`references/engineering/web/prototype-design-process.md`](references/engineering/web/prototype-design-process.md):
 the journey, the states and the critique are part of the gate, not a suggestion.
@@ -103,8 +103,8 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 
 - **A harness that runs subagents:** OpenCode or Claude Code (see [`references/harnesses.md`](references/harnesses.md)),
   with the [`superpowers`](https://github.com/obra/superpowers) skills the agents load (`agents/README.md`), and
-  `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills) for the `prd` skill.
-- **The design skills the `prototype` skill loads**, installed in the harness's user skills directory:
+  `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills) for the `bir-prd` skill.
+- **The design skills the `bir-prototype` skill loads**, installed in the harness's user skills directory:
   [`ux-journey-architect`](https://github.com/Cornjebus/neo-user-journey),
   [`power-design`](https://github.com/ItsssssJack/power-design) and
   [`impeccable`](https://github.com/pbakaus/impeccable).
@@ -154,9 +154,9 @@ Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator dispatches `analyst revise <id>` without
 asking the user, and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
-criterion needs the user's approval before the story body is edited. Under `ship-sprint`, an unanswered criterion change
+criterion needs the user's approval before the story body is edited. Under `bir-ship-sprint`, an unanswered criterion change
 takes the recommendation after `sprint.gate_timeout` minutes (0 disables), listed as an `Assumed — …` QA item
-(`skills/ship-sprint/unattended-gates.md`). A revision is not a review round and does not
+(`skills/bir-ship-sprint/unattended-gates.md`). A revision is not a review round and does not
 reset the count.
 
 ## Decisions
@@ -173,7 +173,7 @@ on ([`references/principles/decision.md`](references/principles/decision.md)).
 
 - You always approve a new or changed prototype. No timer approves one for you.
 - You always approve a deviation from a security, privacy or tenancy MUST.
-- You always approve a change to an acceptance criterion. Under `ship-sprint`,
+- You always approve a change to an acceptance criterion. Under `bir-ship-sprint`,
   the timer above applies to it.
 - The analyst's and the developer's decisions are `Decided — …` items in the
   story's `## QA` checklist, for you to confirm.

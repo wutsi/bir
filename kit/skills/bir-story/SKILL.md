@@ -1,5 +1,5 @@
 ---
-name: story
+name: bir-story
 description: Use to take a story through its lifecycle by orchestrating the analyst, developer, reviewer, deployer and tester agents - `groom <story-id>`, `revise <story-id>`, `implement <story-id>` (`push` is an alias), `review <pr-number>`, `merge <pr-number>`, `ship <story-id>` (`--to-review` stops at the approved pull request); `qa <story-id>` is retired: it reports the QA left to the user. Triggers on "groom story", "revise story plan", "implement story", "push story", "review story PR", "merge story PR", "ship story", "qa story" - not for a generic PR review.
 ---
 
@@ -70,7 +70,7 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   a phase still running.
   - Independent children of one step go in that same step, where they still run
     together.
-  - Background belongs to `ship-sprint`'s root alone.
+  - Background belongs to `bir-ship-sprint`'s root alone.
 - **A report is the completion signal.** An idle child is not a finished child.
   When a report says `OUTCOME: done` but its `NOTES` names a child still
   running, the phase is not finished. Resume its session, and never treat it as
@@ -103,14 +103,14 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   `PROTOTYPE`, `STATUS`, `APPROVAL`, `NEXT`, `FRICTION`, `OFF_PLAN`, `FINDINGS`,
   `NOTES`.
 - `FRICTION`, `OFF_PLAN` and `FINDINGS` are for a sprint's retro, and
-  `ship-sprint` logs them. This skill routes on none of them.
+  `bir-ship-sprint` logs them. This skill routes on none of them.
 
 Act on the report:
 
 | The report | Do |
 |---|---|
 | `OUTCOME: done` | in `ship`, follow `NEXT`, except the tester's, which is for the user; in an explicit mode, report the result and stop |
-| `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `ship-sprint` stages its stories the same way, on its own routing |
+| `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `bir-ship-sprint` stages its stories the same way, on its own routing |
 | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | dispatch as *A plan gate* says, below |
 | `OUTCOME: gate`, any other `GATE` | show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`); send their answer to the same child session, and wait |
 | `OUTCOME: handoff` | the phase ended as expected and another agent continues: in `ship`, follow `NEXT`; in an explicit mode, report it and stop |
@@ -149,7 +149,7 @@ A first developer dispatch is one for a story with all of these:
 - a status of `tracker.statuses.ready` or `tracker.statuses.in_progress`.
 
 Before it, check that the code the plan stands on has not moved since its
-`**Base:**`, as `~/.bir/kit/skills/story/plan-drift.md` says.
+`**Base:**`, as `~/.bir/kit/skills/bir-story/plan-drift.md` says.
 
 ## Modes
 
@@ -213,8 +213,8 @@ local branch.
 - The card moves from `tracker.statuses.review` to `tracker.statuses.deploying`
   at the merge.
 - It ends in `tracker.statuses.in_testing`, not Done. This mode dispatches no
-  tester. Say that `ship <id>` verifies the story, and that the user may run the
-  QA instead (*Your QA*).
+  tester. Say that `bir-ship <id>` verifies the story, and that the user may run
+  the QA instead (*Your QA*).
 - A deployment still red after its restarts leaves the story in
   `tracker.statuses.deploying` and the issue open.
   Report the failing run and every attempt.
@@ -234,12 +234,14 @@ report.
 
 The `qa <story-id>` mode is retired. If the user asks for it:
 
-1. Say that `ship <story-id>` verifies a deployed story and ticks what passed.
-2. Say that `verify <story-id>` only reports the evidence for each criterion.
+1. Say that `bir-ship <story-id>` verifies a deployed story and ticks what
+   passed.
+2. Say that `bir-verify <story-id>` only reports the evidence for each
+   criterion.
 3. Report what this section names for that story.
 
 The user checks what the tester left, by hand.
-`verify <story-id>` can gather the evidence when the user asks.
+`bir-verify <story-id>` can gather the evidence when the user asks.
 It ticks nothing.
 
 A story in `tracker.statuses.in_testing` carries its `## QA` checklist:
@@ -265,7 +267,7 @@ Report:
   there says where to start, what to do and what to see.
 
 On a failure, the tester's comment has the evidence.
-Suggest `investigate <the failure>`, which files the bug.
+Suggest `bir-investigate <the failure>`, which files the bug.
 The user then grooms it. The bug:
 
 - is labelled `tracker.issue_labels.bug`;
@@ -274,21 +276,21 @@ The user then grooms it. The bug:
 - blocks the story.
 
 Once the bug has shipped, the user checks the original criterion again with
-`verify <id> --env test`, and ticks it.
+`bir-verify <id> --env test`, and ticks it.
 
 **The move to `tracker.statuses.done`:**
 
 - The tester makes it when every criterion it checked passed and no item is
   unticked. A story fully covered by tests needs no environment for it.
 - When every criterion passed and only the `Decided — …` or `Assumed — …` items
-  are left, the user ticks them. `ship <id>` then moves the story.
+  are left, the user ticks them. `bir-ship <id>` then moves the story.
 - In any other case, the user moves it once every item is ticked and no failure
   is left.
 
 ## Ship
 
 `ship <story-id>` runs the phases in sequence, each in a fresh agent session, as
-`~/.bir/kit/skills/story/ship.md` says:
+`~/.bir/kit/skills/bir-story/ship.md` says:
 
 1. Resolve the start point from the start-point table.
 2. Follow each report's `NEXT`.

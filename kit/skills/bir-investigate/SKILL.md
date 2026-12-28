@@ -1,11 +1,11 @@
 ---
-name: investigate
-description: Use when the user says `investigate <symptom or issue-id> [--dry-run]`, or wants a bug understood and filed as a story before anyone fixes it. Reproduces the bug, proves its root cause, and files the bug story with its evidence (`--dry-run` only prints it). Never fixes the bug, and never writes its plan (`groom`).
+name: bir-investigate
+description: Use when the user says `bir-investigate <symptom or issue-id> [--dry-run]`, or wants a bug understood and filed as a story before anyone fixes it. Reproduces the bug, proves its root cause, and files the bug story with its evidence (`--dry-run` only prints it). Never fixes the bug, and never writes its plan (`bir-groom`).
 ---
 
 # Investigate
 
-The first step for a bug: **`investigate`** → `groom` → `ship`.
+The first step for a bug: **`bir-investigate`** → `bir-groom` → `bir-ship`.
 
 Establish what is actually happening, and why.
 
@@ -149,7 +149,7 @@ A likely cause is not a root cause. Say which of these is missing.
 |---|---|
 | root cause found | live: file the bug, as *3. File* says; `--dry-run`: print it, as *Dry run* says |
 | root cause not found | file nothing; report what you tried, what you ruled out, and the evidence that would settle it |
-| not a bug: the product does what its story, PRD or docs say | file nothing; report the source that says so; suggest `prd <feature>` when the user wants a different behavior |
+| not a bug: the product does what its story, PRD or docs say | file nothing; report the source that says so; suggest `bir-prd <feature>` when the user wants a different behavior |
 | already fixed on the default branch | file nothing; report the commit that fixed it |
 | several root causes | file one bug per cause that can be fixed alone |
 
@@ -164,7 +164,7 @@ Replace each one with a placeholder, such as `<email>`.
 If a screenshot cannot be cleaned, describe it instead.
 
 **The title** is `<scope>: <what fails>`.
-Build the scope as `~/.bir/kit/skills/slice/SKILL.md`, *2. Write*, says.
+Build the scope as `~/.bir/kit/skills/bir-slice/SKILL.md`, *2. Write*, says.
 Use the glossary's terms.
 
 **The body:**
@@ -285,7 +285,7 @@ Give the result first, in one sentence. Then give:
 When you filed a bug, end with the next command:
 
 ```text
-Read the root cause on #<id>. If you agree: groom <id>
+Read the root cause on #<id>. If you agree: bir-groom <id>
 ```
 
 After a dry run that found the root cause, end with this instead:
@@ -294,7 +294,7 @@ After a dry run that found the root cause, end with this instead:
 Dry run: nothing was filed. To file this bug, say: file it
 ```
 
-Stop there. Never run `groom` yourself.
+Stop there. Never run `bir-groom` yourself.
 Why: a plan built on a wrong root cause looks right, and the user's reading is
 the check.
 

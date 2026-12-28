@@ -19,8 +19,8 @@ Take an added story through all of the queue's own steps:
    - behind a blocker neither closed nor in the run;
    - dependent on a story with a failed verification in this run.
 
-   Then tell the user why, and the command that fixes it (`groom <id>`,
-   `ship <blocker>`).
+   Then tell the user why, and the command that fixes it (`bir-groom <id>`,
+   `bir-ship <blocker>`).
    Log `story.skipped`.
 3. **Read its plan components** (*Plan components*). If you cannot read the
    plan, stop and ask, for this story alone.

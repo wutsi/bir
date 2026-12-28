@@ -1,6 +1,6 @@
 ---
-name: prototype
-description: Use when the user says `prototype <PRD-NNN>` or `prototype <story-id>` — design the UI of a PRD or a story as static HTML pages the user opens in a browser and approves, before any plan or code. Publishes the approved prototype on the `bir` branch and links it from the story or the PRD index. Not for throwaway experiments or a free-form idea, and never writes the plan (`groom`) or production code.
+name: bir-prototype
+description: Use when the user says `bir-prototype <PRD-NNN>` or `bir-prototype <story-id>` — design the UI of a PRD or a story as static HTML pages the user opens in a browser and approves, before any plan or code. Publishes the approved prototype on the `bir` branch and links it from the story or the PRD index. Not for throwaway experiments or a free-form idea, and never writes the plan (`bir-groom`) or production code.
 ---
 
 # Prototype
@@ -12,7 +12,7 @@ You never edit production code, tests or configuration.
 **Argument:** `$ARGUMENTS` is one PRD (`PRD-001`) or one story id (`42` or
 `#42`).
 If it is missing, ask for it.
-Never guess it, and never accept a free-form idea: suggest `prd <feature>`.
+Never guess it, and never accept a free-form idea: suggest `bir-prd <feature>`.
 
 ## Who runs it
 
@@ -47,7 +47,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 | The PRD | Do |
 |---|---|
 | does not resolve | stop and ask |
-| its Status is not `ready` | stop, and suggest finishing it with `prd <feature>` |
+| its Status is not `ready` | stop, and suggest finishing it with `bir-prd <feature>` |
 | `UI: no` | stop: it has no screen to prototype |
 | `ready`, `UI: yes`, with no Prototype in its index row | build in `.bir/prd/<NNN>-<slug>/prototype/` |
 | `ready`, `UI: yes`, with a Prototype in its index row | *Change an approved prototype*, then build in that folder |
@@ -60,13 +60,13 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 | has an open sub-issue | stop: it is an epic. Ask for one of its stories, or its PRD |
 | has a `**Plan:**` line | stop, and suggest `revise <id>`. Why: a new prototype makes its plan wrong |
 | says `UI: no`, or changes no screen | stop: it has no screen to prototype |
-| has a `groom/<id>-*` branch in `git worktree list` | stop: a groom is in progress. Suggest `groom <id>` |
+| has a `groom/<id>-*` branch in `git worktree list` | stop: a groom is in progress. Suggest `bir-groom <id>` |
 | any other | follow `story.md`. When it finds an approved prototype to use, follow *Change an approved prototype* |
 
 A story in Backlog may have no acceptance criteria yet.
 Ask the user what the screens must do, one question at a time.
 Ask only what the story, its PRD and the code leave open.
-Never write the criteria: `groom` writes them, and matches them to the
+Never write the criteria: `bir-groom` writes them, and matches them to the
 prototype.
 
 ### Change an approved prototype
@@ -77,20 +77,21 @@ Show the user its link on the `bir` branch, and ask what to change.
 | The answer | Do |
 |---|---|
 | nothing | build nothing. For a story, record the reuse as `story.md`, *After approval*, says. Then report |
-| a change that contradicts the PRD | stop, and suggest `prd <feature>`. Why: a prototype never decides the product |
+| a change that contradicts the PRD | stop, and suggest `bir-prd <feature>`. Why: a prototype never decides the product |
 | a change to a story's screens | build it in the story's own folder (`story.md`, *The prototype directory*), never in its PRD's |
 | a change to a PRD's screens | check the stories below first |
 
 **The stories of a PRD.**
 A change to the PRD's prototype can make their work wrong.
 
-1. Find the PRD's epic as `~/.bir/kit/skills/slice/SKILL.md`, *Re-run*, says.
+1. Find the PRD's epic as `~/.bir/kit/skills/bir-slice/SKILL.md`, *Re-run*,
+   says.
    With no epic, there is nothing to check.
 2. Read the epic's open sub-issues (`github-api-budget.md`).
 3. List each one whose `**Prototype:**` line names the PRD's folder, or whose
    own folder started from it. Its `README.html` names its baseline.
 4. Show the user the list, and what to run for each story after the change:
-   `revise <id>` when it has a `**Plan:**` line, `prototype <id>` otherwise.
+   `revise <id>` when it has a `**Plan:**` line, `bir-prototype <id>` otherwise.
 5. Ask the user to confirm the change. Without a yes, build nothing.
 
 Never edit those stories, their plans or their prototypes.
@@ -316,9 +317,9 @@ Then the next command:
 
 | The prototype of | Next |
 |---|---|
-| a story | `groom <id>` |
-| a PRD with no epic yet | `slice PRD-NNN` |
-| a PRD already sliced | `groom <id>`, for its stories still to groom |
+| a story | `bir-groom <id>` |
+| a PRD with no epic yet | `bir-slice PRD-NNN` |
+| a PRD already sliced | `bir-groom <id>`, for its stories still to groom |
 
 ## Dispatch the build
 

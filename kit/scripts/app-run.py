@@ -1,4 +1,4 @@
-"""The app and browser plumbing of the `verify` and `investigate` skills: set-up steps, sessions, screenshots.
+"""The app and browser plumbing of the `bir-verify` and `bir-investigate` skills: set-up steps, sessions, screenshots.
 
 The skill decides what to click; this script does the mechanical rest, so it is the same on every harness.
 The browser is `playwright-cli` (the kit already installs it for the designer); a session is one entry in one

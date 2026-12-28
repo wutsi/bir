@@ -16,7 +16,8 @@ person runs on TEST after the deployment.
   passed. It does not run a `covered` entry's tests again.
   So write each step and each `expect` so that it can be followed as written.
 - The user checks what the `tester` could not verify.
-- `verify <story-id>` gathers the evidence when the user asks. It ticks nothing.
+- `bir-verify <story-id>` gathers the evidence when the user asks. It ticks
+  nothing.
 - The section holds one fenced `yaml` list, with one entry per acceptance
   criterion, in the order of the `AC<n>` labels.
 
@@ -57,7 +58,7 @@ A `manual` entry has these fields:
 | `steps` | what to do, one action per line, in the product's words (`Click "Pay"`), never a selector |
 | `expect` | what the person must see, one observable result per line: text visible, an element present or absent, a URL, a count, a status, a response field. Never an implementation detail, never a judgement ("looks good") |
 | `prototype` | when the criterion ends on a screen the approved prototype shows: that page's repo-root path, to compare with |
-| `viewports` | optional: the `environment.sandbox.viewports` names the criterion is about, when it is about some devices only (`[mobile]` for "on mobile the filters collapse into a sheet"); omitted, `verify` uses the profile's defaults |
+| `viewports` | optional: the `environment.sandbox.viewports` names the criterion is about, when it is about some devices only (`[mobile]` for "on mobile the filters collapse into a sheet"); omitted, `bir-verify` uses the profile's defaults |
 | `note` | optional: anything the person needs that the steps do not say |
 
 **Every script is order-independent and re-runnable.**
@@ -75,10 +76,10 @@ A clean precondition (an empty list, a first-time user) comes from one of these:
 - Never invent an account, and never write a credential.
 - An `environment.sandbox.personas` key names a role, not an account. The
   person runs the script with their own account of that role.
-  `verify <id>` runs it with the profile's test account, so the two never share
-  one.
+  `bir-verify <id>` runs it with the profile's test account, so the two never
+  share one.
 - A script whose precondition is a new user needs a persona with `fresh` for
-  `verify` to follow it.
+  `bir-verify` to follow it.
 
 **An older plan.**
 A plan groomed before QA became manual may have entries of `type: ui` or
@@ -93,8 +94,8 @@ Its body says where its QA entry comes from:
 | The body has | The entry comes from |
 |---|---|
 | `## Failing QA`, with or without `## Root cause` | the failing QA entry the user copied there |
-| `## Root cause` only | `## Reproduction` and `## Expected`, which `investigate` wrote |
-| neither | ask the user, and recommend `investigate <id>`; never guess |
+| `## Root cause` only | `## Reproduction` and `## Expected`, which `bir-investigate` wrote |
+| neither | ask the user, and recommend `bir-investigate <id>`; never guess |
 
 **From `## Failing QA`:**
 
@@ -112,7 +113,7 @@ Its steps are the reproduction's, and its `expect` lines come from
 The story's description ends with this checklist and the link lines.
 Its `**PRD:**` line, when it has one, stays where it is.
 A `UI: yes` story's `**Prototype:**` line
-(`~/.bir/kit/skills/prototype/story.md`, *After approval*) comes just before
+(`~/.bir/kit/skills/bir-prototype/story.md`, *After approval*) comes just before
 `**Plan:**`.
 `**QA:**` opens the plan at its `## QA` section, the story's test plan:
 

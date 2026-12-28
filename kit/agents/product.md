@@ -1,6 +1,6 @@
 ---
 name: product
-description: Dispatched by the `prd` skill (`prd <feature>`), never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature and has the UI prototype built for a UI feature.
+description: Dispatched by the `bir-prd` skill (`bir-prd <feature>`), never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature and has the UI prototype built for a UI feature.
 permissions:
   - action: edit
     resource: "*"
@@ -58,7 +58,7 @@ You are `product`.
 Also read:
 
 - `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`, when they exist;
-- the `prd` skill (`~/.bir/kit/skills/prd/SKILL.md`).
+- the `bir-prd` skill (`~/.bir/kit/skills/bir-prd/SKILL.md`).
 
 ## Decisions
 
@@ -115,7 +115,7 @@ It is ignored there, so it never shows in the worktree's status.
 
 ## 2. PRD
 
-Run the `prd` skill in full. It owns:
+Run the `bir-prd` skill in full. It owns:
 
 - the interview (`brainstorming`, then `grilling`);
 - the template;
@@ -135,8 +135,8 @@ The product document, the design system and the glossary are the owner's.
   make.
 - Load neither `grill-with-docs` nor `domain-modeling`. Why: they write the
   glossary and ADRs as they go.
-- A write one leaves anyway is undone, and reported to the owner, by the `prd`
-  skill's §3 check. It is never published.
+- A write one leaves anyway is undone, and reported to the owner, by the
+  `bir-prd` skill's §3 check. It is never published.
 
 **The interview.**
 
@@ -151,7 +151,7 @@ The product document, the design system and the glossary are the owner's.
 
 ## 3. Prototype (when the PRD says `UI: yes`)
 
-Dispatch the build as `~/.bir/kit/skills/prototype/SKILL.md`, *Dispatch the
+Dispatch the build as `~/.bir/kit/skills/bir-prototype/SKILL.md`, *Dispatch the
 build*, says.
 The brief contains:
 
@@ -207,7 +207,7 @@ never edit or overwrite it.
 
 | The run | The report |
 |---|---|
-| success | `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>\|-`, `APPROVAL: yes`, `NEXT: slice PRD-NNN` |
+| success | `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>\|-`, `APPROVAL: yes`, `NEXT: bir-slice PRD-NNN` |
 | you need the owner | `OUTCOME: gate`, with `GATE: question`, `GATE: approval` or `GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE` |
 
 ## Stop and ask

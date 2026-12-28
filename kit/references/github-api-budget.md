@@ -1,7 +1,7 @@
 # GitHub API budget
 
 **Audience:** every agent that reads or writes the board, an issue or a pull request — `analyst`, `developer`,
-`reviewer`, `deployer`, `tester` — and the `story`, `ship-sprint` and `slice` skills. The IDs below (`GHB-1`, …) are the
+`reviewer`, `deployer`, `tester` — and the `bir-story`, `bir-ship-sprint` and `bir-slice` skills. The IDs below (`GHB-1`, …) are the
 vocabulary a report cites.
 
 **Why:** the token every agent shares gets **5000 GraphQL points per hour** and **5000 REST requests per hour** (search
@@ -49,9 +49,9 @@ bash ~/.bir/kit/scripts/gh-board.sh clear                        # invalidate af
 ## GHB-2 (MUST) — REST first for issues and pull requests
 
 Everything GitHub exposes over REST is read over REST, through `gh api`. GraphQL is reserved for the board (GHB-1) and
-the few fields REST does not carry (the issue's `parent`). One exception: `ship-sprint`'s snapshot enrichment needs
+the few fields REST does not carry (the issue's `parent`). One exception: `bir-ship-sprint`'s snapshot enrichment needs
 GraphQL for the parent and the Priority field anyway, so the same call reads the sub-issues and blockers too
-(`skills/ship-sprint/snapshot.md`), rather than adding two REST calls per story.
+(`skills/bir-ship-sprint/snapshot.md`), rather than adding two REST calls per story.
 
 | Need | Use | Not |
 |---|---|---|

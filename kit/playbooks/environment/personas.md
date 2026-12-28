@@ -1,6 +1,6 @@
 # Environment: personas and their sessions
 
-The `verify` and `investigate` skills open every browser session as this
+The `bir-verify` and `bir-investigate` skills open every browser session as this
 playbook says.
 `environment.<name>` is the environment the skill chose.
 

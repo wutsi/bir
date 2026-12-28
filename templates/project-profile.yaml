@@ -27,7 +27,7 @@ tracker:
     deploying: Deploying
     in_testing: In Testing
     done: Done
-  issue_labels:                # the labels `slice` files with, and the one a QA bug you file carries
+  issue_labels:                # the labels `bir-slice` files with, and the one a QA bug you file carries
     epic: enhancement
     story: enhancement
     bug: bug                   # the label you file a QA bug with
@@ -38,13 +38,13 @@ product:
   ui_language: en              # UI copy, e-mails and contracts; code, comments, logs and docs stay English
 
 sprint:
-  # How many story lanes `ship-sprint` may run at once. A lane is a full agent session, so this is also the spend
+  # How many story lanes `bir-ship-sprint` may run at once. A lane is a full agent session, so this is also the spend
   # multiplier. The locks (components[].locks) still serialize the stories that share a resource.
   lanes: 4
   # Minutes each phase in flight may go without a sign of progress (a commit, a changed file) before its deadline.
-  # One alarm wakes `ship-sprint` at the earliest deadline; a phase that ended without a report is resumed.
+  # One alarm wakes `bir-ship-sprint` at the earliest deadline; a phase that ended without a report is resumed.
   watchdog: 15
-  # Minutes an agent's question waits for you before `ship-sprint` takes the agent's recommendations as assumed
+  # Minutes an agent's question waits for you before `bir-ship-sprint` takes the agent's recommendations as assumed
   # answers. Each lands in the story's QA checklist for you to confirm. 0 waits. A prototype always waits for you.
   gate_timeout: 30
 
@@ -104,7 +104,7 @@ components:
     title_prefix: app
 
 locks: {}   # replace {} with one entry per lock
-  # A resource two verifications cannot use at once; `ship-sprint` runs one story per lock, e.g.
+  # A resource two verifications cannot use at once; `bir-ship-sprint` runs one story per lock, e.g.
   # locks:
   #   db: "the endpoint tests share one database schema"
 
@@ -123,11 +123,11 @@ conflicts:
 
 # environment:
 #   # Each environment has its own URLs, origins, personas and screenshot settings.
-#   # `investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
-#   # `verify` checks the fix there once it is deployed, and otherwise in `sandbox`.
-#   # `ship`'s `tester` checks each deployed story in `test`, and otherwise in `sandbox`.
+#   # `bir-investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
+#   # `bir-verify` checks the fix there once it is deployed, and otherwise in `sandbox`.
+#   # `bir-ship`'s `tester` checks each deployed story in `test`, and otherwise in `sandbox`.
 #   sandbox:
-#     # Opt-in: `verify` and `investigate` start the app on this machine (kit/playbooks/environment/app.md).
+#     # Opt-in: `bir-verify` and `bir-investigate` start the app on this machine (kit/playbooks/environment/app.md).
 #     mocked: false                # true: the backend is a mock, so the sandbox proves nothing about the backend
 #     urls:                        # each `kind: web` component's URL on this machine
 #       app: http://localhost:3000
@@ -160,7 +160,7 @@ conflicts:
 #       desktop: { width: 1440, height: 900 }
 #     default_viewports: [mobile, desktop]   # the first one is the primary
 #     mask: []                     # CSS selectors blurred out of every screenshot
-#   # `test` and `production` use the same settings. `investigate` and `verify` read their urls, origins and personas.
+#   # `test` and `production` use the same settings. `bir-investigate` and `bir-verify` read their urls, origins and personas.
 #   test:
 #     urls: { app: "${APP_TEST_URL}" }
 #     origins: []

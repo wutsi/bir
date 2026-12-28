@@ -290,8 +290,8 @@ def migrate_legacy_skills() -> list[str]:
     Anything else in those folders is yours and stays. Returns what it did, one line each."""
     legacy, claude, done = legacy_opencode_skills(), harnesses()["claude"]["skills"], []
     kit = (home_link() / "kit/skills").resolve()
-    for skill in kit_skills():
-        path = legacy / skill.name
+    # Any link into the kit, not only today's names: bir's skills had no `bir-` prefix then.
+    for path in sorted(legacy.iterdir()) if legacy.is_dir() else []:
         if path.is_symlink() and Path(os.path.realpath(path)).parent == kit:
             path.unlink()
             done.append(f"removed {path} (now in {shared_skills()})")

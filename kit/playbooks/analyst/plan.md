@@ -112,7 +112,7 @@ implemented.
 **`**Base:** <sha>`** is `git rev-parse origin/<repository.default_branch>` in
 the grooming worktree: the code the plan was written against.
 The orchestrator compares the paths the plan names against the default branch
-since that commit (the `story` skill's *Plan drift*).
+since that commit (the `bir-story` skill's *Plan drift*).
 It asks for a revision when they moved.
 
 **`**Builds on:** #<blocker> (<its plan, relative link>)`** comes once per open

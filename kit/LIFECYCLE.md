@@ -8,7 +8,7 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 
 ## 1 · Define the feature
 
-**You say:** `prd <feature>`
+**You say:** `bir-prd <feature>`
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
@@ -40,7 +40,7 @@ All four live on the `bir` branch, at these paths ([`references/records.md`](ref
 
 ## 2 · Slice it into stories
 
-**You say:** `slice PRD-<NNN>`
+**You say:** `bir-slice PRD-<NNN>`
 
 **The agent does:** Reads the PRD as a slicing brief and cuts it into vertical slices. Each slice delivers something a
 user can see and is small enough for one plan. It files an epic and its sub-issues in dependency order.
@@ -62,7 +62,7 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
 
 ## 4 · Groom the story
 
-**You say:** `groom <story-id>`
+**You say:** `bir-groom <story-id>`
 
 **The agent does:** 
 1. The `analyst` reads the story, the code it touches and the PRD it cites. 
@@ -70,7 +70,7 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
    With a ready PRD, it decides them, and lists each as a `Decided — …` item in the
    story's `## QA` checklist. Without one, it asks you.
 3. It rewrites the story with acceptance criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype 
-(or has the designer build or extend one). To see the design before you groom, run `prototype <story-id>`: `groom`
+(or has the designer build or extend one). To see the design before you groom, run `bir-prototype <story-id>`: `bir-groom`
 reuses the prototype you approved
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.
@@ -82,8 +82,8 @@ reach (a real email, the deployed logs): your manual check on TEST is a second c
 scripts after the deployment (step 6), so what "passing" means is agreed now. Grooming a bug reuses the script that
 caught it.
 
-**A bug starts with `investigate`, not with a PRD.**
-Say `investigate <symptom>`, or `investigate <issue-id>` for a bug already
+**A bug starts with `bir-investigate`, not with a PRD.**
+Say `bir-investigate <symptom>`, or `bir-investigate <issue-id>` for a bug already
 filed.
 It reproduces the bug, proves the root cause and files the findings with their
 evidence.
@@ -92,7 +92,7 @@ configures it, and falls back to the sandbox.
 It files nothing when it finds no root cause.
 Add `--dry-run` to print the bug without filing it.
 
-> **Your call:** read the root cause, then `groom` the bug. The analyst plans
+> **Your call:** read the root cause, then `bir-groom` the bug. The analyst plans
 > the fix from that root cause, without a feature interview.
 
 **You get:**
@@ -116,14 +116,14 @@ Add `--dry-run` to print the bug without filing it.
 No agent but the analyst edits a plan.
 
 **You say:** `revise <story-id>`, with the defect in your words.
-`ship` and `ship-sprint` revise a plan on their own when an agent gates on it.
+`bir-ship` and `bir-ship-sprint` revise a plan on their own when an agent gates on it.
 
 **The agent does:**
 1. The `analyst` changes only what the defect needs, on the `bir` branch, at the plan's path, and rebuilds the
    story's `## QA` checklist, keeping the ticks of the items that did not change.
 2. A change to an acceptance criterion (`AC<n>`) or to the `UI:` flag comes to you first, as
    `AC<n>: <was> → <becomes>`, and nothing is edited until you approve.
-   Under `ship-sprint`, an unanswered change takes the agent's recommendation after `sprint.gate_timeout` minutes.
+   Under `bir-ship-sprint`, an unanswered change takes the agent's recommendation after `sprint.gate_timeout` minutes.
    A `gate_timeout` of 0 disables this.
    It lands in the story's `## QA` checklist as an `Assumed — …` item for you to confirm.
 3. It comments the revised plan on the story. The story keeps its status; a revision is not a review round.
@@ -137,14 +137,14 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 ## 5 · Ship
 
 **You say:** 
-- `ship <story-id>` for one groomed story, it takes the story from **ready** to deployed and verified in four phases
+- `bir-ship <story-id>` for one groomed story, it takes the story from **ready** to deployed and verified in four phases
 (implement, review, deploy, verify), each in a fresh agent session, and stops only when
 it needs you. What the tester leaves is yours (step 6).
-- or `ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
+- or `bir-ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.
 
-When the sprint logs `run.end`, `ship-sprint` runs `retro-sprint`.
+When the sprint logs `run.end`, `bir-ship-sprint` runs `bir-retro-sprint`.
 It reads the events log and writes `.bir/sprints/<id>/retro.md`.
 The file says where the time went: the agents, your gates, waits for a lane,
 the merge queue.
@@ -193,8 +193,8 @@ merges.
 | A review per round: `Round n — Approved`, `Round n — Changes requested (author)`, `Final — Approved` or `Final — Changes requested`, with inline findings citing rule IDs | the pull request |
 | The fix commits from the developer, after each pass                                                             | the branch       |
 
-> **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the story
-> skill for implement <story-id>`, and rerun the review: `Run the story skill for review <pr-number>`. That review starts a new count of rounds.
+> **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the bir-story
+> skill for implement <story-id>`, and rerun the review: `Run the bir-story skill for review <pr-number>`. That review starts a new count of rounds.
 
 ### 5.3 · Deploy
 
@@ -233,7 +233,7 @@ It never fixes code and never files a bug.
 A story whose every criterion is covered by tests needs no environment, unless it is a bug. Any other story needs
 `environment.test.urls` or `environment.sandbox` in the profile. With neither, it is not verified and its QA is yours.
 
-Under `ship sprint`, stories are verified one at a time. After a failure, the waiting stories that depend on the failed
+Under `bir-ship sprint`, stories are verified one at a time. After a failure, the waiting stories that depend on the failed
 one are held back for that sprint, and the report names them.
 
 **You get:**
@@ -245,9 +245,9 @@ one are held back for that sprint, and the report names them.
 | The story in **done**, or in **in testing** with what is left | the board       |
 
 > **Your call:** none, unless something is left (step 6). If only `Decided — …` or `Assumed — …` items are left, tick
-> the ones you agree with. `ship <story-id>` then moves the story to done.
+> the ones you agree with. `bir-ship <story-id>` then moves the story to done.
 
-To rerun a single phase, for example after fixing something by hand, say `Run the story skill for implement
+To rerun a single phase, for example after fixing something by hand, say `Run the bir-story skill for implement
 <story-id>`, `review <pr-number>` or `merge <pr-number>`.
 
 ## 6 · QA
@@ -255,7 +255,7 @@ To rerun a single phase, for example after fixing something by hand, say `Run th
 QA starts from what the `tester` left: the criteria that failed, and the ones it could not verify.
 A story it moved to **done** needs nothing from you.
 
-**Evidence on request, with `verify`:** `verify <story-id>` checks each
+**Evidence on request, with `bir-verify`:** `bir-verify <story-id>` checks each
 acceptance criterion and gives it `PASS`, `FAIL` or `NOT VERIFIED`, with the
 evidence.
 It checks a bug where the bug was found, when the fix is deployed there.
@@ -294,12 +294,12 @@ no box is unticked. In any other case the move is yours.
   ```
 
   Link it on the item, after its suffix (`- [ ] AC3 — Sign in (manual) — #6555`).
-  When you do not know why it fails, `investigate` the bug first.
-  Then `groom` the bug: it goes through
+  When you do not know why it fails, `bir-investigate` the bug first.
+  Then `bir-groom` the bug: it goes through
   steps 4 and 5 like any other story, and its own QA reuses the script that failed, under the bug's own label. When it ships and passes, check the original again, tick it,
   and move it to done.
 - **A script cannot be followed as written:** a script problem, not a bug. Run `revise <story-id>` to fix it in the
-  plan's `## QA` section (`groom` refuses a story already in testing), then check it.
+  plan's `## QA` section (`bir-groom` refuses a story already in testing), then check it.
 
 `UI: yes` or `no` makes no difference; what decides is the plan's `## QA`. A story groomed before QA scripts existed
 has no checklist: test it where it was deployed, and file a failure as a new story citing the original.
@@ -319,10 +319,10 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Verification comment and ticks           | 5 · verify    | tester                       | the story                                                | you                            |
-| A bug's root cause and evidence          | before 4      | `investigate`                | the bug's issue body and its attachments                 | you, analyst          |
-| Bug                                      | 6 · QA        | you, or `investigate`        | the board                                                | analyst                        |
-| Sprint record (run file, events log)     | 5 · sprint    | `ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `retro-sprint`            |
-| Sprint retro (`retro.md`, metrics)       | after 5       | `retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
+| A bug's root cause and evidence          | before 4      | `bir-investigate`                | the bug's issue body and its attachments                 | you, analyst          |
+| Bug                                      | 6 · QA        | you, or `bir-investigate`        | the board                                                | analyst                        |
+| Sprint record (run file, events log)     | 5 · sprint    | `bir-ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro-sprint`            |
+| Sprint retro (`retro.md`, metrics)       | after 5       | `bir-retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

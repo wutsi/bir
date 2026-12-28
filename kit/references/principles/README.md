@@ -31,12 +31,12 @@ A skill that runs in the session reads these files too:
 
 | Skill | Reads | Its mode |
 |---|---|---|
-| `investigate`, `prototype`, `slice`, `verify` | all of them | Ask |
-| `retro-sprint` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
-| `story`, `ship-sprint` | all of them | none: it relays an agent's question, and never answers it |
+| `bir-investigate`, `bir-prototype`, `bir-slice`, `bir-verify` | all of them | Ask |
+| `bir-retro-sprint` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
+| `bir-story`, `bir-ship-sprint` | all of them | none: it relays an agent's question, and never answers it |
 
-An entry skill (`prd`, `groom`, `ship`) leaves them to the agent or the skill it
-starts.
+An entry skill (`bir-prd`, `bir-groom`, `bir-ship`) leaves them to the agent or
+the skill it starts.
 
 ## Adding one
 

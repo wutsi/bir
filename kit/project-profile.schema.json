@@ -131,13 +131,13 @@
           "type": "integer",
           "minimum": 1,
           "default": 15,
-          "description": "Minutes a ship-sprint phase may go without a report or a sign of progress before a wake-up checks it."
+          "description": "Minutes a bir-ship-sprint phase may go without a report or a sign of progress before a wake-up checks it."
         },
         "gate_timeout": {
           "type": "integer",
           "minimum": 0,
           "default": 30,
-          "description": "Minutes a gate waits for the user before ship-sprint takes the agent's recommendations as assumed answers, each confirmed at QA; 0 waits for the user. A prototype always waits for the user."
+          "description": "Minutes a gate waits for the user before bir-ship-sprint takes the agent's recommendations as assumed answers, each confirmed at QA; 0 waits for the user. A prototype always waits for the user."
         }
       }
     },
@@ -203,7 +203,7 @@
     },
     "environment": {
       "type": "object",
-      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and screenshot settings. `investigate` reproduces a bug in the environment that reported it, and `verify` checks its fix there.",
+      "description": "Where the product runs: sandbox, test or production. Each has its own URLs, origins, personas and screenshot settings. `bir-investigate` reproduces a bug in the environment that reported it, and `bir-verify` checks its fix there.",
       "propertyNames": {
         "enum": ["sandbox", "test", "production"]
       },
@@ -363,7 +363,7 @@
   "$defs": {
     "environment": {
       "type": "object",
-      "description": "One environment's target settings: URLs, origins, personas and screenshot settings. `investigate` reproduces a bug in the environment that reported it, and `verify` checks its fix there.",
+      "description": "One environment's target settings: URLs, origins, personas and screenshot settings. `bir-investigate` reproduces a bug in the environment that reported it, and `bir-verify` checks its fix there.",
       "properties": {
         "mocked": {
           "type": "boolean",
@@ -375,7 +375,7 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Each `kind: web` component's URL in this environment, by component name. Add a `kind: service` component's URL for `verify` to check its API."
+          "description": "Each `kind: web` component's URL in this environment, by component name. Add a `kind: service` component's URL for `bir-verify` to check its API."
         },
         "before": {
           "type": "array",

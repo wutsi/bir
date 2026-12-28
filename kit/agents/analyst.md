@@ -1,6 +1,6 @@
 ---
 name: analyst
-description: Dispatched by the `story` skill (`groom <id>`, `revise <id>`) or `ship-sprint` (`revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, has the UI prototype built and approved, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
+description: Dispatched by the `bir-story` skill (`groom <id>`, `revise <id>`) or `bir-ship-sprint` (`revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, has the UI prototype built and approved, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
 permissions:
   - action: edit
     resource: "*"
@@ -207,7 +207,7 @@ These rules apply when `GLOSSARY.md` exists
   (`GATE: question`), with the term you recommend.
 - Never invent a term, and never edit the glossary.
 - Use a term the story's PRD proposes in its §10 as §10 spells it. Resolve the
-  PRD as `~/.bir/kit/skills/prototype/story.md` says.
+  PRD as `~/.bir/kit/skills/bir-prototype/story.md` says.
 
 Update the description with `gh issue edit`.
 Read it again just before, and keep what changed since your first read
@@ -219,7 +219,7 @@ Never commit the temp file.
 
 ## 2. Prototype (when `UI: yes`)
 
-Follow `~/.bir/kit/skills/prototype/story.md`.
+Follow `~/.bir/kit/skills/bir-prototype/story.md`.
 It maps the story to a prototype already approved, or has a new one or a delta
 built.
 Get the user's approval before the plan.
@@ -380,7 +380,7 @@ Add one `Decided — …` item per decision after them (`decision.md`, *Recordin
 decision*).
 Then add the `**Plan:**` and `**QA:**` lines.
 For `UI: yes`, keep the `**Prototype:**` line just above them
-(`~/.bir/kit/skills/prototype/story.md`, *After approval*):
+(`~/.bir/kit/skills/bir-prototype/story.md`, *After approval*):
 
 ```text
 **Prototype:** <prototype-paths>; delta: <what the delta adds, or none>

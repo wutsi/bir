@@ -2,16 +2,26 @@
 
 ## Unreleased
 
-- **`prototype <PRD-NNN>` and `prototype <story-id>` design a UI change on their
-  own.** The new skill runs in your session, with no agent registered.
+- **Every bir skill now starts with `bir-`**, so none collides with another
+  plugin's skill or your own.
+  - Type `bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`,
+    `bir-groom`, `bir-ship` and `bir-verify`. `bir-story`, `bir-ship-sprint` and
+    `bir-retro-sprint` are renamed too.
+  - The old names are gone. `bir update` removes their links and adds the new
+    ones. Restart your coding agent after it.
+  - The modes of `bir-story` keep their names, `revise 42` included.
+  - Nothing changes in your profile, your branches or your records.
+- **`bir-prototype <PRD-NNN>` and `bir-prototype <story-id>` design a UI
+  change on their own.** The new skill runs in your session, with no agent
+  registered.
   - It asks you its questions, and you approve the prototype there.
   - It publishes the approved prototype on the `bir` branch, and links it from
     the story or the PRD index.
-  - `groom` reuses a prototype you already approved, and extends it only for a
-    screen or a state it misses.
+  - `bir-groom` reuses a prototype you already approved, and extends it only for
+    a screen or a state it misses.
   - When the PRD or the story already has an approved prototype, it asks what to
     change. Before it changes a PRD's, it lists the open stories built on it.
-  - The `designer` agent now follows this skill.
+  - The `designer` agent now runs this skill.
   - When the `designer` is not registered, the `analyst` and the `product`
     dispatch the general-purpose helper with the same instructions.
 - **Every story keeps its prototype in `.bir/stories/<id>/prototype/`**, with or

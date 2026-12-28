@@ -7,13 +7,13 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 
 | Record                         | Path                                           | Written by                                         |
 |--------------------------------|------------------------------------------------|----------------------------------------------------|
-| The PRD index                  | `.bir/prd/README.md`                           | the `product` agent (its row), `slice` (its Story) |
-| A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `slice` (§11)                    |
-| A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher; the `prototype` skill |
-| A story's prototype            | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst; the `prototype` skill |
+| The PRD index                  | `.bir/prd/README.md`                           | the `product` agent (its row), `bir-slice` (its Story) |
+| A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `bir-slice` (§11)                    |
+| A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher; the `bir-prototype` skill |
+| A story's prototype            | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst; the `bir-prototype` skill |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
-| A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
-| A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |
+| A sprint                       | `.bir/sprints/<id>/`                           | `bir-ship-sprint`                                      |
+| A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `bir-retro-sprint`                                     |
 
 A component's standing prototype, `docs/prototype/<component>/`, is not a record: it lives with the code on the default
 branch, and only a story's pull request changes it, the developer copying the story's approved prototype into it. It is

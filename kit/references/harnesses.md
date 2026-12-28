@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `story`, `ship-sprint` and `prd` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
+The `bir-story`, `bir-ship-sprint` and `bir-prd` skills, which dispatch the analyst, developer, reviewer, deployer, tester and `product` agent, add two lines to the dispatch
 prompt. The designer writes no commit or comment, so its dispatchers pass neither:
 
 ```text
@@ -59,7 +59,7 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 ## Nesting
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
-implementation agents, the designer of the analyst or the `product`): two levels below the main session, for `story` and `ship-sprint`
+implementation agents, the designer of the analyst or the `product`): two levels below the main session, for `bir-story` and `bir-ship-sprint`
 alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
 
 ## Attribution
@@ -84,4 +84,4 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`slice`, `prd`, `prototype`, `investigate`, `verify`, `ship-sprint`, `retro-sprint`) names the session's agent, never the skill.
+- **A skill run in the session** (`bir-slice`, `bir-prd`, `bir-prototype`, `bir-investigate`, `bir-verify`, `bir-ship-sprint`, `bir-retro-sprint`) names the session's agent, never the skill.

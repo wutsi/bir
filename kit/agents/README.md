@@ -32,16 +32,16 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 
 | Agent | Skills it must be able to load |
 | --- | --- |
-| `product` | `superpowers:brainstorming`, and the `prd` skill (which loads the rest) |
+| `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest) |
 | `analyst` | `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | none — it reads, runs the repository's checks and posts its review |
 | `deployer` | none — it merges, waits, restarts a failed run and reports |
-| `tester` | none — it reads the kit's `verify` skill as a file, and needs `playwright-cli` to check a page |
+| `tester` | none — it reads the kit's `bir-verify` skill as a file, and needs `playwright-cli` to check a page |
 
 ### The design skills
 
-The `designer` loads them through the [`prototype`](../skills/prototype/SKILL.md) skill, in this order:
+The `designer` loads them through the [`bir-prototype`](../skills/bir-prototype/SKILL.md) skill, in this order:
 
 | Skill | Role in the sequence |
 | --- | --- |
@@ -58,9 +58,9 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`prd`, `slice`, `investigate`, `prototype`, `groom`, `verify`, `ship`, `story`, `ship-sprint` and `retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
-`investigate` loads `superpowers:systematic-debugging`, from the Superpowers plugin.
-`product` also loads `prd`, and through it `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills),
+`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-verify`, `bir-ship`, `bir-story`, `bir-ship-sprint` and `bir-retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`bir-investigate` loads `superpowers:systematic-debugging`, from the Superpowers plugin.
+`product` also loads `bir-prd`, and through it `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
 the glossary and ADRs, and the glossary is the user's ([`../references/README.md`](../references/README.md#the-glossary)).
 

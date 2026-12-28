@@ -111,8 +111,9 @@ Its steps are the reproduction's, and its `expect` lines come from
 
 The story's description ends with this checklist and the link lines.
 Its `**PRD:**` line, when it has one, stays where it is.
-A `UI: yes` story's `**Prototype:**` line (`prototype.md`, *After approval*)
-comes just before `**Plan:**`.
+A `UI: yes` story's `**Prototype:**` line
+(`~/.bir/kit/skills/prototype/story.md`, *After approval*) comes just before
+`**Plan:**`.
 `**QA:**` opens the plan at its `## QA` section, the story's test plan:
 
 ```text

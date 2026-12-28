@@ -15,7 +15,8 @@ the project's `opencode.jsonc` for OpenCode and the profile's `agent_models.clau
 repository values in [`templates/project-profile.yaml`](../../templates/project-profile.yaml).
 
 `designer` is the child of the `analyst` (a story) or the `product` (a PRD): each dispatches it for a feature
-that changes UI, and no other agent does. Which step dispatches whom is in
+that changes UI, and no other agent does. When it is not registered, they dispatch the general-purpose helper with the
+same instructions. Which step dispatches whom is in
 [`../LIFECYCLE.md`](../LIFECYCLE.md). Every
 agent's final message is its report, in the shape of [`../agent-report.md`](../agent-report.md) — that file is a
 template and is never edited.
@@ -40,7 +41,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 
 ### The design skills
 
-`designer` only, in this order:
+The `designer` loads them through the [`prototype`](../skills/prototype/SKILL.md) skill, in this order:
 
 | Skill | Role in the sequence |
 | --- | --- |
@@ -57,7 +58,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`prd`, `slice`, `investigate`, `groom`, `verify`, `ship`, `story`, `ship-sprint` and `retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`prd`, `slice`, `investigate`, `prototype`, `groom`, `verify`, `ship`, `story`, `ship-sprint` and `retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
 `investigate` loads `superpowers:systematic-debugging`, from the Superpowers plugin.
 `product` also loads `prd`, and through it `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write

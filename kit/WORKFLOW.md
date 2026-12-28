@@ -51,9 +51,9 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
-| `product` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`; never files the story, writes production code or a plan |
-| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`; never implements the story |
-| `designer` | Builds or updates the static prototype | writes only under a PRD's `.bir/prd/<NNN>-<slug>/prototype/` or a story's `.bir/stories/<id>/prototype/`; no production code, no git, no issue edits; launched by the analyst or the `product` agent, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the `product` agent, the issue, the plan and a delta's PRD §9 row for the analyst |
+| `product` | Writes the PRD, and has the UI prototype built for a UI feature | may edit only the PRD folder, run shell commands, and launch only `designer`, or the general-purpose helper when it is not registered; never files the story, writes production code or a plan |
+| `analyst` | Enriches the story, has the UI prototype built, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit, run shell commands, and launch only the `designer`, or the general-purpose helper when it is not registered; never implements the story |
+| `designer` | Builds or updates the static prototype | writes only under a PRD's `.bir/prd/<NNN>-<slug>/prototype/` or a story's `.bir/stories/<id>/prototype/`; no production code, no git, no issue edits; launched by the analyst or the `product` agent, never by you; the dispatcher owns the files it does not write: the PRD folder and index for the `product` agent, the issue and the plan for the analyst |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
@@ -76,7 +76,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | --- | --- | --- |
 | `designer`, `deployer` and `tester` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
 | `product` edits only `.bir/prd/`; `designer` only a PRD's and a story's `prototype/` | enforced | instruction only |
-| Which subagents may launch: the analyst and the `product` agent the `designer`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
+| Which subagents may launch: the analyst and the `product` agent the `designer` and the general-purpose helper, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
@@ -93,7 +93,8 @@ is in [*What holds where*](references/harnesses.md#what-holds-where). Models are
 sources: OpenCode's in the project's `opencode.jsonc` (`agents.<id>.model`), Claude Code's in the profile's
 `agent_models.claude`.
 
-The `designer` runs three design skills in sequence — the journey, the visual language, then its own critique; the
+The `designer` follows the [`prototype`](skills/prototype/SKILL.md) skill, which you can also run yourself:
+`prototype <PRD-NNN>` or `prototype <story-id>`. It runs three design skills in sequence — the journey, the visual language, then its own critique; the
 skills each agent needs are in [`agents/README.md`](agents/README.md#required-skills). Their output is governed by the
 prototype process (`UX-1`–`UX-5`) in [`references/engineering/web/prototype-design-process.md`](references/engineering/web/prototype-design-process.md):
 the journey, the states and the critique are part of the gate, not a suggestion.
@@ -103,7 +104,7 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 - **A harness that runs subagents:** OpenCode or Claude Code (see [`references/harnesses.md`](references/harnesses.md)),
   with the [`superpowers`](https://github.com/obra/superpowers) skills the agents load (`agents/README.md`), and
   `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills) for the `prd` skill.
-- **The design skills the designer loads**, installed in the harness's user skills directory:
+- **The design skills the `prototype` skill loads**, installed in the harness's user skills directory:
   [`ux-journey-architect`](https://github.com/Cornjebus/neo-user-journey),
   [`power-design`](https://github.com/ItsssssJack/power-design) and
   [`impeccable`](https://github.com/pbakaus/impeccable).

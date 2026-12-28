@@ -59,7 +59,7 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 ## Nesting
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
-implementation agents, the analyst's designer): two levels below the main session, for `story` and `ship-sprint`
+implementation agents, the designer of the analyst or the `product`): two levels below the main session, for `story` and `ship-sprint`
 alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
 
 ## Attribution
@@ -84,4 +84,4 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`slice`, `prd`, `investigate`, `verify`, `ship-sprint`, `retro-sprint`) names the session's agent, never the skill.
+- **A skill run in the session** (`slice`, `prd`, `prototype`, `investigate`, `verify`, `ship-sprint`, `retro-sprint`) names the session's agent, never the skill.

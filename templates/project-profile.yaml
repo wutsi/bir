@@ -54,7 +54,7 @@ review:
   rounds: 3
 
 # The layout is fixed, not a setting: PRDs are records on the repository's `bir` branch, in .bir/prd/<NNN>-<slug>/
-# (README.md, prototype/, images/, plans/), a story with no PRD keeps its prototype in .bir/stories/<id>/prototype/,
+# (README.md, prototype/, images/, plans/), a story keeps its own prototype in .bir/stories/<id>/prototype/,
 # and the standing prototype of a web component lives on the default branch in docs/prototype/<component>/,
 # <component> being its `name`, changed only by a story's pull request.
 

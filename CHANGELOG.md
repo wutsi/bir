@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- **`prototype <PRD-NNN>` and `prototype <story-id>` design a UI change on their
+  own.** The new skill runs in your session, with no agent registered.
+  - It asks you its questions, and you approve the prototype there.
+  - It publishes the approved prototype on the `bir` branch, and links it from
+    the story or the PRD index.
+  - `groom` reuses a prototype you already approved, and extends it only for a
+    screen or a state it misses.
+  - The `designer` agent now follows this skill.
+  - When the `designer` is not registered, the `analyst` and the `product`
+    dispatch the general-purpose helper with the same instructions.
+- **Every story keeps its prototype in `.bir/stories/<id>/prototype/`**, with or
+  without a PRD. A PRD's `prototype/` stays what you approved with the PRD.
+  - Before, two stories of one PRD groomed together could erase each other's
+    changes.
+  - A story whose screens the PRD's prototype already shows links to it, and
+    has no folder.
+  - A story's changes no longer add a row to the PRD's §9, nor a *Deltas*
+    section to `README.html`.
+  - A story groomed before keeps the folder its `**Prototype:**` line names.
+
 ## v0.4.23
 
 - **Every prototype has a `README.html` to open in your browser.** The `designer`

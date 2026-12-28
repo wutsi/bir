@@ -217,8 +217,9 @@ approved prototype into the production templates.
 The story's `**Prototype:**` line names the prototype directory, with its delta.
 That line points at one of these:
 
-- its PRD's `prototype/`;
 - its own `.bir/stories/<id>/prototype/`;
+- its PRD's `prototype/`, when the story reuses it, or was groomed before every
+  story had its own folder;
 - for a story groomed before that folder existed, the component's
   `docs/prototype/<component>/`.
 
@@ -229,8 +230,8 @@ A PRD's or a story's prototype is a record on the `bir` branch.
 - Never check the branch out.
 - Copy what the plan says into the component's standing prototype,
   `docs/prototype/<component>/`, in the story's pull request.
-- Copy this story's delta only. A PRD's `prototype/` also carries its sibling
-  stories' deltas, which their own pull requests bring.
+- Copy this story's delta only. Either folder also shows screens of its sibling
+  stories, which their own pull requests bring.
 - Never copy the prototype's `README.html`, there or into production. Why: it
   describes one change, not the component.
 

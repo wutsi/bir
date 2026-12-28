@@ -70,7 +70,8 @@ backlog. No agent runs here. Keep the board honest: every later step reads the b
    With a ready PRD, it decides them, and lists each as a `Decided — …` item in the
    story's `## QA` checklist. Without one, it asks you.
 3. It rewrites the story with acceptance criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype 
-(or has the designer build or extend one)
+(or has the designer build or extend one). To see the design before you groom, run `prototype <story-id>`: `groom`
+reuses the prototype you approved
 4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.
 5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a `manual` script — where to
@@ -310,7 +311,7 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Artifact                                 | Made at       | By                           | Lives in                                                 | Read later by                  |
 |------------------------------------------|---------------|------------------------------|----------------------------------------------------------|--------------------------------|
 | PRD                                      | 1             | `product` agent              | `.bir/prd/<NNN>-<slug>/README.md`, `bir` branch          | slice, analyst                 |
-| Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `.bir/stories/<id>/prototype/`; the developer folds it into `docs/prototype/<component>/` | analyst, developer             |
+| Prototype                                | 1 or 4        | designer                     | the PRD's `prototype/`, or `.bir/stories/<id>/prototype/`; the approved one is published on the `bir` branch; the developer folds it into `docs/prototype/<component>/` | analyst, developer             |
 | Epic and stories                         | 2 (or you)    | slice                        | the board                                                | every agent                    |
 | Acceptance criteria                      | 4             | analyst                      | the story's issue body                                   | developer, reviewer, you       |
 | QA scripts                               | 4             | analyst                      | the plan's `## QA` section, on the `bir` branch          | tester, you                    |

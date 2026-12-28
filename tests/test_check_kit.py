@@ -589,6 +589,25 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("under the bug's own `AC<n>`", self.analyst("qa"))
         self.assertIn("## Failing QA", (BIR / "kit/LIFECYCLE.md").read_text())
 
+    def test_the_prototype_instructions_live_in_the_skill_alone(self):
+        skill = "~/.bir/kit/skills/prototype/"
+        self.assertIn(skill + "SKILL.md", self.flat("kit/agents/designer.md"))
+        for name in ("kit/agents/analyst.md", "kit/playbooks/analyst/revise.md"):
+            self.assertIn(skill + "story.md", self.flat(name))
+        self.assertNotIn("ux-journey-architect", self.flat("kit/agents/designer.md"))
+        self.assertFalse((BIR / "kit/playbooks/analyst/prototype.md").exists())
+
+    def test_a_missing_designer_falls_back_to_the_same_instructions(self):
+        for name in ("kit/skills/prototype/story.md", "kit/agents/product.md"):
+            self.assertIn("You are the designer: follow ~/.bir/kit/agents/designer.md.", self.flat(name))
+        for name in ("analyst", "product"):
+            self.assertIn("resource: general effect: allow", self.flat(f"kit/agents/{name}.md"))
+
+    def test_a_story_never_publishes_its_prds_prototype(self):
+        self.assertNotIn("--path .bir/prd/<NNN>-<slug>/prototype", self.flat("kit/agents/analyst.md"))
+        self.assertIn("in its own `.bir/stories/<id>/prototype/`, with or without a PRD",
+                      self.flat("kit/skills/prototype/story.md"))
+
     def test_the_retired_qa_mode_is_in_the_story_skill_description(self):
         head = (BIR / "kit/skills/story/SKILL.md").read_text().split("---")[1]
         self.assertIn("qa <story-id>", head)

@@ -1,12 +1,13 @@
 # The repository skills
 
-Nine skills ship with this repository. These are the words a user types:
+Ten skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
 | `prd <feature>` | [`prd`](prd/SKILL.md) | its *Entry* dispatches the `product` |
 | `slice PRD-NNN` | [`slice`](slice/SKILL.md) | its own procedure |
 | `investigate <symptom or issue-id> [--dry-run]` | [`investigate`](investigate/SKILL.md) | its own procedure: a bug's root cause, filed as a story |
+| `prototype <PRD-NNN or story-id>` | [`prototype`](prototype/SKILL.md) | its own procedure: a static prototype, approved and published |
 | `groom <story-id>` | [`groom`](groom/SKILL.md) | `story`'s `groom` mode |
 | `revise <story-id>` | [`story`](story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `ship <story-id>` · `ship sprint` | [`ship`](ship/SKILL.md) | `story`'s `ship` mode · `ship-sprint` |
@@ -24,6 +25,8 @@ The rest of this page is about the skills that do the work:
 - `prd` is the procedure the `product` agent runs. It writes the product
   requirements document a feature is designed and planned from.
 - `slice` cuts that document into an epic and its vertical-slice stories.
+- `prototype` designs the UI of a PRD or a story, before the plan. The
+  `designer` agent follows it too.
 - `investigate` finds a bug's root cause and files it as a story for `groom`.
 - `verify` checks a story's acceptance criteria and reports the evidence.
 - `retro-sprint` reads a finished sprint's events log and writes its retro.
@@ -40,6 +43,7 @@ directory, so an edit here is live at once.
 | [`retro-sprint`](retro-sprint/SKILL.md) | after a sprint `ship-sprint` ran, to learn from it | no agent |
 | [`slice`](slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`investigate`](investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
+| [`prototype`](prototype/SKILL.md) | seeing and approving the UI of **one PRD or story** before its plan | no agent |
 | [`verify`](verify/SKILL.md) | proving that **one** story or bug fix meets its acceptance criteria | no agent |
 
 What each one does:
@@ -88,6 +92,13 @@ What each one does:
     to any branch.
   - It files nothing without a root cause.
   - With `--dry-run`, it prints the bug and writes nothing to GitHub.
+- **`prototype`**
+  - It builds static pages from the design system and today's screens, and
+    critiques real renders at three widths.
+  - It stops at the user's approval.
+  - It publishes the prototype on the `bir` branch, and links it from the story
+    or the PRD index. `groom` then reuses it.
+  - It writes no plan, criteria or production code, and moves no story.
 - **`verify`**
   - It gives each criterion `PASS`, `FAIL` or `NOT VERIFIED`, with evidence from
     its own run.
@@ -116,6 +127,8 @@ The other skills are not orchestrators:
   dispatches no agent.
 - `investigate` runs where it is invoked. It dispatches no agent, and leaves
   `groom` to the user.
+- `prototype` runs where it is invoked. It dispatches no agent, and leaves
+  `groom` to the user.
 - `verify` runs where it is invoked. It dispatches no agent, and leaves the QA
   decision to the user.
 - `retro-sprint` reads and proposes. It writes only the retro.
@@ -128,6 +141,7 @@ The harness matches it against the skill's `description`:
 ```text
 prd reschedule a visit
 slice PRD-001
+prototype 123
 investigate the invoice total is wrong after a refund
 groom 123
 ship 123
@@ -163,6 +177,7 @@ A run needs:
 - the three design skills, for a `UI: yes` story.
 
 A missing agent, skill or profile value is a stop, never a fallback.
+The `designer` is the exception: the general-purpose helper replaces it.
 
 `prd` is the exception. The `product` runs it directly, so it can ask the user.
 
@@ -173,6 +188,9 @@ A missing agent, skill or profile value is a stop, never a fallback.
 - It skips a project document that does not exist yet.
 
 `investigate` loads `superpowers:systematic-debugging`.
+A missing skill is a stop, not a fallback.
+
+`prototype` loads the three design skills.
 A missing skill is a stop, not a fallback.
 
 `verify` loads no skill.
@@ -192,6 +210,8 @@ The list below applies to the two story skills. The others need less:
   split.
 - `investigate` needs the skill above, and a `gh` login with board write access.
   It needs `gh` 2.99.0 or later to attach screenshots and videos.
+- `prototype` needs the design skills above, a browser for its renders, and a
+  `gh` login that can edit an issue and push the `bir` branch.
 - `verify` needs a `gh` login that can comment, and `playwright-cli` to check a
   page. It needs `gh` 2.99.0 or later to attach screenshots.
 

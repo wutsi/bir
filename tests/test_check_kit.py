@@ -598,10 +598,18 @@ class CheckKitTest(unittest.TestCase):
         self.assertFalse((BIR / "kit/playbooks/analyst/prototype.md").exists())
 
     def test_a_missing_designer_falls_back_to_the_same_instructions(self):
+        phrase = "You are the designer: follow ~/.bir/kit/agents/designer.md."
+        self.assertIn(phrase, self.flat("kit/skills/prototype/SKILL.md"))
         for name in ("kit/skills/prototype/story.md", "kit/agents/product.md"):
-            self.assertIn("You are the designer: follow ~/.bir/kit/agents/designer.md.", self.flat(name))
+            self.assertIn("*Dispatch the build*", self.flat(name))
+            self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
         for name in ("analyst", "product"):
             self.assertIn("resource: general effect: allow", self.flat(f"kit/agents/{name}.md"))
+
+    def test_an_approved_prototype_is_changed_only_after_asking(self):
+        skill = self.flat("kit/skills/prototype/SKILL.md")
+        self.assertIn("### Change an approved prototype", skill)
+        self.assertIn("Ask the user to confirm the change. Without a yes, build nothing.", skill)
 
     def test_a_story_never_publishes_its_prds_prototype(self):
         self.assertNotIn("--path .bir/prd/<NNN>-<slug>/prototype", self.flat("kit/agents/analyst.md"))

@@ -49,25 +49,13 @@ It holds:
 - its baseline;
 - the states to cover.
 
-The brief's prototype directory wins:
-
-| The prototype of | You build in |
-|---|---|
-| a PRD | that PRD's `.bir/prd/<NNN>-<slug>/prototype/` |
-| a story, with or without a PRD | the story's own `.bir/stories/<id>/prototype/` |
-
-You never write a story's work into its PRD's `prototype/`.
-You never write the component's standing prototype,
-`docs/prototype/<component>/`.
-The developer updates it when the story ships.
+Build in the brief's prototype directory, from the brief's baseline.
 
 ## Decisions
 
 Your mode is Decide (`~/.bir/kit/references/principles/decision.md`).
 
-- Settle every UI decision the brief leaves open, and list it in the design
-  note.
-- The finished prototype always goes to the user, as `GATE: prototype`.
+The finished prototype always goes to the user, as `GATE: prototype`.
 
 You never ask the user yourself.
 Return `OUTCOME: gate`, `GATE: question`, with the questions in `NOTES`, one per
@@ -84,7 +72,6 @@ Do not guess a missing input.
 - You may run the design skills' read-only checks (for example
   `impeccable detect`) and the skill's renders.
 - Run no other shell command, and do not touch git.
-- Modify nothing outside the prototype tree.
 
 The agent that dispatched you owns these records. Never update them:
 

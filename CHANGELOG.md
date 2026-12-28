@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.25
 
 - **The agents and skills agree on who does the QA after a deployment.** The
   `deployer` now says that the `tester` verifies the story first. You check what

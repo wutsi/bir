@@ -8,9 +8,9 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | Record                         | Path                                           | Written by                                         |
 |--------------------------------|------------------------------------------------|----------------------------------------------------|
 | The PRD index                  | `.bir/prd/README.md`                           | the `product` agent (its row), `slice` (its Story) |
-| A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `slice` (§11), the analyst (a §9 delta row) |
-| A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher          |
-| A story's prototype (no PRD)   | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst             |
+| A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `slice` (§11)                    |
+| A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by its dispatcher; the `prototype` skill |
+| A story's prototype            | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst; the `prototype` skill |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `retro-sprint`                                     |

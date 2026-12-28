@@ -26,6 +26,9 @@ permissions:
   - action: subagent
     resource: designer
     effect: allow
+  - action: subagent
+    resource: general
+    effect: allow
 ---
 
 # Story analyst
@@ -204,7 +207,7 @@ These rules apply when `GLOSSARY.md` exists
   (`GATE: question`), with the term you recommend.
 - Never invent a term, and never edit the glossary.
 - Use a term the story's PRD proposes in its §10 as §10 spells it. Resolve the
-  PRD as `prototype.md` says.
+  PRD as `~/.bir/kit/skills/prototype/story.md` says.
 
 Update the description with `gh issue edit`.
 Read it again just before, and keep what changed since your first read
@@ -216,9 +219,9 @@ Never commit the temp file.
 
 ## 2. Prototype (when `UI: yes`)
 
-Follow `~/.bir/kit/playbooks/analyst/prototype.md`.
-It maps the story to an approved PRD prototype, or briefs the `designer` for a
-new one or a delta.
+Follow `~/.bir/kit/skills/prototype/story.md`.
+It maps the story to a prototype already approved, or has a new one or a delta
+built.
 Get the user's approval before the plan.
 Skip this step for `UI: no`.
 
@@ -288,20 +291,16 @@ Grooming commits nothing to the default branch.
 Publish the records to the `bir` branch through `record.py` only, in one call:
 
 - the plan;
-- for a `UI: yes` story with no PRD, its prototype:
-  `.bir/stories/<id>/prototype/`;
-- for a PRD story whose prototype changed, the PRD's `prototype/` and its
-  `README.md`, for its §9 delta row (`~/.bir/kit/references/records.md`);
-- for a PRD this groom moved, also the index `.bir/prd/README.md`, and its
-  `images/` when it has one.
+- the story's prototype, `.bir/stories/<id>/prototype/`, when this run built or
+  changed it.
+
+Never publish a PRD's `prototype/`, its `README.md` or the index.
 
 ```bash
 git -C <worktree> status --porcelain
 
-# the records, on the bir branch, at the same paths: the plan, plus for UI: yes
-#   --path .bir/stories/<id>/prototype                                       (no PRD)
-#   --path .bir/prd/<NNN>-<slug>/prototype --path .bir/prd/<NNN>-<slug>/README.md  (a PRD whose prototype changed)
-#   --path .bir/prd/README.md [--path .bir/prd/<NNN>-<slug>/images]             (also, a PRD this groom moved; images when it has one)
+# the records, on the bir branch, at the same paths: the plan, plus
+#   --path .bir/stories/<id>/prototype   (when this run built or changed it)
 python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path <plan-dir>/<id>-<title>.md \
   --repo <owner>/<repo> --message "docs(<scope>): add the <topic> plan" \
   --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
@@ -380,8 +379,8 @@ per `## QA` entry, with ` (covered by tests)` or ` (manual)`.
 Add one `Decided — …` item per decision after them (`decision.md`, *Recording a
 decision*).
 Then add the `**Plan:**` and `**QA:**` lines.
-For `UI: yes`, keep the `**Prototype:**` line (`prototype.md`, *After approval*)
-just above them:
+For `UI: yes`, keep the `**Prototype:**` line just above them
+(`~/.bir/kit/skills/prototype/story.md`, *After approval*):
 
 ```text
 **Prototype:** <prototype-paths>; delta: <what the delta adds, or none>
@@ -457,8 +456,8 @@ A groom is done when:
 
 - every open question is answered by the user, or decided and recorded;
 - for `UI: yes`, the approved prototype is published on the `bir` branch and
-  linked from the story (the story's `.bir/stories/<id>/prototype/`, or its
-  PRD's `prototype/`);
+  linked from the story (the story's `.bir/stories/<id>/prototype/`, or the
+  PRD's `prototype/` it reuses);
 - the plan has a `## QA` section with one entry per `AC<n>` of the story, each
   `manual` or `covered`;
 - the plan is on the `bir` branch at `<plan-dir>/<id>-<title>.md`; verify it

@@ -13,16 +13,13 @@ request:
 
 - it ports the approved prototype into the production templates or components;
 - it updates the component's standing prototype (`docs/prototype/<component>/`)
-  from the story's prototype: the PRD's `prototype/`, or the story's
-  `.bir/stories/<id>/prototype/`.
+  from the story's prototype: its `.bir/stories/<id>/prototype/`, or the PRD's
+  `prototype/` it reuses.
 
-A PRD's `prototype/` is shared by its stories.
-It carries the delta of every story groomed from it, merged or not.
-So that step names this story's delta: its pages, its states, the PRD's §9 delta
-row.
+Either folder can show screens of the PRD's other stories, merged or not.
+So that step names this story's delta: its pages and its states.
 It brings only that delta into the standing prototype.
-A whole-file copy of the PRD's prototype would ship a sibling's unmerged design
-with this story.
+A whole-file copy would ship a sibling's unmerged design with this story.
 
 **Links.**
 

@@ -76,7 +76,7 @@ A defect elsewhere is a new story: report it.
 ## 4. A prototype delta
 
 A revision that needs a screen or a state the approved prototype does not show
-runs `prototype.md` for that delta only.
+runs `~/.bir/kit/skills/prototype/story.md` for that delta only.
 It gates on `GATE: prototype`, as there.
 Never change an approved prototype otherwise.
 
@@ -87,13 +87,14 @@ Its `## QA` stays one entry per `AC<n>`.
 
 Publish it at its path on the `bir` branch, as one new commit: *4. Publish*'s
 records publish.
-Include the story's or the PRD's prototype when the delta changed it.
+Include the story's `.bir/stories/<id>/prototype/` when the delta changed it.
 
-Two older layouts:
+Three older layouts:
 
 | The story | Do |
 |---|---|
 | groomed before its prototype moved to `.bir/stories/<id>/prototype/` | its approved prototype is still in `docs/prototype/<component>/`; a delta starts the story's folder from it and publishes that folder, never the default branch |
+| groomed when a PRD story's delta went to its PRD's `prototype/` | a delta starts the story's folder from the PRD's folder and publishes the story's folder, never the PRD's |
 | its plan's link still names the retired design branch | move the plan at this first revision: read it there, write the revision at the path *Where a plan lives* gives, publish it, and point the story's `**Plan:**` and `**QA:**` lines at the new URL |
 
 Then close the loop, as *5. Close the loop* does:

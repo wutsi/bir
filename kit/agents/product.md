@@ -29,6 +29,9 @@ permissions:
   - action: subagent
     resource: designer
     effect: allow
+  - action: subagent
+    resource: general
+    effect: allow
 ---
 
 # Product
@@ -148,7 +151,13 @@ The product document, the design system and the glossary are the owner's.
 
 ## 3. Prototype (when the PRD says `UI: yes`)
 
-Dispatch the `designer` (the `subagent` tool, `agent: designer`) with:
+Dispatch the `designer` (the `subagent` tool, `agent: designer`).
+When it is not registered, dispatch the harness's general-purpose helper
+instead (`~/.bir/kit/references/harnesses.md`).
+Start the helper's prompt with
+`You are the designer: follow ~/.bir/kit/agents/designer.md.`
+
+Pass:
 
 - the PRD's absolute path, and its §6, §7 and §11;
 - the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the

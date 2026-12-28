@@ -9,6 +9,8 @@
     the story or the PRD index.
   - `groom` reuses a prototype you already approved, and extends it only for a
     screen or a state it misses.
+  - When the PRD or the story already has an approved prototype, it asks what to
+    change. Before it changes a PRD's, it lists the open stories built on it.
   - The `designer` agent now follows this skill.
   - When the `designer` is not registered, the `analyst` and the `product`
     dispatch the general-purpose helper with the same instructions.

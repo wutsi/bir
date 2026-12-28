@@ -18,8 +18,9 @@ Never guess it, and never accept a free-form idea: suggest `prd <feature>`.
 
 | You are | Follow | The user's answers |
 |---|---|---|
-| in the user's session | every section | ask the user directly |
+| in the user's session | every section but *Dispatch the build* | ask the user directly |
 | the `designer`, dispatched with a brief | *Build the prototype* and *Done when*; your agent file says the rest | return a gate |
+| the `analyst` or the `product` agent | *Dispatch the build*, from your own file | relay the gates |
 
 `story.md`, beside this file, holds what is specific to a story.
 The analyst follows it too, when it grooms.
@@ -48,7 +49,8 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 | does not resolve | stop and ask |
 | its Status is not `ready` | stop, and suggest finishing it with `prd <feature>` |
 | `UI: no` | stop: it has no screen to prototype |
-| `ready`, `UI: yes` | build in `.bir/prd/<NNN>-<slug>/prototype/` |
+| `ready`, `UI: yes`, with no Prototype in its index row | build in `.bir/prd/<NNN>-<slug>/prototype/` |
+| `ready`, `UI: yes`, with a Prototype in its index row | *Change an approved prototype*, then build in that folder |
 
 **A story.** Read the issue and its comments over REST.
 
@@ -59,13 +61,40 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 | has a `**Plan:**` line | stop, and suggest `revise <id>`. Why: a new prototype makes its plan wrong |
 | says `UI: no`, or changes no screen | stop: it has no screen to prototype |
 | has a `groom/<id>-*` branch in `git worktree list` | stop: a groom is in progress. Suggest `groom <id>` |
-| any other | follow `story.md` |
+| any other | follow `story.md`. When it finds an approved prototype to use, follow *Change an approved prototype* |
 
 A story in Backlog may have no acceptance criteria yet.
 Ask the user what the screens must do, one question at a time.
 Ask only what the story, its PRD and the code leave open.
 Never write the criteria: `groom` writes them, and matches them to the
 prototype.
+
+### Change an approved prototype
+
+The PRD or the story already has an approved prototype.
+Show the user its link on the `bir` branch, and ask what to change.
+
+| The answer | Do |
+|---|---|
+| nothing | build nothing. For a story, record the reuse as `story.md`, *After approval*, says. Then report |
+| a change that contradicts the PRD | stop, and suggest `prd <feature>`. Why: a prototype never decides the product |
+| a change to a story's screens | build it in the story's own folder (`story.md`, *The prototype directory*), never in its PRD's |
+| a change to a PRD's screens | check the stories below first |
+
+**The stories of a PRD.**
+A change to the PRD's prototype can make their work wrong.
+
+1. Find the PRD's epic as `~/.bir/kit/skills/slice/SKILL.md`, *Re-run*, says.
+   With no epic, there is nothing to check.
+2. Read the epic's open sub-issues (`github-api-budget.md`).
+3. List each one whose `**Prototype:**` line names the PRD's folder, or whose
+   own folder started from it. Its `README.html` names its baseline.
+4. Show the user the list, and what to run for each story after the change:
+   `revise <id>` when it has a `**Plan:**` line, `prototype <id>` otherwise.
+5. Ask the user to confirm the change. Without a yes, build nothing.
+
+Never edit those stories, their plans or their prototypes.
+Repeat the list in the report.
 
 ## 2. Work in a worktree
 
@@ -147,12 +176,12 @@ If one is not available, stop and name it to the user.
 
 Build or update only what the change needs, in the prototype directory.
 
-An empty prototype folder starts as a copy of its baseline:
+An empty prototype folder starts as a copy of its baseline.
 
-| The prototype of | Its baseline |
-|---|---|
-| a PRD, or a story with no PRD | the component's standing prototype, `docs/prototype/<component>/`, when there is one |
-| a story with a PRD | the folder `story.md` names |
+- A brief names the baseline.
+- For a PRD, it is the component's standing prototype,
+  `docs/prototype/<component>/`, when there is one.
+- For a story, `story.md`, *The prototype directory*, says which.
 
 `<component>` is the component's `name` in the profile.
 Ask the user when the component is not obvious.
@@ -290,6 +319,31 @@ Then the next command:
 | a story | `groom <id>` |
 | a PRD with no epic yet | `slice PRD-NNN` |
 | a PRD already sliced | `groom <id>`, for its stories still to groom |
+
+## Dispatch the build
+
+The `analyst` and the `product` agent never build the prototype themselves.
+Why: the renders and the critiques would fill their context.
+
+Dispatch the first of these that is registered, with the brief your own file
+describes:
+
+1. the `designer` subagent (the `subagent` tool, `agent: designer`);
+2. the harness's general-purpose helper (`~/.bir/kit/references/harnesses.md`).
+   Start its prompt with
+   `You are the designer: follow ~/.bir/kit/agents/designer.md.`
+
+When the subagent tool takes a `model`, pass the profile's
+`agent_models.<harness>.designer` (`claude` under Claude Code), if set.
+Wait for its report:
+
+| Its report | Do |
+|---|---|
+| `OUTCOME: gate`, `GATE: question` | answer it or relay it, as your own file says, one question at a time; resume the same session with the answers |
+| `GATE: prototype` | show the user the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
+| the user gives feedback | resume the same session with it |
+
+Repeat until the user approves.
 
 ## Done when
 

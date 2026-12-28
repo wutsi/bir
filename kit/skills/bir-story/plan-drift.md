@@ -63,7 +63,7 @@ touched.
 - If there is none, the blocker merged on its plan.
 
 Why: the plan was written against the code as that blocker's plan leaves it
-(`~/.bir/kit/playbooks/analyst/plan.md`, *What the plan stands on*).
+(`~/.bir/kit/skills/bir-groom/plan.md`, *What the plan stands on*).
 A blocker that merges as planned adds the code the plan expects.
 
 Only a sprint keeps a developer's `OFF_PLAN` entries.
@@ -96,6 +96,7 @@ criterion.
 | The analyst | Do |
 |---|---|
 | a gate | relay it |
+| `OUTCOME: handoff` | `SKILL.md`, *A prototype handoff* |
 | `done` with `NEXT: plan unchanged` (the user refused the criteria change) | stop and report: the plan no longer fits the code |
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | dispatch the developer |
 

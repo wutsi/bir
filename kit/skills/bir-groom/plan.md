@@ -1,6 +1,6 @@
 # Analyst: writing the plan
 
-The analyst follows this playbook in *3. Plan* of `analyst.md`, and in *Revise*
+The analyst follows this playbook in *3. Plan* of `SKILL.md`, and in *Revise*
 for every step it rewrites.
 The plan's `## QA` section follows `qa.md`, beside this file.
 
@@ -119,7 +119,7 @@ It asks for a revision when they moved.
 blocker, or reads `none`.
 
 - Find the blockers before writing the plan, with the two scans of *5. Close the
-  loop* (`analyst.md`): the open prerequisites, and the groomed stories whose
+  loop* (`SKILL.md`): the open prerequisites, and the groomed stories whose
   plans change what yours changes.
 - A blocker with no published plan yet is a `GATE: question`. Recommend grooming
   #<blocker> first.

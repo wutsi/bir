@@ -353,20 +353,20 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_tight_file_with_a_long_sentence_or_a_dash_clause(self):
         long = " ".join(["word"] * 31) + "."
-        self.write("kit/playbooks/analyst/qa.md", f"# QA\n\n{long}\n\nA rule — and its aside.\n")
+        self.write("kit/skills/bir-groom/qa.md", f"# QA\n\n{long}\n\nA rule — and its aside.\n")
         found = check_kit.check_tight_style(self.bir)
         self.assertTrue(any("a sentence of 31 words" in f for f in found), found)
         self.assertTrue(any("a clause joined by ' — '" in f for f in found), found)
 
     def test_a_tight_file_skips_code_tables_and_counts_list_items_apart(self):
         twenty = " ".join(["w"] * 20)
-        self.write("kit/playbooks/analyst/qa.md",
+        self.write("kit/skills/bir-groom/qa.md",
                    f"# QA\n\n- {twenty}\n- {twenty}\n\n| a — b | {twenty} {twenty} |\n\n```\n{twenty} {twenty}\n```\n\n"
                    "Use `- [ ] AC<n> — <title>` items.\n")
         self.assertEqual([], check_kit.check_tight_style(self.bir))
 
     def long_lines(self, text: str) -> list[int]:
-        self.write("kit/playbooks/analyst/qa.md", text)
+        self.write("kit/skills/bir-groom/qa.md", text)
         return [int(f.split(":")[1]) for f in check_kit.check_tight_style(self.bir) if "a line of" in f]
 
     def test_a_tight_file_with_a_long_line(self):
@@ -417,11 +417,11 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], check_kit.main(None, self.bir))
 
     def test_analyst_must_write_both_plan_lines(self):
-        self.write("kit/agents/analyst.md", "**Plan:** <url>\n")
-        self.assertIn("kit/agents/analyst.md: never writes the story's **QA:** line", check_kit.main(None, self.bir))
+        self.write("kit/skills/bir-groom/SKILL.md", "**Plan:** <url>\n")
+        self.assertIn("kit/skills/bir-groom/SKILL.md: never writes the story's **QA:** line", check_kit.main(None, self.bir))
 
     def test_a_plan_reader_must_name_the_plan_line(self):
-        self.write("kit/agents/analyst.md", "**Plan:** <url>\n**QA:** <url>#qa\n")
+        self.write("kit/skills/bir-groom/SKILL.md", "**Plan:** <url>\n**QA:** <url>#qa\n")
         self.write("kit/agents/developer.md", "read the plan the story links\n")
         self.assertIn("kit/agents/developer.md: reads the plan without naming the story's **Plan:** line",
                       check_kit.main(None, self.bir))
@@ -430,11 +430,11 @@ class CheckKitTest(unittest.TestCase):
         self.assertFalse(any("**Plan:**" in f for f in check_kit.main(None, self.bir)))
 
     def test_a_qa_file_must_name_the_covered_type(self):
-        self.write("kit/agents/analyst.md", "**Plan:** **QA:** each entry's type is manual\n")
-        self.assertIn("kit/agents/analyst.md: never names the `covered` QA type", check_kit.main(None, self.bir))
+        self.write("kit/skills/bir-groom/SKILL.md", "**Plan:** **QA:** each entry's type is manual\n")
+        self.assertIn("kit/skills/bir-groom/SKILL.md: never names the `covered` QA type", check_kit.main(None, self.bir))
 
     def test_a_qa_file_naming_the_covered_type_is_clean(self):
-        self.write("kit/agents/analyst.md", "**Plan:** **QA:** `manual` or `covered`\n")
+        self.write("kit/skills/bir-groom/SKILL.md", "**Plan:** **QA:** `manual` or `covered`\n")
         self.assertFalse(any("`covered` QA type" in f for f in check_kit.main(None, self.bir)))
 
     def test_qa_files_absent_from_the_kit_are_not_findings(self):
@@ -467,8 +467,8 @@ class CheckKitTest(unittest.TestCase):
         self.assertFalse(any("${NAME}" in f for f in check_kit.main(None, self.bir)))
 
     def test_a_checklist_writer_must_name_the_item(self):
-        self.write("kit/agents/analyst.md", "**Plan:** **QA:** `covered`\n- [ ] <title>\n")
-        self.assertIn("kit/agents/analyst.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+        self.write("kit/skills/bir-groom/SKILL.md", "**Plan:** **QA:** `covered`\n- [ ] <title>\n")
+        self.assertIn("kit/skills/bir-groom/SKILL.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
                       check_kit.main(None, self.bir))
 
     def test_the_deployer_must_name_the_item(self):
@@ -559,7 +559,7 @@ class CheckKitTest(unittest.TestCase):
     def test_the_tester_does_not_run_the_covered_tests_again(self):
         self.assertIn("Never run its tests again", self.flat("kit/agents/tester.md"))
         self.assertIn("`manual=0`", self.flat("kit/skills/bir-story/ship.md"))
-        for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/playbooks/analyst/qa.md", "kit/skills/bir-story/SKILL.md"):
+        for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/skills/bir-groom/qa.md", "kit/skills/bir-story/SKILL.md"):
             self.assertNotRegex(self.flat(name), r"unticks (one|it|a `)", name)
 
     def test_a_failure_stays_visible_after_the_tester(self):
@@ -575,7 +575,7 @@ class CheckKitTest(unittest.TestCase):
     @staticmethod
     def analyst(name):
         """The file's text on one line: a phrase may be wrapped anywhere."""
-        path = BIR / ("kit/agents/analyst.md" if name == "hub" else f"kit/playbooks/analyst/{name}.md")
+        path = BIR / f"kit/skills/bir-groom/{'SKILL' if name == 'hub' else name}.md"
         return " ".join(path.read_text().split())
 
     def test_revise_keeps_the_bug_links_the_user_added(self):
@@ -601,18 +601,45 @@ class CheckKitTest(unittest.TestCase):
     def test_the_prototype_instructions_live_in_the_skill_alone(self):
         skill = "~/.bir/kit/skills/bir-prototype/"
         self.assertIn(skill + "SKILL.md", self.flat("kit/agents/designer.md"))
-        for name in ("kit/agents/analyst.md", "kit/playbooks/analyst/revise.md"):
-            self.assertIn(skill + "story.md", self.flat(name))
+        self.assertIn(skill + "story.md", self.flat("kit/skills/bir-groom/SKILL.md"))
         self.assertNotIn("ux-journey-architect", self.flat("kit/agents/designer.md"))
-        self.assertFalse((BIR / "kit/playbooks/analyst/prototype.md").exists())
+        self.assertFalse((BIR / "kit/playbooks/analyst").exists())
 
     def test_a_missing_designer_falls_back_to_the_same_instructions(self):
         phrase = "You are the designer: follow ~/.bir/kit/agents/designer.md."
-        self.assertIn(phrase, self.flat("kit/skills/bir-prototype/SKILL.md"))
-        name = "kit/skills/bir-prototype/story.md"
-        self.assertIn("*Dispatch the build*", self.flat(name))
-        self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
-        self.assertIn("resource: general effect: allow", self.flat("kit/agents/analyst.md"))
+        self.assertIn(phrase, self.flat("kit/agents/bir.md"))
+        for path in sorted((BIR / "kit/skills").glob("*/*.md")):
+            self.assertNotIn(phrase, path.read_text(), "the dispatch rule has one home")
+
+    def test_the_analyst_dispatches_no_agent(self):
+        head = (BIR / "kit/agents/analyst.md").read_text().split("\n---\n", 1)[0]
+        self.assertIn('- action: subagent\n    resource: "*"\n    effect: deny', head)
+        self.assertEqual(1, head.count("action: subagent"))
+        self.assertIn("you never dispatch it", self.flat("kit/agents/analyst.md"))
+
+    def test_bir_and_the_analyst_agree_on_the_handoff(self):
+        main, skill = self.flat("kit/agents/bir.md"), self.flat("kit/skills/bir-groom/SKILL.md")
+        for phrase in ("The prototype is approved: plan.", "The prototype changes the story: <the answer>. Update the story."):
+            for text in (main, skill):
+                self.assertIn(phrase, text)
+        self.assertIn("`OUTCOME: handoff`", self.flat("kit/agents/analyst.md"))
+        for name in ("bir-story", "bir-ship-sprint"):
+            text = self.flat(f"kit/skills/{name}/SKILL.md")
+            self.assertIn("`OUTCOME: handoff`, `NEXT: build the prototype`", text, name)
+            self.assertIn("*The prototype of a story* in `~/.bir/kit/agents/bir.md`", text, name)
+
+    def test_only_the_users_answer_approves_a_storys_prototype(self):
+        self.assertIn("Silence and a timer never approve a prototype", self.flat("kit/agents/bir.md"))
+        self.assertIn("an `Unattended:` resume included | it approves nothing", self.flat("kit/skills/bir-groom/SKILL.md"))
+
+    def test_the_grooming_steps_live_in_bir_alone(self):
+        self.assertIn("## Groom a story", (BIR / "kit/agents/bir.md").read_text())
+        for name in ("bir-groom", "bir-story"):
+            self.assertIn("`~/.bir/kit/agents/bir.md` from its *Groom a story* to its end", self.flat(f"kit/skills/{name}/SKILL.md"))
+
+    def test_the_grooming_procedure_lives_in_the_skill_alone(self):
+        self.assertIn("~/.bir/kit/skills/bir-groom/SKILL.md", self.flat("kit/agents/analyst.md"))
+        self.assertNotIn("record.py", self.flat("kit/agents/analyst.md"))
 
     def test_the_product_dispatches_no_agent(self):
         head = (BIR / "kit/agents/product.md").read_text().split("\n---\n", 1)[0]
@@ -628,10 +655,10 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("The prototype changes the product:", main)
         self.assertIn("| the prototype is approved | *4. Publish* |", product)
 
-    def test_bir_dispatches_the_product_and_the_designer_alone(self):
+    def test_bir_dispatches_the_product_the_designer_and_the_analyst_alone(self):
         head = (BIR / "kit/agents/bir.md").read_text().split("\n---\n", 1)[0]
         allowed = re.findall(r"- action: subagent\n    resource: (\S+)\n    effect: allow", head)
-        self.assertEqual(["product", "designer"], allowed)
+        self.assertEqual(["product", "designer", "analyst"], allowed)
 
     def test_bir_gives_the_designer_paths_and_no_content(self):
         main, designer = self.flat("kit/agents/bir.md"), self.flat("kit/agents/designer.md")
@@ -667,7 +694,7 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("Ask the user to confirm the change. Without a yes, build nothing.", skill)
 
     def test_a_story_never_publishes_its_prds_prototype(self):
-        self.assertNotIn("--path .bir/prd/<NNN>-<slug>/prototype", self.flat("kit/agents/analyst.md"))
+        self.assertNotIn("--path .bir/prd/<NNN>-<slug>/prototype", self.flat("kit/skills/bir-groom/SKILL.md"))
         self.assertIn("in its own `.bir/stories/<id>/prototype/`, with or without a PRD",
                       self.flat("kit/skills/bir-prototype/story.md"))
 

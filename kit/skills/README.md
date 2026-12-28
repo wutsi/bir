@@ -8,7 +8,7 @@ Ten skills ship with this repository. These are the words a user types:
 | `bir-slice PRD-NNN` | [`bir-slice`](bir-slice/SKILL.md) | its own procedure |
 | `bir-investigate <symptom or issue-id> [--dry-run]` | [`bir-investigate`](bir-investigate/SKILL.md) | its own procedure: a bug's root cause, filed as a story |
 | `bir-prototype <PRD-NNN or story-id>` | [`bir-prototype`](bir-prototype/SKILL.md) | its own procedure: a static prototype, approved and published |
-| `bir-groom <story-id>` | [`bir-groom`](bir-groom/SKILL.md) | `bir-story`'s `groom` mode |
+| `bir-groom <story-id>` | [`bir-groom`](bir-groom/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `analyst`, and the `designer` when the story needs a prototype |
 | `revise <story-id>` | [`bir-story`](bir-story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
 | `bir-ship <story-id>` · `bir-ship sprint` | [`bir-ship`](bir-ship/SKILL.md) | `bir-story`'s `ship` mode · `bir-ship-sprint` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
@@ -16,14 +16,16 @@ Ten skills ship with this repository. These are the words a user types:
 
 `revise` is a mode of `bir-story`. `bir-ship sprint` runs `bir-ship-sprint`.
 
-`bir-groom` and `bir-ship` own no procedure.
-Each reads the skill it names and follows it.
+`bir-ship` owns no procedure.
+It reads the skill it names and follows it.
 The rest of this page is about the skills that do the work:
 
 - `bir-story` and `bir-ship-sprint` are the entry points that drive the
   [story agents](../agents/README.md).
 - `bir-prd` is the procedure the `product` agent runs. It writes the product
   requirements document a feature is designed and planned from.
+- `bir-groom` is the procedure the `analyst` runs, to groom a story or revise
+  its plan.
 - `bir-slice` cuts that document into an epic and its vertical-slice stories.
 - `bir-prototype` designs the UI of a PRD or a story, before the plan. The
   `designer` agent follows it too.
@@ -38,9 +40,10 @@ directory, so an edit here is live at once.
 
 | Skill | When to invoke it | Dispatches |
 | --- | --- | --- |
-| [`bir-story`](bir-story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `tester`, and the analyst's `designer` |
-| [`bir-ship-sprint`](bir-ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `tester`, `analyst` (`revise`, on a plan gate) |
+| [`bir-story`](bir-story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `tester`, and `designer` when the analyst hands off |
+| [`bir-ship-sprint`](bir-ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `tester`, `analyst` (`revise`, on a plan gate), and `designer` when it hands off |
 | [`bir-prd`](bir-prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | `product`, then `designer` for a UI feature |
+| [`bir-groom`](bir-groom/SKILL.md) | getting **one story** ready to build | `analyst`, and `designer` when it hands off |
 | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | after a sprint `bir-ship-sprint` ran, to learn from it | no agent |
 | [`bir-slice`](bir-slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
@@ -71,6 +74,12 @@ What each one does:
   - It stops at the user's approval.
   - For a UI feature, the session then has the `designer` build the prototype.
   - The `product` publishes both once the user approved them.
+- **`bir-groom`**
+  - The `analyst` enriches the story and writes its acceptance criteria.
+  - It hands off when the story needs a prototype. The session has the
+    `designer` build it, and gets the user's approval.
+  - The `analyst` then writes the plan, publishes it and moves the story to
+    Ready.
 - **`bir-retro-sprint`**
   - It counts where the time went from the events log (`sprint-retro.py`).
   - It compares the sprint with the past 7 finished sprints and gives 1 to 3
@@ -126,6 +135,8 @@ The other skills are not orchestrators:
 - `bir-prd` is the `product` agent's procedure. The agent asks the user its
   questions, runs the skill and writes the document. For a UI feature, the
   `bir` agent has the designer build the prototype.
+- `bir-groom` is the `analyst` agent's procedure. The `bir` agent, or the
+  session, relays its questions and dispatches the designer.
 - `bir-slice` runs where it is invoked, or in the `product` that `bir`
   dispatches. It asks for the split's approval, and dispatches no agent.
 - `bir-investigate` runs where it is invoked. It dispatches no agent, and leaves
@@ -225,8 +236,8 @@ The two story skills need:
 - **The agents registered** under the IDs above. A missing agent is reported as
   a block, never replaced by a generic one.
 - **A nesting depth of 2**, for `bir-story` and `bir-ship-sprint` alike.
-  - The skill dispatches the phase agents. They dispatch the developer's
-    implementation agents and the analyst's designer.
+  - The skill dispatches the phase agents. The developer dispatches its
+    implementation agents.
   - OpenCode sets the depth in the project's `opencode.jsonc`
     (`experimental.subagent_depth`). See
     [`../references/harnesses.md`](../references/harnesses.md#nesting).
@@ -235,7 +246,7 @@ The two story skills need:
   - up to the profile's `sprint.lanes` phase agents (four when absent);
   - one deployer;
   - one tester;
-  - an `analyst revise`.
+  - an `analyst revise`, or its designer.
 
   Each phase agent dispatches its helpers in the foreground, so it cannot end
   its turn with one still running.

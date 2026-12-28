@@ -10,6 +10,7 @@
   - Each agent works in its own context. `bir` keeps only your talk and the
     agents' reports, and never opens the PRD or the prototype.
   - Once the PRD is published, it offers to slice it into stories.
+  - Once the stories are filed, it offers to groom the first one.
   - It handles no other step yet. Type the other commands in a plain session.
   - `bir-prd <feature>` in a plain session follows the same steps.
 - **The `product` slices a PRD into stories**, when `bir` dispatches it for
@@ -17,12 +18,26 @@
   - It runs `bir-slice` in a new session, from the published PRD alone.
   - It files nothing before you approve the split.
   - `bir-slice PRD-NNN` in a plain session works as before.
+- **The `bir` agent grooms a story with you.** Ask it to groom `42`.
+  - It dispatches the `analyst`, then the `designer` when the story needs a
+    prototype. The `analyst` then writes the plan.
+  - It grooms one story at a time.
+  - `bir-groom 42` in a plain session follows the same steps.
+- **The `analyst` no longer dispatches the `designer`.**
+  - It hands off with a brief, and carries on once you approved the prototype.
+  - `revise` does the same. `bir-story` and `bir-ship-sprint` run the `designer`
+    for it.
+  - The `designer` looks for an answer in the story, the PRD and the code before
+    it asks you.
+  - Its procedure is now the `bir-groom` skill. `kit/playbooks/analyst/` is
+    gone.
+- **A sprint's retro counts a resumed plan revision once.** Before, each gate a
+  revision stopped on added one.
 - **The `product` no longer dispatches the `designer`.**
   - Your questions and approvals pass through one agent instead of two.
   - The `product` publishes the PRD and the prototype together, once you
     approved both.
   - An answer that changes the product goes back to the `product` first.
-  - The `analyst` still dispatches the `designer` for a story.
 - **Every bir skill now starts with `bir-`**, so none collides with another
   plugin's skill or your own.
   - Type `bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`,
@@ -43,8 +58,8 @@
   - When the PRD or the story already has an approved prototype, it asks what to
     change. Before it changes a PRD's, it lists the open stories built on it.
   - The `designer` agent now runs this skill.
-  - When the `designer` is not registered, the `analyst` and the `product`
-    dispatch the general-purpose helper with the same instructions.
+  - When the `designer` is not registered, a session without `bir` dispatches
+    the general-purpose helper with the same instructions.
 - **Every story keeps its prototype in `.bir/stories/<id>/prototype/`**, with or
   without a PRD. A PRD's `prototype/` stays what you approved with the PRD.
   - Before, two stories of one PRD groomed together could erase each other's

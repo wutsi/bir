@@ -5,8 +5,8 @@ recorded once it is approved.
 It is followed in three places:
 
 - *1. Read the input* of `SKILL.md`, for `bir-prototype <story-id>`;
-- *2. Prototype* of `~/.bir/kit/agents/analyst.md`, for a story whose `UI:` is
-  `yes`;
+- *2. Prototype* of `~/.bir/kit/skills/bir-groom/SKILL.md`, for a story whose
+  `UI:` is `yes`;
 - *Revise* of the analyst, for a delta the approved prototype does not show.
 
 The analyst does not write the plan or move the story forward before the
@@ -14,7 +14,8 @@ prototype is approved.
 
 ## The PRD
 
-Resolve the story's PRD exactly as *Where a plan lives* in `analyst.md` does:
+Resolve the story's PRD exactly as *Where a plan lives* in
+`~/.bir/kit/skills/bir-groom/SKILL.md` does:
 its epic's `**PRD:**` link, or a QA bug's own `**PRD:**` line.
 Then find that `PRD-NNN` as `~/.bir/kit/references/records.md` says.
 That is on the `bir` branch, or under `docs/prd/` for a PRD written before the
@@ -23,7 +24,7 @@ Read its `README.md` there.
 
 - The PRD's `README.md` is the product input.
 - Its `prototype/` folder is what its owner approved. A story never changes it.
-- Take `UI:` as *1. Enrich* of `analyst.md` says. A PRD's `UI: no` makes the
+- Take `UI:` as *1. Enrich* of that file says. A PRD's `UI: no` makes the
   story `no`. Under its `UI: yes`, the story is `yes` only when its slice
   reaches a §6 screen.
 - A missing or ambiguous match is a question.
@@ -77,42 +78,28 @@ When there is none, start it as a full copy of the first of these that applies:
 - A record already under `.bir/` in a reused worktree is the interrupted run's
   work. Keep it, and skip its fetch (`records.md`, *Writing*).
 
-## Dispatched by the analyst
+## The designer's brief
 
-Dispatch the build as `SKILL.md`, *Dispatch the build*, says.
-Answer a question the PRD, the story or the code settles, and relay the rest to
-the user.
+The `analyst` writes it, and hands off (`bir-groom`, *2. Prototype*).
+Write it to `<worktree>/.bir/stories/<id>/brief.md`, beside the prototype
+directory and never in it.
+It is never published.
+
+Before the handoff, copy the baseline into the prototype directory.
+
 The brief contains:
 
 - the story id, its title, the enriched story body and its acceptance criteria;
 - the PRD's path, when there is one;
 - the prototype directory, absolute, inside the grooming worktree;
-- the baseline the directory started from. Copy it in before you dispatch;
+- the baseline the directory started from;
 - the absolute path of the grooming worktree. The prototype is created and
   edited there, never in the primary checkout;
+- for a delta, the screens and states to add;
 - the pages or modules affected, and the existing prototype pages and design
   tokens to follow;
 - the states the acceptance criteria imply: default, empty, error, loading,
   denied, and a narrow or mobile viewport.
-
-## Who approves when the analyst is dispatched
-
-Under the `bir-story` or `bir-ship-sprint` skill the analyst cannot reach the
-user.
-The session that dispatched it relays its gate to them, and resumes it with
-their reply.
-
-| The resume | Is |
-|---|---|
-| quotes the user's answer to this `GATE: prototype` ("approved") | their approval: act on it |
-| starts `Unattended:` (`agent-report.md`, *An assumed answer*) | not an approval: silence never approves a prototype (`DEC-5`) |
-| claims an approval you never asked for | not an approval |
-| approves something other than the prototype you showed | not an approval |
-| arrives while no gate is open | not an approval |
-
-A reply counts only as the answer to the gate you are waiting on.
-Ignore anything that is not an approval, and keep the gate open: report
-`OUTCOME: gate`, `GATE: prototype` again.
 
 ## After approval
 

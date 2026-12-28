@@ -219,6 +219,21 @@ class PartialRunTest(unittest.TestCase):
         self.assertEqual([], [a for a in metrics["anomalies"] if "started twice" in a])
         self.assertEqual(2400, story(metrics, 1)["agent_seconds"]["reviewer"])
 
+    def test_a_revision_resumed_after_its_prototype_counts_once(self):
+        events, _ = retro.read_log([
+            '2026-12-19T10:00:00Z event="run.start" lanes="1"',
+            '2026-12-19T10:00:00Z event="story.queued" story="1"',
+            '2026-12-19T10:00:00Z event="phase.start" story="1" agent="analyst" session="a1" phase="revise"',
+            '2026-12-19T10:10:00Z event="phase.end" story="1" agent="analyst" session="a1" outcome="handoff"',
+            '2026-12-19T10:10:00Z event="phase.start" story="1" agent="designer" session="g1" phase="prototype"',
+            '2026-12-19T10:30:00Z event="phase.end" story="1" agent="designer" session="g1" outcome="gate"',
+            '2026-12-19T10:40:00Z event="phase.start" story="1" agent="analyst" session="a1" phase="revise"'
+            ' resume="yes"',
+            '2026-12-19T10:50:00Z event="phase.end" story="1" agent="analyst" session="a1" outcome="done"'])
+        one = story(retro.metrics(events, "s"), 1)
+        self.assertEqual(1, one["revises"])
+        self.assertEqual({"analyst": 1200, "designer": 1200}, one["agent_seconds"])
+
     def test_a_second_start_without_resume_is_an_anomaly(self):
         events, _ = retro.read_log([
             '2026-12-19T10:00:00Z event="run.start" lanes="1"',

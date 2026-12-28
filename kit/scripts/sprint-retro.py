@@ -198,7 +198,7 @@ def metrics(events: list[dict], sprint: str) -> dict:
             open_phases[session] = {"story": s, "since": at, "agent": e.get("agent"), "phase": e.get("phase"),
                                     "round": int(e["round"]) if e.get("round", "").isdigit() else None,
                                     "resume": e.get("resume") == "yes"}
-            if e.get("phase") == "revise":
+            if e.get("phase") == "revise" and e.get("resume") != "yes":
                 s["revises"] += 1
             if e.get("round", "").isdigit():
                 s["review_rounds"] = max(s["review_rounds"], int(e["round"]))

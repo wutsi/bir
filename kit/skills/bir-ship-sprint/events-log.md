@@ -81,7 +81,7 @@ Pass the raw value. Never escape or quote it yourself.
 | `story.dropped` | `#id` | the story is dropped: blocked itself, waiting on a dropped story, or a stuck phase the user dropped (`reason=stuck`) | `reason`, `blocked_by`, `unblock` (the command) |
 
 A `phase.start` that resumes a session carries `resume=yes`.
-That is after a gate's answer, a plan revision or a wake-up.
+That is after a gate's answer, a plan revision, a prototype or a wake-up.
 
 After a wake-up there is no `phase.end` before it, because the report was lost.
 The retro counts it as the same phase.
@@ -93,3 +93,4 @@ The retro counts it as the same phase.
 | deployer | `merge` |
 | tester | `verify` |
 | analyst | `revise` |
+| designer | `prototype` |

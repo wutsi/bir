@@ -699,7 +699,7 @@ def check_agent_frontmatter(root: Path) -> list[str]:
 
 # How a story links its plan: the analyst writes these lines into the story's description, and every agent after it
 # reads the plan from there. A reader naming another way would miss the plan.
-PLAN_LINK_WRITER = ("kit/agents/analyst.md", ("**Plan:**", "**QA:**"))
+PLAN_LINK_WRITER = ("kit/skills/bir-groom/SKILL.md", ("**Plan:**", "**QA:**"))
 PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/skills/bir-story/SKILL.md")
 
 
@@ -723,7 +723,7 @@ def check_plan_link(root: Path) -> list[str]:
 
 # The QA entry type the code's tests prove. The analyst writes it, and the deployer ticks its checklist items: a writer
 # that dropped it would leave every criterion to a person.
-QA_COVERED_FILES = ("kit/agents/analyst.md", "kit/playbooks/analyst/qa.md")
+QA_COVERED_FILES = ("kit/skills/bir-groom/SKILL.md", "kit/skills/bir-groom/qa.md")
 
 
 def check_qa_covered(root: Path) -> list[str]:
@@ -781,7 +781,7 @@ def check_profile_variables(root: Path, project: Path) -> list[str]:
 QA_CHECKLIST_ITEM = "`- [ ] AC<n> — <title>`"
 QA_COVERED_SUFFIX = "` (covered by tests)`"
 QA_CHECKLIST_FILES = (
-    "kit/agents/analyst.md", "kit/playbooks/analyst/qa.md", "kit/agents/deployer.md", "kit/agents/tester.md",
+    "kit/skills/bir-groom/SKILL.md", "kit/skills/bir-groom/qa.md", "kit/agents/deployer.md", "kit/agents/tester.md",
     "kit/scripts/qa-checklist.py",
 )
 
@@ -805,10 +805,10 @@ def check_qa_checklist(root: Path) -> list[str]:
 # prose line over TIGHT_MAX_LINE that could be wrapped.
 TIGHT_FILES = (
     "kit/agents/analyst.md",
-    "kit/playbooks/analyst/bug.md",
-    "kit/playbooks/analyst/plan.md",
-    "kit/playbooks/analyst/qa.md",
-    "kit/playbooks/analyst/revise.md",
+    "kit/skills/bir-groom/bug.md",
+    "kit/skills/bir-groom/plan.md",
+    "kit/skills/bir-groom/qa.md",
+    "kit/skills/bir-groom/revise.md",
     "kit/agents/designer.md",
     "kit/playbooks/environment/app.md",
     "kit/playbooks/environment/personas.md",

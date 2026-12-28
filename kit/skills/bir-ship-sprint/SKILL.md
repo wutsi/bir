@@ -12,6 +12,7 @@ A lane is one story going from `ready` to an approved pull request.
 You run the `bir-story` skill's `ship <id> --to-review` chain for it yourself.
 You dispatch its developer and reviewer one phase at a time, and the analyst's
 `revise` on a plan gate.
+When that `revise` needs a prototype, you dispatch the designer too.
 
 You merge the approved pull requests one at a time, each through a deployer.
 You have the shipped stories verified one at a time, each by a tester.
@@ -31,8 +32,7 @@ retro's files (*After `run.end`*).
 
 There is one level of orchestration.
 You dispatch every phase agent directly.
-Each may dispatch its own helpers: the developer's implementation agents, the
-analyst's designer.
+The developer and the reviewer may dispatch their own helpers.
 The nesting is the same as the `bir-story` skill's.
 
 **Arguments:** `$ARGUMENTS` is one of:
@@ -101,7 +101,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
   - up to `sprint.lanes` phase agents;
   - one deployer in the merge slot;
   - one tester in the verify slot;
-  - an `analyst revise` per plan-gated story;
+  - an `analyst revise`, or its designer, per plan-gated story;
   - the gated phases resumed while every lane is full.
 
   Each phase agent dispatches its own helpers in the foreground, so it cannot
@@ -358,7 +358,7 @@ Two things differ:
   skill's re-dispatch with the answers so far. The one exception is a re-run's
   gated phase (`run-file.md`, *A re-run*).
 
-Keep each session id.
+Keep each session id, the analyst's included while its designer runs.
 Read only the agent's final report (`~/.bir/kit/agent-report.md`), never its
 tool transcript.
 
@@ -566,7 +566,8 @@ The drift `revise`:
 |---|---|
 | `done` with `NEXT: plan unchanged` | drop the story as blocked (where the `bir-story` skill stops the chain), with `revise <id>` as the command that unblocks it |
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | dispatch the developer in its lane, or the next free one (*A story that needs a lane again*) |
-| `GATE: question` or `GATE: prototype` | treat it as any gate |
+| `GATE: question` | treat it as any gate |
+| `OUTCOME: handoff` | *A prototype handoff* (*Reports*) |
 
 When a story's plan changed, re-read its touched components (*Plan components*)
 before you dispatch the developer.
@@ -615,8 +616,10 @@ Log in this order:
 | developer or reviewer `OUTCOME: gate`, `GATE: plan` | show `NOTES`, labelled with the story id and the agent; then *A plan gate*, below |
 | analyst `OUTCOME: done` on a drift `revise` | what the drift `revise` table says for its `NEXT` (*Before each dispatch*, *Plan drift*) |
 | analyst `OUTCOME: gate`, `GATE: question` on a `revise` (an acceptance-criteria change, or a term the glossary lacks) | as any gate: label it, wait for the answer, resume that session |
-| any agent `OUTCOME: gate` | *Any other gate*, below |
-| a developer, reviewer or analyst `OUTCOME: blocked` | *A blocked phase*, below |
+| analyst `OUTCOME: handoff`, `NEXT: build the prototype` on a `revise` | *A prototype handoff*, below |
+| designer `OUTCOME: gate` | *A prototype handoff*, below |
+| any other agent `OUTCOME: gate` | *Any other gate*, below |
+| a developer, reviewer, analyst or designer `OUTCOME: blocked` | *A blocked phase*, below |
 | deployer `OUTCOME: blocked`: a deployment still red after its restarts, a refused merge, a surviving worktree or branch | record the reason, and stop the run; *A blocked deployer*, below |
 | a report whose `STATUS` and the board disagree, or a `NEXT` the row of its agent does not route | stop, and never guess |
 | missing, unreadable, no contract block, or a report that still names a running child | resume the agent's session, or stop; never guess |
@@ -684,6 +687,8 @@ The analyst's revise then reports:
 | `done` with `NEXT: plan unchanged` (the user refused its acceptance-criteria change) | record it, and drop the story, as a blocked phase |
 | `done` with any other `NEXT` (`NEXT: implement <id>` included) | re-read its touched components, take its locks, then resume the gated session (below) |
 
+An `OUTCOME: handoff` is *A prototype handoff*, below.
+
 Before that resume:
 
 1. Re-read the story's touched components (*Plan components*). The new set
@@ -693,7 +698,24 @@ Before that resume:
 3. Resume the gated session with
    `The plan is revised: re-read it where the story's Plan line points, then carry on`.
 
-**A blocked phase** (a developer's, a reviewer's or an analyst's `blocked`):
+**A prototype handoff** (the analyst's, on a `revise`):
+
+Follow *The prototype of a story* in `~/.bir/kit/agents/bir.md`, with these
+differences:
+
+1. Dispatch the designer in the background, where the `revise` ran: in the
+   story's lane under its locks, or in no lane.
+2. Its `GATE: question` and its `GATE: prototype` are *Any other gate*. The
+   story gives up its lane and its locks, as any gated phase. A
+   `GATE: prototype` has no timer.
+3. Send feedback to the designer's session.
+4. On the user's approval, log `gate.answer` with `decision=approved`. Then
+   resume the analyst's session, as a gated phase resumes.
+5. Route the analyst's next report as its `revise` says: *A plan gate*, or the
+   drift `revise` table.
+
+**A blocked phase** (a developer's, a reviewer's, an analyst's or a designer's
+`blocked`):
 
 1. Record the reason.
 2. Drop the story with its waiting dependents (*A blocked story is dropped*).

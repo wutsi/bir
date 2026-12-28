@@ -200,7 +200,7 @@ terminal: open Claude Code or OpenCode **in your project's folder** and type the
    On the board, set its *Status* to **Backlog**.
 
 2. **`bir-groom <id>`:** the analyst reads the story and the code, asks you its questions, writes the acceptance
-   criteria and a plan, and has a prototype built if the story changes the UI. You approve the prototype. The story
+   criteria and a plan, and the designer builds a prototype if the story changes the UI. You approve the prototype. The story
    moves to Ready.
 3. **`bir-ship <id>`:** the developer implements it and opens a pull request; the reviewer reviews it, for a few rounds at most
    (`review.rounds`), after which it hands the rest to you; the deployer merges it and waits for the deployment. The

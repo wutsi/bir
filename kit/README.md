@@ -67,8 +67,8 @@ project-agnostic, and a project value never goes in them. Its first line names
   credential in the profile; a resolved `${NAME}` may be shown wherever the profile's value would be.
 - **Version:** `kit.min_version` is the oldest kit the project's agents may run on; on an older one they stop.
 - **Static permissions:** the layout is fixed, not a profile setting — PRDs in `.bir/prd/<NNN>-<slug>/` (records on the
-  `bir` branch, [`references/records.md`](references/records.md)), a story's plan and prototype in `.bir/stories/<id>/`
-  (records too), standing prototypes in `docs/prototype/<component>/` on the default branch, which only a story's
+  `bir` branch, [`references/records.md`](references/records.md)), a story's plan and prototype, and a bug's
+  investigation, in `.bir/stories/<id>/` (records too), standing prototypes in `docs/prototype/<component>/` on the default branch, which only a story's
   pull request changes — so the agents' permission globs are constants: the `product` agent's `edit`
   permission is bound to `.bir/prd/` and `GLOSSARY.md`, the designer's to every PRD's and every story's `prototype/` folder (enforced on
   OpenCode; an instruction on Claude Code, see [`WORKFLOW.md`](WORKFLOW.md#how-the-limits-hold)). The

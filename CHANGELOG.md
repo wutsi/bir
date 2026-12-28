@@ -36,6 +36,15 @@
     there.
   - **Upgrade:** delete `plans` from `.agents/project-profile.yaml`.
     `bir doctor` names it.
+- **An investigation is a record.** `bir-investigate` publishes its findings to
+  `.bir/stories/<id>/investigation.md` on the `bir` branch, and the evidence to
+  `evidences/` beside it. Before, both were in the issue alone.
+  - The issue keeps the root cause, the reproduction and the impact. It links the
+    record.
+  - The evidence is cleaned of credentials and personal data first. A file that
+    may not be clean is left out, because the branch keeps its history.
+  - Screenshots are no longer attached to the issue. `bir-investigate` no longer
+    needs `gh` 2.99.0.
 - **The agents and the skills no longer contradict each other** in these places.
   - A `Final` review you fixed starts a new count of rounds. One line said that
     the count never starts again.

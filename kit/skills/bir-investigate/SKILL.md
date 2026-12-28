@@ -56,6 +56,11 @@ Its status decides which issue holds the findings:
 `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue is:open <words>'`.
 If one matches, ask the user whether to use it.
 
+**An earlier investigation.** When the issue's body has an `**Investigation:**`
+line, read that record first, and its evidence (`records.md`, *Reading*).
+Your record replaces it.
+Keep in yours each finding that still holds, with its evidence file.
+
 Ask the user only for what the issue, the code and the logs do not answer.
 Examples are the environment, the account's role, the time and the exact error.
 
@@ -80,14 +85,14 @@ If the skill is missing, stop and report.
   *Where to reproduce* says.
 - You may add logs, a throwaway test or a trial change in the worktree, to test
   a hypothesis.
-- Never commit or push from the worktree.
-- Never commit or push evidence to any branch, the `bir` branch included.
+- Never commit or push from the worktree. The record of *3. File* is the only
+  thing you publish.
 - Never change data or configuration on a shared or production environment.
   Read only there.
 - Keep each piece of evidence as you find it: the command, its output, the log
   lines, the screenshot.
-- Write the evidence files to `/tmp/investigate-<topic>/`, outside the
-  repository.
+- Write the evidence files to `/tmp/investigate-<topic>/raw/`, outside the
+  repository. They are never published from there.
 - Record each hypothesis you rule out, and what ruled it out.
 
 ### Where to reproduce
@@ -155,15 +160,89 @@ A likely cause is not a root cause. Say which of these is missing.
 | already fixed on the default branch | file nothing; report the commit that fixed it |
 | several root causes | file one bug per cause that can be fixed alone |
 
-When you file nothing, leave an existing issue unchanged.
+When you file nothing, leave an existing issue unchanged, and publish no record.
 In live mode, offer to post the report on it as a comment.
+On a yes, publish the record for that issue first, as *The record* says, and
+link it in the comment.
 
 ## 3. File
+
+A filed bug has two parts:
+
+| Part | Holds |
+|---|---|
+| the record, on the `bir` branch | every finding, and its evidence |
+| the issue | what the user and the analyst read first, and a link to the record |
+
+### The record
+
+| Path | Holds |
+|---|---|
+| `.bir/stories/<id>/investigation.md` | the findings |
+| `.bir/stories/<id>/evidences/` | the evidence files: screenshots, videos, logs, command output |
 
 **Clean the evidence first.** Remove every credential, token and piece of
 personal data from the text, the logs and the screenshots.
 Replace each one with a placeholder, such as `<email>`.
-If a screenshot cannot be cleaned, describe it instead.
+If a file cannot be cleaned, or you are not sure that it is clean, leave it out
+and describe it instead.
+Why: the `bir` branch is never rewritten, so a published file stays in its
+history.
+
+Write the clean files to `/tmp/investigate-<topic>/clean/`:
+
+- `investigation.md`;
+- `evidences/<file>`, for each evidence file a finding cites. Give it a name
+  that says what it shows.
+
+Keep each file under 10 MB: cut a longer log or video to the part that matters.
+For several root causes, write one such folder per bug: `clean-<n>/`.
+
+`investigation.md` has the sections of the issue's body, below, and two more:
+
+```markdown
+# <the title>
+
+Investigated: <date>, at <commit>
+Result: <root cause found | root cause not found | not a bug | already fixed>
+
+<## Observed to ## Impact, as in the issue>
+
+## Ruled out
+
+- <each rejected hypothesis>: <what rejected it>
+
+## Evidence
+
+- <what it shows>: [<file>](evidences/<file>)
+
+  <a short excerpt, for a log or an output>
+
+![<what it shows>](evidences/<screenshot>.png)
+```
+
+- Link an evidence file relatively. Link the code at its commit with an absolute
+  URL. Why: the `bir` branch holds no code.
+- When no root cause was found, `## Root cause` says so, with the evidence that
+  would settle it.
+- With no evidence file, write the output in `## Evidence`, and create no
+  folder.
+
+**Publish it** once the issue has its id.
+Copy `clean/` to `/tmp/investigate-<topic>/record/.bir/stories/<id>/`, then run:
+
+```bash
+python3 ~/.bir/kit/scripts/record.py publish --root /tmp/investigate-<topic>/record --repo <owner>/<repo> \
+  --path .bir/stories/<id>/investigation.md [--path .bir/stories/<id>/evidences] \
+  --message "docs(investigation): #<id> <topic>" \
+  --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: investigator\nAI-Harness: <id>\nAI-Model: <provider/model>'
+```
+
+- Never publish the whole `.bir/stories/<id>/`. Why: it would erase the story's
+  plan and prototype.
+- Use the attribution trailers of `~/.bir/kit/references/harnesses.md`.
+
+### The issue
 
 **The title** is `<scope>: <what fails>`.
 Build the scope as `~/.bir/kit/skills/bir-slice/SKILL.md`, *2. Write*, says.
@@ -193,28 +272,15 @@ Where: <the environment and its commit; after a fallback, why, and what ties it 
 <the faulty code or configuration, linked at its commit, and how it produces every symptom>
 
 Confirmed by: <the test of the hypothesis, and its result>
-Ruled out: <each rejected hypothesis, and what rejected it>
 
 ## Impact
 
 <who is affected and how badly; the other places with the same cause>
 
-## Evidence
-
-- <what it shows>: <a short excerpt>
-
-![<what it shows>](./<screenshot>.png)
-
-<details><summary><what the log shows></summary>
-
-<the log lines that matter, in a code block>
-
-</details>
+**Investigation:** https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/investigation.md
 ```
 
-- Put logs and command output in the body, as text. Why: `gh` attaches only
-  images and videos.
-- Keep only the lines that matter. GitHub limits a body to 65,536 characters.
+- Leave the ruled-out hypotheses and the evidence in the record.
 - When the expected behavior is written nowhere, ask the user. Never invent it.
 - Write no acceptance criteria, `UI:` flag or plan. The analyst writes them at
   grooming.
@@ -224,36 +290,34 @@ Ruled out: <each rejected hypothesis, and what rejected it>
 
 **File it** in this order:
 
-1. Create the issue, or update the existing one with `gh issue edit`.
+1. For a new bug, create the issue without its `**Investigation:**` line. Why:
+   the record's path needs the id.
    - Write the body to `/tmp/investigate-<topic>/body.md`, and pass it with
      `--body-file`.
-   - Attach each screenshot and video with
-     `--attach /tmp/investigate-<topic>/<file>`.
-     `gh` replaces its path in the body with the uploaded file's URL.
    - Label it `tracker.issue_labels.bug`.
-2. Add a new issue to the board (`gh-board.sh add`), in
+2. Publish the record.
+3. Write the issue's body with its `**Investigation:**` line (`gh issue edit`).
+   Label an existing issue `tracker.issue_labels.bug` too.
+4. Add a new issue to the board (`gh-board.sh add`), in
    `tracker.statuses.triaged`. An existing issue keeps its status.
-3. For a check that failed on a story in `tracker.statuses.in_testing`, link the
+5. For a check that failed on a story in `tracker.statuses.in_testing`, link the
    bug as `~/.bir/kit/LIFECYCLE.md`, *6 · QA*, says. Include its
    `## Failing QA` section, its parent and its `blocked by` link.
 
-**If an attachment fails**, the issue still exists. Never create it again.
-
-1. Run `gh issue edit <id>` once more, with the same body and every `--attach`.
-2. If it fails again, describe the missing files in the body, without their
-   local paths.
-3. Report the error and the local path of each missing file.
-
-`--attach` needs `gh` 2.99.0 or later. With an older `gh`, start at step 2.
+**If `record.py` refuses the publish**, finish the other steps without adding
+the `**Investigation:**` line. Leave one that is there already.
+Report the error and the path of `/tmp/investigate-<topic>/clean/`.
+Never create the issue again.
 
 ## Dry run
 
 A dry run writes nothing to GitHub: no issue, comment, label, board change or
-attachment.
+record.
 
-1. Clean the evidence, and write the title and the body, as *3. File* says.
-2. Keep the evidence files in `/tmp/investigate-<topic>/`, when there are any.
-   `## Evidence` names those paths.
+1. Clean the evidence, and write the title, the body and
+   `/tmp/investigate-<topic>/clean/`, as *3. File* says.
+2. Keep that folder, and give its path. The body has no `**Investigation:**`
+   line.
 3. Print the title and the full body.
 4. Say what a live run would do: create a new bug, or update issue `#<id>`.
 
@@ -266,12 +330,12 @@ Do not investigate again.
 root cause*, with that reason as a hypothesis to test.
 
 - Test it as any other. Never accept it because the user said it.
-- A different root cause replaces the old one: correct the filed bug, and move
-  the old cause to `Ruled out`.
-- The same root cause stays: add the test that rejects the user's reason to
-  `Ruled out`, and say so in the report.
-- When neither can be proven, say in the bug that its root cause is not
-  established, and report `root cause not found`.
+- A different root cause replaces the old one: correct the filed bug and its
+  record, and move the old cause to the record's `## Ruled out`.
+- The same root cause stays: add the test that rejects the user's reason to the
+  record's `## Ruled out`, and say so in the report.
+- When neither can be proven, say in the bug and its record that its root cause
+  is not established, and report `root cause not found`.
 
 ## 4. Clean up
 
@@ -285,8 +349,10 @@ Do this for every result:
    created.
 3. Remove the worktree with `git worktree remove`. Never use `--force`.
    If it does not remove cleanly, report it.
-4. Delete `/tmp/investigate-<topic>/` when every file is attached.
-   Keep it after a dry run or a failed attachment, and report its path.
+4. Delete `/tmp/investigate-<topic>/raw/`.
+5. Delete the rest of `/tmp/investigate-<topic>/` once the record is published.
+   Until then, keep `clean/` and report its path. This covers a dry run, a
+   refused publish, and a report you offered to post.
 
 ## Report
 
@@ -300,8 +366,10 @@ the check.
 - The result is one of the rows of *2. Act on the result*, and it is reported.
 - For a root cause found in live mode, the bug is on the board.
   Every section is filled.
-  Every screenshot and video is attached, or its failure is reported.
-- No evidence is on any branch.
+- Its record is on the `bir` branch, or the refused publish is reported. Verify
+  it with
+  `git fetch origin bir && git cat-file -e origin/bir:.bir/stories/<id>/investigation.md`.
+- No evidence is on any other branch.
 - For a dry run, the bug is printed in full, and GitHub is unchanged.
 - No fix, plan or acceptance criterion was written.
 - The worktree is removed, or reported.

@@ -78,7 +78,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the eight agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
+│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
 │   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify and bir-investigate use), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)

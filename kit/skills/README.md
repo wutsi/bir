@@ -1,6 +1,6 @@
 # The repository skills
 
-Ten skills ship with this repository. These are the words a user types:
+Thirteen skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
@@ -10,6 +10,9 @@ Ten skills ship with this repository. These are the words a user types:
 | `bir-prototype <PRD-NNN or story-id>` | [`bir-prototype`](bir-prototype/SKILL.md) | its own procedure: a static prototype, approved and published |
 | `bir-groom <story-id>` | [`bir-groom`](bir-groom/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `analyst`, and the `designer` when the story needs a prototype |
 | `revise <story-id>` | [`bir-story`](bir-story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
+| `bir-implement <story-id>` | [`bir-implement`](bir-implement/SKILL.md) | `bir-story`'s `implement` mode: the `developer` builds a story, or fixes its review |
+| `bir-review <pr-number>` | [`bir-review`](bir-review/SKILL.md) | `bir-story`'s `review` mode: the `reviewer` |
+| `bir-deploy <pr-number>` | [`bir-deploy`](bir-deploy/SKILL.md) | `bir-story`'s `merge` mode: the `deployer` |
 | `bir-ship <story-id>` · `bir-ship sprint` | [`bir-ship`](bir-ship/SKILL.md) | `bir-story`'s `ship` mode · `bir-ship-sprint` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
 | `bir-retro-sprint [<sprint-id>]` | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
@@ -26,6 +29,8 @@ The rest of this page is about the skills that do the work:
   requirements document a feature is designed and planned from.
 - `bir-groom` is the procedure the `analyst` runs, to groom a story or revise
   its plan.
+- `bir-implement`, `bir-review` and `bir-deploy` are the procedures of the
+  `developer`, the `reviewer` and the `deployer`.
 - `bir-slice` cuts that document into an epic and its vertical-slice stories.
 - `bir-prototype` designs the UI of a PRD or a story, before the plan. The
   `designer` agent follows it too.
@@ -44,6 +49,9 @@ directory, so an edit here is live at once.
 | [`bir-ship-sprint`](bir-ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `tester`, `analyst` (`revise`, on a plan gate), and `designer` when it hands off |
 | [`bir-prd`](bir-prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | `product`, then `designer` for a UI feature |
 | [`bir-groom`](bir-groom/SKILL.md) | getting **one story** ready to build | `analyst`, and `designer` when it hands off |
+| [`bir-implement`](bir-implement/SKILL.md) | building **one groomed story**, or fixing the review of its pull request | `developer` |
+| [`bir-review`](bir-review/SKILL.md) | reviewing **one story's pull request** | `reviewer` |
+| [`bir-deploy`](bir-deploy/SKILL.md) | merging and deploying **one approved pull request** | `deployer` |
 | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | after a sprint `bir-ship-sprint` ran, to learn from it | no agent |
 | [`bir-slice`](bir-slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
@@ -80,6 +88,16 @@ What each one does:
     `designer` build it, and gets the user's approval.
   - The `analyst` then writes the plan, publishes it and moves the story to
     Ready.
+- **`bir-implement`**
+  - The `developer` codes the plan with tests, on the story's branch, and opens
+    the pull request.
+  - On a pull request with findings, it fixes or answers each one instead.
+- **`bir-review`**
+  - The `reviewer` approves the head, or posts every blocking finding.
+  - It changes no file.
+- **`bir-deploy`**
+  - The `deployer` merges an approved head and waits for its deployment.
+  - It closes the story and moves it to testing.
 - **`bir-retro-sprint`**
   - It counts where the time went from the events log (`sprint-retro.py`).
   - It compares the sprint with the past 7 finished sprints and gives 1 to 3
@@ -137,6 +155,9 @@ The other skills are not orchestrators:
   `bir` agent has the designer build the prototype.
 - `bir-groom` is the `analyst` agent's procedure. The `bir` agent, or the
   session, relays its questions and dispatches the designer.
+- `bir-implement`, `bir-review` and `bir-deploy` are the procedures of the
+  `developer`, the `reviewer` and the `deployer`. The session dispatches the
+  agent and relays its questions.
 - `bir-slice` runs where it is invoked, or in the `product` that `bir`
   dispatches. It asks for the split's approval, and dispatches no agent.
 - `bir-investigate` runs where it is invoked. It dispatches no agent, and leaves

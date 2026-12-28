@@ -148,7 +148,7 @@ with the chosen environment's settings.
 | `BUG` | replay the reproduction, and compare the result with the bug's `## Expected` |
 
 **To run the tests**, use the profile's `verify.fast` for the component, as
-`~/.bir/kit/agents/developer.md`, *How to run a mode*, says.
+`~/.bir/kit/skills/bir-implement/SKILL.md`, *How to run a mode*, says.
 Run it from the worktree's root, never from the user's checkout.
 Take the `AC<n>` tests only from the files the pull request changed, or from its
 `Acceptance criteria` table. Why: every story has an `AC1`.

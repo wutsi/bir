@@ -170,11 +170,11 @@ class CheckKitTest(unittest.TestCase):
         self.write("kit/skills/s/SKILL.md", SKILL + "\nRound 1 — Changes requested (author)\n")
         self.assertEqual([], self.findings())
 
-    def test_a_playbook_is_scanned_like_an_agent(self):
-        self.write("kit/playbooks/deployer/conflict.md", "Conflict-Pass: 1/3\nOUTCOME: staged\n")
+    def test_an_agents_procedure_is_scanned_like_the_agent(self):
+        self.write("kit/skills/bir-deploy/conflict.md", "Conflict-Pass: 1/3\nOUTCOME: staged\n")
         found = self.findings()
-        self.assertTrue(any(f.startswith("kit/playbooks/deployer/conflict.md:1: unexpected Conflict-Pass") for f in found))
-        self.assertTrue(any("kit/playbooks/deployer/conflict.md:2: unknown OUTCOME 'staged'" in f for f in found))
+        self.assertTrue(any(f.startswith("kit/skills/bir-deploy/conflict.md:1: unexpected Conflict-Pass") for f in found))
+        self.assertTrue(any("kit/skills/bir-deploy/conflict.md:2: unknown OUTCOME 'staged'" in f for f in found))
 
     def test_a_file_beside_a_skill_is_scanned_like_the_skill(self):
         self.write("kit/skills/s/steps.md", "OUTCOME: staged\nOUTCOME: shipped\n")
@@ -184,8 +184,8 @@ class CheckKitTest(unittest.TestCase):
         self.assertFalse(any("steps.md:1:" in f for f in found))
 
     def test_the_deployer_playbook_keeps_the_pass_counter(self):
-        self.write("kit/playbooks/deployer/conflict.md", "Conflict-Pass: <n>/<max>\n")
-        self.assertIn("kit/playbooks/deployer/conflict.md: missing the Conflict-Pass counter regex", self.findings())
+        self.write("kit/skills/bir-deploy/conflict.md", "Conflict-Pass: <n>/<max>\n")
+        self.assertIn("kit/skills/bir-deploy/conflict.md: missing the Conflict-Pass counter regex", self.findings())
 
     def test_the_contract_resolves_profile_variables(self):
         self.write("kit/references/agent-contract.md", "Read `.agents/project-profile.yaml`.\n")
@@ -422,8 +422,8 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_plan_reader_must_name_the_plan_line(self):
         self.write("kit/skills/bir-groom/SKILL.md", "**Plan:** <url>\n**QA:** <url>#qa\n")
-        self.write("kit/agents/developer.md", "read the plan the story links\n")
-        self.assertIn("kit/agents/developer.md: reads the plan without naming the story's **Plan:** line",
+        self.write("kit/skills/bir-implement/SKILL.md", "read the plan the story links\n")
+        self.assertIn("kit/skills/bir-implement/SKILL.md: reads the plan without naming the story's **Plan:** line",
                       check_kit.main(None, self.bir))
 
     def test_plan_link_files_absent_from_the_kit_are_not_findings(self):
@@ -472,8 +472,8 @@ class CheckKitTest(unittest.TestCase):
                       check_kit.main(None, self.bir))
 
     def test_the_deployer_must_name_the_item(self):
-        self.write("kit/agents/deployer.md", AGENT + "\nTick the covered items.\n")
-        self.assertIn("kit/agents/deployer.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
+        self.write("kit/skills/bir-deploy/SKILL.md", SKILL + "\nTick the covered items.\n")
+        self.assertIn("kit/skills/bir-deploy/SKILL.md: never names the QA checklist item `- [ ] AC<n> — <title>`",
                       check_kit.main(None, self.bir))
 
     def test_the_checklist_script_must_name_the_item(self):
@@ -482,7 +482,7 @@ class CheckKitTest(unittest.TestCase):
                       check_kit.main(None, self.bir))
 
     def test_checklist_files_naming_the_item_are_clean(self):
-        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items ending ` (covered by tests)`.\n")
+        self.write("kit/skills/bir-deploy/SKILL.md", SKILL + "\nTick `- [ ] AC<n> — <title>` items ending ` (covered by tests)`.\n")
         self.assertFalse(any("checklist" in f for f in check_kit.main(None, self.bir)))
 
     def test_an_obsolete_qa_block_is_one_finding(self):
@@ -568,8 +568,8 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("Its **Next:** line", self.flat("kit/agents/tester.md"))
 
     def test_the_covered_suffix_is_shared_by_the_analyst_and_the_deployer(self):
-        self.write("kit/agents/deployer.md", AGENT + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
-        self.assertIn("kit/agents/deployer.md: never names the covered checklist suffix ` (covered by tests)`",
+        self.write("kit/skills/bir-deploy/SKILL.md", SKILL + "\nTick `- [ ] AC<n> — <title>` items marked covered.\n")
+        self.assertIn("kit/skills/bir-deploy/SKILL.md: never names the covered checklist suffix ` (covered by tests)`",
                       check_kit.main(None, self.bir))
 
     @staticmethod
@@ -640,6 +640,24 @@ class CheckKitTest(unittest.TestCase):
     def test_the_grooming_procedure_lives_in_the_skill_alone(self):
         self.assertIn("~/.bir/kit/skills/bir-groom/SKILL.md", self.flat("kit/agents/analyst.md"))
         self.assertNotIn("record.py", self.flat("kit/agents/analyst.md"))
+
+    def test_each_build_phase_has_its_procedure_in_its_skill_alone(self):
+        for agent, skill, step in (("developer", "bir-implement", "## 2. Implement"),
+                                   ("reviewer", "bir-review", "## 2. Review"),
+                                   ("deployer", "bir-deploy", "## 2. Merge")):
+            with self.subTest(agent=agent):
+                source, text = (BIR / f"kit/agents/{agent}.md").read_text(), (BIR / f"kit/skills/{skill}/SKILL.md").read_text()
+                self.assertIn(f"~/.bir/kit/skills/{skill}/SKILL.md", source)
+                self.assertIn(step, text)
+                self.assertNotIn(step, source)
+                self.assertIn(f"When you are **not** the `{agent}` agent, you are the entry point.", text)
+        self.assertEqual(["environment"], sorted(p.name for p in (BIR / "kit/playbooks").iterdir()))
+
+    def test_every_kit_path_an_instruction_names_exists(self):
+        named = re.compile(r"~/\.bir/(kit/[\w./-]+\.(?:md|py|sh))")
+        for path in sorted((BIR / "kit").glob("**/*.md")):
+            for name in named.findall(path.read_text()):
+                self.assertTrue((BIR / name).exists(), f"{path.relative_to(BIR)} names {name}")
 
     def test_the_product_dispatches_no_agent(self):
         head = (BIR / "kit/agents/product.md").read_text().split("\n---\n", 1)[0]

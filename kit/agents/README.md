@@ -37,9 +37,9 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `bir` | none — it only dispatches the `product`, the `designer` and the `analyst` |
 | `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest); `bir-slice` to slice a PRD |
 | `analyst` | the `bir-groom` skill, `superpowers:brainstorming`, `superpowers:writing-plans` |
-| `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
-| `reviewer` | none — it reads, runs the repository's checks and posts its review |
-| `deployer` | none — it merges, waits, restarts a failed run and reports |
+| `developer` | the `bir-implement` skill, `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
+| `reviewer` | the `bir-review` skill — it reads, runs the repository's checks and posts its review |
+| `deployer` | the `bir-deploy` skill — it merges, waits, restarts a failed run and reports |
 | `tester` | none — it reads the kit's `bir-verify` skill as a file, and needs `playwright-cli` to check a page |
 
 ### The design skills
@@ -61,7 +61,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-verify`, `bir-ship`, `bir-story`, `bir-ship-sprint` and `bir-retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-ship-sprint` and `bir-retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
 `bir-investigate` loads `superpowers:systematic-debugging`, from the Superpowers plugin.
 `product` also loads `bir-prd`, and through it `grilling` from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
@@ -90,8 +90,8 @@ the same page.
   attribution, the board, stops, the report) is in [`../references/agent-contract.md`](../references/agent-contract.md):
   change it there, once. How every agent decides, proves and writes is in
   [`../references/principles/`](../references/principles/README.md). Its file
-  names only its mode, in a *Decisions* section. Steps an agent needs only sometimes go in a playbook it loads then
-  (`../playbooks/<agent>/<step>.md`). A rule with thresholds, retries or ids is a script in `../scripts/`, with tests,
+  names only its mode, in a *Decisions* section. Its procedure is its skill (`../skills/<skill>/SKILL.md`), and
+  steps it needs only sometimes go in a file beside it. A rule with thresholds, retries or ids is a script in `../scripts/`, with tests,
   and the agent acts on its exit code and last line.
 - **Keep the prompt harness-neutral.** A co-author trailer, a footer, a helper subagent's name or a model source
   differs per harness: it lives in [`../references/harnesses.md`](../references/harnesses.md), and the agent says

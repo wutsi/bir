@@ -2,7 +2,7 @@
 
 The reviewer follows this playbook for two things:
 
-- to decide what blocks (*2. Review* of `reviewer.md`);
+- to decide what blocks (*2. Review* of `SKILL.md`);
 - to post a review with findings (*3. Verdict and route*).
 
 ## Blocking or note

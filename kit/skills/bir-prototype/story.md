@@ -4,7 +4,7 @@ This file says what a story's prototype starts from, where it lives and what is
 recorded once it is approved.
 It is followed in three places:
 
-- *1. Read the input* of `SKILL.md`, for `prototype <story-id>`;
+- *1. Read the input* of `SKILL.md`, for `bir-prototype <story-id>`;
 - *2. Prototype* of `~/.bir/kit/agents/analyst.md`, for a story whose `UI:` is
   `yes`;
 - *Revise* of the analyst, for a delta the approved prototype does not show.
@@ -97,7 +97,8 @@ The brief contains:
 
 ## Who approves when the analyst is dispatched
 
-Under the `story` or `ship-sprint` skill the analyst cannot reach the user.
+Under the `bir-story` or `bir-ship-sprint` skill the analyst cannot reach the
+user.
 The session that dispatched it relays its gate to them, and resumes it with
 their reply.
 

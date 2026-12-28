@@ -80,7 +80,7 @@ checkout.
 - Fetch each branch once (`git fetch origin <branch>`), then run
   `git show origin/<branch>:<path>`.
 
-Collect its paths as the `story` skill's *Plan drift* defines them:
+Collect its paths as the `bir-story` skill's *Plan drift* defines them:
 
 - *File Structure*;
 - what *Global Constraints* reads or relies on;

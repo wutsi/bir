@@ -1,6 +1,6 @@
 ---
-name: prd
-description: Use when the user says `prd <feature>`, or a feature needs a product requirements document before UI design or planning — the user asks for a PRD, a product brief, or a product-level description of a feature for the designer.
+name: bir-prd
+description: Use when the user says `bir-prd <feature>`, or a feature needs a product requirements document before UI design or planning — the user asks for a PRD, a product brief, or a product-level description of a feature for the designer.
 ---
 
 # PRD
@@ -8,9 +8,9 @@ description: Use when the user says `prd <feature>`, or a feature needs a produc
 A designer and a planner build from the PRD.
 Write it **after** the user answers the questions, never instead of asking them.
 
-## Entry — `prd <feature>`
+## Entry — `bir-prd <feature>`
 
-Step 1 of the workflow: **`prd`** → `slice` → `groom` → `ship`.
+Step 1 of the workflow: **`bir-prd`** → `bir-slice` → `bir-groom` → `bir-ship`.
 
 When you are **not** the `product` agent, you are the entry point.
 Do not write the PRD yourself.
@@ -19,16 +19,16 @@ Do not write the PRD yourself.
 - If the agent is missing, report a block. Never write the PRD yourself instead.
 
 1. Dispatch the `product` agent in the foreground, with the feature in the
-   user's words. Dispatch it as the `story` skill's *Dispatch* says
-   (`~/.bir/kit/skills/story/SKILL.md`): the agent ID, the repository path, the
-   harness and the model.
+   user's words. Dispatch it as the `bir-story` skill's *Dispatch* says
+   (`~/.bir/kit/skills/bir-story/SKILL.md`): the agent ID, the repository path,
+   the harness and the model.
 2. Relay each of its gates to the user: a question, the PRD's approval, or the
    prototype's paths. Resume the same session with the answer.
 3. When it is done, report the PRD's path and its summary, then the next
    command:
 
 ```text
-Next: slice PRD-NNN
+Next: bir-slice PRD-NNN
 ```
 
 When you **are** the `product`, the rest of this skill is your procedure.
@@ -171,7 +171,7 @@ designer-critical sections.
 **The citation.**
 Cite the PRD as `PRD-NNN`, never by its path.
 Why: the id survives a folder rename.
-`slice` writes the citation into the epic and stories it files.
+`bir-slice` writes the citation into the epic and stories it files.
 
 **The writing.**
 

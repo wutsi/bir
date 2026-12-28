@@ -1,7 +1,7 @@
 # Story: the `ship` chain
 
 Read for `ship <story-id>`.
-`ship-sprint` reads it for a story's start point and its routing.
+`bir-ship-sprint` reads it for a story's start point and its routing.
 A section name in *italics* is `SKILL.md`'s, unless it is a heading here.
 
 `ship <story-id>` runs the phases in sequence, each in a fresh agent session.
@@ -97,7 +97,7 @@ Resolve the start point in this order. The first row that matches wins.
 | an issue with an open sub-issue (`sub_issues_summary`: `completed` below `total`) | stop; it is an epic: ship its stories (a shipped story's open sub-issue is a QA bug: the rows above report it first) |
 | a merged pull request, with the story in `tracker.statuses.review` or `tracker.statuses.deploying` | `deployer` |
 | a merged pull request in any other status | stop; the status and the merge disagree |
-| `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `groom <id>` |
+| `tracker.statuses.backlog` or `tracker.statuses.triaged` | stop; ask the user to run `bir-groom <id>` |
 | a closed pull request that is not merged | stop and ask |
 | an open pull request whose latest review is `Final — Changes requested` on its head | stop; the `review.rounds` rounds are spent, the user fixes and reruns `review <pr>` |
 | an open pull request, with the story in `tracker.statuses.review`, whose latest deployer handoff is newer than the latest review with no commit since, `NEXT: review <pr>` | `reviewer` (the new head) |
@@ -167,7 +167,7 @@ python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|r
 - The rule is the same after the deployer's `done` and from the start-point
   table.
 - It holds even when `unticked` is 0. Why: a story whose tester was blocked must
-  be verified when the user runs `ship <id>` again.
+  be verified when the user runs `bir-ship <id>` again.
 - In a sprint, treat `unknown` as a tester's `blocked`. It never stops the run.
 - If an environment is needed and none is configured, end the chain. Say that
   nothing was verified, because the profile has neither
@@ -176,4 +176,4 @@ python3 ~/.bir/kit/scripts/qa-checklist.py state <id>   # none|pending|applied|r
 | The tester reports | Do |
 |---|---|
 | `OUTCOME: done` | end the chain, whatever the verdicts. Report its `STATUS`, its `NEXT`, the count of each verdict and the comment's URL |
-| `OUTCOME: blocked` | stop the chain. Say that the story is deployed and not verified, why, and that `ship <id>` tries again |
+| `OUTCOME: blocked` | stop the chain. Say that the story is deployed and not verified, why, and that `bir-ship <id>` tries again |

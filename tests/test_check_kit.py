@@ -128,7 +128,7 @@ class CheckKitTest(unittest.TestCase):
     def test_next_revise_must_be_routed(self):
         self.write("kit/agents/x.md", AGENT + "\nNEXT: revise 12\n")
         self.assertTrue(any("'revise' is not handled" in f for f in self.findings()))
-        self.write("kit/skills/story/SKILL.md", "# story\n\n`NEXT: revise <id>` → the `revise` mode\n")
+        self.write("kit/skills/bir-story/SKILL.md", "# story\n\n`NEXT: revise <id>` → the `revise` mode\n")
         self.assertEqual([], [f for f in self.findings() if "revise" in f])
 
     def test_retired_key_in_the_kit(self):
@@ -259,17 +259,17 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any("'paused'" in f and "never handled" in f for f in self.findings()))
 
     def test_next_mode_without_a_handler(self):
-        self.write("kit/skills/story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
+        self.write("kit/skills/bir-story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
         self.write("kit/agents/x.md", AGENT + "\nNEXT: implement <id>\n")
         self.assertTrue(any("NEXT 'implement' is not handled" in f for f in self.findings()))
 
     def test_next_mode_handled(self):
-        self.write("kit/skills/story/SKILL.md", "# story\n\nreviewer `NEXT: implement <id>` → developer\n")
+        self.write("kit/skills/bir-story/SKILL.md", "# story\n\nreviewer `NEXT: implement <id>` → developer\n")
         self.write("kit/agents/x.md", AGENT + "\nNEXT: implement <id>\n")
         self.assertEqual([], self.findings())
 
     def test_next_free_form_is_allowed(self):
-        self.write("kit/skills/story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
+        self.write("kit/skills/bir-story/SKILL.md", "# story\n\n| `review <pr>` | reviewer |\n")
         self.write("kit/agents/x.md", AGENT + "\nNEXT: answer the questions\n")
         self.assertEqual([], self.findings())
 
@@ -497,14 +497,14 @@ class CheckKitTest(unittest.TestCase):
 
     def test_qa_left_counts_every_unticked_item(self):
         # A checklist from before manual QA has `ui`/`api` items with no suffix: they are still the user's to check.
-        for name in ("kit/skills/story/SKILL.md", "kit/skills/ship/SKILL.md", "kit/skills/ship-sprint/SKILL.md"):
+        for name in ("kit/skills/bir-story/SKILL.md", "kit/skills/bir-ship/SKILL.md", "kit/skills/bir-ship-sprint/SKILL.md"):
             text = (BIR / name).read_text()
             self.assertNotIn("`(manual)` items\nleft", text, name)
             self.assertNotIn("`(manual)` QA items left", text, name)
             self.assertIn("unticked", text, name)
 
     def test_story_skill_answers_the_retired_qa_mode(self):
-        text = (BIR / "kit/skills/story/SKILL.md").read_text()
+        text = (BIR / "kit/skills/bir-story/SKILL.md").read_text()
         self.assertIn("`qa <story-id>`", text)
 
     def test_the_tester_is_an_agent_again(self):
@@ -518,15 +518,15 @@ class CheckKitTest(unittest.TestCase):
                       check_kit.main(None, self.bir))
 
     def test_verify_names_its_one_agent(self):
-        _, head, body = (BIR / "kit/skills/verify/SKILL.md").read_text().split("---", 2)
+        _, head, body = (BIR / "kit/skills/bir-verify/SKILL.md").read_text().split("---", 2)
         self.assertIn("`tester`", head)
         self.assertIn("`tester`", body)
 
     def test_ship_ends_at_the_tester(self):
-        chain = (BIR / "kit/skills/story/ship.md").read_text()
+        chain = (BIR / "kit/skills/bir-story/ship.md").read_text()
         for text in ("## The tester", "qa-checklist.py state", "deployer `NEXT: none`"):
             self.assertIn(text, chain)
-        rows = [line for line in (BIR / "kit/skills/story/SKILL.md").read_text().splitlines() if line.startswith("| `ship ")]
+        rows = [line for line in (BIR / "kit/skills/bir-story/SKILL.md").read_text().splitlines() if line.startswith("| `ship ")]
         self.assertTrue(any("`deployer` → `tester`" in row for row in rows), rows)
         self.assertFalse(any("tester" in row for row in rows if "--to-review" in row), rows)
 
@@ -536,7 +536,7 @@ class CheckKitTest(unittest.TestCase):
             "run-file.md": ("## Verify queue", "failed verification of #<id>"),
             "adding-a-story.md": ("failed verification",),
         }.items():
-            text = (BIR / "kit/skills/ship-sprint" / name).read_text()
+            text = (BIR / "kit/skills/bir-ship-sprint" / name).read_text()
             for expected in texts:
                 self.assertIn(expected, text, name)
 
@@ -547,22 +547,22 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_re_run_keeps_the_verify_queue_and_the_hold(self):
         self.assertIn("Queue again every story of the *Verify queue*, whatever its state",
-                      self.flat("kit/skills/ship-sprint/run-file.md"))
-        self.assertIn("except one dropped for `failed verification of #<id>`", self.flat("kit/skills/ship-sprint/SKILL.md"))
+                      self.flat("kit/skills/bir-ship-sprint/run-file.md"))
+        self.assertIn("except one dropped for `failed verification of #<id>`", self.flat("kit/skills/bir-ship-sprint/SKILL.md"))
 
     def test_a_blocked_tester_can_be_tried_again(self):
-        chain = self.flat("kit/skills/story/ship.md")
+        chain = self.flat("kit/skills/bir-story/ship.md")
         self.assertNotIn("`unticked` above 0", chain)
         self.assertIn("In a sprint, treat `unknown` as a tester's `blocked`", chain)
 
     def test_the_tester_does_not_run_the_covered_tests_again(self):
         self.assertIn("Never run its tests again", self.flat("kit/agents/tester.md"))
-        self.assertIn("`manual=0`", self.flat("kit/skills/story/ship.md"))
-        for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/playbooks/analyst/qa.md", "kit/skills/story/SKILL.md"):
+        self.assertIn("`manual=0`", self.flat("kit/skills/bir-story/ship.md"))
+        for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/playbooks/analyst/qa.md", "kit/skills/bir-story/SKILL.md"):
             self.assertNotRegex(self.flat(name), r"unticks (one|it|a `)", name)
 
     def test_a_failure_stays_visible_after_the_tester(self):
-        self.assertIn("the verdict of the tester's last comment", self.flat("kit/skills/story/SKILL.md"))
+        self.assertIn("the verdict of the tester's last comment", self.flat("kit/skills/bir-story/SKILL.md"))
         self.assertIn("already in `tracker.statuses.done`", self.flat("kit/agents/tester.md"))
         self.assertIn("Its **Next:** line", self.flat("kit/agents/tester.md"))
 
@@ -589,8 +589,16 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("under the bug's own `AC<n>`", self.analyst("qa"))
         self.assertIn("## Failing QA", (BIR / "kit/LIFECYCLE.md").read_text())
 
+    def test_every_kit_skill_has_the_bir_prefix_and_is_named_after_its_folder(self):
+        skills = sorted((BIR / "kit/skills").glob("*/SKILL.md"))
+        self.assertTrue(skills)
+        for path in skills:
+            with self.subTest(skill=path.parent.name):
+                self.assertTrue(path.parent.name.startswith("bir-"))
+                self.assertEqual(f"name: {path.parent.name}", path.read_text().splitlines()[1])
+
     def test_the_prototype_instructions_live_in_the_skill_alone(self):
-        skill = "~/.bir/kit/skills/prototype/"
+        skill = "~/.bir/kit/skills/bir-prototype/"
         self.assertIn(skill + "SKILL.md", self.flat("kit/agents/designer.md"))
         for name in ("kit/agents/analyst.md", "kit/playbooks/analyst/revise.md"):
             self.assertIn(skill + "story.md", self.flat(name))
@@ -599,25 +607,25 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_missing_designer_falls_back_to_the_same_instructions(self):
         phrase = "You are the designer: follow ~/.bir/kit/agents/designer.md."
-        self.assertIn(phrase, self.flat("kit/skills/prototype/SKILL.md"))
-        for name in ("kit/skills/prototype/story.md", "kit/agents/product.md"):
+        self.assertIn(phrase, self.flat("kit/skills/bir-prototype/SKILL.md"))
+        for name in ("kit/skills/bir-prototype/story.md", "kit/agents/product.md"):
             self.assertIn("*Dispatch the build*", self.flat(name))
             self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
         for name in ("analyst", "product"):
             self.assertIn("resource: general effect: allow", self.flat(f"kit/agents/{name}.md"))
 
     def test_an_approved_prototype_is_changed_only_after_asking(self):
-        skill = self.flat("kit/skills/prototype/SKILL.md")
+        skill = self.flat("kit/skills/bir-prototype/SKILL.md")
         self.assertIn("### Change an approved prototype", skill)
         self.assertIn("Ask the user to confirm the change. Without a yes, build nothing.", skill)
 
     def test_a_story_never_publishes_its_prds_prototype(self):
         self.assertNotIn("--path .bir/prd/<NNN>-<slug>/prototype", self.flat("kit/agents/analyst.md"))
         self.assertIn("in its own `.bir/stories/<id>/prototype/`, with or without a PRD",
-                      self.flat("kit/skills/prototype/story.md"))
+                      self.flat("kit/skills/bir-prototype/story.md"))
 
     def test_the_retired_qa_mode_is_in_the_story_skill_description(self):
-        head = (BIR / "kit/skills/story/SKILL.md").read_text().split("---")[1]
+        head = (BIR / "kit/skills/bir-story/SKILL.md").read_text().split("---")[1]
         self.assertIn("qa <story-id>", head)
 
     def test_a_leftover_product_manager_agent_is_flagged_as_renamed(self):
@@ -728,7 +736,7 @@ class CheckKitTest(unittest.TestCase):
 
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
-            ("kit/LIFECYCLE.md", "**Evidence on request, with `verify`:**"),
+            ("kit/LIFECYCLE.md", "**Evidence on request, with `bir-verify`:**"),
             ("kit/agents/README.md", "The seven agent definitions"),
         ):
             with self.subTest(file=name):

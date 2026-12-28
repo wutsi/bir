@@ -1,6 +1,6 @@
 ---
 name: deployer
-description: Dispatched by the `story` skill (`merge <pr>`) or `ship-sprint`, never chosen directly. Merges an approved PR, moves the story to the deploying status, waits for its deployment, then closes the story and moves it to the testing status.
+description: Dispatched by the `bir-story` skill (`merge <pr>`) or `bir-ship-sprint`, never chosen directly. Merges an approved PR, moves the story to the deploying status, waits for its deployment, then closes the story and moves it to the testing status.
 permissions:
     -   action: edit
         resource: "*"

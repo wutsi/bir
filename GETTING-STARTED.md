@@ -181,12 +181,12 @@ project: /Users/you/code/shop — clean
 Every other line is something to fix. See [Troubleshooting](#troubleshooting) below.
 
 `bir doctor` checks your machine and your profile's shape. It does not check GitHub: the `project` scope, the board
-and its statuses are first used by `groom`. A clean result with the template's `My Project` still in place means you
+and its statuses are first used by `bir-groom`. A clean result with the template's `My Project` still in place means you
 have not finished step 4.
 
 ## 6 · Your first story
 
-Start with a small change before writing a full feature. You type `groom` and `ship` to your coding agent, not the
+Start with a small change before writing a full feature. You type `bir-groom` and `bir-ship` to your coding agent, not the
 terminal: open Claude Code or OpenCode **in your project's folder** and type them as a message.
 
 1. **File a story** from the terminal, or on GitHub: a title and a paragraph is enough, added to your board.
@@ -199,10 +199,10 @@ terminal: open Claude Code or OpenCode **in your project's folder** and type the
 
    On the board, set its *Status* to **Backlog**.
 
-2. **`groom <id>`:** the analyst reads the story and the code, asks you its questions, writes the acceptance
+2. **`bir-groom <id>`:** the analyst reads the story and the code, asks you its questions, writes the acceptance
    criteria and a plan, and has a prototype built if the story changes the UI. You approve the prototype. The story
    moves to Ready.
-3. **`ship <id>`:** the developer implements it and opens a pull request; the reviewer reviews it, for a few rounds at most
+3. **`bir-ship <id>`:** the developer implements it and opens a pull request; the reviewer reviews it, for a few rounds at most
    (`review.rounds`), after which it hands the rest to you; the deployer merges it and waits for the deployment. The
    story moves to In Testing. The tester then checks it, if your profile has a test environment or a sandbox: it posts the
    evidence, ticks what passed, and moves the story to Done when nothing is left.
@@ -212,8 +212,8 @@ terminal: open Claude Code or OpenCode **in your project's folder** and type the
 
 Every step ends by telling you the next command.
 
-**Next:** a whole feature starts with `prd <feature>`: the product agent interviews you and writes the PRD, then
-`slice PRD-001` turns it into stories. [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) walks through every step.
+**Next:** a whole feature starts with `bir-prd <feature>`: the product agent interviews you and writes the PRD, then
+`bir-slice PRD-001` turns it into stories. [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) walks through every step.
 
 ---
 
@@ -233,4 +233,4 @@ Every step ends by telling you the next command.
 | `CLAUDE.md: must be exactly '@AGENTS.md'` | move your `CLAUDE.md` content into `AGENTS.md` and leave `CLAUDE.md` with `@AGENTS.md` |
 | `push to bir refused: …` | you need push access to the repository, and no branch protection rule or ruleset may cover `bir` |
 | `bir exists and was not written by bir` | rename your existing `bir` branch, then run the step again |
-| the agent does not recognise `groom`, `ship` or `prd` | restart your coding agent after the install; check `bir doctor` says `current` |
+| the agent does not recognise `bir-groom`, `bir-ship` or `bir-prd` | restart your coding agent after the install; check `bir doctor` says `current` |

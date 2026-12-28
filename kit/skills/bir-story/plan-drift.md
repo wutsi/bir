@@ -1,7 +1,7 @@
 # Story: plan drift
 
 Read before a story's first developer dispatch (`SKILL.md`, *Plan drift*).
-`ship-sprint` reads it for the same check.
+`bir-ship-sprint` reads it for the same check.
 
 A plan is written against the default branch as it was at grooming.
 Check that the code it plans on has not changed since.
@@ -67,7 +67,7 @@ Why: the plan was written against the code as that blocker's plan leaves it
 A blocker that merges as planned adds the code the plan expects.
 
 Only a sprint keeps a developer's `OFF_PLAN` entries.
-They are in `ship-sprint`'s events log, as its `phase.note` lines of
+They are in `bir-ship-sprint`'s events log, as its `phase.note` lines of
 `kind=off-plan`.
 Outside a sprint, nothing shows the blocker merged on its plan, so its commits
 are unexplained.

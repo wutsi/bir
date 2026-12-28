@@ -208,7 +208,7 @@ def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
 
 # Agents the kit once had, and what became of each. A project copy of one still claims its old dispatch, and a harness
 # may pick it; a profile model for one sets nothing.
-RETIRED_AGENTS = {"presenter": "was removed (`verify` checks a story)"}
+RETIRED_AGENTS = {"presenter": "was removed (`bir-verify` checks a story)"}
 RENAMED_AGENTS = {"product-manager": "product"}
 
 
@@ -377,7 +377,7 @@ NEXT_HANDLER = ("→", "dispatch", "record it")
 
 
 def _next_handled(root: Path, mode: str) -> bool:
-    for path in sorted(root.glob("kit/skills/story/*.md")) + sorted(root.glob("kit/skills/ship-sprint/*.md")):
+    for path in sorted(root.glob("kit/skills/bir-story/*.md")) + sorted(root.glob("kit/skills/bir-ship-sprint/*.md")):
         for line in _read(path):
             if f"NEXT: {mode}" in line and any(marker in line for marker in NEXT_HANDLER):
                 return True
@@ -391,7 +391,7 @@ def check_next_targets(root: Path) -> list[str]:
     producer would have to mean it, and the report template lets a human-facing action be free-form.
     """
     return [
-        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by story or ship-sprint"
+        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir-story or bir-ship-sprint"
         for path, number, line in _scan(root)
         for match in NEXT_TARGET.finditer(line)
         if not _next_handled(root, match.group(1))
@@ -694,7 +694,7 @@ def check_agent_frontmatter(root: Path) -> list[str]:
 # How a story links its plan: the analyst writes these lines into the story's description, and every agent after it
 # reads the plan from there. A reader naming another way would miss the plan.
 PLAN_LINK_WRITER = ("kit/agents/analyst.md", ("**Plan:**", "**QA:**"))
-PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/skills/story/SKILL.md")
+PLAN_LINK_READERS = ("kit/agents/developer.md", "kit/agents/reviewer.md", "kit/skills/bir-story/SKILL.md")
 
 
 def check_plan_link(root: Path) -> list[str]:
@@ -806,15 +806,15 @@ TIGHT_FILES = (
     "kit/agents/designer.md",
     "kit/playbooks/environment/app.md",
     "kit/playbooks/environment/personas.md",
-    "kit/skills/story/SKILL.md",
-    "kit/skills/story/ship.md",
-    "kit/skills/story/plan-drift.md",
-    "kit/skills/ship-sprint/SKILL.md",
-    "kit/skills/ship-sprint/snapshot.md",
-    "kit/skills/ship-sprint/adding-a-story.md",
-    "kit/skills/ship-sprint/run-file.md",
-    "kit/skills/ship-sprint/events-log.md",
-    "kit/skills/ship-sprint/unattended-gates.md",
+    "kit/skills/bir-story/SKILL.md",
+    "kit/skills/bir-story/ship.md",
+    "kit/skills/bir-story/plan-drift.md",
+    "kit/skills/bir-ship-sprint/SKILL.md",
+    "kit/skills/bir-ship-sprint/snapshot.md",
+    "kit/skills/bir-ship-sprint/adding-a-story.md",
+    "kit/skills/bir-ship-sprint/run-file.md",
+    "kit/skills/bir-ship-sprint/events-log.md",
+    "kit/skills/bir-ship-sprint/unattended-gates.md",
     "kit/agents/developer.md",
     "kit/playbooks/developer/review.md",
     "kit/playbooks/developer/conflict-handoff.md",
@@ -826,16 +826,16 @@ TIGHT_FILES = (
     "kit/playbooks/deployer/conflict.md",
     "kit/agents/tester.md",
     "kit/agents/product.md",
-    "kit/skills/prd/SKILL.md",
-    "kit/skills/slice/SKILL.md",
-    "kit/skills/retro-sprint/SKILL.md",
-    "kit/skills/ship/SKILL.md",
-    "kit/skills/groom/SKILL.md",
-    "kit/skills/investigate/SKILL.md",
-    "kit/skills/verify/SKILL.md",
-    "kit/skills/prototype/SKILL.md",
-    "kit/skills/prototype/story.md",
-    "kit/skills/prd/prd-template.md",
+    "kit/skills/bir-prd/SKILL.md",
+    "kit/skills/bir-slice/SKILL.md",
+    "kit/skills/bir-retro-sprint/SKILL.md",
+    "kit/skills/bir-ship/SKILL.md",
+    "kit/skills/bir-groom/SKILL.md",
+    "kit/skills/bir-investigate/SKILL.md",
+    "kit/skills/bir-verify/SKILL.md",
+    "kit/skills/bir-prototype/SKILL.md",
+    "kit/skills/bir-prototype/story.md",
+    "kit/skills/bir-prd/prd-template.md",
     "kit/skills/README.md",
     "kit/PROFILE.md",
     "kit/references/principles/README.md",

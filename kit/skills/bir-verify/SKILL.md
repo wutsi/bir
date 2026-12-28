@@ -1,6 +1,6 @@
 ---
-name: verify
-description: Use only when the user types `verify <story-id> [--env local|sandbox|test|production] [--dry-run]` or asks for this skill by name. Never use it from another skill, from an agent other than `tester` or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Posts one comment on the ticket with a verdict and its evidence for each criterion (`--dry-run` only prints it). Never fixes, ticks, moves or files anything. Not for a code review (`story`'s `review`) or a bug's cause (`investigate`).
+name: bir-verify
+description: Use only when the user types `bir-verify <story-id> [--env local|sandbox|test|production] [--dry-run]` or asks for this skill by name. Never use it from another skill, from an agent other than `tester` or on your own initiative. Checks a story or a bug fix against its acceptance criteria. Posts one comment on the ticket with a verdict and its evidence for each criterion (`--dry-run` only prints it). Never fixes, ticks, moves or files anything. Not for a code review (`bir-story`'s `review`) or a bug's cause (`bir-investigate`).
 ---
 
 # Verify
@@ -59,7 +59,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 
 | The case | Do |
 |---|---|
-| the issue has no acceptance criteria | stop, and suggest `groom <id>` |
+| the issue has no acceptance criteria | stop, and suggest `bir-groom <id>` |
 | an `AC<n>` has no `## QA` entry | derive its check from the criterion, and say so in the report |
 | a criterion has no observable result | give it `NOT VERIFIED`, and name what is unclear |
 | there is no pull request | stop: there is nothing to verify |
@@ -264,12 +264,12 @@ Take the first row that applies:
 | The result | The next step |
 |---|---|
 | `FAIL`, before the merge | do not merge; fix the failing criteria on the pull request's branch, push, then `review <pr>` |
-| `FAIL`, after the merge | `investigate <the failure>` |
+| `FAIL`, after the merge | `bir-investigate <the failure>` |
 | a script nobody can follow, an unclear criterion, or a reproduction you must not run | `revise <id>` |
 | a `covered` criterion has no test that asserts it | before the merge, add the test on the pull request's branch, push, then `review <pr>`; after it, a new story for the test |
-| the test command failed to start or to select the tests | fix the command or the set-up, then `verify <id>` again |
-| the environment could not show it (a mock, `local`, a write in production) | `verify <id> --env test`, after the merge and the deployment; if `test` is not configured, your QA on test |
-| `PASS`, and the pull request is open | `merge <pr>`; for a bug found in `test` or `production`, then `verify <id>` again after the deployment |
+| the test command failed to start or to select the tests | fix the command or the set-up, then `bir-verify <id>` again |
+| the environment could not show it (a mock, `local`, a write in production) | `bir-verify <id> --env test`, after the merge and the deployment; if `test` is not configured, your QA on test |
+| `PASS`, and the pull request is open | `merge <pr>`; for a bug found in `test` or `production`, then `bir-verify <id>` again after the deployment |
 | `PASS` in `local` or `sandbox`, after the merge | your QA on test |
 | `PASS` in `test` or `production` | tick the `## QA` checklist |
 

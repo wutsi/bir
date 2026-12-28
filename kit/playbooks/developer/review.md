@@ -49,5 +49,5 @@ You never review, approve or merge.
 A `Final — Changes requested` is addressed the same way only when a human runs
 this mode explicitly.
 
-- `ship` never dispatches past a `Final`.
+- `bir-ship` never dispatches past a `Final`.
 - The reviewer starts a new count when it re-reviews.

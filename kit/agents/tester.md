@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Dispatched by the `story` skill (`ship <id>`) or `ship-sprint`, never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
+description: Dispatched by the `bir-story` skill (`ship <id>`) or `bir-ship-sprint`, never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
 permissions:
     -   action: edit
         resource: "*"
@@ -92,7 +92,7 @@ python3 ~/.bir/kit/scripts/qa-checklist.py state <id>
 
 ## 2. Verify
 
-Follow `~/.bir/kit/skills/verify/SKILL.md` in its live mode, for this story.
+Follow `~/.bir/kit/skills/bir-verify/SKILL.md` in its live mode, for this story.
 You are the one agent it allows.
 These rules replace its own:
 
@@ -207,9 +207,9 @@ It holds when there was nothing to check.
 |---|---|---|---|
 | every criterion `PASS`, and the story moved | `done` | `tracker.statuses.done` | `none` |
 | every criterion `PASS`, and an item is unticked | `done` | `tracker.statuses.in_testing` | `your QA: <the unticked items>` |
-| a `FAIL`, a bug's `BUG` included | `done` | `tracker.statuses.in_testing` | `investigate <the failure>` |
+| a `FAIL`, a bug's `BUG` included | `done` | `tracker.statuses.in_testing` | `bir-investigate <the failure>` |
 | no `FAIL`, and a `NOT VERIFIED` | `done` | `tracker.statuses.in_testing` | `your QA: <the criteria>` |
-| no usable environment, or any error | `blocked` | `tracker.statuses.in_testing` | `ship <id>` |
+| no usable environment, or any error | `blocked` | `tracker.statuses.in_testing` | `bir-ship <id>` |
 
 A `FAIL` is a result, not an error: your *Done when* is met.
 

@@ -2,7 +2,7 @@
 
 The analyst follows this playbook in *1. Enrich* of `analyst.md`, for a bug
 whose body has a `## Root cause` section.
-The `investigate` skill wrote that section.
+The `bir-investigate` skill wrote that section.
 The bug's QA entries follow `qa.md`, *Grooming a bug*.
 
 ## Check the root cause
@@ -16,8 +16,8 @@ Check only that the finding still holds in the grooming worktree:
 | The check | Do |
 |---|---|
 | it holds | enrich the bug |
-| the faulty code is gone or changed | `GATE: question`, recommending `investigate <id>` again |
-| the code contradicts the explanation | `GATE: question`, with the contradiction, recommending `investigate <id>` again |
+| the faulty code is gone or changed | `GATE: question`, recommending `bir-investigate <id>` again |
+| the code contradicts the explanation | `GATE: question`, with the contradiction, recommending `bir-investigate <id>` again |
 
 Never plan a fix for a root cause that does not hold.
 

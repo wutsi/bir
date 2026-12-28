@@ -41,15 +41,15 @@ bir update
 Open your coding agent in your project's folder and type:
 
 ```
-prd    <feature>       → PRD + prototype
-slice  PRD-001         → stories on the board
-investigate <symptom>  → a bug's root cause, filed as a story with its evidence
-prototype 42 | PRD-001 → its screens as HTML pages, to approve before the plan
-groom  42              → a story ready to build
-revise 42              → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
-ship   42 | sprint     → merged, deployed and verified; what is left to check is yours
-verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
-retro-sprint           → after a sprint: where the time went, and what to change
+bir-prd <feature>          → PRD + prototype
+bir-slice PRD-001          → stories on the board
+bir-investigate <symptom>  → a bug's root cause, filed as a story with its evidence
+bir-prototype 42 | PRD-001 → its screens as HTML pages, to approve before the plan
+bir-groom 42               → a story ready to build
+revise 42                  → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
+bir-ship 42 | sprint       → merged, deployed and verified; what is left to check is yours
+bir-verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
+bir-retro-sprint           → after a sprint: where the time went, and what to change
 ```
 
 Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) · Reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md)
@@ -74,10 +74,10 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the seven agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: prd, slice, investigate, prototype, groom, verify, story, ship, ship-sprint, retro-sprint
+│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
-│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions verify and investigate use), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)
+│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify and bir-investigate use), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)
 │   ├── LIFECYCLE.md          the walkthrough, from idea to done
 │   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win
 │   ├── agent-report.md       the report every agent ends with

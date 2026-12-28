@@ -124,10 +124,10 @@ That file is a template, and is never edited.
 The other skills are not orchestrators:
 
 - `bir-prd` is the `product` agent's procedure. The agent asks the user its
-  questions, runs the skill and writes the document. For a UI feature, it has
-  the designer build the prototype.
-- `bir-slice` runs where it is invoked. It asks for the split's approval, and
-  dispatches no agent.
+  questions, runs the skill and writes the document. For a UI feature, the
+  `bir` agent has the designer build the prototype.
+- `bir-slice` runs where it is invoked, or in the `product` that `bir`
+  dispatches. It asks for the split's approval, and dispatches no agent.
 - `bir-investigate` runs where it is invoked. It dispatches no agent, and leaves
   `bir-groom` to the user.
 - `bir-prototype` runs where it is invoked. It dispatches no agent, and leaves

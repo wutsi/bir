@@ -35,7 +35,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | Agent | Skills it must be able to load |
 | --- | --- |
 | `bir` | none — it only dispatches the `product` and the `designer` |
-| `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest) |
+| `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest); `bir-slice` to slice a PRD |
 | `analyst` | `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | none — it reads, runs the repository's checks and posts its review |

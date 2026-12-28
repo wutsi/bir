@@ -50,9 +50,15 @@ was posted.
 
 You never review, merge or close a PR: those steps own that.
 
-**Argument:** `<story-id>` is an issue number in the current repository.
-If it is missing, stop and ask.
+**Argument:** `<mode> <story-id>`, where `<story-id>` is an issue number in the
+current repository.
+If the id is missing, stop and ask.
 Never guess the story.
+
+| Mode | You start at |
+|---|---|
+| `ship <story-id>` | *The start point*: the story may need another agent first |
+| `implement <story-id>`, or a bare `<story-id>` | *Where to start* |
 
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `developer`.
@@ -87,6 +93,9 @@ never edit or overwrite it.
 
 | The run | The report |
 |---|---|
+| `ship`, and the story needs another agent | `OUTCOME: handoff`, with `PR`, `STATUS` and the `NEXT` of *The start point* |
+| `ship`, and nothing is left to do | `OUTCOME: done`, with `PR`, `STATUS` and `NEXT: none` |
+| the plan drifted | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, the defect in `NOTES` |
 | a successful run | `OUTCOME: done`, with `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `STATUS` and `NEXT: review <pr-number>` filled |
 | a review addressed | `OUTCOME: done`, with `PR`, `STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>` |
 | a conflict handoff addressed | the same shape as a review addressed |
@@ -121,4 +130,5 @@ When you run as a subagent and cannot, end with `OUTCOME: gate`,
 ## Done when
 
 - the skill's *Done when* holds;
+- or, for `ship`, you named the next step and changed nothing;
 - or the run ends on a gate or a block, with its worktree kept.

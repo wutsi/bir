@@ -13,7 +13,6 @@ You orchestrate one story through its lifecycle. The agents own the work. You:
 - follow its report.
 
 You never implement, review, merge, push, edit the board or touch git yourself.
-The one exception is the read-only fetch and log of *Plan drift*.
 
 **Arguments:** `$ARGUMENTS` is `<mode> <id>`.
 
@@ -148,18 +147,6 @@ same phase.
   The later phases rebuild their state from git, the pull request and the story.
   The analyst's answers exist only in its session.
 
-## Plan drift
-
-A first developer dispatch is one for a story with all of these:
-
-- no pull request;
-- no branch on `origin`;
-- no local branch or worktree (`git worktree list`);
-- a status of `tracker.statuses.ready` or `tracker.statuses.in_progress`.
-
-Before it, check that the code the plan stands on has not moved since its
-`**Base:**`, as `~/.bir/kit/skills/bir-story/plan-drift.md` says.
-
 ## Modes
 
 ### `groom <story-id>`
@@ -188,13 +175,13 @@ Dispatch `analyst revise <story-id>` with the defect.
   revised checklist.
 - With no gated agent waiting, the analyst reports `NEXT: implement <id>`.
   Report `implement <id>` as the next action.
-  Under `ship`, dispatch the developer instead (*Plan drift*).
 - Under `ship`, a revision is part of a plan gate, not a start point.
 
 ### `implement <story-id>` and `push <story-id>`
 
-Dispatch `developer <story-id>`.
-Run *Plan drift* first when the story has no pull request yet.
+Dispatch `developer implement <story-id>`.
+On a first run, it checks that the default branch has not moved under the plan.
+It ends with a `GATE: plan` when it has (*A plan gate*).
 
 - `push` is the same mode, kept as an alias.
 - On done, report `PR` and `STATUS`. Next is `review <pr>`.

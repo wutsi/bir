@@ -25,6 +25,34 @@ It owns the dispatch of the `developer`, the gates and the report.
 When you **are** the `developer`, the rest of this skill is your procedure.
 Your agent file says what you report.
 
+## The start point
+
+For `ship <story-id>` only.
+Run this before you read the story or the rule sets:
+
+```bash
+python3 ~/.bir/kit/scripts/ship-state.py <story-id>
+```
+
+Its last line names the step, and its `why:` line says why.
+
+| The step | Do |
+|---|---|
+| `implement` | carry on at *Where to start* |
+| `review` | `OUTCOME: handoff`, `NEXT: review <pr-number>` |
+| `merge` | `OUTCOME: handoff`, `NEXT: merge <pr-number>` |
+| `verify` | `OUTCOME: handoff`, `NEXT: verify <id>` |
+| `shipped` | `OUTCOME: done`, `NEXT: none`; in `NOTES`, the verdict of the tester's last comment and the unticked items of the story's `## QA` checklist |
+| `done` | `OUTCOME: done`, `NEXT: none` |
+| `stop`, `ask`, `unknown`, or a crash | `OUTCOME: blocked` |
+
+- Except on `implement`, change nothing. Give the `why:` line in `NOTES`, and
+  the story's status in `STATUS`.
+- Never replace the script's answer with your own reading of the story.
+
+`implement <story-id>` skips this section.
+Why: the user may ask for a fix after the `Final` review, where `ship` stops.
+
 ## Where to start
 
 Every `blockedBy` of the story is closed first.
@@ -67,6 +95,18 @@ Compare these with that review's `submitted_at`:
 ## 1. Start
 
 Read the story and its plan.
+
+**On a first run**, check *Plan drift* now, before any move.
+A first run is a story in `tracker.statuses.ready` or
+`tracker.statuses.in_progress` with none of these:
+
+- a pull request;
+- a branch on `origin`;
+- a local branch or worktree (`git worktree list`).
+
+Follow `~/.bir/kit/skills/bir-implement/plan-drift.md`.
+Skip it when your dispatch prompt has the line `Drift: checked`.
+Why: a sprint checks it before it dispatches you.
 
 Read these first, because the story's own move clears the snapshot:
 

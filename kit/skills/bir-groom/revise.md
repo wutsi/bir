@@ -28,8 +28,9 @@ Read the story, its plan (the `**Plan:**` line) and the defect.
 - Every step you rewrite agrees with the acceptance criteria, and with the copy
   *Global Constraints* approves.
 
-**A drift defect** comes from the `bir-story` skill's *Plan drift*: the commits
-that touched the plan's paths since its `**Base:**`.
+**A drift defect** comes from the plan drift check
+(`~/.bir/kit/skills/bir-implement/plan-drift.md`): the commits that touched the
+plan's paths since its `**Base:**`.
 
 1. Read those commits.
 2. Read every plan the `**Builds on:**` lines name.

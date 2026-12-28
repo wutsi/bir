@@ -1,7 +1,8 @@
-# Story: plan drift
+# Developer: plan drift
 
-Read before a story's first developer dispatch (`SKILL.md`, *Plan drift*).
-`bir-ship-sprint` reads it for the same check.
+The developer follows this file on a story's first run (*1. Start* of
+`SKILL.md`).
+`bir-ship-sprint` follows it before it dispatches that developer.
 
 A plan is written against the default branch as it was at grooming.
 Check that the code it plans on has not changed since.
@@ -40,7 +41,7 @@ git log --format='%h %s' <base>..origin/<repository.default_branch> -- <paths>
 
 ## 3. Sort and act
 
-If the command prints nothing, there is no drift. Dispatch the developer.
+If the command prints nothing, there is no drift. Carry on.
 
 If it prints a commit, there is drift. Sort each commit first.
 
@@ -72,12 +73,12 @@ They are in `bir-ship-sprint`'s events log, as its `phase.note` lines of
 Outside a sprint, nothing shows the blocker merged on its plan, so its commits
 are unexplained.
 
-**Every commit expected.** Do not revise. Dispatch the developer.
+**Every commit expected.** Ask for no revision. Carry on.
 
 - The plan's base and its `**Builds on:**` lines stay as they are.
 - Why: the check runs once, and the blocker is still what the plan builds on.
 
-**Any other commit.** Dispatch `analyst revise <id>` with this defect:
+**Any other commit.** The plan needs a revision, with this defect:
 
 1. `The default branch moved under the plan since <base>:`.
 2. The unexplained commits, one per line.
@@ -88,28 +89,26 @@ are unexplained.
 Leave the expected commits out.
 The analyst need not re-plan what its blocker's plan already said.
 
+- The developer reports `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, with
+  the defect in `NOTES`. It has moved nothing and created no worktree. Once the
+  plan is revised, it carries on in *1. Start*.
+- `bir-ship-sprint` revises the plan itself, as its *Plan drift* says.
+
 Do not ask the user to approve a drift revision.
 The plan's intent is the same, and only the code under it changed.
 The analyst gates on its own when the revision would change an acceptance
 criterion.
-
-| The analyst | Do |
-|---|---|
-| a gate | relay it |
-| `OUTCOME: handoff` | `SKILL.md`, *A prototype handoff* |
-| `done` with `NEXT: plan unchanged` (the user refused the criteria change) | stop and report: the plan no longer fits the code |
-| `done` with any other `NEXT` (`NEXT: implement <id>` included) | dispatch the developer |
 
 ## Stop and ask
 
 - a base that is not an ancestor of the default branch;
 - a plan whose paths cannot be read.
 
-## Once per first dispatch
+## Once per story
 
-The check runs once per first dispatch. These never repeat it:
+The check runs once, on the first run. These never repeat it:
 
-- a resumed developer;
+- a resumed developer, after a plan revision included;
 - a review round;
 - a conflict handoff. The developer resolves a conflict at merge (its *Address a
   conflict handoff*).

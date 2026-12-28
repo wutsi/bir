@@ -106,13 +106,13 @@ The checks:
 
 ## What the plan stands on
 
-The plan's header carries two lines the orchestrator reads before the story is
-implemented.
+The plan's header carries two lines the developer, or a sprint, reads before the
+story is implemented.
 
 **`**Base:** <sha>`** is `git rev-parse origin/<repository.default_branch>` in
 the grooming worktree: the code the plan was written against.
-The orchestrator compares the paths the plan names against the default branch
-since that commit (the `bir-story` skill's *Plan drift*).
+The reader compares the paths the plan names against the default branch since
+that commit (`~/.bir/kit/skills/bir-implement/plan-drift.md`).
 It asks for a revision when they moved.
 
 **`**Builds on:** #<blocker> (<its plan, relative link>)`** comes once per open

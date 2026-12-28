@@ -117,7 +117,7 @@ Add `--dry-run` to print the bug without filing it.
 | Artifact                                                    | Where                                                                      |
 |-------------------------------------------------------------|----------------------------------------------------------------------------|
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
-| The implementation plan, `<id>-<title>.md`                  | the `bir` branch, under `.bir/prd/<NNN>-<slug>/plans/` or `.bir/plans/`        |
+| The implementation plan                                     | the `bir` branch: `.bir/stories/<id>/plan.md`                              |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
 | The approved prototype (UI stories)                         | the `bir` branch: `.bir/stories/<id>/prototype/`, or the PRD's `prototype/` when the story reuses it unchanged |
 | The card moved to **ready**                                 | the board                                                                  |

@@ -106,8 +106,11 @@ The checks:
 
 ## What the plan stands on
 
-The plan's header carries two lines the developer, or a sprint, reads before the
-story is implemented.
+**`**PRD:** PRD-NNN`** is the header's first line, when the story has a PRD.
+Why: `bir-slice` finds a PRD's plans by it.
+
+Two more lines are read by the developer, or a sprint, before the story is
+implemented.
 
 **`**Base:** <sha>`** is `git rev-parse origin/<repository.default_branch>` in
 the grooming worktree: the code the plan was written against.

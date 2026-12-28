@@ -138,7 +138,6 @@ The folder is the PRD's home:
 | `README.md` | the PRD |
 | `prototype/` | the HTML the designer builds |
 | `images/` | screenshots and diagrams the PRD embeds |
-| `plans/` | the plans of the epic's stories |
 
 Add the artifact folders as their content arrives.
 

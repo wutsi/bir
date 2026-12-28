@@ -8,7 +8,6 @@
     "platform",
     "repository",
     "tracker",
-    "plans",
     "branch",
     "verify",
     "components",
@@ -149,28 +148,6 @@
           "minimum": 1,
           "default": 3,
           "description": "Review rounds handed to the developer before the one Final review."
-        }
-      }
-    },
-    "plans": {
-      "type": "object",
-      "required": [
-        "naming"
-      ],
-      "properties": {
-        "naming": {
-          "type": "object",
-          "properties": {
-            "pattern": {
-              "type": "string"
-            },
-            "title": {
-              "type": "string"
-            },
-            "max_title_length": {
-              "type": "integer"
-            }
-          }
         }
       }
     },

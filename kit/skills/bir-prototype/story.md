@@ -14,7 +14,7 @@ prototype is approved.
 
 ## The PRD
 
-Resolve the story's PRD exactly as *Where a plan lives* in
+Resolve the story's PRD exactly as *The story's PRD* in
 `~/.bir/kit/skills/bir-groom/SKILL.md` does:
 its epic's `**PRD:**` link, or a QA bug's own `**PRD:**` line.
 Then find that `PRD-NNN` as `~/.bir/kit/references/records.md` says.

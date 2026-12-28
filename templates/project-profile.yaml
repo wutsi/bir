@@ -54,17 +54,9 @@ review:
   rounds: 3
 
 # The layout is fixed, not a setting: PRDs are records on the repository's `bir` branch, in .bir/prd/<NNN>-<slug>/
-# (README.md, prototype/, images/, plans/), a story keeps its own prototype in .bir/stories/<id>/prototype/,
-# and the standing prototype of a web component lives on the default branch in docs/prototype/<component>/,
+# (README.md, prototype/, images/), a story keeps its plan in .bir/stories/<id>/plan.md and its prototype in
+# .bir/stories/<id>/prototype/, and the standing prototype of a web component lives on the default branch in docs/prototype/<component>/,
 # <component> being its `name`, changed only by a story's pull request.
-
-plans:
-  # Plans are records on the repository's `bir` branch, at fixed paths: a story whose epic cites a PRD files its plan
-  # in .bir/prd/<NNN>-<slug>/plans/, every other story in .bir/plans/.
-  naming:
-    pattern: "<id>-<title>.md"
-    title: "lowercase; accents removed; non-alphanumeric runs collapsed to '-'"
-    max_title_length: 60
 
 deployment:
   # Workflow paths to wait for after a merge. Empty: every run the merge commit starts.

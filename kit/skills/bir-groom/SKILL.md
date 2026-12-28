@@ -229,15 +229,8 @@ design.
 Write the plan as `~/.bir/kit/skills/bir-groom/plan.md` says.
 Write its `## QA` section as `~/.bir/kit/skills/bir-groom/qa.md` says.
 
-Resolve the plan's directory first (*Where a plan lives*).
-Then write the plan to `<plan-dir>/<plans.naming.pattern>`.
-
-- Build `<title>` with `plans.naming.title` and `plans.naming.max_title_length`.
-- Lowercase it, remove accents, and collapse non-alphanumeric runs to one `-`.
-- Cut it to at most `plans.naming.max_title_length` characters.
-- For example, issue `123` titled *Add CSV export* becomes
-  `123-add-csv-export.md`.
-
+Write the plan to `.bir/stories/<id>/plan.md`, for every story, with or without
+a PRD.
 The filename is part of the contract.
 If the skill proposes its dated filename, use this name instead.
 
@@ -249,30 +242,32 @@ committed with the code.
 You publish it to the same path on the repository's `bir` branch, with
 `~/.bir/kit/scripts/record.py` (*4. Publish*).
 Its link is
-`https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md`.
+`https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/plan.md`.
 
-A plan groomed before the `bir` branch existed lives on the retired design
-branch its link names.
+An older plan lives where its story's `**Plan:**` line points:
 
-- Read any plan where its link points (`…/blob/<branch>/<path>`):
-  `git fetch origin <branch>`, then `git show origin/<branch>:<path>`.
-- Never write to the retired design branch again.
+- in `.bir/plans/` or `.bir/prd/<NNN>-<slug>/plans/`, on the `bir` branch;
+- on the retired design branch its link names.
 
-Resolve `<plan-dir>` from the story's design home:
+Read any plan where its link points (`…/blob/<branch>/<path>`):
+`git fetch origin <branch>`, then `git show origin/<branch>:<path>`.
+Never write to the retired design branch again.
+
+### The story's PRD
 
 1. Read the story's parent: `gh issue view <id> --json parent`, the one GraphQL
    read left (GHB-2). Without a sub-issue link, use its `Part of #N` line.
 2. Read the epic body's `**PRD:**` link.
 
-| The story | `<plan-dir>` |
+| The story | Its PRD |
 |---|---|
-| its epic cites one PRD | `.bir/prd/<NNN>-<slug>/plans/` |
-| no PRD, or its epic cites none | `.bir/plans/` |
-| a QA bug (labelled `tracker.issue_labels.bug`, default `bug`) whose parent is a story | `.bir/plans/`; its prototype comes from its own `**PRD:**` line, else from the component's standing prototype |
+| its epic cites one PRD | that PRD |
+| no epic, or its epic cites none | none |
+| a QA bug (labelled `tracker.issue_labels.bug`, default `bug`) whose parent is a story | its own `**PRD:**` line, for its prototype; without one, its prototype comes from the component's standing prototype |
 | its epic cites several PRDs | stop and ask |
 | its PRD does not resolve (`records.md`) | stop and ask |
 
-Never guess the location.
+Never guess the PRD.
 
 Stop once the plan is written. Do not offer to execute it.
 
@@ -292,13 +287,14 @@ Publish the records to the `bir` branch through `record.py` only, in one call:
 
 Never publish the designer's brief, a PRD's `prototype/`, its `README.md` or the
 index.
+Never publish the whole `.bir/stories/<id>/`. Why: it holds the brief.
 
 ```bash
 git -C <worktree> status --porcelain
 
 # the records, on the bir branch, at the same paths: the plan, plus
 #   --path .bir/stories/<id>/prototype   (when this run built or changed it)
-python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path <plan-dir>/<id>-<title>.md \
+python3 ~/.bir/kit/scripts/record.py publish --root <worktree> --path .bir/stories/<id>/plan.md \
   --repo <owner>/<repo> --message "docs(<scope>): add the <topic> plan" \
   --trailer $'Refs #<id>\n<co-author trailer>\nAI-Agent: analyst\nAI-Harness: <id>\nAI-Model: <provider/model>'
 ```
@@ -381,8 +377,8 @@ For `UI: yes`, keep the `**Prototype:**` line just above them
 
 ```text
 **Prototype:** <prototype-paths>; delta: <what the delta adds, or none>
-**Plan:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md
-**QA:** https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md#qa
+**Plan:** https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/plan.md
+**QA:** https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/plan.md#qa
 ```
 
 Then comment the plan's URL on the story, so its history shows when the plan was
@@ -393,7 +389,7 @@ Set the story's Status to the profile's `tracker.statuses.ready`:
 ```bash
 gh api repos/<owner>/<repo>/issues/<id> --jq .body > /tmp/analyst-<owner>-<repo>-<id>.md   # then add or replace the checklist and the link lines
 gh issue edit <id> --body-file /tmp/analyst-<owner>-<repo>-<id>.md
-gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/bir/<plan-dir>/<id>-<title>.md
+gh issue comment <id> --body "Plan: https://github.com/<owner>/<repo>/blob/bir/.bir/stories/<id>/plan.md
 Prototype: <prototype-paths>"
 bash ~/.bir/kit/scripts/gh-board.sh set-status <id> "<tracker.statuses.ready>"
 ```
@@ -417,9 +413,9 @@ A groom is done when:
   PRD's `prototype/` it reuses);
 - the plan has a `## QA` section with one entry per `AC<n>` of the story, each
   `manual` or `covered`;
-- the plan is on the `bir` branch at `<plan-dir>/<id>-<title>.md`; verify it
+- the plan is on the `bir` branch at `.bir/stories/<id>/plan.md`; verify it
   with
-  `git fetch origin bir && git cat-file -e origin/bir:<plan-dir>/<id>-<title>.md`;
+  `git fetch origin bir && git cat-file -e origin/bir:.bir/stories/<id>/plan.md`;
 - every open story-level prerequisite the plan names has a `blockedBy` link;
 - no parent or closed story is linked;
 - the grooming worktree and its branch `groom/<id>-<topic>` are removed (a gate

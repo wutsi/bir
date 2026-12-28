@@ -46,7 +46,7 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, `bir-ship-sprint` and `bir-retro-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's plan, with its QA scripts, and its prototype under `.bir/stories/<id>/` (an older plan stays under `.bir/plans/` or `.bir/prd/<NNN>-<slug>/plans/`), each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, `bir-ship-sprint` and `bir-retro-sprint` |
 
 ## The agents
 

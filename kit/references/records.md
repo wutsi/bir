@@ -11,7 +11,7 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 | A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent (§11 through `bir-slice`)           |
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by the `product` agent; the `bir-prototype` skill |
 | A story's prototype            | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst; the `bir-prototype` skill |
-| A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |
+| A story's plan                 | `.bir/stories/<id>/plan.md`                    | the analyst                                        |
 | A sprint                       | `.bir/sprints/<id>/`                           | `bir-ship-sprint`                                      |
 | A sprint's retro               | `.bir/sprints/<id>/retro.md`, `metrics.json`   | `bir-retro-sprint`                                     |
 
@@ -30,8 +30,8 @@ The demo runs an older bir published stay on that branch, and on the retired
   for a folder. Never check the branch out.
 - A record's link is `https://github.com/<owner>/<repo>/blob/bir/<path>` (`tree/bir/<path>` for a folder).
 - Read a record where its link points (`…/blob/<branch>/<path>`: `git fetch origin <branch>`, then
-  `git show origin/<branch>:<path>`). A record written before the `bir` branch keeps its old link: a plan on the
-  retired design branch, a PRD under `docs/prd/` on the default branch.
+  `git show origin/<branch>:<path>`). An older record keeps its old link: a plan in
+  `.bir/plans/` or in `.bir/prd/<NNN>-<slug>/plans/`, a plan on the retired design branch, a PRD under `docs/prd/` on the default branch.
 - **`PRD-NNN`** resolves to the one folder `.bir/prd/NNN-*/` on `origin/bir` that holds a `README.md` (a folder with
   only `plans/` is a PRD written before the move). When there is none, it resolves to `docs/prd/NNN-*/` on
   `origin/<repository.default_branch>`, a PRD written before the move. None, or several: ask.
@@ -52,6 +52,6 @@ The demo runs an older bir published stay on that branch, and on the retired
 4. Edit under `<worktree>/.bir/`, then publish exactly the paths you changed, in one call:
    `record.py publish --root <worktree> --path <path> [--path …] --repo <owner>/<repo> --message <m> --trailer <t>`,
    with the attribution trailers of [`harnesses.md`](harnesses.md). A folder replaces its copy on the branch. Never
-   publish a PRD's whole folder: its `plans/` are the analyst's. Name its `README.md`, `prototype/` and `images/`.
+   publish a PRD's whole folder: an older one holds `plans/`, which are the analyst's. Name its `README.md`, `prototype/` and `images/`.
 5. `record.py` retries a publish that races another once. A publish it still refuses (no access, a `bir` branch bir
    did not write) is a stop, but for a sprint's or a retro's (step 1): the records stay in the worktree for the resume.

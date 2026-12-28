@@ -14,6 +14,8 @@ Your agent file names your mode, in its *Decisions* section.
 | **Ask** | ask the user |
 | **Decide** | decide it yourself, unless *Always ask* or your agent file lists it |
 
+`bir` has no mode. It relays the questions of the agents it dispatches.
+
 In both modes, settle anything smaller yourself.
 
 ## The rules

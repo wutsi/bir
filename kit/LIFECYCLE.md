@@ -4,6 +4,12 @@ This page walks through a feature from idea to done. At each step it says what y
 what it leaves behind and where, and the decision that stays yours. The reference for the same flow (statuses,
 permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 
+Start your session with the `bir` agent: `claude --agent bir`, or pick it in OpenCode.
+It is the one agent you talk to.
+It runs the commands below, dispatches the agents and brings you their questions.
+You can type a command, or say what you want.
+A plain session runs the same commands.
+
 ---
 
 ## 1 · Define the feature
@@ -15,9 +21,10 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 its users and the problems it solves. It never asks what that file already answers. 
 2. Then it interviews you, first to explore the idea and then to pressure-test it against `PRODUCT.md` and your
 `GLOSSARY.md`, and writes the PRD, with the domain terms it proposes you add. 
-3. For a feature with UI, it has the `designer` build a clickable prototype from [DESIGN.md](https://stitch.google.com/docs/design-md/specification), 
+3. For a feature with UI, the `designer` then builds a clickable prototype from [DESIGN.md](https://stitch.google.com/docs/design-md/specification), 
 your design system: its components, colours, type and display rules, so the prototype looks like your product, 
 not a generic one. The prototype goes through a user journey, a visual language and a critique before you see it.
+4. Once you approve it, the `product` publishes the PRD and the prototype together.
 
 > NOTE: You write `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` (your domain language: one term per entry, with the
 > words to avoid); `bir init` does not create them.

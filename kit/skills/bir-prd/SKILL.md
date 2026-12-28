@@ -18,18 +18,60 @@ Do not write the PRD yourself.
 - If the feature is missing, ask the user for it.
 - If the agent is missing, report a block. Never write the PRD yourself instead.
 
-1. Dispatch the `product` agent in the foreground, with the feature in the
-   user's words. Dispatch it as the `bir-story` skill's *Dispatch* says
+You dispatch two agents, one after the other.
+Neither dispatches the other.
+
+1. **The PRD.** Dispatch the `product` agent in the foreground, with the feature
+   in the user's words. Dispatch it as the `bir-story` skill's *Dispatch* says
    (`~/.bir/kit/skills/bir-story/SKILL.md`): the agent ID, the repository path,
    the harness and the model.
-2. Relay each of its gates to the user: a question, the PRD's approval, or the
-   prototype's paths. Resume the same session with the answer.
-3. When it is done, report the PRD's path and its summary, then the next
-   command:
+2. **Its report.** Act on it:
+
+   | The `product` reports | Do |
+   |---|---|
+   | `OUTCOME: gate` | show the user the question, or the PRD to approve; resume the same session with the answer |
+   | `OUTCOME: handoff` | the PRD is approved and has screens: go to step 3 |
+   | `OUTCOME: done` | the PRD is published: go to step 5 |
+   | `OUTCOME: blocked` | report `NOTES`, and stop |
+
+3. **The prototype.** Dispatch the `designer` as
+   `~/.bir/kit/skills/bir-prototype/SKILL.md`, *Dispatch the build*, says. Its
+   brief is below. Repeat until the user approves the prototype.
+4. **The publication.** Resume the `product` with
+   `The prototype is approved: publish.` Then go back to step 2.
+5. **The end.** Report the PRD's path and its summary, then the next command:
 
 ```text
 Next: bir-slice PRD-NNN
 ```
+
+**The designer's brief** contains:
+
+- the PRD's absolute path, and its §6, §7 and §11;
+- the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the
+  `product`'s worktree (`WORKTREE`);
+- for a new `prototype/`, its baseline: the affected component's standing
+  prototype, `docs/prototype/<component>/`, when it exists. `<component>` is the
+  component's `name` in the profile;
+- the absolute worktree path;
+- the modules, screens, states and sample data the PRD carries.
+
+**An answer that changes the product.**
+The user's answer or feedback on the prototype may change what the PRD says.
+
+1. Resume the `product` with
+   `The prototype changes the product: <the answer>. Update the PRD.`
+2. Wait for its `OUTCOME: handoff`.
+3. Resume the `designer` with the answer, and tell it to read the PRD again.
+
+Why: the prototype never decides the product.
+
+**A harness that cannot resume a child** dispatches the `product` again.
+Give it the PRD's path, the worktree and the same message.
+
+**The user stops before the end.**
+Publish nothing, and keep the worktree.
+Name it, and say that `bir-prd <feature>` continues from it.
 
 When you **are** the `product`, the rest of this skill is your procedure.
 
@@ -157,7 +199,8 @@ link, prototype path.
 - Status is `draft` until the owner approves, then `ready`.
 - The header's `**Status:**` always carries the same value as the index row's
   Status. Set both together.
-- The `product` agent fills the prototype column after approving the prototype.
+- The `product` agent fills the prototype column once the user approved the
+  prototype.
 - When `.bir/prd/README.md` is not published yet:
   - start it as a copy of `docs/prd/README.md`, when that exists, so the numbers
     carry on (`records.md`, *Writing* 3);
@@ -202,7 +245,8 @@ Why: the id survives a folder rename.
 2. When the PRD was written for an existing issue, cite `PRD-NNN` in that issue.
 3. Stop. Never write the plan, a prototype, or code.
 
-The `product` agent publishes the PRD, after the prototype.
+The `product` agent's own file says what follows: the handoff for `UI: yes`, or
+the publication.
 
 ## Red flags
 

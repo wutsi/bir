@@ -608,11 +608,37 @@ class CheckKitTest(unittest.TestCase):
     def test_a_missing_designer_falls_back_to_the_same_instructions(self):
         phrase = "You are the designer: follow ~/.bir/kit/agents/designer.md."
         self.assertIn(phrase, self.flat("kit/skills/bir-prototype/SKILL.md"))
-        for name in ("kit/skills/bir-prototype/story.md", "kit/agents/product.md"):
+        for name in ("kit/skills/bir-prototype/story.md", "kit/skills/bir-prd/SKILL.md"):
             self.assertIn("*Dispatch the build*", self.flat(name))
             self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
-        for name in ("analyst", "product"):
+        for name in ("analyst", "bir"):
             self.assertIn("resource: general effect: allow", self.flat(f"kit/agents/{name}.md"))
+
+    def test_the_product_dispatches_no_agent(self):
+        head = (BIR / "kit/agents/product.md").read_text().split("\n---\n", 1)[0]
+        self.assertIn('- action: subagent\n    resource: "*"\n    effect: deny', head)
+        self.assertEqual(1, head.count("action: subagent"))
+        self.assertIn("you never dispatch it", self.flat("kit/agents/product.md"))
+
+    def test_the_prd_skill_and_the_product_agree_on_the_handoff(self):
+        skill, product = self.flat("kit/skills/bir-prd/SKILL.md"), self.flat("kit/agents/product.md")
+        for text in (skill, product):
+            self.assertIn("`OUTCOME: handoff`", text)
+        self.assertIn("The prototype is approved: publish.", skill)
+        self.assertIn("| the prototype is approved | *4. Publish* |", product)
+
+    def test_bir_may_dispatch_every_other_agent(self):
+        head = (BIR / "kit/agents/bir.md").read_text().split("\n---\n", 1)[0]
+        others = {p.stem for p in (BIR / "kit/agents").glob("*.md")} - {"README", "bir"}
+        for agent in others:
+            self.assertIn(f"- action: subagent\n    resource: {agent}\n    effect: allow", head)
+
+    def test_the_main_agent_says_it_is_never_dispatched(self):
+        main = AGENT.replace("description: Dispatched by the story skill", "main: true\ndescription: The main agent")
+        self.write("kit/agents/x.md", main)
+        self.assertIn("kit/agents/x.md: the main agent's description must say it is `never dispatched`", self.findings())
+        self.write("kit/agents/x.md", main.replace("The main agent", "The main agent, never dispatched"))
+        self.assertFalse(any("description must" in f for f in self.findings()))
 
     def test_an_approved_prototype_is_changed_only_after_asking(self):
         skill = self.flat("kit/skills/bir-prototype/SKILL.md")
@@ -737,7 +763,7 @@ class CheckKitTest(unittest.TestCase):
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
             ("kit/LIFECYCLE.md", "**Evidence on request, with `bir-verify`:**"),
-            ("kit/agents/README.md", "The seven agent definitions"),
+            ("kit/agents/README.md", "The eight agent definitions"),
         ):
             with self.subTest(file=name):
                 path = BIR / name

@@ -19,6 +19,8 @@ Model: <provider/model>
   `anthropic/<value>` under Claude Code, or the agent's `model` in `opencode.jsonc` under OpenCode. For `inherit`, or
   when no entry exists, it is the dispatcher's own model when it knows it, else `unknown`.
 
+`bir` is the main agent: nothing dispatches it, and it runs on the session's own model.
+
 An agent started by hand, or picked by a harness that matched its `description`, gets neither line: it writes the harness
 and model it is certain of, otherwise `unknown`. That is the degraded path; the skills are the supported one
 (`WORKFLOW.md`, *The agents*).
@@ -59,8 +61,8 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 ## Nesting
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
-implementation agents, the designer of the analyst or the `product`): two levels below the main session, for `bir-story` and `bir-ship-sprint`
-alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
+implementation agents, the designer of the analyst): two levels below the main session, for `bir-story` and `bir-ship-sprint`
+alike. `bir-prd` needs one level: the main session dispatches the `product`, then the `designer`. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
 
 ## Attribution
 

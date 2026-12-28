@@ -36,7 +36,7 @@ copy would silently win; `check_kit.py` flags it.
 | OpenCode | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/<agent>.md` | `~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder OpenCode, Codex and other harnesses share |
 
 A skill change is live as soon as the checkout moves; an agent change needs the re-render that `install` and `update`
-both run. The renderer maps the neutral frontmatter to each harness: `subagent_only` becomes OpenCode's `mode`, and the
+both run. The renderer maps the neutral frontmatter to each harness: `subagent_only` and `main` become OpenCode's `mode`, and the
 `permissions` are copied for OpenCode and become `disallowedTools` on Claude Code for an action denied outright. What
 holds on which harness is in [`references/harnesses.md`](references/harnesses.md#what-holds-where).
 

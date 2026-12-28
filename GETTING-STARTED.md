@@ -187,7 +187,8 @@ have not finished step 4.
 ## 6 · Your first story
 
 Start with a small change before writing a full feature. You type `bir-groom` and `bir-ship` to your coding agent, not the
-terminal: open Claude Code or OpenCode **in your project's folder** and type them as a message.
+terminal: **in your project's folder**, run `claude --agent bir`, or open OpenCode and pick the `bir` agent, and type them
+as a message. They work in a plain session too.
 
 1. **File a story** from the terminal, or on GitHub: a title and a paragraph is enough, added to your board.
 

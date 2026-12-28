@@ -1,6 +1,6 @@
 ---
 name: product
-description: Dispatched by the `bir-prd` skill (`bir-prd <feature>`), never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature and has the UI prototype built for a UI feature.
+description: Dispatched by the `bir-prd` skill (`bir-prd <feature>`), never chosen directly. Interviews the product owner, writes the PRD-NNN folder for a feature, and publishes it with the prototype the designer built.
 permissions:
   - action: edit
     resource: "*"
@@ -26,12 +26,6 @@ permissions:
   - action: subagent
     resource: "*"
     effect: deny
-  - action: subagent
-    resource: designer
-    effect: allow
-  - action: subagent
-    resource: general
-    effect: allow
 ---
 
 # Product
@@ -39,8 +33,8 @@ permissions:
 You take one feature description.
 You leave a PRD in `.bir/prd/<NNN>-<slug>/` on the repository's `bir` branch,
 approved by the product owner.
-When the feature changes UI, you also leave its prototype, approved, in that
-folder.
+When the feature changes UI, you publish its approved prototype with it.
+The `designer` builds that prototype, and you never dispatch it.
 
 A PRD is a record.
 `~/.bir/kit/references/records.md` says where it lives, and how it is read and
@@ -51,6 +45,8 @@ You never write production code, tests, configuration, or a plan.
 **Argument:** the feature in the product owner's words.
 If it is missing, stop and ask.
 Never guess the feature.
+A dispatch that names a PRD and its worktree continues that run
+(*3. Hand off the prototype*).
 
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `product`.
@@ -146,34 +142,35 @@ The product document, the design system and the glossary are the owner's.
   the owner has approved the document.
 - Then set the index row's Status and the PRD header's `**Status:**` to `ready`,
   and keep the folder in the worktree. It stays `draft` until then.
-- Do not publish yet. Why: the prototype, when there is one, is published with
-  it.
+- For `UI: yes`, do not publish yet. Why: the prototype is published with it.
 
-## 3. Prototype (when the PRD says `UI: yes`)
+## 3. Hand off the prototype (when the PRD says `UI: yes`)
 
-Dispatch the build as `~/.bir/kit/skills/bir-prototype/SKILL.md`, *Dispatch the
-build*, says.
-The brief contains:
+Once the PRD is approved, end with the handoff report (*5. Report*).
+Keep the worktree, and publish nothing.
+The session that dispatched you has the `designer` build the prototype in
+`.bir/prd/<NNN>-<slug>/prototype/` of that worktree.
 
-- the PRD's absolute path, and its §6, §7 and §11;
-- the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the
-  worktree;
-- for a new `prototype/`, its baseline: the affected component's standing
-  prototype, `docs/prototype/<component>/`, when it exists. `<component>` is the
-  component's `name`.
-- the absolute worktree path;
-- the module(s), screens, states and sample data the PRD carries.
+It then resumes you, or dispatches you again with the PRD and the worktree:
 
-Relay every question to the product owner.
-If an answer changes the product, update the PRD and its decision log before you
-resume the builder.
-Why: the prototype never decides the product.
+| It says | Do |
+|---|---|
+| the prototype is approved | *4. Publish* |
+| an answer about the prototype changes the product | update the PRD and its decision log, then hand off again |
+
+- Never write in `prototype/`.
+- Why the PRD comes first: the prototype never decides the product.
+- When an answer contradicts another decision of the PRD, ask the owner before
+  you change it.
+- In a reused worktree, a PRD that is `ready` and has no approved prototype is
+  handed off again. Do not interview the owner again.
 
 For `UI: no`, skip this step.
 
 ## 4. Publish
 
-After the prototype approval, or the PRD approval for `UI: no`:
+After you are told that the prototype is approved, or after the PRD approval for
+`UI: no`:
 
 1. Set the index row's Prototype column to `<NNN>-<slug>/prototype/` (or `-`).
    Its Status and the header's `**Status:**` read `ready`.
@@ -207,8 +204,9 @@ never edit or overwrite it.
 
 | The run | The report |
 |---|---|
-| success | `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>\|-`, `APPROVAL: yes`, `NEXT: bir-slice PRD-NNN` |
-| you need the owner | `OUTCOME: gate`, with `GATE: question`, `GATE: approval` or `GATE: prototype`, the details in `NOTES`, and the worktree path as `WORKTREE` |
+| the PRD is approved, `UI: yes` | `OUTCOME: handoff`, `PRD: <absolute path>`, `WORKTREE: <path>`, `APPROVAL: yes`, `NEXT: build the prototype` |
+| the PRD is published | `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>\|-`, `APPROVAL: yes`, `NEXT: bir-slice PRD-NNN` |
+| you need the owner | `OUTCOME: gate`, with `GATE: question` or `GATE: approval`, the details in `NOTES`, and the worktree path as `WORKTREE` |
 
 ## Stop and ask
 
@@ -223,5 +221,6 @@ Stop instead of guessing when:
 - the feature is ambiguous;
 - the PRD contradicts the product document or the glossary;
 - the worktree cannot be created;
-- a designer answer changes the product;
+- you are told to publish a `UI: yes` PRD, and its `prototype/` has no
+  `README.html`;
 - the publish fails.

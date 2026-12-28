@@ -257,10 +257,16 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
 
 def check_agent_dispatcher(root: Path) -> list[str]:
     """Every agent's description names who dispatches it: a harness matches that text when it picks an agent, and the
-    main model must not choose one of these on its own."""
+    main model must not choose one of these on its own. The main agent (`main: true`) is the exception: nobody
+    dispatches it, and its description says so."""
     findings = []
     for path in _agent_files(root):
-        match = re.search(r"^description:\s*(.*)$", path.read_text(), re.MULTILINE)
+        text = path.read_text()
+        match = re.search(r"^description:\s*(.*)$", text, re.MULTILINE)
+        if re.search(r"^main:\s*true$", text.split("\n---\n", 1)[0], re.MULTILINE):
+            if match and "never dispatched" not in match.group(1):
+                findings.append(f"{_rel(path, root)}: the main agent's description must say it is `never dispatched`")
+            continue
         if match and not match.group(1).startswith("Dispatched by"):
             findings.append(f"{_rel(path, root)}: the description must start with `Dispatched by` and name the dispatcher")
     return findings
@@ -672,7 +678,7 @@ def check_no_shadow(root: Path, project: Path) -> list[str]:
     ]
 
 
-NEUTRAL_KEYS = {"name", "description", "subagent_only", "permissions"}
+NEUTRAL_KEYS = {"name", "description", "subagent_only", "main", "permissions"}
 
 
 def check_agent_frontmatter(root: Path) -> list[str]:
@@ -826,6 +832,7 @@ TIGHT_FILES = (
     "kit/playbooks/deployer/conflict.md",
     "kit/agents/tester.md",
     "kit/agents/product.md",
+    "kit/agents/bir.md",
     "kit/skills/bir-prd/SKILL.md",
     "kit/skills/bir-slice/SKILL.md",
     "kit/skills/bir-retro-sprint/SKILL.md",

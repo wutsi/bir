@@ -13,6 +13,7 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 
 | Agent | Mission |
 | --- | --- |
+| 🎖️ **bir** | The one you talk to: runs the squad and brings you its questions |
 | 🧭 **product** | Brainstorms the feature with you and writes it up as a PRD |
 | 🎨 **designer** | Builds an HTML prototype from the PRD |
 | 🔍 **analyst** | Gets each story ready for development: acceptance criteria, approved prototype, plan |
@@ -38,7 +39,8 @@ bir update
 
 ## Use it
 
-Open your coding agent in your project's folder and type:
+Start bir in your project's folder with `claude --agent bir`, or pick the `bir` agent in OpenCode. Say what you want in
+your own words, or type a command. The commands work in a plain session too:
 
 ```
 bir-prd <feature>          → PRD + prototype
@@ -73,7 +75,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 ```
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
-│   ├── agents/               the seven agents, one harness-neutral prompt each
+│   ├── agents/               the eight agents, one harness-neutral prompt each
 │   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web

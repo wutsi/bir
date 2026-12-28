@@ -4,7 +4,7 @@ Ten skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
-| `bir-prd <feature>` | [`bir-prd`](bir-prd/SKILL.md) | its *Entry* dispatches the `product` |
+| `bir-prd <feature>` | [`bir-prd`](bir-prd/SKILL.md) | its *Entry* dispatches the `product`, then the `designer` for a UI feature |
 | `bir-slice PRD-NNN` | [`bir-slice`](bir-slice/SKILL.md) | its own procedure |
 | `bir-investigate <symptom or issue-id> [--dry-run]` | [`bir-investigate`](bir-investigate/SKILL.md) | its own procedure: a bug's root cause, filed as a story |
 | `bir-prototype <PRD-NNN or story-id>` | [`bir-prototype`](bir-prototype/SKILL.md) | its own procedure: a static prototype, approved and published |
@@ -40,7 +40,7 @@ directory, so an edit here is live at once.
 | --- | --- | --- |
 | [`bir-story`](bir-story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `tester`, and the analyst's `designer` |
 | [`bir-ship-sprint`](bir-ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `tester`, `analyst` (`revise`, on a plan gate) |
-| [`bir-prd`](bir-prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | the `product` runs it; the `designer` builds the prototype |
+| [`bir-prd`](bir-prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | `product`, then `designer` for a UI feature |
 | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | after a sprint `bir-ship-sprint` ran, to learn from it | no agent |
 | [`bir-slice`](bir-slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
@@ -69,6 +69,8 @@ What each one does:
   - It creates the `PRD-NNN` folder (README, prototype, images) and its index
     row.
   - It stops at the user's approval.
+  - For a UI feature, the session then has the `designer` build the prototype.
+  - The `product` publishes both once the user approved them.
 - **`bir-retro-sprint`**
   - It counts where the time went from the events log (`sprint-retro.py`).
   - It compares the sprint with the past 7 finished sprints and gives 1 to 3

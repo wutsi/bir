@@ -151,13 +151,9 @@ The product document, the design system and the glossary are the owner's.
 
 ## 3. Prototype (when the PRD says `UI: yes`)
 
-Dispatch the `designer` (the `subagent` tool, `agent: designer`).
-When it is not registered, dispatch the harness's general-purpose helper
-instead (`~/.bir/kit/references/harnesses.md`).
-Start the helper's prompt with
-`You are the designer: follow ~/.bir/kit/agents/designer.md.`
-
-Pass:
+Dispatch the build as `~/.bir/kit/skills/prototype/SKILL.md`, *Dispatch the
+build*, says.
+The brief contains:
 
 - the PRD's absolute path, and its §6, §7 and §11;
 - the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the
@@ -168,13 +164,10 @@ Pass:
 - the absolute worktree path;
 - the module(s), screens, states and sample data the PRD carries.
 
-When the subagent tool takes a `model`, pass the profile's
-`agent_models.<harness>.designer` (`claude` under Claude Code), if set.
-
-| The designer's gate | Do |
-|---|---|
-| `GATE: question` | relay it to the product owner, one question at a time, and resume the same designer session with the answers; if an answer changes the product, update the PRD and its decision log before resuming: the prototype never decides product |
-| `GATE: prototype` | relay it, show the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths, and resume with the owner's feedback, until approved |
+Relay every question to the product owner.
+If an answer changes the product, update the PRD and its decision log before you
+resume the builder.
+Why: the prototype never decides the product.
 
 For `UI: no`, skip this step.
 

@@ -49,7 +49,7 @@ A reuse is a recorded check, not an omission. Map each criterion in the story:
 `Prototype: PRD-001 offer-form (rental, sale, errors); delta: none`.
 
 A delta extends the approved design.
-Never redesign it.
+Never redesign it, unless the user asked for that change in a direct run.
 
 ## The prototype directory
 
@@ -79,10 +79,10 @@ When there is none, start it as a full copy of the first of these that applies:
 
 ## Dispatched by the analyst
 
-The analyst never builds the prototype itself.
-Why: the renders and the critiques would fill its context.
-
-**The brief** contains:
+Dispatch the build as `SKILL.md`, *Dispatch the build*, says.
+Answer a question the PRD, the story or the code settles, and relay the rest to
+the user.
+The brief contains:
 
 - the story id, its title, the enriched story body and its acceptance criteria;
 - the PRD's path, when there is one;
@@ -94,25 +94,6 @@ Why: the renders and the critiques would fill its context.
   tokens to follow;
 - the states the acceptance criteria imply: default, empty, error, loading,
   denied, and a narrow or mobile viewport.
-
-**The builder** is the first of these that is registered:
-
-1. the `designer` subagent (the `subagent` tool, `agent: designer`);
-2. the harness's general-purpose helper (`~/.bir/kit/references/harnesses.md`).
-   Start its prompt with
-   `You are the designer: follow ~/.bir/kit/agents/designer.md.`
-
-When the subagent tool takes a `model`, pass the profile's
-`agent_models.<harness>.designer` (`claude` under Claude Code), if set.
-Wait for its report:
-
-| Its report | Do |
-|---|---|
-| `OUTCOME: gate`, `GATE: question` | answer what the PRD, the story or the code settles; relay the rest to the user, one at a time; resume the same session with the answers |
-| `GATE: prototype` | show the user the absolute path of the prototype's `README.html` first, to open in a browser, then the changed paths from `PROTOTYPE` (the design note is in `NOTES`), and ask for approval |
-| the user gives feedback | resume the same session with it |
-
-Repeat until the user approves.
 
 ## Who approves when the analyst is dispatched
 

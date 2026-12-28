@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.24
 
 - **The `bir` agent creates a PRD and its prototype with you.** Start it with
   `claude --agent bir`, or pick it in OpenCode, and describe the feature.

@@ -13,14 +13,14 @@ Thirteen skills ship with this repository. These are the words a user types:
 | `bir-implement <story-id>` | [`bir-implement`](bir-implement/SKILL.md) | `bir-story`'s `implement` mode: the `developer` builds a story, or fixes its review |
 | `bir-review <pr-number>` | [`bir-review`](bir-review/SKILL.md) | `bir-story`'s `review` mode: the `reviewer` |
 | `bir-deploy <pr-number>` | [`bir-deploy`](bir-deploy/SKILL.md) | `bir-story`'s `merge` mode: the `deployer` |
-| `bir-ship <story-id>` · `bir-ship sprint` | [`bir-ship`](bir-ship/SKILL.md) | `bir-story`'s `ship` mode · `bir-ship-sprint` |
+| `bir-ship <story-id>` · `bir-ship sprint` | [`bir-ship`](bir-ship/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `developer`, the `reviewer`, the `deployer` and the `tester` · `bir-ship-sprint` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
 | `bir-retro-sprint [<sprint-id>]` | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
 
 `revise` is a mode of `bir-story`. `bir-ship sprint` runs `bir-ship-sprint`.
 
 `bir-ship` owns no procedure.
-It reads the skill it names and follows it.
+It reads the file it names and follows it.
 The rest of this page is about the skills that do the work:
 
 - `bir-story` and `bir-ship-sprint` are the entry points that drive the
@@ -65,8 +65,8 @@ What each one does:
   - It relays the agent's gates, and follows its `NEXT`.
 - **`bir-ship-sprint`**
   - It computes the queue, and fills the lanes under the resource locks.
-  - It runs each lane's developer and reviewer itself, on the `bir-story`
-    skill's routing.
+  - It finds each story's start point with `ship-state.py`, and runs each
+    lane's developer and reviewer itself.
   - It merges the approved PRs one at a time, through the deployer.
   - It has each deployed story verified, one at a time, through the tester.
   - It leaves the rest of the QA to the user, and records progress.

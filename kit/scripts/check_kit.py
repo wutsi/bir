@@ -380,13 +380,15 @@ def check_profile_keys(root: Path, project: Path) -> list[str]:
     return findings
 
 
-NEXT_MODES = {"implement", "review", "merge", "revise"}
-NEXT_TARGET = re.compile(r"NEXT:\s*(implement|review|merge|revise)\b")
+NEXT_MODES = {"implement", "review", "merge", "verify", "revise"}
+NEXT_TARGET = re.compile(r"NEXT:\s*(implement|review|merge|verify|revise)\b")
 NEXT_HANDLER = ("→", "dispatch", "record it")
 
 
 def _next_handled(root: Path, mode: str) -> bool:
-    for path in sorted(root.glob("kit/skills/bir-story/*.md")) + sorted(root.glob("kit/skills/bir-ship-sprint/*.md")):
+    routers = [root / "kit/agents/bir.md", *sorted(root.glob("kit/skills/bir-story/*.md")),
+               *sorted(root.glob("kit/skills/bir-ship-sprint/*.md"))]
+    for path in routers:
         for line in _read(path):
             if f"NEXT: {mode}" in line and any(marker in line for marker in NEXT_HANDLER):
                 return True
@@ -400,7 +402,7 @@ def check_next_targets(root: Path) -> list[str]:
     producer would have to mean it, and the report template lets a human-facing action be free-form.
     """
     return [
-        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir-story or bir-ship-sprint"
+        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir, bir-story or bir-ship-sprint"
         for path, number, line in _scan(root)
         for match in NEXT_TARGET.finditer(line)
         if not _next_handled(root, match.group(1))
@@ -817,8 +819,7 @@ TIGHT_FILES = (
     "kit/playbooks/environment/app.md",
     "kit/playbooks/environment/personas.md",
     "kit/skills/bir-story/SKILL.md",
-    "kit/skills/bir-story/ship.md",
-    "kit/skills/bir-story/plan-drift.md",
+    "kit/skills/bir-implement/plan-drift.md",
     "kit/skills/bir-ship-sprint/SKILL.md",
     "kit/skills/bir-ship-sprint/snapshot.md",
     "kit/skills/bir-ship-sprint/adding-a-story.md",

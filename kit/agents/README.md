@@ -2,8 +2,8 @@
 
 The eight agent definitions that run the workflow are `bir`, `product`,
 `analyst`, `designer`, `developer`, `reviewer`, `deployer` and `tester`.
-`bir` is the main agent: the user starts it, and it dispatches the `product`,
-the `designer` and the `analyst`.
+`bir` is the main agent: the user starts it, and it dispatches the seven
+others.
 The `tester` checks a deployed story from the plan's `## QA` entries, and the
 user checks what it leaves.
 Their roles, models and permissions are in
@@ -34,7 +34,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 
 | Agent | Skills it must be able to load |
 | --- | --- |
-| `bir` | none — it only dispatches the `product`, the `designer` and the `analyst` |
+| `bir` | none — it only dispatches the other agents |
 | `product` | `superpowers:brainstorming`, and the `bir-prd` skill (which loads the rest); `bir-slice` to slice a PRD |
 | `analyst` | the `bir-groom` skill, `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | the `bir-implement` skill, `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |

@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Dispatched by the `bir-story` skill (`implement <id>`) or `bir-ship-sprint`, never chosen directly. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-ship-sprint`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings.
 permissions:
   - action: edit
     resource: "*"

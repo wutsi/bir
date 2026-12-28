@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Dispatched by the `bir-story` skill (`review <pr>`) or `bir-ship-sprint`, never chosen directly. Reviews a story's PR against the story, plan and repo rules, posts its findings for the author to fix, and approves the head once it has none. Never edits, commits or pushes: its edit tools are blocked, the rest is instructed.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`review <pr>`), or by `bir-ship-sprint`, never chosen directly. Reviews a story's PR against the story, plan and repo rules, posts its findings for the author to fix, and approves the head once it has none. Never edits, commits or pushes: its edit tools are blocked, the rest is instructed.
 permissions:
   - action: edit
     resource: "*"

@@ -51,7 +51,7 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
-| `bir` | Talks with you, and orchestrates the `product`, the `designer` and the `analyst` to create a PRD and its prototype, slice it into stories and groom them | the main agent of the session, never a subagent; may launch only those three; runs no skill and no shell command, and edits no file |
+| `bir` | Talks with you, and orchestrates the other seven agents to create a PRD and its prototype, slice it into stories, groom them and ship each one | the main agent of the session, never a subagent; may launch only those seven; ships a story only when you ask or say yes; runs no skill and no shell command, and edits no file |
 | `product` | Writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories, once you approved the split | may edit only the PRD folder and run shell commands; launches no agent; files stories in the backlog only, never grooms one, never writes production code or a plan |
 | `analyst` | Enriches the story, hands it off when it needs a prototype, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit and run shell commands; launches no agent; never implements the story |
 | `designer` | Builds or updates the static prototype | writes only under a PRD's `.bir/prd/<NNN>-<slug>/prototype/` or a story's `.bir/stories/<id>/prototype/`; no production code, no git, no issue edits; launched by `bir` or by the session running the skill, never by you; others own the files it does not write: the PRD folder and index for the `product` agent, the issue and the plan for the analyst |
@@ -62,7 +62,7 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 
 The skill is the supported way to run an agent: `bir-groom`, `bir-ship`, `bir-story` and
 `bir-ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
-relay the agent's gates. The `bir` agent dispatches the `product`, the `designer` and the `analyst`; `bir-prd` and `bir-groom` have a plain
+relay the agent's gates. The `bir` agent dispatches the seven others; `bir-prd`, `bir-groom` and `bir-ship <story-id>` have a plain
 session do the same. Every agent's `description` says who dispatches it, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
 own. Starting one other than `bir` by hand (not the `designer`, which is subagent-only) is possible and degraded.
@@ -80,7 +80,7 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | `bir` is never a subagent | enforced (`mode: primary`) | instruction only |
 | `bir` edits no file, runs no command and loads no skill | enforced | enforced (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`, `Bash`, `Skill`) |
 | `product` edits only `.bir/prd/`; `designer` only a PRD's and a story's `prototype/` | enforced | instruction only |
-| Which subagents may launch: `bir` the `product`, the `designer` and the `analyst`, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
+| Which subagents may launch: `bir` the seven others, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |

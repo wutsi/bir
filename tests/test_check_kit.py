@@ -524,12 +524,47 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("`tester`", body)
 
     def test_ship_ends_at_the_tester(self):
-        chain = (BIR / "kit/skills/bir-story/ship.md").read_text()
-        for text in ("## The tester", "qa-checklist.py state", "deployer `NEXT: none`"):
-            self.assertIn(text, chain)
+        steps = self.ship_steps()
+        self.assertIn("| the `deployer`'s `OUTCOME: done` | dispatch the `tester` for `<story-id>` |", steps)
+        self.assertIn("| the `tester`'s `OUTCOME: done` | go to step 3.", steps)
         rows = [line for line in (BIR / "kit/skills/bir-story/SKILL.md").read_text().splitlines() if line.startswith("| `ship ")]
         self.assertTrue(any("`deployer` → `tester`" in row for row in rows), rows)
         self.assertFalse(any("tester" in row for row in rows if "--to-review" in row), rows)
+
+    def ship_steps(self):
+        text = (BIR / "kit/agents/bir.md").read_text()
+        return text[text.index("## Ship a story"):text.index("## Dispatch")]
+
+    def test_the_ship_steps_live_in_bir_alone(self):
+        for name in ("bir-ship", "bir-story"):
+            self.assertIn("`~/.bir/kit/agents/bir.md` from its *Ship a story* to its end", self.flat(f"kit/skills/{name}/SKILL.md"), name)
+        self.assertFalse((BIR / "kit/skills/bir-story/ship.md").exists())
+
+    def test_bir_routes_every_next_a_build_agent_reports(self):
+        steps = self.ship_steps()
+        routed = set(re.findall(r"`NEXT: (\w+) <", steps))
+        for name in ("agents/developer", "agents/reviewer", "agents/deployer", "skills/bir-implement/SKILL", "skills/bir-review/SKILL",
+                     "skills/bir-deploy/SKILL", "skills/bir-deploy/conflict"):
+            reported = set(check_kit.NEXT_TARGET.findall((BIR / f"kit/{name}.md").read_text())) - {"revise"}
+            self.assertLessEqual(reported, routed, name)
+        self.assertIn("| `GATE: plan` | *A plan gate* |", steps)
+        self.assertIn("under `--to-review`, stop", steps)
+
+    def test_shipping_waits_for_the_users_yes(self):
+        self.assertIn("Never start it without a yes: it merges and deploys.", self.flat("kit/agents/bir.md"))
+
+    def test_the_developer_finds_the_start_point_with_the_script(self):
+        skill = (BIR / "kit/skills/bir-implement/SKILL.md").read_text()
+        section = skill[skill.index("## The start point"):skill.index("## Where to start")]
+        script = (BIR / "kit/scripts/ship-state.py").read_text()
+        for step in sorted(set(re.findall(r'(?:return|else) "(\w+)", "', script)) | {"unknown"}):
+            self.assertIn(f"`{step}`", section, step)
+        self.assertIn("ship-state.py <story-id>", (BIR / "kit/skills/bir-ship-sprint/SKILL.md").read_text())
+        self.assertIn("ship-state.py", section)
+
+    def test_a_sprints_developer_does_not_check_the_drift_again(self):
+        for name in ("bir-ship-sprint", "bir-implement"):
+            self.assertIn("`Drift: checked`", self.flat(f"kit/skills/{name}/SKILL.md"), name)
 
     def test_a_sprint_holds_back_the_dependents_of_a_failed_story(self):
         for name, texts in {
@@ -552,13 +587,11 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("except one dropped for `failed verification of #<id>`", self.flat("kit/skills/bir-ship-sprint/SKILL.md"))
 
     def test_a_blocked_tester_can_be_tried_again(self):
-        chain = self.flat("kit/skills/bir-story/ship.md")
-        self.assertNotIn("`unticked` above 0", chain)
-        self.assertIn("In a sprint, treat `unknown` as a tester's `blocked`", chain)
+        # The state script's own tests hold the rule for one story; a sprint reads the same script.
+        self.assertIn("On `unknown`, record it as a tester's `blocked`", self.flat("kit/skills/bir-ship-sprint/SKILL.md"))
 
     def test_the_tester_does_not_run_the_covered_tests_again(self):
         self.assertIn("Never run its tests again", self.flat("kit/agents/tester.md"))
-        self.assertIn("`manual=0`", self.flat("kit/skills/bir-story/ship.md"))
         for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/skills/bir-groom/qa.md", "kit/skills/bir-story/SKILL.md"):
             self.assertNotRegex(self.flat(name), r"unticks (one|it|a `)", name)
 
@@ -673,10 +706,13 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("The prototype changes the product:", main)
         self.assertIn("| the prototype is approved | *4. Publish* |", product)
 
-    def test_bir_dispatches_the_product_the_designer_and_the_analyst_alone(self):
+    def test_bir_dispatches_every_other_agent_and_no_helper(self):
         head = (BIR / "kit/agents/bir.md").read_text().split("\n---\n", 1)[0]
         allowed = re.findall(r"- action: subagent\n    resource: (\S+)\n    effect: allow", head)
-        self.assertEqual(["product", "designer", "analyst"], allowed)
+        agents = {p.stem for p in (BIR / "kit/agents").glob("*.md")} - {"README", "bir"}
+        self.assertEqual(agents, set(allowed))
+        for action in ("edit", "shell", "skill"):
+            self.assertIn(f'- action: {action}\n    resource: "*"\n    effect: deny', head)
 
     def test_bir_gives_the_designer_paths_and_no_content(self):
         main, designer = self.flat("kit/agents/bir.md"), self.flat("kit/agents/designer.md")

@@ -148,6 +148,8 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 ## 5 · Ship
 
 **You say:** 
+- to the `bir` agent, `ship 42`, or yes when it offers to ship the story it just groomed. It runs the same phases as
+`bir-ship <story-id>`, and brings you their questions;
 - `bir-ship <story-id>` for one groomed story, it takes the story from **ready** to deployed and verified in four phases
 (implement, review, deploy, verify), each in a fresh agent session, and stops only when
 it needs you. What the tester leaves is yours (step 6).
@@ -204,8 +206,8 @@ merges.
 | A review per round: `Round n — Approved`, `Round n — Changes requested (author)`, `Final — Approved` or `Final — Changes requested`, with inline findings citing rule IDs | the pull request |
 | The fix commits from the developer, after each pass                                                             | the branch       |
 
-> **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with `Run the bir-story
-> skill for implement <story-id>`, and rerun the review: `Run the bir-story skill for review <pr-number>`. That review starts a new count of rounds.
+> **Your call:** none, unless the final review is blocked. Then fix the findings yourself, or with
+> `bir-implement <story-id>`, and rerun the review: `bir-review <pr-number>`. That review starts a new count of rounds.
 
 ### 5.3 · Deploy
 
@@ -258,8 +260,8 @@ one are held back for that sprint, and the report names them.
 > **Your call:** none, unless something is left (step 6). If only `Decided — …` or `Assumed — …` items are left, tick
 > the ones you agree with. `bir-ship <story-id>` then moves the story to done.
 
-To rerun a single phase, for example after fixing something by hand, say `Run the bir-story skill for implement
-<story-id>`, `review <pr-number>` or `merge <pr-number>`.
+To rerun a single phase, for example after fixing something by hand, say `bir-implement <story-id>`,
+`bir-review <pr-number>` or `bir-deploy <pr-number>`, in a session without `bir`.
 
 ## 6 · QA
 

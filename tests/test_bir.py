@@ -553,7 +553,7 @@ class SkillsTest(StubbedTools):
         (self.home / ".claude/skills/power-design").symlink_to(clone)
         self.install_plugin("superpowers", "brainstorming", "writing-plans", "using-git-worktrees",
                             "subagent-driven-development", "executing-plans", "test-driven-development",
-                            "verification-before-completion")
+                            "verification-before-completion", "systematic-debugging")
         result = self.bir("skills", "--harness", "claude")
         calls = self.calls()
         self.assertIn(f"git -C {clone} pull --ff-only --quiet", calls)

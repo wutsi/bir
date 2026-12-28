@@ -6,7 +6,7 @@ Thirteen skills ship with this repository. These are the words a user types:
 | --- | --- | --- |
 | `bir-prd <feature>` | [`bir-prd`](bir-prd/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `product`, then the `designer` for a UI feature |
 | `bir-slice PRD-NNN` | [`bir-slice`](bir-slice/SKILL.md) | its own procedure |
-| `bir-investigate <symptom or issue-id> [--dry-run]` | [`bir-investigate`](bir-investigate/SKILL.md) | its own procedure: a bug's root cause, filed as a story |
+| `bir-investigate <symptom or issue-id> [--dry-run]` | [`bir-investigate`](bir-investigate/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `investigator` finds a bug's root cause and files it as a story |
 | `bir-prototype <PRD-NNN or story-id>` | [`bir-prototype`](bir-prototype/SKILL.md) | its own procedure: a static prototype, approved and published |
 | `bir-groom <story-id>` | [`bir-groom`](bir-groom/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `analyst`, and the `designer` when the story needs a prototype |
 | `revise <story-id>` | [`bir-story`](bir-story/SKILL.md#revise-story-id-defect) | its `revise` mode: the analyst changes a groomed story's plan |
@@ -34,8 +34,8 @@ The rest of this page is about the skills that do the work:
 - `bir-slice` cuts that document into an epic and its vertical-slice stories.
 - `bir-prototype` designs the UI of a PRD or a story, before the plan. The
   `designer` agent follows it too.
-- `bir-investigate` finds a bug's root cause and files it as a story for
-  `bir-groom`.
+- `bir-investigate` is the procedure of the `investigator`. It finds a bug's
+  root cause and files it as a story for `bir-groom`.
 - `bir-verify` checks a story's acceptance criteria and reports the evidence.
 - `bir-retro-sprint` reads a finished sprint's events log and writes its retro.
 
@@ -54,7 +54,7 @@ directory, so an edit here is live at once.
 | [`bir-deploy`](bir-deploy/SKILL.md) | merging and deploying **one approved pull request** | `deployer` |
 | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | after a sprint `bir-ship-sprint` ran, to learn from it | no agent |
 | [`bir-slice`](bir-slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
-| [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | no agent |
+| [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | `investigator` |
 | [`bir-prototype`](bir-prototype/SKILL.md) | seeing and approving the UI of **one PRD or story** before its plan | no agent |
 | [`bir-verify`](bir-verify/SKILL.md) | proving that **one** story or bug fix meets its acceptance criteria | no agent |
 
@@ -160,8 +160,8 @@ The other skills are not orchestrators:
   agent and relays its questions.
 - `bir-slice` runs where it is invoked, or in the `product` that `bir`
   dispatches. It asks for the split's approval, and dispatches no agent.
-- `bir-investigate` runs where it is invoked. It dispatches no agent, and leaves
-  `bir-groom` to the user.
+- `bir-investigate` is the `investigator` agent's procedure. The `bir` agent, or
+  the session, relays its questions and leaves the root cause to the user.
 - `bir-prototype` runs where it is invoked. It dispatches no agent, and leaves
   `bir-groom` to the user.
 - `bir-verify` runs where it is invoked. It dispatches no agent, and leaves the

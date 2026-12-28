@@ -96,8 +96,8 @@ caught it.
 **A bug starts with `bir-investigate`, not with a PRD.**
 Say `bir-investigate <symptom>`, or `bir-investigate <issue-id>` for a bug already
 filed.
-It reproduces the bug, proves the root cause and files the findings with their
-evidence.
+The `investigator` reproduces the bug, proves the root cause and files the
+findings with their evidence.
 It starts in the environment where the bug was reported, when the profile
 configures it, and falls back to the sandbox.
 It files nothing when it finds no root cause.
@@ -332,8 +332,8 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 | Code, tests, pull request                | 5 · implement | developer                    | the story branch, GitHub                                 | reviewer                       |
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Verification comment and ticks           | 5 · verify    | tester                       | the story                                                | you                            |
-| A bug's root cause and evidence          | before 4      | `bir-investigate`                | the bug's issue body and its attachments                 | you, analyst          |
-| Bug                                      | 6 · QA        | you, or `bir-investigate`        | the board                                                | analyst                        |
+| A bug's root cause and evidence          | before 4      | investigator                 | the bug's issue body and its attachments                 | you, analyst          |
+| Bug                                      | 6 · QA        | you, or the investigator     | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | `bir-ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro-sprint`            |
 | Sprint retro (`retro.md`, metrics)       | after 5       | `bir-retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |

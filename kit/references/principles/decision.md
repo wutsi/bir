@@ -69,6 +69,7 @@ recommendation.
 | `tester` | its verification comment on the story |
 | `designer` | its design note, which the user reads before approving the prototype |
 | `product` | the decision log of the PRD (its §9) |
+| `investigator` | the bug's `## Reproduction` or `## Root cause` |
 
 - The comment and the pull request line read
   `Decided: <question> → <answer> (<why, one clause>)`, one per line.

@@ -667,7 +667,8 @@ class CheckKitTest(unittest.TestCase):
     def test_each_build_phase_has_its_procedure_in_its_skill_alone(self):
         for agent, skill, step in (("developer", "bir-implement", "## 2. Implement"),
                                    ("reviewer", "bir-review", "## 2. Review"),
-                                   ("deployer", "bir-deploy", "## 2. Merge")):
+                                   ("deployer", "bir-deploy", "## 2. Merge"),
+                                   ("investigator", "bir-investigate", "## 1. Find the root cause")):
             with self.subTest(agent=agent):
                 source, text = (BIR / f"kit/agents/{agent}.md").read_text(), (BIR / f"kit/skills/{skill}/SKILL.md").read_text()
                 self.assertIn(f"~/.bir/kit/skills/{skill}/SKILL.md", source)
@@ -703,6 +704,27 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual(agents, set(allowed))
         for action in ("edit", "shell", "skill"):
             self.assertIn(f'- action: {action}\n    resource: "*"\n    effect: deny', head)
+
+    def test_the_investigation_steps_live_in_bir_alone(self):
+        self.assertIn("## Investigate a bug", (BIR / "kit/agents/bir.md").read_text())
+        self.assertIn("`~/.bir/kit/agents/bir.md` from its *Investigate a bug* to its end",
+                      self.flat("kit/skills/bir-investigate/SKILL.md"))
+
+    def test_a_bug_is_groomed_only_once_the_user_agrees_with_its_cause(self):
+        steps = self.flat("kit/agents/bir.md")
+        self.assertIn("Never groom the bug without a yes to its root cause.", steps)
+        self.assertIn("The user disagrees with the root cause:", steps)
+        self.assertIn("The user disagrees with the root cause:", self.flat("kit/skills/bir-investigate/SKILL.md"))
+
+    def test_the_investigator_cannot_ship_a_fix(self):
+        head = (BIR / "kit/agents/investigator.md").read_text().split("\n---\n", 1)[0]
+        for command in ("git push*", "git commit*", "gh pr create*", "gh pr merge*", "gh pr review*", "gh issue close*"):
+            self.assertIn(f'resource: "{command}"\n    effect: deny', head, command)
+        self.assertIn('- action: subagent\n    resource: "*"\n    effect: deny', head)
+
+    def test_a_failed_verification_starts_no_investigation(self):
+        self.assertNotIn("investigator", self.ship_steps())
+        self.assertNotIn("investigator", (BIR / "kit/agents/tester.md").read_text())
 
     def test_bir_gives_the_designer_paths_and_no_content(self):
         main, designer = self.flat("kit/agents/bir.md"), self.flat("kit/agents/designer.md")
@@ -855,7 +877,7 @@ class CheckKitTest(unittest.TestCase):
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
             ("kit/LIFECYCLE.md", "**Evidence on request, with `bir-verify`:**"),
-            ("kit/agents/README.md", "The eight agent definitions"),
+            ("kit/agents/README.md", "The nine agent definitions"),
         ):
             with self.subTest(file=name):
                 path = BIR / name

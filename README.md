@@ -21,6 +21,7 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |
 | 🧪 **tester** | Checks each shipped story against its acceptance criteria |
+| 🔬 **investigator** | Finds the root cause of a bug and files it with its evidence |
 
 ```
 idea → PRD → prototype → stories → code → review → deploy → verify → QA
@@ -40,7 +41,7 @@ bir update
 ## Use it
 
 To specify a feature, start the `bir` agent in your project's folder (`claude --agent bir`, or pick it in OpenCode) and
-describe it in your own words. It creates the PRD and its prototype, then its stories, grooms them one at a time, and ships each one when you say so.
+describe it in your own words. It creates the PRD and its prototype, then its stories, grooms them one at a time, and ships each one when you say so. Describe a bug to it, and it has the root cause found and filed.
 
 For every step, open your coding agent in your project's folder and type:
 

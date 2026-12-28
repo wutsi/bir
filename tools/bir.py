@@ -63,7 +63,8 @@ CLAUDE_TOOLS = {
 SKILL_SOURCES = {
     "obra/superpowers": {
         "skills": ["brainstorming", "writing-plans", "using-git-worktrees", "subagent-driven-development",
-                   "executing-plans", "test-driven-development", "verification-before-completion"],
+                   "executing-plans", "test-driven-development", "verification-before-completion",
+                   "systematic-debugging"],
         "claude": ["claude", "plugin", "install", "superpowers@claude-plugins-official"],
         "opencode": {"opencode_plugin": "superpowers@git+https://github.com/obra/superpowers.git"},
         "opencode_config": "obra/superpowers",

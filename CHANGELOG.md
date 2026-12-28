@@ -7,6 +7,8 @@
   - It dispatches the `product`, then the `designer`, and brings you their
     questions.
   - It only orchestrates: it runs no skill and no command, and edits no file.
+  - Each agent works in its own context. `bir` keeps only your talk and the
+    agents' reports, and never opens the PRD or the prototype.
   - It handles no other step yet. Type the other commands in a plain session.
   - `bir-prd <feature>` in a plain session follows the same steps.
 - **The `product` no longer dispatches the `designer`.**

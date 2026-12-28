@@ -51,7 +51,13 @@ It holds:
 - its baseline;
 - the states to cover.
 
-Build in the brief's prototype directory, from the brief's baseline.
+For a PRD, the brief holds paths only: the PRD, the sections to read, the
+worktree and the prototype directory.
+Read the modules, the screens, the states and the sample data in the PRD.
+Take the baseline the skill names for a PRD (its *Build*).
+Such a brief is complete.
+
+Build in the brief's prototype directory, from that baseline.
 
 ## Decisions
 

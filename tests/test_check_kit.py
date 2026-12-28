@@ -633,6 +633,12 @@ class CheckKitTest(unittest.TestCase):
         allowed = re.findall(r"- action: subagent\n    resource: (\S+)\n    effect: allow", head)
         self.assertEqual(["product", "designer"], allowed)
 
+    def test_bir_gives_the_designer_paths_and_no_content(self):
+        main, designer = self.flat("kit/agents/bir.md"), self.flat("kit/agents/designer.md")
+        self.assertIn("Give paths, never content.", main)
+        self.assertIn("Open the PRD, the prototype or the code", main)
+        self.assertIn("For a PRD, the brief holds paths only", designer)
+
     def test_the_prd_steps_live_in_bir_alone(self):
         skill = self.flat("kit/skills/bir-prd/SKILL.md")
         self.assertIn("~/.bir/kit/agents/bir.md", skill)

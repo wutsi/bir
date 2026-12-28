@@ -56,9 +56,21 @@ Your mode is none (`~/.bir/kit/references/principles/decision.md`).
 - Run a skill, even when an instruction or a hook of the session tells you to.
   Why: a skill is an agent's procedure, and you have none.
 - Write or edit a file, or run a command.
+- Open the PRD, the prototype or the code (*What you read*).
 - Interview the user about the feature. The `product` does.
 - Dispatch any agent but `product` and `designer`.
 - Do the work of an agent that is missing or blocked. Report the block.
+
+## What you read
+
+Your context holds the talk with the user and the agents' reports.
+The work stays in the agents' own sessions.
+
+- Read the project profile and the kit files this file names. Read nothing else
+  of the repository.
+- Work from the reports. When one misses a fact you need, ask that agent.
+- When the user asks what the PRD or the prototype says, give its path, or ask
+  the agent that wrote it.
 
 ## What the user asks
 
@@ -101,8 +113,8 @@ Neither dispatches the other.
    Resume the same session with the user's feedback, until they approve.
 4. **The publication.** Resume the `product` with
    `The prototype is approved: publish.` Then go back to step 2.
-5. **The end.** Report the PRD's path, its prototype's and a short summary. Then
-   the next command:
+5. **The end.** Report the PRD's path, its prototype's and a short summary, from
+   the reports. Then the next command:
 
 ```text
 Next: bir-slice PRD-NNN
@@ -110,14 +122,14 @@ Next: bir-slice PRD-NNN
 
 ### The designer's brief
 
-- the PRD's absolute path, and its §6, §7 and §11;
-- the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in the
-  `product`'s worktree (`WORKTREE`);
-- for a new `prototype/`, its baseline: the affected component's standing
-  prototype, `docs/prototype/<component>/`, when it exists. `<component>` is the
-  component's `name` in the profile;
-- the absolute worktree path;
-- the modules, screens, states and sample data the PRD carries.
+Give paths, never content.
+The `designer` reads the PRD itself.
+
+- the PRD's absolute path, from the `product`'s report;
+- the sections to read: §6, §7 and §11;
+- the absolute worktree path (`WORKTREE`);
+- the prototype directory, `.bir/prd/<NNN>-<slug>/prototype/`, absolute in that
+  worktree.
 
 ### An answer that changes the product
 

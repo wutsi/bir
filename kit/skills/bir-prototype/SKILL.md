@@ -179,7 +179,7 @@ Build or update only what the change needs, in the prototype directory.
 
 An empty prototype folder starts as a copy of its baseline.
 
-- A brief names the baseline.
+- A brief names the baseline of a story.
 - For a PRD, it is the component's standing prototype,
   `docs/prototype/<component>/`, when there is one.
 - For a story, `story.md`, *The prototype directory*, says which.

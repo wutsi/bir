@@ -12,7 +12,7 @@ permissions, the review rules) is [`WORKFLOW.md`](WORKFLOW.md).
 In a plain session, `bir-prd <feature>` does the same.
 
 `bir` dispatches the `product`, then the `designer`, and brings you their questions.
-It handles this step only: the next ones run in a plain session.
+It handles this step and the next one: the others run in a plain session.
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
@@ -45,7 +45,9 @@ All four live on the `bir` branch, at these paths ([`references/records.md`](ref
 
 ## 2 · Slice it into stories
 
-**You say:** `bir-slice PRD-<NNN>`
+**You say:** yes, when `bir` offers to slice the PRD, or "slice PRD-<NNN>".
+`bir` dispatches the `product` for it, in a new session.
+In a plain session, `bir-slice PRD-<NNN>` does the same in that session.
 
 **The agent does:** Reads the PRD as a slicing brief and cuts it into vertical slices. Each slice delivers something a
 user can see and is small enough for one plan. It files an epic and its sub-issues in dependency order.

@@ -7,8 +7,8 @@ path on the repository's `bir` branch, an orphan branch never merged and never r
 
 | Record                         | Path                                           | Written by                                         |
 |--------------------------------|------------------------------------------------|----------------------------------------------------|
-| The PRD index                  | `.bir/prd/README.md`                           | the `product` agent (its row), `bir-slice` (its Story) |
-| A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent; `bir-slice` (§11)                    |
+| The PRD index                  | `.bir/prd/README.md`                           | the `product` agent (its row, and its Story through `bir-slice`) |
+| A PRD                          | `.bir/prd/<NNN>-<slug>/README.md`, `images/`   | the `product` agent (§11 through `bir-slice`)           |
 | A PRD's prototype              | `.bir/prd/<NNN>-<slug>/prototype/`             | the designer, published by the `product` agent; the `bir-prototype` skill |
 | A story's prototype            | `.bir/stories/<id>/prototype/`                 | the designer, published by the analyst; the `bir-prototype` skill |
 | A plan                         | `.bir/prd/<NNN>-<slug>/plans/`, `.bir/plans/`  | the analyst                                        |

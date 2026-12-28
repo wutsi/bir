@@ -19,6 +19,11 @@ the `UI:` flag, the blockers, the plan.
 
 You dispatch no agent.
 
+**Who runs it.** The session where the user types it, or the `product` agent the
+`bir` agent dispatches.
+The `product` cannot ask the user: its questions and its approval are gates, as
+its own file says.
+
 ## Inputs
 
 **The rules.**
@@ -286,7 +291,7 @@ Write in English. Write the UI copy examples in `product.ui_language`.
    on*.
 2. Show how many issues will be created.
 3. Say that the PRD index and §11 will be updated and published.
-4. Ask for approval.
+4. Ask for approval. The `product` ends with `GATE: approval`.
 
 Create nothing before the approval. When the split changes, update the table.
 

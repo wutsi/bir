@@ -7,7 +7,7 @@
 You file the idea. The squad takes it to production.
 
 New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artifacts/HOW-BIR-WORKS.html) is a
-22-slide overview of the squad, the board and the flow. More in [the artifacts](https://wutsi.github.io/bir/artifacts/).
+23-slide overview of the squad, the board and the flow. More in [the artifacts](https://wutsi.github.io/bir/artifacts/).
 
 ## The squad
 
@@ -81,7 +81,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 ```
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
-│   ├── agents/               the eight agents, one harness-neutral prompt each
+│   ├── agents/               the nine agents, one harness-neutral prompt each
 │   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web

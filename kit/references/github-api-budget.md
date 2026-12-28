@@ -1,7 +1,6 @@
 # GitHub API budget
 
-**Audience:** every agent that reads or writes the board, an issue or a pull request — `analyst`, `developer`,
-`reviewer`, `deployer`, `tester`, `investigator` — and the `bir-story`, `bir-ship-sprint` and `bir-slice` skills. The IDs below (`GHB-1`, …) are the
+**Audience:** every agent and skill that reads or writes the board, an issue or a pull request. The IDs below (`GHB-1`, …) are the
 vocabulary a report cites.
 
 **Why:** the token every agent shares gets **5000 GraphQL points per hour** and **5000 REST requests per hour** (search

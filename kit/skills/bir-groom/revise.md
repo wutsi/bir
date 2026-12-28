@@ -68,6 +68,9 @@ After a no the defect stands, so the orchestrator stops the story.
 
 A revision that only changes steps, constraints or scripts needs no approval.
 
+A term the user settles during a revision goes in the story's `## Glossary`
+section, as *1. Enrich* says.
+
 ## 3. A story in testing
 
 A story in `tracker.statuses.in_testing` has merged code.

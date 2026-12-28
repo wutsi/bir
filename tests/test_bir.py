@@ -101,6 +101,22 @@ class BirTest(ScratchHome):
         self.assertIn("disallowedTools: Edit, Write, NotebookEdit, Bash, Skill\n", header)
         self.assertNotIn("\nmain:", header)
 
+    def test_every_agent_but_bir_is_a_subagent(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        modes = {}
+        for path in (self.home / ".config/opencode/agents").glob("*.md"):
+            header = path.read_text().split("\n---\n", 1)[0]
+            modes[path.stem] = [line for line in header.split("\n") if line.startswith("mode:")]
+        self.assertEqual(["mode: primary"], modes.pop("bir"))
+        self.assertIn("designer", modes)
+        self.assertEqual({name: ["mode: subagent"] for name in modes}, modes)
+
+    def test_only_the_product_may_edit_the_glossary(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        rule = '  - action: edit\n    resource: "*GLOSSARY.md"\n    effect: allow\n'
+        agents = (self.home / ".agents/agents").glob("*.md")
+        self.assertEqual(["product"], [path.stem for path in agents if rule in path.read_text()])
+
     def test_the_product_launches_no_subagent(self):
         self.assertEqual(0, self.bir("install").returncode)
         header = (self.home / ".agents/agents/product.md").read_text().split("\n---\n", 1)[0]

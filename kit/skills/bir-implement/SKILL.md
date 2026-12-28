@@ -77,6 +77,8 @@ On any resume, run `git fetch origin` first. Read the branch against the fetched
 | the last review starts `Round n — Changes requested (author)` or `Final — Changes requested`, and every finding has your answer since | `OUTCOME: done`, `NEXT: review <pr-number>`: the pass is done (the answers are its last step) |
 | the latest review approves the head, and the deployer's handoff comment (its footer names the deployer, it carries `NEXT: implement <id>`) is newer than it | *Address a conflict handoff* |
 | any other reviewed PR | `OUTCOME: blocked`, the review state in `NOTES` |
+| in backlog or triaged, or linking no plan | `OUTCOME: blocked`, `NEXT: bir-groom <id>` |
+| any other story | `OUTCOME: blocked`, its status in `NOTES` |
 
 **The last review** is the reviewer's: the last one whose body starts
 `Round <n> — ` or `Final — `.
@@ -240,7 +242,8 @@ documentation, UI language, formatting helpers and assertion library.
   size budget (`DOC-3`, `DOC-7`).
 
 **The glossary**, when it exists (`GLOSSARY.md`).
-Name what you add after its terms, or the PRD's §10 proposals.
+Name what you add after its terms, the story's `## Glossary` section, or the
+PRD's §10 proposals.
 What you add includes types, functions, tables, columns, endpoints, events,
 fields, test names and UI copy.
 

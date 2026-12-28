@@ -14,7 +14,7 @@ Here, the word always means an agent principle.
 
 ## How to read them
 
-- Every agent reads every file of this folder before it acts
+- Every dispatched agent reads every file of this folder before it acts
   ([`../agent-contract.md`](../agent-contract.md), *Start*).
 - The agent's own file adds what is its own, such as its mode. It never restates
   a rule.
@@ -35,8 +35,9 @@ A skill that runs in the session reads these files too:
 | `bir-retro-sprint` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
 | `bir-story`, `bir-ship-sprint` | all of them | none: it relays an agent's question, and never answers it |
 
-An entry skill (`bir-prd`, `bir-investigate`, `bir-groom`, `bir-ship`) leaves
-them to the agent or the skill it starts.
+An entry skill leaves them to the agent or the skill it starts.
+The entry skills are `bir-prd`, `bir-investigate`, `bir-groom`,
+`bir-implement`, `bir-review`, `bir-deploy` and `bir-ship`.
 
 ## Adding one
 

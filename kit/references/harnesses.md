@@ -40,7 +40,7 @@ Never copy an example value, and never guess.
 | Background shell (the sprint alarm, a gate's timer) | `shell` with `background: true` | `Bash` with `run_in_background: true` |
 | Liveness (a sprint phase past its deadline) | none: the signs of progress alone | the background agent's task status: running or finished |
 | Notification (a gate opened) | none: the gate is only shown | the `PushNotification` tool, when the session has it; none otherwise |
-| Nesting limit | `experimental.subagent_depth` in `opencode.jsonc`, default 1 | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, default 3; an agent whose `tools:` omits `Agent` cannot dispatch |
+| Nesting limit | `experimental.subagent_depth` in `opencode.jsonc`, default 1 | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, default 3; an agent whose `disallowedTools` lists `Agent` cannot dispatch |
 | The source's `permissions:` | rendered verbatim, enforced | rendered as `disallowedTools` for an action denied outright (no subagents, no edits, no shell, no questions, no skills); path- and command-bound rules hold as instructions only |
 
 ## What holds where
@@ -86,4 +86,4 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`bir-slice`, `bir-prd`, `bir-prototype`, `bir-verify`, `bir-ship-sprint`, `bir-retro-sprint`) names the session's agent, never the skill.
+- **A skill run in the session** (`bir-slice`, `bir-prototype`, `bir-verify`, `bir-ship-sprint`, `bir-retro-sprint`) names the session's agent, never the skill.

@@ -10,8 +10,8 @@ skill hardcodes a board, a field id or a status label.
 
 | Status key | Who moves it | What it means |
 | --- | --- | --- |
-| `backlog` | you | the story is filed |
-| `triaged` | you | the story is worth grooming |
+| `backlog` | you, or the slicing of a PRD | the story is filed |
+| `triaged` | you, or the `investigator` for a bug it files | the story is worth grooming |
 | `ready` | `analyst` | enriched, prototype approved for a UI story, plan on the `bir` branch |
 | `in_progress` | `developer` | the story branch is being worked |
 | `review` | `developer` | the pull request is open and references the story |
@@ -46,14 +46,14 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, the analyst, `bir-ship-sprint` and `bir-retro-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's prototype under `.bir/stories/<id>/prototype/`, the plans and their QA scripts under `.bir/plans/` and `.bir/prd/<NNN>-<slug>/plans/`, each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, `bir-ship-sprint` and `bir-retro-sprint` |
 
 ## The agents
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
 | `bir` | Talks with you, and orchestrates the other eight agents to create a PRD and its prototype, slice it into stories, groom them, ship each one and investigate a bug | the main agent of the session, never a subagent; may launch only those eight; ships a story only when you ask or say yes; runs no skill and no shell command, and edits no file |
-| `product` | Writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories, once you approved the split | may edit only the PRD folder and run shell commands; launches no agent; files stories in the backlog only, never grooms one, never writes production code or a plan |
+| `product` | Writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories, once you approved the split; adds the terms of a PRD or a groomed story to the glossary, once you reviewed their words | may edit only the PRD folder and, once you reviewed the entries, `GLOSSARY.md` in a pull request you merge; may run shell commands; launches no agent; files stories in the backlog only, never grooms one, never writes production code or a plan |
 | `analyst` | Enriches the story, hands it off when it needs a prototype, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit and run shell commands; launches no agent; never implements the story |
 | `designer` | Builds or updates the static prototype | writes only under a PRD's `.bir/prd/<NNN>-<slug>/prototype/` or a story's `.bir/stories/<id>/prototype/`; no production code, no git, no issue edits; launched by `bir` or by the session running the skill, never by you; others own the files it does not write: the PRD folder and index for the `product` agent, the issue and the plan for the analyst |
 | `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
@@ -67,7 +67,10 @@ The skill is the supported way to run an agent: `bir-investigate`, `bir-groom`, 
 relay the agent's gates. The `bir` agent dispatches the eight others; `bir-prd`, `bir-investigate`, `bir-groom` and `bir-ship <story-id>` have a plain
 session do the same. Every agent's `description` says who dispatches it, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
-own. Starting one other than `bir` by hand (not the `designer`, which is subagent-only) is possible and degraded.
+own.
+Every agent except `bir` is subagent-only, so OpenCode never offers it as a
+session's main agent.
+Claude Code can still start one by hand, and that run is degraded.
 It attributes its work to the harness and model it is certain of, otherwise `unknown` (`references/harnesses.md`).
 It runs on the harness's default model, and nothing relays its gates.
 
@@ -79,23 +82,23 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | Limit | OpenCode | Claude Code |
 | --- | --- | --- |
 | `product`, `analyst`, `designer`, `deployer`, `tester` and `investigator` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
+| Every agent except `bir` runs only as a subagent | enforced (`mode: subagent`) | instruction only |
 | `bir` is never a subagent | enforced (`mode: primary`) | instruction only |
 | `bir` edits no file, runs no command and loads no skill | enforced | enforced (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`, `Bash`, `Skill`) |
-| `product` edits only `.bir/prd/`; `designer` only a PRD's and a story's `prototype/` | enforced | instruction only |
+| `product` edits only `.bir/prd/` and `GLOSSARY.md`; `designer` only a PRD's and a story's `prototype/` | enforced | instruction only |
 | Which subagents may launch: `bir` the eight others, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
 | The `reviewer` edits no file and never commits, pushes or merges | enforced on the edit tools; `git commit`, `git push`, `git merge` and `gh pr merge` denied on their text, as in the row above; a file written through the shell (`sed -i`, a redirect): instruction only | enforced on the edit tools (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`); commands and shell writes: instruction only |
 | The `designer` runs no shell command beyond its checks and renders, touches no git and edits no issue or plan; the `product` agent's `.bir/prd/` also covers the PRD's `prototype/` | instruction only | instruction only |
-| No agent writes `GLOSSARY.md`, nor loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `bir-prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
+| No agent but the `product` writes `GLOSSARY.md`, and none loads `grill-with-docs` or `domain-modeling` | instruction only; `bir skills` installs `grilling` alone; the `bir-prd` skill undoes a write before the PRD, the developer before a push, and the reviewer flags one in a PR | instruction only; the `mattpocock-skills` plugin brings both skills, so the same three checks are what hold |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; only the tester moves a story to done, and only a fully verified one; the review rounds | instruction only | instruction only |
 
-Only the first and the third rows hold on both harnesses. Against a command phrased differently, only the repository's GitHub rules
+Only the first and the fourth rows hold on both harnesses. Against a command phrased differently, only the repository's GitHub rules
 (layer 1) hold. GitHub cannot hold per-agent limits while every agent works under one identity, so the last two rows
 are conventions: the checks inside the flow (the reviewer's approval of the exact head, the merge's
 `--match-head-commit`) catch a mistake, not a determined bypass. Review the pull request.
 
-Where each limit holds — the repository's GitHub rules, the rendered agent frontmatter, or the instructions alone —
-is in [*What holds where*](references/harnesses.md#what-holds-where). Models are set per harness, never in the agent
+Models are set per harness, never in the agent
 sources: OpenCode's in the project's `opencode.jsonc` (`agents.<id>.model`), Claude Code's in the profile's
 `agent_models.claude`.
 

@@ -50,6 +50,7 @@ Nothing is dropped silently.
 
 If the diff is too large for one pass, review it in passes yourself, and say so.
 Never spawn a subagent to review part of it.
+The explore helper may only locate code for you.
 
 **Anchors.**
 Every finding carries an anchor: `F1`, `F2`, ….

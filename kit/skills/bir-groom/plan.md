@@ -67,7 +67,7 @@ Change the plan, never the rule.
 
 **The glossary.**
 Name the new types, tables, endpoints, events and fields after the glossary's
-terms.
+terms, and those of the story's `## Glossary` section.
 Where the code the plan touches already uses an avoided word, say so in the
 **Review Focus**.
 Never plan a rename the story does not ask for.

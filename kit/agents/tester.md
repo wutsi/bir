@@ -1,6 +1,7 @@
 ---
 name: tester
 description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`), or by `bir-ship-sprint`, never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
+mode: subagent
 permissions:
     -   action: edit
         resource: "*"

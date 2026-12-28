@@ -21,23 +21,6 @@ Thirteen skills ship with this repository. These are the words a user types:
 
 `bir-ship` owns no procedure.
 It reads the file it names and follows it.
-The rest of this page is about the skills that do the work:
-
-- `bir-story` and `bir-ship-sprint` are the entry points that drive the
-  [story agents](../agents/README.md).
-- `bir-prd` is the procedure the `product` agent runs. It writes the product
-  requirements document a feature is designed and planned from.
-- `bir-groom` is the procedure the `analyst` runs, to groom a story or revise
-  its plan.
-- `bir-implement`, `bir-review` and `bir-deploy` are the procedures of the
-  `developer`, the `reviewer` and the `deployer`.
-- `bir-slice` cuts that document into an epic and its vertical-slice stories.
-- `bir-prototype` designs the UI of a PRD or a story, before the plan. The
-  `designer` agent follows it too.
-- `bir-investigate` is the procedure of the `investigator`. It finds a bug's
-  root cause and files it as a story for `bir-groom`.
-- `bir-verify` checks a story's acceptance criteria and reports the evidence.
-- `bir-retro-sprint` reads a finished sprint's events log and writes its retro.
 
 The agents need rendering, and the skills do not.
 `tools/bir.py install` links each skill into the harness's user skills
@@ -88,6 +71,8 @@ What each one does:
     `designer` build it, and gets the user's approval.
   - The `analyst` then writes the plan, publishes it and moves the story to
     Ready.
+  - When the story needs new glossary terms, the `product` has the user review
+    them. It then opens a pull request on `GLOSSARY.md`.
 - **`bir-implement`**
   - The `developer` codes the plan with tests, on the story's branch, and opens
     the pull request.
@@ -148,26 +133,6 @@ Each agent ends with a report in the shape of
 [`../agent-report.md`](../agent-report.md).
 That file is a template, and is never edited.
 
-The other skills are not orchestrators:
-
-- `bir-prd` is the `product` agent's procedure. The agent asks the user its
-  questions, runs the skill and writes the document. For a UI feature, the
-  `bir` agent has the designer build the prototype.
-- `bir-groom` is the `analyst` agent's procedure. The `bir` agent, or the
-  session, relays its questions and dispatches the designer.
-- `bir-implement`, `bir-review` and `bir-deploy` are the procedures of the
-  `developer`, the `reviewer` and the `deployer`. The session dispatches the
-  agent and relays its questions.
-- `bir-slice` runs where it is invoked, or in the `product` that `bir`
-  dispatches. It asks for the split's approval, and dispatches no agent.
-- `bir-investigate` is the `investigator` agent's procedure. The `bir` agent, or
-  the session, relays its questions and leaves the root cause to the user.
-- `bir-prototype` runs where it is invoked. It dispatches no agent, and leaves
-  `bir-groom` to the user.
-- `bir-verify` runs where it is invoked. It dispatches no agent, and leaves the
-  QA decision to the user.
-- `bir-retro-sprint` reads and proposes. It writes only the retro.
-
 ## Running them
 
 The literal prompt is enough.
@@ -190,7 +155,6 @@ The longer prompts still work:
 ```text
 Run the bir-story skill for ship 123
 Run the bir-ship-sprint skill for 123 127
-Run the product agent for reschedule a visit
 Run the prd-to-story skill for PRD-001   (bir-slice's old name)
 ```
 
@@ -220,7 +184,7 @@ The `product` returns its questions as gates, and its dispatcher relays them.
 - It loads `brainstorming` and `grilling`. A missing skill is a stop, not a
   fallback.
 - The `product` agent reads `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` before
-  it runs the skill, and writes none.
+  it runs the skill. It writes none of them before the user approves the PRD.
 - It skips a project document that does not exist yet.
 
 `bir-investigate` loads `superpowers:systematic-debugging`.

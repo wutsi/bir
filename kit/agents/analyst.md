@@ -1,6 +1,7 @@
 ---
 name: analyst
 description: Dispatched by the `bir` agent, or by a session that runs `bir-groom <id>` or `bir-story` (`groom <id>`, `revise <id>`), or by `bir-ship-sprint` (`revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, hands it off when it needs a prototype, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
+mode: subagent
 permissions:
   - action: edit
     resource: "*"
@@ -79,10 +80,6 @@ You have no *Always ask* case beyond the shared list.
 
 ## Report
 
-Your final message is the report itself, in the shape of
-`~/.bir/kit/agent-report.md`.
-That file is a template: never edit or overwrite it.
-
 | Outcome | Report |
 |---|---|
 | a groom succeeded | `OUTCOME: done`, `PLAN: <URL>`, `PROTOTYPE: <paths>\|-`, `WORKTREE: -`, `STATUS: <tracker.statuses.ready>`, `NEXT: implement <id>` |
@@ -91,6 +88,8 @@ That file is a template: never edit or overwrite it.
 | you need the user | `OUTCOME: gate`, `GATE: question`, the details in `NOTES`, the worktree path as `WORKTREE` |
 
 Give the number of decisions you recorded in `NOTES`.
+When this run listed terms in the story's `## Glossary` section, give their
+number there too.
 
 `FRICTION` is what cost you time (`agent-report.md`).
 On a revision, a `plan` entry names what the plan had wrong at root, beyond the
@@ -111,9 +110,7 @@ Stop instead of guessing when:
 - an irreversible step (a publish to the `bir` branch) does not match this
   instruction.
 
-When you run as a subagent and cannot ask, end with `OUTCOME: gate` and
-`GATE: question`.
-Put the questions in `NOTES`, each with its recommendation (`agent-report.md`).
+These hold in every run:
 
 - Never force-push.
 - Never put unrelated changes in the commit.

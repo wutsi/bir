@@ -100,6 +100,7 @@ It stays compatible with whichever of them deploys first (`API-3`, `API-5`).
 What the diff adds is named in one of these:
 
 - the glossary's terms (`GLOSSARY.md`, when the file exists);
+- the terms of the story's `## Glossary` section;
 - the names the story's PRD proposes in its §10.
 
 A word from a term's `_Avoid_` list:
@@ -111,7 +112,7 @@ A word from a term's `_Avoid_` list:
 
 A diff that touches `GLOSSARY.md`, or adds another `GLOSSARY.md` or
 `GLOSSARY-MAP.md`, is a finding.
-Why: the glossary is the user's, never changed in a PR
+Why: a story's pull request never changes the glossary
 (`~/.bir/kit/references/README.md`, *The glossary*).
 
 Existing code the diff does not change is out of scope.

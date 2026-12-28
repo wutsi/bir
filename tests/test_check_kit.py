@@ -15,7 +15,7 @@ _spec = importlib.util.spec_from_file_location("check_kit", BIR / "kit/scripts/c
 check_kit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_kit)
 
-AGENT = "---\nname: x\ndescription: Dispatched by the story skill\n---\n# a\n\nOUTCOME: done\n"
+AGENT = "---\nname: x\ndescription: Dispatched by the story skill\nmode: subagent\n---\n# a\n\nOUTCOME: done\n"
 SKILL = "# s\n\nOUTCOME: staged\n\nReport `staged` when the chain stops at the review.\n"
 PROFILE = """# profile
 
@@ -410,8 +410,13 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([], self.findings())
 
     def test_source_with_a_harness_key(self):
-        self.write("kit/agents/x.md", AGENT.replace("\n---\n#", "\nmode: all\n---\n#", 1))
-        self.assertTrue(any("frontmatter key 'mode'" in f for f in self.findings()))
+        self.write("kit/agents/x.md", AGENT.replace("\n---\n#", "\ntools: Read\n---\n#", 1))
+        self.assertTrue(any("frontmatter key 'tools'" in f for f in self.findings()))
+
+    def test_an_agent_names_one_of_the_two_modes(self):
+        for mode in ("", "mode: all\n"):
+            self.write("kit/agents/x.md", AGENT.replace("mode: subagent\n", mode, 1))
+            self.assertTrue(any("is not `primary` or `subagent`" in f for f in self.findings()), mode)
 
     def test_kit_alone_is_clean(self):
         self.assertEqual([], check_kit.main(None, self.bir))
@@ -498,7 +503,7 @@ class CheckKitTest(unittest.TestCase):
 
     def test_qa_left_counts_every_unticked_item(self):
         # A checklist from before manual QA has `ui`/`api` items with no suffix: they are still the user's to check.
-        for name in ("kit/skills/bir-story/SKILL.md", "kit/skills/bir-ship/SKILL.md", "kit/skills/bir-ship-sprint/SKILL.md"):
+        for name in ("kit/skills/bir-story/SKILL.md", "kit/agents/bir.md", "kit/skills/bir-ship-sprint/SKILL.md"):
             text = (BIR / name).read_text()
             self.assertNotIn("`(manual)` items\nleft", text, name)
             self.assertNotIn("`(manual)` QA items left", text, name)
@@ -748,7 +753,7 @@ class CheckKitTest(unittest.TestCase):
         self.assertNotIn("The prototype is approved: publish.", skill)
 
     def test_the_main_agent_says_it_is_never_dispatched(self):
-        main = AGENT.replace("description: Dispatched by the story skill", "main: true\ndescription: The main agent")
+        main = AGENT.replace("description: Dispatched by the story skill\nmode: subagent", "description: The main agent\nmode: primary")
         self.write("kit/agents/x.md", main)
         self.assertIn("kit/agents/x.md: the main agent's description must say it is `never dispatched`", self.findings())
         self.write("kit/agents/x.md", main.replace("The main agent", "The main agent, never dispatched"))

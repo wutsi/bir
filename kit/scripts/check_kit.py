@@ -260,13 +260,13 @@ def check_retired_profile_keys(root: Path, project: Path) -> list[str]:
 
 def check_agent_dispatcher(root: Path) -> list[str]:
     """Every agent's description names who dispatches it: a harness matches that text when it picks an agent, and the
-    main model must not choose one of these on its own. The main agent (`main: true`) is the exception: nobody
+    main model must not choose one of these on its own. The main agent (`mode: primary`) is the exception: nobody
     dispatches it, and its description says so."""
     findings = []
     for path in _agent_files(root):
         text = path.read_text()
         match = re.search(r"^description:\s*(.*)$", text, re.MULTILINE)
-        if re.search(r"^main:\s*true$", text.split("\n---\n", 1)[0], re.MULTILINE):
+        if re.search(r"^mode:\s*primary$", text.split("\n---\n", 1)[0], re.MULTILINE):
             if match and "never dispatched" not in match.group(1):
                 findings.append(f"{_rel(path, root)}: the main agent's description must say it is `never dispatched`")
             continue
@@ -683,22 +683,28 @@ def check_no_shadow(root: Path, project: Path) -> list[str]:
     ]
 
 
-NEUTRAL_KEYS = {"name", "description", "subagent_only", "main", "permissions"}
+NEUTRAL_KEYS = {"name", "description", "mode", "permissions"}
+AGENT_MODES = {"primary", "subagent"}
 
 
 def check_agent_frontmatter(root: Path) -> list[str]:
-    """Agent sources use only the neutral frontmatter keys the installer renders."""
+    """Agent sources use only the neutral frontmatter keys the installer renders, and name their mode."""
     findings = []
     for path in _agent_files(root):
         lines = _read(path)
         if path.name == "README.md" or not lines or lines[0] != "---":
             continue
+        mode = None
         for line in lines[1:]:
             if line == "---":
                 break
             key = line.split(":", 1)[0]
+            if key == "mode":
+                mode = line.split(":", 1)[1].strip()
             if line and not line.startswith(" ") and key not in NEUTRAL_KEYS:
                 findings.append(f"{_rel(path, root)}: frontmatter key {key!r} is not in the neutral format")
+        if mode not in AGENT_MODES:
+            findings.append(f"{_rel(path, root)}: frontmatter mode {mode!r} is not `primary` or `subagent`")
     return findings
 
 

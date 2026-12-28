@@ -1,6 +1,6 @@
 ---
 name: bir-ship-sprint
-description: Use when asked to ship a whole sprint — every story in Ready, several lanes in parallel with merges serialized — e.g. "ship the sprint", "ship all ready stories", "run the sprint", "bir-ship-sprint". Not for one story (use `bir-story`'s `ship`).
+description: Use when asked to ship a whole sprint — every story in Ready, several lanes in parallel with merges serialized — e.g. "ship the sprint", "ship all ready stories", "run the sprint", "bir-ship-sprint". Not for one story (use `bir-ship <story-id>`).
 ---
 
 # Ship sprint
@@ -234,6 +234,10 @@ Two outcomes need nothing more from you:
   asking the user (`~/.bir/kit/references/principles/decision.md`);
 - an analyst's `OUTCOME: handoff`, `NEXT: build the prototype` goes to the
   `designer`.
+
+Never dispatch the `product` for the glossary terms a revision lists.
+They stay in the story's `## Glossary` section. Name them in your *Report*.
+Why: an entry needs the user's own review, and a sprint can run without them.
 
 If the script finds no readable report, resume the session and ask for its
 report.

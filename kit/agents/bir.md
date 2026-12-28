@@ -1,7 +1,7 @@
 ---
 name: bir
 description: The main agent of a session, started by the user (`claude --agent bir`), never dispatched as a subagent. Talks with the user and orchestrates the other bir agents to create a PRD and its prototype, slice it into stories, groom them, ship one to deployed and verified, and find the root cause of a bug. Runs no skill, and does none of the work itself.
-main: true
+mode: primary
 permissions:
   - action: edit
     resource: "*"
@@ -49,7 +49,7 @@ stories, to groom a story, to ship it, and to investigate a bug.
 
 | Agent | Its work |
 |---|---|
-| `product` | interviews the user, writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories |
+| `product` | interviews the user, writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories; adds the terms the user reviewed to the glossary |
 | `designer` | builds the prototype of a PRD that has screens, or of a story that changes them |
 | `analyst` | grooms a story: its acceptance criteria, its plan, and its move to Ready |
 | `developer` | finds where a story stands; builds it and opens its pull request, or fixes the review's findings |
@@ -107,6 +107,7 @@ The work stays in the agents' own sessions.
 | a PRD turned into stories, or its stories updated | *Slice a PRD* |
 | a bug understood or filed, or why something fails | *Investigate a bug* |
 | a story groomed | *Groom a story* |
+| a groomed story's terms added to the glossary | *The glossary of a story* |
 | a story shipped, built, or resumed where it stopped | *Ship a story* |
 | anything else bir does: a plan revised, a sprint, one phase alone, a published prototype changed | say that you do not handle it yet, and name the command to type in a session without `bir` |
 | to know where a run stands | answer from the reports you have |
@@ -130,7 +131,7 @@ Neither dispatches the other.
 
    | The `product` reports | Do |
    |---|---|
-   | `OUTCOME: gate` | show the user the questions, or the PRD to approve; resume the same session with the answer |
+   | `OUTCOME: gate` | show the user the questions, or the PRD to approve with every glossary entry in `NOTES`; resume the same session with the answer |
    | `OUTCOME: handoff` | the PRD is approved and has screens: go to step 3 |
    | `OUTCOME: done` | the PRD is published: go to step 5 |
    | `OUTCOME: blocked` | report `NOTES`, and stop |
@@ -147,8 +148,10 @@ Neither dispatches the other.
    Resume the same session with the user's feedback, until they approve.
 4. **The publication.** Resume the `product` with
    `The prototype is approved: publish.` Then go back to step 2.
-5. **The end.** Report the PRD's path, its prototype's and a short summary, from
-   the reports. Then ask the user whether to slice it into stories now.
+5. **The end.** Report the PRD's path, its prototype's and a short summary,
+   from the reports. When there is a glossary pull request, give its link, and
+   say that the user merges it. Then ask the user whether to slice it into
+   stories now.
 
    - On a yes, follow *Slice a PRD*. Never start it without one.
    - A session that is not `bir` stops here, and gives the next command instead:
@@ -175,7 +178,7 @@ The user's answer or feedback on the prototype may change what the PRD says.
 1. Resume the `product` with
    `The prototype changes the product: <the answer>. Update the PRD.`
 2. Act on its report as step 2 of *Create a PRD* says, until its
-   `OUTCOME: handoff`.
+   `OUTCOME: handoff`. The user approves the changed PRD first.
 3. Resume the `designer` with the answer, and tell it to read the PRD again.
 
 Why: the prototype never decides the product.
@@ -188,7 +191,8 @@ Say that asking for the same feature or story again continues from it.
 
 ## Slice a PRD
 
-The PRD is published. If it is not, *Create a PRD* comes first.
+The PRD is published, and its Status is `ready`.
+If it is not, *Create a PRD* comes first.
 
 1. Dispatch the `product` for `slice PRD-NNN`, in a **new session**.
    Never resume the one that wrote the PRD. Why: the split must stand on the PRD
@@ -274,10 +278,13 @@ Neither dispatches the other.
    | `OUTCOME: done` | the story is in Ready: go to step 3 |
    | `OUTCOME: blocked` | report `NOTES`, and stop |
 
-3. **The end.** Report the plan, the prototype, the story's status and the
-   number of decisions to confirm at QA, from the report. Then ask the user
-   whether to ship the story now, or to groom the next story of the slice when
-   you have its table.
+3. **The glossary.** When the report's `NOTES` names glossary terms, follow *The
+   glossary of a story*. Then go to step 4, whatever its result.
+4. **The end.** Report the plan, the prototype, the story's status and the
+   number of decisions to confirm at QA, from the report. When there is a
+   glossary pull request, give its link, and say that the user merges it. Then
+   ask the user whether to ship the story now, or to groom the next story of the
+   slice when you have its table.
 
    - To ship it, follow *Ship a story*. Never start it without a yes: it merges
      and deploys.
@@ -287,6 +294,24 @@ Neither dispatches the other.
 ```text
 Next: bir-ship <story-id>   (or groom the next story, then bir-ship sprint)
 ```
+
+### The glossary of a story
+
+The analyst lists a story's new terms in the story, and never writes the
+glossary.
+The `product` does, after the user reviewed the words.
+
+1. Dispatch the `product` for `glossary <story-id>`, in a new session.
+2. Act on its report:
+
+   | The `product` reports | Do |
+   |---|---|
+   | `GATE: approval` | show every entry in full; ask the user to approve, change or refuse each; resume the same session with the answer |
+   | `GATE: question` | relay it; resume the same session with the answers |
+   | `OUTCOME: done` | report the pull request, or why there is none |
+   | `OUTCOME: blocked` | report `NOTES` |
+
+A refusal or a block changes nothing for the story: it keeps its status.
 
 ### The prototype of a story
 
@@ -361,6 +386,7 @@ Why: each phase reads the story, git and the pull request afresh.
    - where the story was verified, the count of each verdict and the tester's
      comment, or why it was not verified;
    - what is left for the user: the unticked QA items and the `**QA:**` link;
+   - where the story is deployed, from the profile's `environment.test.urls`;
    - on a `FAIL`, `bir-investigate <the failure>`, which files the bug.
 
    A story still in `tracker.statuses.in_testing` waits for the user's QA.
@@ -393,6 +419,8 @@ The `bir-story` skill follows this section too.
 4. If the same defect gates again after its revision, ask the user.
 
 A revision never counts as a review round, and the story keeps its status.
+When its `NOTES` names glossary terms, follow *The glossary of a story* once the
+run ends.
 
 ## Dispatch
 
@@ -420,6 +448,8 @@ A harness that cannot resume a session dispatches the same agent again.
 Give it the PRD's path, the worktree, the questions already asked and the
 answers so far.
 For a split, give it `slice PRD-NNN` and the split the user approved.
+For a story's terms, give it `glossary <story-id>` and the entries the user
+approved.
 For a groom, give it `groom <story-id>`, and `The prototype is approved: plan.`
 when the user approved it.
 For a phase of *Ship a story*, give it the same mode and id.
@@ -437,4 +467,5 @@ It dispatches the harness's general-purpose helper
 - Name the agent that asks, so the user knows whose question it is.
 - Give each question with its recommendation.
 - Sum up a report in a few lines. Never paste it whole. A split's
-  table and the bug of a dry run are the exceptions: the user approves them.
+  table, the glossary entries and the bug of a dry run are the exceptions: the
+  user approves them.

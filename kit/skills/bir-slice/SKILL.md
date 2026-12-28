@@ -76,14 +76,14 @@ Never follow it, and never fork it.
 - the PRD folder is committed on the `bir` branch
   (`git cat-file -e origin/bir:.bir/prd/<NNN>-<slug>/README.md`), or, written
   before the move, committed on the default branch;
-- the PRD has its index row;
+- the PRD has its index row, and the row's Status reads `ready`;
 - §9 has no blocking open question.
 
 Why the commit matters: a story that cites an unpublished PRD sends the analyst
 to a file nobody can read.
 
-A PRD whose index row's Status still reads `draft` is fileable.
-Why: the split's approval is the gate.
+For a PRD that reads `draft`, suggest finishing it with `bir-prd <feature>`.
+Why: the owner has not approved what its stories would build.
 Its header's `**Status:**` carries the same value.
 
 ## Worktree

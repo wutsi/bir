@@ -1,6 +1,7 @@
 ---
 name: investigator
 description: Dispatched by the `bir` agent, or by a session that runs `bir-investigate <symptom or issue-id>`, never chosen directly. Reproduces one bug, proves its root cause, and files it as a story with its evidence. Never fixes the bug, and never plans the fix.
+mode: subagent
 permissions:
   - action: edit
     resource: "*"
@@ -86,10 +87,6 @@ A new session that is given the answers, or a worktree, continues that run.
 Reuse the worktree when it exists.
 
 ## Report
-
-Your final message is the report itself, in the shape of
-`~/.bir/kit/agent-report.md`.
-That file is a template: never edit or overwrite it.
 
 | Result | `OUTCOME` | `STORY` | `STATUS` | `NEXT` |
 |---|---|---|---|---|

@@ -97,12 +97,8 @@ It tells:
 - a pass the author still owes from one to review;
 - how a conflict-resolution merge counts: the deployer's
   `Conflict-Pass: <n>/<max>` commit, or the author's merge of the default
-  branch.
-
-The budget never resets.
-
-- A clean conflict re-review does not consume a round.
-- A re-review that finds something is the next round.
+  branch;
+- when the count of rounds starts again.
 
 ## 1. Checks
 
@@ -116,7 +112,7 @@ The review starts only once they are all green.
 
 | The red check | Do |
 |---|---|
-| after the author's fix | a blocking finding like any other: it is handed to the author, and the next review is the next round |
+| after the author's fix, or a conflict-resolution merge | a blocking finding like any other: it is handed to the author, and the next review is the next round |
 | before round 1 | report it (`gh run view <run-id> --log-failed`), and end with `OUTCOME: blocked`, the failure in `NOTES` |
 
 ## 2. Review
@@ -167,8 +163,6 @@ Decide what blocks, and anchor every finding, as
 - A finding (`F<n>`) blocks.
 - A note (`N<n>`) never does.
 - When in doubt, it is a note.
-
-Never spawn a subagent to review part of the diff.
 
 ## 3. Verdict and route
 

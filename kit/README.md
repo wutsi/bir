@@ -36,7 +36,8 @@ copy would silently win; `check_kit.py` flags it.
 | OpenCode | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/<agent>.md` | `~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder OpenCode, Codex and other harnesses share |
 
 A skill change is live as soon as the checkout moves; an agent change needs the re-render that `install` and `update`
-both run. The renderer maps the neutral frontmatter to each harness: `subagent_only` and `main` become OpenCode's `mode`, and the
+both run. The renderer maps the neutral frontmatter to each harness: `mode` is copied
+for OpenCode, and Claude Code ignores it. The
 `permissions` are copied for OpenCode and become `disallowedTools` on Claude Code for an action denied outright. What
 holds on which harness is in [`references/harnesses.md`](references/harnesses.md#what-holds-where).
 
@@ -69,6 +70,6 @@ project-agnostic, and a project value never goes in them. Its first line names
   `bir` branch, [`references/records.md`](references/records.md)), a story's prototype in `.bir/stories/<id>/prototype/`
   (a record too), standing prototypes in `docs/prototype/<component>/` on the default branch, which only a story's
   pull request changes — so the agents' permission globs are constants: the `product` agent's `edit`
-  permission is bound to `.bir/prd/`, the designer's to every PRD's and every story's `prototype/` folder (enforced on
+  permission is bound to `.bir/prd/` and `GLOSSARY.md`, the designer's to every PRD's and every story's `prototype/` folder (enforced on
   OpenCode; an instruction on Claude Code, see [`WORKFLOW.md`](WORKFLOW.md#how-the-limits-hold)). The
   analyst's `edit` is not path-bound.

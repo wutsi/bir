@@ -353,7 +353,7 @@ The template's commented `environment` block is a complete `sandbox` example.
 | --- | --- | --- | --- | --- |
 | `agent_models` | object | no | — | The model each agent runs on. Absent: no model is passed, and each agent runs on the session's. |
 | `agent_models.claude` | map | no | — | Under Claude Code. OpenCode reads its models from the project's `opencode.jsonc` instead. |
-| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`, `tester`): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
+| `agent_models.claude.<name>` | string | — | — | The model of the agent `<name>` (`product`, `analyst`, `designer`, `developer`, `reviewer`, `deployer`, `tester`; not `bir`, which runs on the session's): an alias (`opus`, `sonnet`, `haiku`, `inherit`) or a model ID. |
 
 ## `qa`
 

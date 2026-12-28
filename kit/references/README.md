@@ -39,6 +39,7 @@ The references are:
 
 | Agent | Rule sets |
 | --- | --- |
+| `bir` | none |
 | `product` | none |
 | `analyst` | `coding`, `api-and-data`, `security`, `tenancy`, `web`, `operations` and `privacy`, each when the plan touches its subject |
 | `designer` | `web`, and `privacy` when the prototype shows personal data |

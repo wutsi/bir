@@ -54,6 +54,7 @@ CLAUDE_TOOLS = {
     "shell": ["Bash"],
     "subagent": ["Agent"],
     "question": ["AskUserQuestion"],
+    "skill": ["Skill"],
 }
 # Third-party skills the agents load (README, *Required skills*), by source: the skills `doctor` looks for, and the
 # command `skills` runs per harness — `{skills}` is the harness's user skills directory, `{shared}` ~/.agents/skills, where
@@ -168,7 +169,7 @@ def kit_version() -> str:
 
 
 def parse_source(path: Path) -> dict:
-    """The neutral frontmatter (`name`, `description`, `subagent_only`, `permissions`) and the body of an agent source."""
+    """The neutral frontmatter (`name`, `description`, `subagent_only`, `main`, `permissions`) and the body of an agent source."""
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         raise ValueError(f"{path}: no frontmatter")
@@ -187,7 +188,7 @@ def parse_source(path: Path) -> dict:
         in_permissions = False
         key, _, value = line.partition(":")
         fields[key.strip()] = value.strip()
-    unknown = set(fields) - {"name", "description", "subagent_only"}
+    unknown = set(fields) - {"name", "description", "subagent_only", "main"}
     if unknown:
         raise ValueError(f"{path}: frontmatter keys not in the neutral format: {sorted(unknown)}")
     if fields.get("name") != path.stem:
@@ -236,7 +237,9 @@ def render(agent: dict) -> str:
     tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
     if tools:
         lines.append(f"disallowedTools: {', '.join(tools)}")
-    lines.append(f"mode: {'subagent' if fields.get('subagent_only') == 'true' else 'all'}")
+    # OpenCode never dispatches a `primary` agent. Claude Code has no such mode: the description says it.
+    mode = "primary" if fields.get("main") == "true" else "subagent" if fields.get("subagent_only") == "true" else "all"
+    lines.append(f"mode: {mode}")
     if agent["permissions"]:
         lines.append("permissions:")
         lines.extend(agent["permissions"])

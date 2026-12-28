@@ -1,6 +1,7 @@
 """Tests for check_kit: one failing fixture per rule, with a scratch bir checkout and a scratch project."""
 
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -608,11 +609,48 @@ class CheckKitTest(unittest.TestCase):
     def test_a_missing_designer_falls_back_to_the_same_instructions(self):
         phrase = "You are the designer: follow ~/.bir/kit/agents/designer.md."
         self.assertIn(phrase, self.flat("kit/skills/bir-prototype/SKILL.md"))
-        for name in ("kit/skills/bir-prototype/story.md", "kit/agents/product.md"):
-            self.assertIn("*Dispatch the build*", self.flat(name))
-            self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
-        for name in ("analyst", "product"):
-            self.assertIn("resource: general effect: allow", self.flat(f"kit/agents/{name}.md"))
+        name = "kit/skills/bir-prototype/story.md"
+        self.assertIn("*Dispatch the build*", self.flat(name))
+        self.assertNotIn(phrase, self.flat(name), "the dispatch rule has one home")
+        self.assertIn("resource: general effect: allow", self.flat("kit/agents/analyst.md"))
+
+    def test_the_product_dispatches_no_agent(self):
+        head = (BIR / "kit/agents/product.md").read_text().split("\n---\n", 1)[0]
+        self.assertIn('- action: subagent\n    resource: "*"\n    effect: deny', head)
+        self.assertEqual(1, head.count("action: subagent"))
+        self.assertIn("you never dispatch it", self.flat("kit/agents/product.md"))
+
+    def test_bir_and_the_product_agree_on_the_handoff(self):
+        main, product = self.flat("kit/agents/bir.md"), self.flat("kit/agents/product.md")
+        for text in (main, product):
+            self.assertIn("`OUTCOME: handoff`", text)
+        self.assertIn("The prototype is approved: publish.", main)
+        self.assertIn("The prototype changes the product:", main)
+        self.assertIn("| the prototype is approved | *4. Publish* |", product)
+
+    def test_bir_dispatches_the_product_and_the_designer_alone(self):
+        head = (BIR / "kit/agents/bir.md").read_text().split("\n---\n", 1)[0]
+        allowed = re.findall(r"- action: subagent\n    resource: (\S+)\n    effect: allow", head)
+        self.assertEqual(["product", "designer"], allowed)
+
+    def test_bir_gives_the_designer_paths_and_no_content(self):
+        main, designer = self.flat("kit/agents/bir.md"), self.flat("kit/agents/designer.md")
+        self.assertIn("Give paths, never content.", main)
+        self.assertIn("Open the PRD, the prototype or the code", main)
+        self.assertIn("For a PRD, the brief holds paths only", designer)
+
+    def test_the_prd_steps_live_in_bir_alone(self):
+        skill = self.flat("kit/skills/bir-prd/SKILL.md")
+        self.assertIn("~/.bir/kit/agents/bir.md", skill)
+        self.assertIn("## Create a PRD", (BIR / "kit/agents/bir.md").read_text())
+        self.assertNotIn("The prototype is approved: publish.", skill)
+
+    def test_the_main_agent_says_it_is_never_dispatched(self):
+        main = AGENT.replace("description: Dispatched by the story skill", "main: true\ndescription: The main agent")
+        self.write("kit/agents/x.md", main)
+        self.assertIn("kit/agents/x.md: the main agent's description must say it is `never dispatched`", self.findings())
+        self.write("kit/agents/x.md", main.replace("The main agent", "The main agent, never dispatched"))
+        self.assertFalse(any("description must" in f for f in self.findings()))
 
     def test_an_approved_prototype_is_changed_only_after_asking(self):
         skill = self.flat("kit/skills/bir-prototype/SKILL.md")
@@ -737,7 +775,7 @@ class CheckKitTest(unittest.TestCase):
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
             ("kit/LIFECYCLE.md", "**Evidence on request, with `bir-verify`:**"),
-            ("kit/agents/README.md", "The seven agent definitions"),
+            ("kit/agents/README.md", "The eight agent definitions"),
         ):
             with self.subTest(file=name):
                 path = BIR / name

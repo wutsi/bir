@@ -212,7 +212,7 @@ terminal: open Claude Code or OpenCode **in your project's folder** and type the
 
 Every step ends by telling you the next command.
 
-**Next:** a whole feature starts with `bir-prd <feature>`: the product agent interviews you and writes the PRD, then
+**Next:** a whole feature starts with `bir-prd <feature>`, or with the `bir` agent (`claude --agent bir`): the product agent interviews you and writes the PRD, then
 `bir-slice PRD-001` turns it into stories. [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) walks through every step.
 
 ---

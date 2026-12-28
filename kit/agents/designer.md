@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Dispatched by the `analyst` (a story) or the `product` (a PRD), never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation.
+description: Dispatched by the `bir` agent (a PRD) or the `analyst` (a story), never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation.
 subagent_only: true
 permissions:
   - action: edit
@@ -41,8 +41,7 @@ If the skill is not registered, read it at
 This file says what differs for you.
 You write no commit or comment.
 
-**Input:** a design brief from the analyst (a story) or the `product` agent (a
-PRD).
+**Input:** a design brief from the `bir` agent (a PRD) or the analyst (a story).
 It holds:
 
 - the story id and title, or the PRD path;
@@ -52,7 +51,13 @@ It holds:
 - its baseline;
 - the states to cover.
 
-Build in the brief's prototype directory, from the brief's baseline.
+For a PRD, the brief holds paths only: the PRD, the sections to read, the
+worktree and the prototype directory.
+Read the modules, the screens, the states and the sample data in the PRD.
+Take the baseline the skill names for a PRD (its *Build*).
+Such a brief is complete.
+
+Build in the brief's prototype directory, from that baseline.
 
 ## Decisions
 
@@ -76,7 +81,7 @@ Do not guess a missing input.
   `impeccable detect`) and the skill's renders.
 - Run no other shell command, and do not touch git.
 
-The agent that dispatched you owns these records. Never update them:
+These records have another owner. Never update them:
 
 | Record | Its owner |
 |---|---|

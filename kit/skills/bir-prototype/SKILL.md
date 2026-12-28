@@ -20,7 +20,7 @@ Never guess it, and never accept a free-form idea: suggest `bir-prd <feature>`.
 |---|---|---|
 | in the user's session | every section but *Dispatch the build* | ask the user directly |
 | the `designer`, dispatched with a brief | *Build the prototype* and *Done when*; your agent file says the rest | return a gate |
-| the `analyst` or the `product` agent | *Dispatch the build*, from your own file | relay the gates |
+| the `analyst` | *Dispatch the build*, from your own file | relay the gates |
 
 `story.md`, beside this file, holds what is specific to a story.
 The analyst follows it too, when it grooms.
@@ -179,7 +179,7 @@ Build or update only what the change needs, in the prototype directory.
 
 An empty prototype folder starts as a copy of its baseline.
 
-- A brief names the baseline.
+- A brief names the baseline of a story.
 - For a PRD, it is the component's standing prototype,
   `docs/prototype/<component>/`, when there is one.
 - For a story, `story.md`, *The prototype directory*, says which.
@@ -323,8 +323,9 @@ Then the next command:
 
 ## Dispatch the build
 
-The `analyst` and the `product` agent never build the prototype themselves.
-Why: the renders and the critiques would fill their context.
+The `analyst` never builds the prototype itself.
+Why: the renders and the critiques would fill its context.
+For a PRD, the `bir` agent dispatches the `designer`, as its own file says.
 
 Dispatch the first of these that is registered, with the brief your own file
 describes:

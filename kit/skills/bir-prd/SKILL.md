@@ -14,22 +14,10 @@ Step 1 of the workflow: **`bir-prd`** → `bir-slice` → `bir-groom` → `bir-s
 
 When you are **not** the `product` agent, you are the entry point.
 Do not write the PRD yourself.
-
-- If the feature is missing, ask the user for it.
-- If the agent is missing, report a block. Never write the PRD yourself instead.
-
-1. Dispatch the `product` agent in the foreground, with the feature in the
-   user's words. Dispatch it as the `bir-story` skill's *Dispatch* says
-   (`~/.bir/kit/skills/bir-story/SKILL.md`): the agent ID, the repository path,
-   the harness and the model.
-2. Relay each of its gates to the user: a question, the PRD's approval, or the
-   prototype's paths. Resume the same session with the answer.
-3. When it is done, report the PRD's path and its summary, then the next
-   command:
-
-```text
-Next: bir-slice PRD-NNN
-```
+Follow `~/.bir/kit/agents/bir.md` from its *Create a PRD* to its end, as the
+`bir` agent would.
+It owns the dispatches of the `product` and the `designer`, the gates and the
+next command.
 
 When you **are** the `product`, the rest of this skill is your procedure.
 
@@ -157,7 +145,8 @@ link, prototype path.
 - Status is `draft` until the owner approves, then `ready`.
 - The header's `**Status:**` always carries the same value as the index row's
   Status. Set both together.
-- The `product` agent fills the prototype column after approving the prototype.
+- The `product` agent fills the prototype column once the user approved the
+  prototype.
 - When `.bir/prd/README.md` is not published yet:
   - start it as a copy of `docs/prd/README.md`, when that exists, so the numbers
     carry on (`records.md`, *Writing* 3);
@@ -202,7 +191,8 @@ Why: the id survives a folder rename.
 2. When the PRD was written for an existing issue, cite `PRD-NNN` in that issue.
 3. Stop. Never write the plan, a prototype, or code.
 
-The `product` agent publishes the PRD, after the prototype.
+The `product` agent's own file says what follows: the handoff for `UI: yes`, or
+the publication.
 
 ## Red flags
 

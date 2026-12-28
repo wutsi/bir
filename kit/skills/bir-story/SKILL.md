@@ -60,8 +60,8 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 
 - `analyst` is dispatched for `groom` and `revise` only.
 - `tester` is dispatched for `ship` only, as `ship.md`, *The tester*, says.
-- `designer` is a child of the analyst (a story) or of the `product` agent (a
-  PRD). Never dispatch it from this skill.
+- `designer` is a child of the analyst for a story. The `bir` agent
+  dispatches it for a PRD. Never dispatch it from this skill.
 
 ## Dispatch
 

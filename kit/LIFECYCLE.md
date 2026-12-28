@@ -19,7 +19,7 @@ A sprint, its retro and a plan revision run in a plain session.
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
 its users and the problems it solves. It never asks what that file already answers. 
 2. Then it interviews you, first to explore the idea and then to pressure-test it against `PRODUCT.md` and your
-`GLOSSARY.md`, and writes the PRD, with the domain terms it proposes you add. 
+`GLOSSARY.md`, and writes the PRD, with the domain terms it proposes to add.
 3. For a feature with UI, the `designer` then builds a clickable prototype from [DESIGN.md](https://stitch.google.com/docs/design-md/specification), 
 your design system: its components, colours, type and display rules, so the prototype looks like your product, 
 not a generic one. The prototype goes through a user journey, a visual language and a critique before you see it.
@@ -28,8 +28,10 @@ not a generic one. The prototype goes through a user journey, a visual language 
 > NOTE: You write `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` (your domain language: one term per entry, with the
 > words to avoid); `bir init` does not create them.
 >
-> No agent edits any of them: a feature that contradicts one is put to you as a question, and a new domain term is a
-> proposal in the PRD's §10, for you to add to `GLOSSARY.md`.
+> A feature that contradicts one of them is put to you as a question. A new domain term is a proposal in the PRD's §10.
+> You review the words of each term when you approve the PRD. The `product` then adds them to `GLOSSARY.md` in a pull
+> request, which you merge. It does the same for the terms a groomed story needs (step 4).
+> No agent edits the two others, and no other agent edits the glossary.
 
 **You get:**
 
@@ -76,6 +78,9 @@ In a plain session, `bir-groom <story-id>` does the same.
 Either way, the session dispatches the `analyst`, and the `designer` when the story needs a prototype. It brings you
 their questions.
 
+When the story needs terms your glossary lacks, the `product` then shows you each entry.
+Once you approved the words, it opens a pull request on `GLOSSARY.md`, which you merge.
+
 **The agent does:** 
 1. The `analyst` reads the story, the code it touches and the PRD it cites. 
 2. It settles the questions a developer would otherwise get stuck on.
@@ -83,8 +88,8 @@ their questions.
    story's `## QA` checklist. Without one, it asks you.
 3. It rewrites the story with acceptance criteria and a `UI: yes|no` flag, reuses the PRD's approved prototype 
 (or hands off, and the `designer` builds or extends one for you to approve). To see the design before you groom, run `bir-prototype <story-id>`: `bir-groom`
-reuses the prototype you approved
-4. it writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
+reuses the prototype you approved.
+4. It writes an implementation plan: small steps, each with its tests, the rules the change commits to, and where a
 reviewer should look hardest.
 5. It ends the plan with its QA entries, one per acceptance criterion (`AC1`, `AC2`, …): a `manual` script — where to
 start, what to do, what to see — for what the deployed environment could change, or `covered` for logic the code's
@@ -114,7 +119,7 @@ Add `--dry-run` to print the bug without filing it.
 | The enriched story: acceptance criteria, `UI:` flag         | the issue body                                                             |
 | The implementation plan, `<id>-<title>.md`                  | the `bir` branch, under `.bir/prd/<NNN>-<slug>/plans/` or `.bir/plans/`        |
 | The QA entries, one per acceptance criterion                | the plan's `## QA` section                                                 |
-| The approved prototype (UI stories)                         | the `bir` branch: a PRD story's in its PRD's `prototype/`, otherwise `.bir/stories/<id>/prototype/` |
+| The approved prototype (UI stories)                         | the `bir` branch: `.bir/stories/<id>/prototype/`, or the PRD's `prototype/` when the story reuses it unchanged |
 | The card moved to **ready**                                 | the board                                                                  |
 
 > **Your call:** answer any question it asks; approve the prototype.

@@ -28,15 +28,3 @@ sprint.
 
 The file you read owns the dispatch, the routing, the gates and the report.
 This skill only chooses it.
-
-## Report
-
-1. What that file says to report.
-2. For each story, its verdicts, the tester's comment and its status.
-3. For each story in Testing, what is left for the user:
-   - the unticked QA items left in its `## QA` checklist (the bir-story skill's
-     *Your QA*);
-   - the plan's **QA:** link;
-   - where the story is deployed.
-4. A story still in Testing waits for the user's QA, and for the user's move to
-   Done. A QA failure is a bug the user files and grooms.

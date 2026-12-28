@@ -66,7 +66,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 `bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-ship-sprint` and `bir-retro-sprint` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
 `grilling` comes from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
-the glossary and ADRs, and the glossary is the user's ([`../references/README.md`](../references/README.md#the-glossary)).
+ADRs, and the glossary before the user approved its terms ([`../references/README.md`](../references/README.md#the-glossary)).
 
 ## What a run also needs
 
@@ -83,7 +83,8 @@ the same page.
   (linked from `~/.claude/agents/` and `~/.config/opencode/agents/`), which every install overwrites.
 - **No model in the agent files.** OpenCode's models are in `opencode.jsonc`, Claude Code's in the profile's
   `agent_models.claude`, which the story skills pass at dispatch. The frontmatter keys are `name`,
-  `description`, `subagent_only`, `main` and `permissions`; the renderer refuses any other.
+  `description`, `mode` and `permissions`; the renderer refuses any other.
+  `mode` is `primary` for `bir`, and `subagent` for every other agent.
 - **Keep the prompt project-agnostic.** Repository values (paths, statuses, branch pattern, prototype directory) belong
   in [`templates/project-profile.yaml`](../../templates/project-profile.yaml); the static permissions are bound to the fixed layout
   (`.bir/prd/`, `.bir/stories/`), not to profile values — see *Static permissions* in [`../README.md`](../README.md).

@@ -39,20 +39,8 @@ Both modes investigate the same way.
 
 ## Inputs
 
-Read these first:
-
-- the repository's agent instructions (`AGENTS.md`), and those of each module
-  the bug touches;
-- the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
-  read from the environment;
-- `~/.bir/kit/references/agent-contract.md`, for *Untrusted content* and
-  *Story tracker*;
-- the agent principles (`~/.bir/kit/references/principles/README.md`). Your mode
-  is Ask;
-- `~/.bir/kit/references/records.md`;
-- the glossary (`GLOSSARY.md`), when the file exists.
-
-If the profile is missing, or its `platform` is not `github`, stop and ask.
+The agent contract's *Start* says what you read first.
+Read the glossary (`GLOSSARY.md`) too, when the file exists.
 
 **An issue id.** Read the issue and its comments.
 Its status decides which issue holds the findings:
@@ -302,14 +290,7 @@ Do this for every result:
 
 ## Report
 
-Give the result first, in one sentence. Then give:
-
-- the root cause and what confirmed it, or what is still missing;
-- where you reproduced it, and why there after a fallback;
-- the impact;
-- the issue's link, when you filed or updated one.
-
-Your agent file gives its shape.
+Your agent file says what the report holds.
 Never run `bir-groom` yourself.
 Why: a plan built on a wrong root cause looks right, and the user's reading is
 the check.

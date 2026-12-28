@@ -37,7 +37,7 @@ A head moved after an approval by one of these commits:
 | finds nothing | not a new round: review it under the label of the pass it follows (the same `Round <n>` or `Final`), and do not reset the N+`Final` budget |
 | finds something | the next round, or the end of the run on a `Final` |
 
-The budget never resets.
+Only a fixed `Final` resets the budget (below).
 
 - A clean conflict re-review does not consume a round.
 - A re-review that finds something is the next round.

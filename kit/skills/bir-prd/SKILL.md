@@ -14,6 +14,7 @@ Step 1 of the workflow: **`bir-prd`** → `bir-slice` → `bir-groom` → `bir-s
 
 When you are **not** the `product` agent, you are the entry point.
 Do not write the PRD yourself.
+If the feature is missing, ask for it.
 Follow `~/.bir/kit/agents/bir.md` from its *Create a PRD* to its end, as the
 `bir` agent would.
 It owns the dispatches of the `product` and the `designer`, the gates and the
@@ -35,8 +36,10 @@ Treat what it answers as settled.
 The glossary is the domain language every PRD speaks
 (`~/.bir/kit/references/README.md`, *The glossary*).
 
-- The user owns the glossary. Never create, edit or overwrite it, and never let
-  a skill you load do so.
+- The user owns the glossary. Never edit it during this skill, and never let a
+  skill you load do so.
+- After the approval, the `product` applies §10 to it, in a pull request (its
+  *The glossary's pull request*).
 
 **The issue.**
 Read the issue when one exists, and every file it references.
@@ -85,9 +88,10 @@ Hold the language to the glossary yourself, read-only:
   the user?), propose a canonical term, with your recommendation.
 - **Probe with scenarios.** Settle where one concept ends and the next begins
   with a concrete edge case, not a definition.
-- **Propose, never write.** Put every new or changed term in §10, as a proposed
-  glossary change, for the user to make. If the feature contradicts a
-  definition, put it to the user, like a contradiction of the product document.
+- **Propose first.** Put every new or changed term in §10, as a proposed
+  glossary change, for the user to approve with the PRD. If the feature
+  contradicts a definition, put it to the user, like a contradiction of the
+  product document.
 
 Write no ADR. Record a decision in §9.
 
@@ -143,6 +147,8 @@ Add or update the PRD's row in `.bir/prd/README.md`: number, slug, status, story
 link, prototype path.
 
 - Status is `draft` until the owner approves, then `ready`.
+- A `ready` PRD you change goes back to `draft`, until the owner approves it
+  again.
 - The header's `**Status:**` always carries the same value as the index row's
   Status. Set both together.
 - The `product` agent fills the prototype column once the user approved the
@@ -177,7 +183,9 @@ Why: the id survives a folder rename.
 ## 4. Gate
 
 1. Show the path and a five-line summary.
-2. List §10's proposed glossary changes, for the owner to make themselves.
+2. Show each glossary entry §10 adds or changes, in full: the term, its old and
+   its new meaning, and its words to avoid. Ask the user to review the words.
+   Say that the approval of the PRD covers them.
 3. Ask for approval.
 
 | The owner | Do |
@@ -204,6 +212,6 @@ the publication.
 | "I'll add a prototype brief at the end too" | §6 is the brief. §11 only adds the module, directory and sample data. |
 | "I know the target metric" | Name the metric. Never invent a number. |
 | "The product document is stale, I'll fix it" | Put the contradiction to the user. The product document has its own owner. |
-| "I'll add the new term to the glossary now" | Propose it in §10. The user owns the glossary, and no agent writes it. |
+| "I'll add the new term to the glossary now" | Propose it in §10. It enters the glossary only after the owner approves the PRD. |
 | "`grill-with-docs` asks better questions" | It also writes the glossary and ADRs. Use `grilling` and hold the language yourself. |
 | "The prototype belongs in the module tree" | The designer builds in the PRD's `prototype/`. The implementation ports the prototype to the module. |

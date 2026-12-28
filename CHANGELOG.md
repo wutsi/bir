@@ -8,8 +8,33 @@
 - **The kit's pages match what the agents do.**
   - The required agents include the `tester`.
   - The `product` returns its questions as gates.
-  - The frontmatter keys include `main`.
   - No file says that the profile lists the rule sets.
+- **`bir` is the only agent you can pick in OpenCode.** The eight others now run
+  only as subagents. Before, only the `designer` did.
+  - Claude Code has no such setting. Its agents work as before.
+  - An agent file now says `mode: primary` or `mode: subagent`. These replace
+    `main` and `subagent_only`.
+- **The `product` keeps `GLOSSARY.md` up to date.** It adds the
+  terms of a PRD, or of a story you groom. You merge its pull request.
+  - It shows you each entry first: the term, its old and new meaning, and its
+    words to avoid. It writes only the entries you approved.
+  - For a PRD, your approval of the PRD covers its entries.
+  - For a story, the `analyst` lists the terms in the story's `## Glossary`
+    section. The `product` asks you once the story is in Ready.
+  - A sprint never writes to the glossary. Ask the `bir` agent to add a story's
+    terms later.
+  - It never creates the file.
+  - No other agent may edit the glossary.
+- **A PRD you change needs your approval again.** A `ready` PRD goes back to
+  `draft` until you approve the change. The published copy stays as it is.
+  - This includes a change that comes from your feedback on the prototype.
+  - `bir-slice` now refuses a PRD that is not `ready`.
+- **The agents and the skills no longer contradict each other** in these places.
+  - A `Final` review you fixed starts a new count of rounds. One line said that
+    the count never starts again.
+  - `bir-implement` on a story with no plan stops, and names `bir-groom`.
+  - A check that is red after a conflict was resolved goes to the `developer`.
+  - `bir-verify` suggests `bir-review` and `bir-deploy` as next steps.
 
 ## v0.4.24
 

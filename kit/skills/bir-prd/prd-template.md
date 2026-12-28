@@ -1,7 +1,8 @@
 # <Feature name>
 
 **PRD:** PRD-NNN · **Status:** draft
-<!-- Status becomes `ready` when the owner approves the PRD, together with its index row. -->
+<!-- Status becomes `ready` when the owner approves the PRD, together with its index row. A change to a `ready` PRD
+puts both back to `draft`, until the owner approves it again. -->
 **UI:** yes|no
 **Created:** YYYY-MM-DD
 **Sources:** <product document> · <issue> · <files / prior art>
@@ -96,8 +97,8 @@
 | | | | |
 
 <!-- The terms this PRD relies on. Link the glossary (`GLOSSARY.md`) and list only what it lacks or this PRD
-changes: `add`, `change` or `contradicts`. These are proposals for the owner to make in the glossary; no agent edits
-it. Use its canonical terms everywhere else in this PRD. -->
+changes: `add`, `change` or `contradicts`. These are proposals. Once the owner approves the PRD, the `product` agent puts them in the glossary, in a
+pull request. Use its canonical terms everywhere else in this PRD. -->
 
 ## 11. Handoff to design
 

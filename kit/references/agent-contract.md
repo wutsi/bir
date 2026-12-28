@@ -69,7 +69,8 @@ bash $B set-status <id> "<status name>"    # the value of a tracker.statuses key
 - `principles/decision.md` says which questions you decide, and which you ask.
 - `principles/evidence.md` says what to do when a fact is missing.
 - A question for the user ends with `OUTCOME: gate`, `GATE: question`.
-  Put it in `NOTES`. This holds when you run as a subagent and cannot ask.
+  Put it in `NOTES`, with its recommendation (`agent-report.md`).
+  Why: you run as a subagent, and cannot ask the user yourself.
 
 ## Report
 

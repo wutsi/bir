@@ -141,7 +141,8 @@ Do not invent a new visual language.
 **The glossary** (`GLOSSARY.md`), when it exists
 (`~/.bir/kit/references/README.md`, *The glossary*):
 
-- Label a concept with its term, or as the PRD's §10 proposes it.
+- Label a concept with its term, or as the PRD's §10 or the story's
+  `## Glossary` section proposes it.
 - Never use an avoided word.
 - Give one concept one label on every screen.
 - In another `product.ui_language`, the glossary names the concept. The PRD or

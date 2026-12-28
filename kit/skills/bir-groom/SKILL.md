@@ -120,13 +120,10 @@ Why: it interviews the user, and the PRD already did.
 
 **In Ask mode**, use `superpowers:brainstorming` to explore the story.
 
-- Ask every question whose answer changes what gets built, one at a time.
-- Ask only what the story, the PRD, the prototype and the code leave open. A
-  sprint may take your recommendation unattended.
+- Ask every question whose answer changes what gets built.
+- Ask only what the story, the PRD, the prototype and the code leave open.
 - Never invent a product decision.
-- When you run as a subagent and cannot ask, end with `OUTCOME: gate` and
-  `GATE: question`. Put the questions in `NOTES`, one per line, each with its
-  recommendation (`agent-report.md`). Do not guess.
+- Ask them together, as one `GATE: question` (`agent-report.md`).
 
 In both modes, decide minor implementation details yourself, and record them as
 assumptions.
@@ -165,9 +162,28 @@ These rules apply when `GLOSSARY.md` exists
   the user (`GATE: question`), with the term you recommend.
 - A story that uses a term against its definition is a question too
   (`GATE: question`), with the term you recommend.
+- In that question, give the whole entry: the term, its meaning and its words to
+  avoid.
 - Never invent a term, and never edit the glossary.
+- List each term the user settled in a `## Glossary` section of the story.
 - Use a term the story's PRD proposes in its §10 as §10 spells it. Resolve the
   PRD as `~/.bir/kit/skills/bir-prototype/story.md` says.
+
+The `## Glossary` section comes before the `## QA` checklist, and has the
+columns of a PRD's §10.
+`Change` is `add` or `change`:
+
+```text
+## Glossary
+
+| Term | Meaning | Avoid | Change |
+|---|---|---|---|
+```
+
+- Leave out a term the PRD's §10 already proposes.
+- Write no section when there is no term to list.
+- Give the number of terms this run listed in your report's `NOTES`.
+  The `product` then has the user review them, and writes the glossary.
 
 Update the description with `gh issue edit`.
 Read it again just before, and keep what changed since your first read

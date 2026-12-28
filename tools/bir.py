@@ -170,7 +170,7 @@ def kit_version() -> str:
 
 
 def parse_source(path: Path) -> dict:
-    """The neutral frontmatter (`name`, `description`, `subagent_only`, `main`, `permissions`) and the body of an agent source."""
+    """The neutral frontmatter (`name`, `description`, `mode`, `permissions`) and the body of an agent source."""
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
         raise ValueError(f"{path}: no frontmatter")
@@ -189,9 +189,11 @@ def parse_source(path: Path) -> dict:
         in_permissions = False
         key, _, value = line.partition(":")
         fields[key.strip()] = value.strip()
-    unknown = set(fields) - {"name", "description", "subagent_only", "main"}
+    unknown = set(fields) - {"name", "description", "mode"}
     if unknown:
         raise ValueError(f"{path}: frontmatter keys not in the neutral format: {sorted(unknown)}")
+    if fields.get("mode") not in ("primary", "subagent"):
+        raise ValueError(f"{path}: mode {fields.get('mode')!r} is not `primary` or `subagent`")
     if fields.get("name") != path.stem:
         raise ValueError(f"{path}: name {fields.get('name')!r} does not match the file name")
     rules, current = [], None
@@ -238,9 +240,9 @@ def render(agent: dict) -> str:
     tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
     if tools:
         lines.append(f"disallowedTools: {', '.join(tools)}")
-    # OpenCode never dispatches a `primary` agent. Claude Code has no such mode: the description says it.
-    mode = "primary" if fields.get("main") == "true" else "subagent" if fields.get("subagent_only") == "true" else "all"
-    lines.append(f"mode: {mode}")
+    # OpenCode never dispatches a `primary` agent, and never starts a session on a `subagent`. Claude Code has no such
+    # mode: the description says it.
+    lines.append(f"mode: {fields['mode']}")
     if agent["permissions"]:
         lines.append("permissions:")
         lines.extend(agent["permissions"])

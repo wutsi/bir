@@ -71,6 +71,6 @@ project-agnostic, and a project value never goes in them. Its first line names
   `bir` branch, [`references/records.md`](references/records.md)), a story's plan and prototype, and a bug's
   investigation, in `.bir/stories/<id>/` (records too), standing prototypes in `docs/prototype/<component>/` on the default branch, which only a story's
   pull request changes — so the agents' permission globs are constants: the `product` agent's `edit`
-  permission is bound to `.bir/prd/` and `GLOSSARY.md`, the designer's to every PRD's and every story's `prototype/` folder (enforced on
+  permission is bound to `.bir/prd/`, `GLOSSARY.md` and `PRODUCT.md`, the designer's to every PRD's and every story's `prototype/` folder and `DESIGN.md` (enforced on
   OpenCode; an instruction on Claude Code, see [`WORKFLOW.md`](WORKFLOW.md#how-the-limits-hold)). The
   analyst's `edit` is not path-bound.

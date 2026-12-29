@@ -31,7 +31,8 @@ not a generic one. The prototype goes through a user journey, a visual language 
 > A feature that contradicts one of them is put to you as a question. A new domain term is a proposal in the PRD's §10.
 > You review the words of each term when you approve the PRD. The `product` then adds them to `GLOSSARY.md` in a pull
 > request, which you merge. It does the same for the terms a groomed story needs (step 4).
-> No agent edits the two others, and no other agent edits the glossary.
+> No other agent edits the glossary.
+> An agent edits the two others only when you align them (step 7).
 >
 > You can also write `ARCHITECTURE.md`: the components, their boundaries and
 > what depends on what.
@@ -332,6 +333,31 @@ no box is unticked. In any other case the move is yours.
 
 `UI: yes` or `no` makes no difference; what decides is the plan's `## QA`. A story groomed before QA scripts existed
 has no checklist: test it where it was deployed, and file a failure as a new story citing the original.
+
+---
+
+## 7 · Align your documents
+
+Your documents drift as the code changes. Run this when you like, for example
+after a feature shipped.
+
+**You say:** "align the documents with the code" to the `bir` agent.
+In a plain session, `bir-align` does the same. `bir-align DESIGN.md` takes one
+file.
+
+**The agent does:**
+1. Each file's owner compares it with the merged code: the `product` for
+   `PRODUCT.md` and `GLOSSARY.md`, the `designer` for `DESIGN.md`, and the
+   `developer` for `ARCHITECTURE.md`.
+2. You get one list. Each row has the current text, the new text and the code
+   that shows it.
+3. Each owner applies the rows you approved, in a pull request you merge.
+
+It never changes the code, and never creates a missing file.
+What the code cannot prove, such as your users' needs, stays as you wrote it.
+
+> **Your call:** refuse a row when the code is what is wrong. Then
+> `bir-investigate` the bug.
 
 ---
 

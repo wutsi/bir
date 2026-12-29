@@ -37,7 +37,7 @@ A skill that runs in the session reads these files too:
 
 An entry skill leaves them to the agent or the skill it starts.
 The entry skills are `bir-prd`, `bir-investigate`, `bir-groom`,
-`bir-implement`, `bir-review`, `bir-deploy` and `bir-ship`.
+`bir-implement`, `bir-review`, `bir-deploy`, `bir-ship` and `bir-align`.
 
 ## Adding one
 

@@ -61,6 +61,10 @@ Never guess the story.
 | `ship <story-id>` | *The start point*: the story may need another agent first |
 | `implement <story-id>`, or a bare `<story-id>` | *Where to start* |
 
+**A sprint's reads.** When your dispatch prompt says `components <id> …` or
+`drift <id>`, you only read and report.
+Read the contract, then follow *A sprint's reads* alone.
+
 **An alignment.** When your dispatch prompt says `align ARCHITECTURE.md`, there
 is no story.
 Read the contract, then follow the `bir-align` skill alone
@@ -83,6 +87,63 @@ The profile overrides your defaults, notably:
 - the components and their `verify` commands;
 - the branch pattern;
 - the UI language (`product.ui_language`).
+
+## A sprint's reads
+
+A sprint needs facts from a plan, and its orchestrator never opens one.
+
+- Create no worktree.
+- Move no story.
+- Post nothing.
+
+| Your dispatch prompt | Follow |
+|---|---|
+| `components <id> …`, one id or more | `~/.bir/kit/skills/bir-ship-sprint/components.md`, for each story |
+| `drift <id>`, with the line `Events: <absolute path>` | `~/.bir/kit/skills/bir-implement/plan-drift.md`, for that story |
+
+The `Events:` line gives the sprint's events log.
+It holds the `OFF_PLAN` entries that `plan-drift.md` needs.
+
+End with `OUTCOME: done`, and the result in `NOTES`.
+The result may take `NOTES` past two lines.
+
+**For `components`,** write one line per story, and nothing else:
+
+| The touched components | The line |
+|---|---|
+| some of the profile's components | `<id>=<name>,<name>` |
+| `all` | `<id>=all` |
+| `none` | `<id>=none` |
+
+**For `drift`,** write these lines:
+
+```
+none|expected|revise
+base: <sha>
+commits: <n>
+expected: <n>
+paths: <path> <path>
+<the defect, for revise only>
+```
+
+| The first line | When |
+|---|---|
+| `none` | no commit touched the plan's paths |
+| `expected` | every commit is expected |
+| `revise` | any other commit: the plan needs a revision |
+
+- `commits` counts the commits on the plan's paths since its base.
+- `expected` counts the expected ones among them.
+- `paths` names the plan's paths those commits touched, or `-` for `none`.
+
+Never report `GATE: plan` for a drift.
+Why: the orchestrator records the result, and has the plan revised.
+
+**When a plan cannot be read,** or the file you follow says to stop and ask, end
+with `OUTCOME: blocked`.
+In `NOTES`, say which story it is, and why.
+For `components`, one such story does not stop the others: first give the lines
+of the stories you could read.
 
 ## Decisions
 

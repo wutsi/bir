@@ -570,6 +570,58 @@ class CheckKitTest(unittest.TestCase):
         for name in ("bir-ship-sprint", "bir-implement"):
             self.assertIn("`Drift: checked`", self.flat(f"kit/skills/{name}/SKILL.md"), name)
 
+    def agent_section(self, agent, title):
+        """One `## ` section of an agent's file, on one line."""
+        text = (BIR / f"kit/agents/{agent}.md").read_text()
+        self.assertIn(f"\n## {title}\n", text)
+        return " ".join(text.split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0].split())
+
+    def test_the_developer_reads_a_sprints_plans_and_changes_nothing(self):
+        agent = self.flat("kit/agents/developer.md")
+        for prompt in ("`components <id> …`", "`drift <id>`"):
+            self.assertIn(prompt, agent.split("## Decisions")[0], prompt)
+        section = self.agent_section("developer", "A sprint's reads")
+        for limit in ("Create no worktree", "Move no story", "Post nothing"):
+            self.assertIn(limit, section)
+        for path in ("~/.bir/kit/skills/bir-implement/plan-drift.md", "components.md"):
+            self.assertIn(path, section)
+        self.assertIn("`OUTCOME: done`", section)
+        self.assertRegex(section, r"`OUTCOME: blocked`[^#]* the stories you could read")
+
+    def test_the_developers_reads_report_what_the_sprint_script_takes(self):
+        section = self.agent_section("developer", "A sprint's reads")
+        for shape in ("`<id>=<name>,<name>`", "`<id>=all`", "`<id>=none`"):
+            self.assertIn(shape, section)
+        self.assertIn("`Events: <absolute path>`", section)
+        self.assertIn("none|expected|revise base: <sha> commits: <n> expected: <n> paths: <path> <path> <the defect", section)
+        self.assertIn("Never report `GATE: plan`", section)
+
+    def test_a_sprints_developer_runs_the_drift_check_and_its_implement_run_does_not(self):
+        drift = self.flat("kit/skills/bir-implement/plan-drift.md")
+        self.assertRegex(drift, r"In a sprint, the `developer` follows it for `drift <id>`")
+        self.assertNotIn("`bir-ship-sprint` follows it", drift)
+        self.assertIn("`Events:`", drift)
+        self.assertIn("`Drift: checked`", drift.split("## Once per story")[1])
+        self.assertIn("The `developer` follows this file for `components <id> …`",
+                      self.flat("kit/skills/bir-ship-sprint/components.md"))
+
+    def test_the_investigator_writes_a_sprints_retro_and_publishes_only_its_two_files(self):
+        agent = self.flat("kit/agents/investigator.md")
+        self.assertIn("`retro <sprint-id>`", agent.split("**First**")[0])
+        self.assertIn("~/.bir/kit/skills/bir-retro-sprint/SKILL.md", agent)
+        never = agent[agent.index("**Never:**"):agent.index("## Decisions")]
+        self.assertIn("commit or push", never)
+        self.assertRegex(never, r"`record.py` publishes [^-]*`retro.md` and `metrics.json`")
+        section = self.agent_section("investigator", "A sprint's retro")
+        self.assertIn("`OUTCOME: gate`, `GATE: question`", section)
+        self.assertIn("*Report*", section)
+
+    def test_the_retro_skill_serves_the_user_and_the_investigator(self):
+        skill = self.flat("kit/skills/bir-retro-sprint/SKILL.md")
+        self.assertIn("`retro <sprint-id>`", skill)
+        self.assertIn("`OUTCOME: gate`, `GATE: question`", skill)
+        self.assertIn("`bir-retro-sprint 2026-12-19-checkout`", skill)
+
     @staticmethod
     def flat(name):
         """A kit file's text on one line: a phrase may be wrapped anywhere."""

@@ -23,6 +23,11 @@ The retro only proposes.
   the script writes.
 - Your one push is those two files, through `record.py` (*Publish*).
 
+**Who runs it.** The user types `bir-retro-sprint`, or the `investigator` is
+dispatched for `retro <sprint-id>`.
+The `investigator` cannot ask the user itself.
+Where this skill asks, it ends with `OUTCOME: gate`, `GATE: question`.
+
 **Arguments:** `$ARGUMENTS` is an optional sprint id, e.g.
 `bir-retro-sprint 2026-12-19-checkout`.
 Without it, take the newest sprint: the last id, in name order, under
@@ -290,7 +295,7 @@ python3 ~/.bir/kit/scripts/record.py publish --path .bir/sprints/<id>/retro.md \
 ```
 
 `<trailer>` is the commit trailer `harnesses.md` defines, naming the session's
-agent.
+agent, or the `investigator` when it runs this skill.
 
 If the publish is refused (no access, a `bir` branch bir did not write), say so
 in one line of your report.

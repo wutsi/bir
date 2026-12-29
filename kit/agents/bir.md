@@ -130,7 +130,7 @@ The work stays in the agents' own sessions.
 | a story shipped, built, or resumed where it stopped | *Ship a story* |
 | several stories or every Ready story shipped, a sprint resumed, or the retro of a sprint | *Ship a sprint* |
 | anything else bir does: a plan revised, one phase alone, a published prototype changed | say that you do not handle it yet, and name the command to type in a session without `bir` |
-| to know where a run stands | answer from the reports you have |
+| to know where a run stands | answer from the reports you have. For a sprint, run `python3 ~/.bir/kit/scripts/sprint.py show <sprint-id>` |
 
 The commands are:
 
@@ -467,7 +467,8 @@ It ends each sprint, and the user may ask for one.
 1. Take the sprint's id. With none given, take the last `finished` one that
    `python3 ~/.bir/kit/scripts/sprint-record.py list` prints. With no shell, ask
    for it.
-2. Dispatch the `investigator` for `retro <sprint-id>`.
+2. Dispatch the `investigator` for `retro <sprint-id>`. After a run, dispatch it
+   in the foreground when the harness can. Why: the run is over.
 3. Act on its report:
 
    | The `investigator` reports | Do |
@@ -570,4 +571,5 @@ It dispatches the harness's general-purpose helper
 - Give each question with its recommendation.
 - Sum up a report in a few lines. Never paste it whole. A split's
   table, the glossary entries, the rows of an alignment and the bug of a dry run
-  are the exceptions: the user approves them.
+  are the exceptions: the user approves them. The report of a retro is one too:
+  it is already a summary.

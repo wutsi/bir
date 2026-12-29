@@ -104,8 +104,9 @@ Three rules keep the books right:
 - **Record a dispatch before anything else.** Right after you dispatch or resume
   the agents, run one `started` with every session (*Dispatch*). Until then,
   each output prints the same dispatch again: never do it twice.
-- **Never dispatch a reader again while it runs.** Each output repeats a
-  `components` or a `drift` line until you give its result (*The readers*).
+- **Never dispatch a reader again while it runs, or while its block waits for
+  the user**. Each output repeats a `components` or a `drift` line until you
+  give its result (*The readers*).
 - **When it exits 1, nothing changed.** Its message says why. Correct the
   command. Never edit `state.json`, `run.md` or `events.log`.
 
@@ -152,12 +153,13 @@ Your shell refuses any other command.
 It builds the queue, and says which stories it skipped or dropped, and why.
 It then asks for the plans' components.
 Nothing is dispatched before you gave all of them.
+**The run begins** once it has the components of every story.
 
 ## What it prints
 
 | Line | Do |
 |---|---|
-| `components <id> plan=<url>` | *The readers*: one `developer` for all these lines |
+| `components <id> plan=<url>` | *The readers*: one `developer` for all these lines that no reader covers yet |
 | `drift <id> lane=<A> plan=<url>` | *The readers*: one `developer` for each of these lines |
 | `dispatch <agent> <id> … prompt="…"` | dispatch a new session of that agent (*Dispatch*) |
 | `resume <agent> <id> … session=<id>` | resume that session with the text below the line, verbatim, then record it (*Dispatch*) |
@@ -210,10 +212,24 @@ A `developer` that only reads does it, for a `components` or a `drift` line.
   readers together, in one turn.
 - `sprint.py` does not track a reader. Never give it to `started`, and never
   give its report to `report`.
-- When a reader ended without a report, dispatch it again.
+- When a foreground reader ended without a report, dispatch it again.
+- Leave out the result of a story dropped meanwhile. Why: the script refuses the
+  whole command.
 
-**For `components`,** use the prompt `components <id> …`, with the id of every
-such line.
+**A lost reader.** The notification of a background reader can be lost.
+With each one, start `sleep 900 # reader <session>` in the background.
+Why: a reader only reads, so 15 minutes are more than it needs.
+
+When that timer ends:
+
+- If its report came, do nothing. A block that waits for the user is a report.
+- If no report came, resume its session and ask for its report. Start the same
+  timer again.
+- If the harness cannot resume it, dispatch the reader again.
+
+**For `components`,** use the prompt `components <id> …`.
+Name the id of each such line that no reader covers yet.
+A reader covers its ids while it runs, or while its block waits for the user.
 Its `NOTES` holds one line per story, such as `42=api,web`, `43=all` or
 `44=none`.
 Give all of them to the script in one command, as they are:
@@ -258,21 +274,24 @@ Never guess a component or a drift.
 
 **For `components`,** the report still holds the lines of the stories it could
 read.
-Keep them until the user settled the rest.
-Then give all of them in one command.
+What you do with them depends on the run:
+
+- Before the run began, keep them until the user settled the rest. Then give all
+  of them in one command. Why: a new sprint id may need them again.
+- Once the run began, give them at once. Only the blocked story waits.
 
 | The user | Do |
 |---|---|
-| names the story's components | add its line to the ones you kept, and run `components` |
+| names the story's components | run `components` with its line, and with the ones you kept, if any |
 | leaves the story out, before the run began | start the sprint again without that story, below |
-| leaves the story out, once the run began | drop it (*The user changes the run*), then run `components` with the lines you kept, if any |
+| leaves the story out, once the run began | drop it (*The user changes the run*) |
 
-**To start again,** choose a new sprint id.
+**To start again,** wait for the report of each reader that still runs.
+Then choose a new sprint id.
 Run `start` with the ids of the other `components` lines.
 Answer its `components` lines with the ones you kept.
 If there is no other story, start nothing.
 Why: `sprint.py` cannot drop a story before the run begins.
-The run begins once it has the components of every story.
 
 **For `drift`:**
 
@@ -357,7 +376,8 @@ python3 ~/.bir/kit/scripts/sprint.py answer <sprint-id> <id> <decision>
 of a story* in `~/.bir/kit/agents/bir.md` says.
 Never run `approved` without it.
 
-**When a timer finishes**, run this command with the numbers of its label:
+**When a gate's timer finishes**, run this command with the numbers of its
+label:
 
 ```bash
 python3 ~/.bir/kit/scripts/sprint.py timer <sprint-id> <id> <n>
@@ -372,6 +392,7 @@ A different answer needs a `revise <id>`, or a bug once the story is in testing.
 
 A background phase notifies you when it finishes.
 A notification can be lost: the alarm finds that phase later.
+No alarm finds a reader: its own timer does (*The readers*).
 
 When an alarm finishes, run:
 
@@ -404,8 +425,10 @@ a hung command.
 | The user says | Run |
 |---|---|
 | "add #793", "also ship 793" | `python3 ~/.bir/kit/scripts/sprint.py add <sprint-id> 793`. The script says why a story cannot join, and what fixes it |
-| "drop #793" | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793`, once its session is stopped |
-| stop the sprint | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"` |
+| "drop #793", once the run began | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793`, once its session is stopped |
+| "drop #793", before the run began | no command: *To start again*, in *A blocked reader* |
+| stop the sprint, once the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"` |
+| stop the sprint, before the run began | no command: start nothing more, and say that a later run needs a new sprint id |
 
 Never add a story that reaches Ready on the board while the run goes on.
 If the user asks why it is not running, say so.
@@ -441,12 +464,11 @@ Run the `stop` command yourself when *Stop and ask* applies to a run that began.
 
 ## After `run.end`
 
-Once `run.end` is logged and the sprint folder is published, have the retro of
-the finished sprint written:
+Once `run.end` is logged and the sprint folder is published:
 
-1. Dispatch the `investigator` for `retro <sprint-id>`.
-2. Act on its report as *Ship a sprint* in `~/.bir/kit/agents/bir.md` says.
-3. Put the retro's report in this run's report (*Report*).
+1. Follow *The retro of a sprint* in *Ship a sprint* of
+   `~/.bir/kit/agents/bir.md`, with this sprint's id.
+2. Put the retro's report in this run's report (*Report*).
 
 A retro that stops and asks does not reopen the run.
 If it stops, say why in the report.

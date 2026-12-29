@@ -823,13 +823,39 @@ class CheckKitTest(unittest.TestCase):
 
     def test_a_sprints_steps_send_the_reading_to_other_agents(self):
         steps = self.flat("kit/playbooks/ship-sprint/steps.md")
-        for prompt in ("`components <id> …`", "`drift <id>`", "`Events: <absolute path of the sprint's events.log>`",
-                       "`retro <sprint-id>`"):
+        for prompt in ("`components <id> …`", "`drift <id>`", "`Events: <absolute path of the sprint's events.log>`"):
             self.assertIn(prompt, steps)
+        self.assertIn("*The retro of a sprint*", steps)
+        self.assertNotIn("`retro <sprint-id>`", steps, "the retro's dispatch has one home, bir.md")
         self.assertIn("## A blocked reader", steps)
-        self.assertIn("Never dispatch a reader again while it runs", steps)
         self.assertIn("Never redirect", steps)
         self.assertIn("Never run `approved` without it", steps)
+
+    def steps_section(self, title):
+        text = (BIR / "kit/playbooks/ship-sprint/steps.md").read_text()
+        self.assertIn(f"\n## {title}\n", text)
+        return " ".join(text.split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0].split())
+
+    def test_a_blocked_reader_is_not_dispatched_again_while_the_user_decides(self):
+        self.assertIn("Never dispatch a reader again while it runs, or while its block waits for the user",
+                      self.steps_section("The script"))
+
+    def test_a_lost_reader_is_found_by_its_own_timer(self):
+        readers = self.steps_section("The readers")
+        self.assertRegex(readers, r"`sleep \d+ # reader <session>` in the background")
+        self.assertIn("If its report came, do nothing", readers)
+        self.assertIn("resume its session and ask for its report", readers)
+        self.assertIn("If the harness cannot resume it, dispatch the reader again", readers)
+        self.assertRegex(self.steps_section("Wake-up"), r"No alarm finds a reader")
+
+    def test_a_drop_or_a_stop_before_the_run_begins_runs_no_command(self):
+        rows = [line for line in (BIR / "kit/playbooks/ship-sprint/steps.md").read_text().splitlines() if line.startswith("|")]
+        for command in ("drop <sprint-id> 793`", "stop <sprint-id>"):
+            row = next(line for line in rows if f"sprint.py {command}" in line)
+            self.assertIn("once the run began", row)
+        before = [line for line in rows if "before the run began" in line and "sprint.py" not in line]
+        self.assertTrue(any('"drop #793"' in line and "*To start again*" in line for line in before), before)
+        self.assertTrue(any("stop the sprint" in line and "start nothing more" in line for line in before), before)
 
     def test_a_resume_asks_when_the_published_log_is_longer(self):
         text = self.flat("kit/playbooks/ship-sprint/run-file.md")

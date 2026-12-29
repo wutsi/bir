@@ -33,13 +33,14 @@ copy would silently win; `check_kit.py` flags it.
 
 | Harness | Agents | Skills |
 | --- | --- | --- |
-| Claude Code | `~/.claude/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (rendered once, for every harness) | `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`: Claude Code does not read the shared folder, so it gets a link to each skill there |
-| OpenCode | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/<agent>.md` | `~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder OpenCode, Codex and other harnesses share |
+| Claude Code | `~/.claude/agents/<agent>.md` | `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`: Claude Code does not read the shared folder, so it gets a link to each skill there |
+| OpenCode | `~/.config/opencode/agents/<agent>.md` | `~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder OpenCode, Codex and other harnesses share |
 
 A skill change is live as soon as the checkout moves; an agent change needs the re-render that `install` and `update`
-both run. The renderer maps the neutral frontmatter to each harness: `mode` is copied
-for OpenCode, and Claude Code ignores it. The
-`permissions` are copied for OpenCode and become `disallowedTools` on Claude Code for an action denied outright. What
+both run. The renderer writes one file per harness, with only the keys that harness knows.
+OpenCode gets `mode` and `permissions`.
+Claude Code gets `name`, and `disallowedTools` for an action denied outright.
+Why: OpenCode before 2.2 ignores the `permissions` of a file that has a key it does not know. What
 holds on which harness is in [`references/harnesses.md`](references/harnesses.md#what-holds-where).
 
 ```bash

@@ -2,10 +2,9 @@
 
 Commands (`--version` prints the kit version, `bir X.Y.Z`):
 
-- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent once, into
-  `~/.agents/agents/<agent>.md`, a file every harness reads, and links each harness's agents folder to it
-  (`~/.claude/agents/<agent>.md`, `~/.config/opencode/agents/<agent>.md`), then links each kit skill into the user
-  skills folders
+- `install [--harness claude,opencode] [--force] [--no-skills]` — renders each agent once per harness,
+  with only the keys that harness knows (`~/.claude/agents/<agent>.md`, `~/.config/opencode/agents/<agent>.md`), then
+  links each kit skill into the user skills folders
   (`~/.agents/skills/<skill>` → `~/.bir/kit/skills/<skill>`, the folder every harness reads but Claude Code, and,
   when Claude Code is installed, `~/.claude/skills/<skill>` → `~/.agents/skills/<skill>`). It first moves bir's skills
   out of `~/.config/opencode/skills` and `~/.claude/skills`, where bir 0.2.x put them. Without
@@ -146,12 +145,6 @@ def harnesses() -> dict[str, dict[str, Path]]:
     }
 
 
-def shared_agents() -> Path:
-    """Where bir renders the agents, one file each that every harness reads; each harness's own agents folder gets a
-    link to each file there."""
-    return Path.home() / ".agents/agents"
-
-
 def shared_skills() -> Path:
     """The user skills folder every harness reads except Claude Code, which has its own (`~/.claude/skills`)."""
     return Path.home() / ".agents/skills"
@@ -217,11 +210,13 @@ def kit_skills() -> list[Path]:
 
 
 def denied_outright(rules: list[dict]) -> list[str]:
+    """The actions Claude Code blocks as a whole: those denied with no exception, and a shell limited to a list. Claude
+    Code cannot hold a command list, and dropping the block would open every command."""
     actions = []
     for action in CLAUDE_TOOLS:
         mine = [rule for rule in rules if rule.get("action") == action]
-        if any(r.get("resource") == "*" and r.get("effect") == "deny" for r in mine) and not any(
-            r.get("effect") == "allow" for r in mine
+        if any(r.get("resource") == "*" and r.get("effect") == "deny" for r in mine) and (
+            action == "shell" or not any(r.get("effect") == "allow" for r in mine)
         ):
             actions.append(action)
     return actions
@@ -231,21 +226,26 @@ def _header(name: str) -> str:
     return f"# Installed by bir {kit_version()} from ~/.bir/kit/agents/{name}.md: edit the source, then `bir.py install`."
 
 
-def render(agent: dict) -> str:
-    """One agent file every harness reads: the shared `name` and `description`, Claude Code's `disallowedTools`, and
-    OpenCode's `mode` and `permissions`. Each harness ignores the other's keys (Claude Code checked: the agent loads
-    through a link and its denied tools are gone)."""
+def render(agent: dict, harness: str) -> str:
+    """One harness's agent file, with only the keys that harness knows.
+
+    OpenCode before 2.2 reads a file with one unknown key as version 1, and drops its `permissions`: the agent then has
+    no limit. It takes the agent's name from the file's."""
     fields = agent["fields"]
-    lines = ["---", _header(fields["name"]), f"name: {fields['name']}", f"description: {fields['description']}"]
-    tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
-    if tools:
-        lines.append(f"disallowedTools: {', '.join(tools)}")
-    # OpenCode never dispatches a `primary` agent, and never starts a session on a `subagent`. Claude Code has no such
-    # mode: the description says it.
-    lines.append(f"mode: {fields['mode']}")
-    if agent["permissions"]:
-        lines.append("permissions:")
-        lines.extend(agent["permissions"])
+    lines = ["---", _header(fields["name"])]
+    # Quoted, as a JSON string is in YAML: a `: ` in a plain description makes the file invalid.
+    description = f"description: {json.dumps(fields['description'], ensure_ascii=False)}"
+    if harness == "claude":
+        lines += [f"name: {fields['name']}", description]
+        tools = [tool for action in denied_outright(agent["rules"]) for tool in CLAUDE_TOOLS[action]]
+        if tools:
+            lines.append(f"disallowedTools: {', '.join(tools)}")
+    else:
+        # OpenCode never dispatches a `primary` agent, and never starts a session on a `subagent`. Claude Code has no
+        # such mode: the description says it.
+        lines += [description, f"mode: {fields['mode']}"]
+        if agent["permissions"]:
+            lines += ["permissions:", *agent["permissions"]]
     return "\n".join(lines).rstrip("\n") + "\n---\n" + agent["body"]
 
 
@@ -263,10 +263,9 @@ def planned(selected: list[str]) -> tuple[dict[str, str], dict[str, str]]:
     files, links = {}, {}
     dirs = harnesses()
     for source in agent_sources():
-        rendered = shared_agents() / source.name
-        files[str(rendered)] = render(parse_source(source))
+        agent = parse_source(source)
         for harness in selected:
-            links[str(dirs[harness]["agents"] / source.name)] = str(rendered)
+            files[str(dirs[harness]["agents"] / source.name)] = render(agent, harness)
     # The kit's skills live in the shared folder; Claude Code, which does not read it, gets a link to each one there.
     for skill in kit_skills():
         links[str(shared_skills() / skill.name)] = str(home_link() / "kit/skills" / skill.name)
@@ -375,12 +374,12 @@ def install(selected: list[str], force: bool) -> int:
         link = Path(path)
         link.parent.mkdir(parents=True, exist_ok=True)
         if link.is_symlink() or (link.is_file() and path in manifest["files"]):
-            link.unlink()  # a link, or an agent file an older bir rendered here
+            link.unlink()
         link.symlink_to(target, target_is_directory=Path(target).is_dir())
     manifest_path().parent.mkdir(parents=True, exist_ok=True)
     manifest_path().write_text(json.dumps({"version": kit_version(), "harnesses": selected, "files": {p: "" for p in files},
                                     "links": links}, indent=2, sort_keys=True) + "\n")
-    print(f"installed bir {kit_version()} for {', '.join(selected)}: {len(files)} agents, {len(links)} skill links")
+    print(f"installed bir {kit_version()} for {', '.join(selected)}: {len(agent_sources())} agents, {len(links)} skill links")
     return 0
 
 
@@ -393,7 +392,7 @@ def uninstall() -> int:
         home_link().unlink()
     if shim_path().is_file() and SHIM_MARKER in shim_path().read_text():
         shim_path().unlink()
-    print(f"removed {len(manifest['files'])} agents and {len(manifest['links'])} skill links")
+    print(f"removed {len(manifest['files'])} agent files and {len(manifest['links'])} skill links")
     return 0
 
 
@@ -734,6 +733,12 @@ def doctor(project: Path | None) -> int:
         print(f"installed: {manifest['version']} for {', '.join(manifest.get('harnesses', []))}"
               + (f"; {len(stale)} stale — run `bir.py install`" if stale else "; current"))
         problems += bool(stale)
+    if "opencode" in (manifest.get("harnesses") or detected()):
+        version = _opencode_version()
+        if version and version < (2, 0, 0):
+            print(f"opencode {'.'.join(map(str, version))}: the agents have no limits, it ignores their `permissions`; "
+                  "upgrade to 2.0 or later")
+            problems += 1
     for harness, names in missing_skills(manifest.get("harnesses") or detected()).items():
         for name in names:
             print(f"missing skill: {name} for {harness} (github.com/{REQUIRED_SKILLS[name]}); run `bir skills`")

@@ -33,7 +33,7 @@ Never copy an example value, and never guess.
 |---|---|---|
 | Name in a footer | OpenCode | Claude Code |
 | Co-author trailer | `Co-authored-by: OpenCode <noreply@opencode.ai>` | `Co-authored-by: Claude <noreply@anthropic.com>` |
-| Agents installed by `bir.py install` | `~/.config/opencode/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (one rendering, shared) | `~/.claude/agents/<agent>.md` → `~/.agents/agents/<agent>.md` (one rendering, shared) |
+| Agents installed by `bir.py install` | `~/.config/opencode/agents/<agent>.md` | `~/.claude/agents/<agent>.md` |
 | Skills installed by `bir.py install` | `~/.agents/skills/<skill>` → symlink into `~/.bir/kit/skills/` (the shared folder) | `~/.claude/skills/<skill>` → symlink to `~/.agents/skills/<skill>` |
 | Model source | `opencode.jsonc` (`agents.<agent>.model`) | the profile's `agent_models.claude.<agent>`, passed at dispatch as the subagent tool's `model` |
 | General-purpose helper subagent | `general` | `general-purpose` |
@@ -41,8 +41,8 @@ Never copy an example value, and never guess.
 | Background shell (the sprint alarm, a gate's timer) | `shell` with `background: true` | `Bash` with `run_in_background: true` |
 | Liveness (a sprint phase past its deadline) | none: the signs of progress alone | the background agent's task status: running or finished |
 | Notification (a gate opened) | none: the gate is only shown | the `PushNotification` tool, when the session has it; none otherwise |
-| Nesting limit | `experimental.subagent_depth` in `opencode.jsonc`, default 1 | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, default 3; an agent whose `disallowedTools` lists `Agent` cannot dispatch |
-| The source's `permissions:` | rendered verbatim, enforced | rendered as `disallowedTools` for an action denied outright (no subagents, no edits, no shell, no questions, no skills); path- and command-bound rules hold as instructions only |
+| Nesting limit | `experimental.subagent_depth` in `opencode.jsonc`, default 1 before OpenCode 2.6 and 2 from it | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, default 3; an agent whose `disallowedTools` lists `Agent` cannot dispatch |
+| The source's `permissions:` | rendered verbatim, enforced from OpenCode 2.0 | rendered as `disallowedTools` for an action denied outright (no subagents, no edits, no shell, no questions, no skills), and for a shell limited to a list; path- and command-bound rules hold as instructions only |
 
 ## What holds where
 
@@ -63,7 +63,7 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
 implementation agents, the reviewer's explore helper): two levels below the main session, for the `bir` agent,
-`bir-story` and `bir-ship-sprint` alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1 forbids the helpers.
+`bir-story` and `bir-ship-sprint` alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1, before 2.6, forbids the helpers.
 
 ## Attribution
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **The agents' limits hold on OpenCode 2.0 and 2.1.** Those versions read an
+  agent file with a key they do not know as version 1. They then ignore its
+  `permissions`, so no limit applied.
+  - Each harness now gets its own file, with only the keys it knows. The shared
+    files in `~/.agents/agents` are gone.
+  - The `reviewer`'s file was not valid YAML. Every description is now quoted.
+  - `bir doctor` warns when OpenCode is older than 2.0, which ignores the
+    limits.
+  - Run `bir update`, then restart OpenCode.
+
 ## v0.4.26
 
 - **No agent changes your four documents as it works.** Only `bir-align` does,

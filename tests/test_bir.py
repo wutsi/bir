@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 
 BIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BIR / "tools"))
+import bir as bir_tool  # noqa: E402
 
 
 def _git(cwd, *args):
@@ -79,27 +81,56 @@ class BirTest(ScratchHome):
     def test_the_reviewer_loses_its_edit_tools_but_keeps_its_shell(self):
         # WORKFLOW.md, *How the limits hold*: the reviewer's edit tools are blocked on Claude Code, its shell is not.
         self.assertEqual(0, self.bir("install").returncode)
-        header = (self.home / ".agents/agents/reviewer.md").read_text().split("\n---\n", 1)[0]
-        self.assertIn("disallowedTools: Edit, Write, NotebookEdit\n", header)
+        header = (self.home / ".claude/agents/reviewer.md").read_text().split("\n---\n", 1)[0]
+        self.assertTrue(header.endswith("\ndisallowedTools: Edit, Write, NotebookEdit"), header)
 
-    def test_each_agent_is_one_shared_file_both_harnesses_link_to(self):
+    def keys(self, path):
+        header = (self.home / path).read_text().split("\n---\n", 1)[0].split("\n")[1:]
+        return [line.partition(":")[0] for line in header if line[0] not in " #"]
+
+    def test_each_harness_gets_a_file_with_only_the_keys_it_knows(self):
+        # OpenCode before 2.2 reads a file with one unknown key (`name`, `disallowedTools`) as version 1, and drops
+        # `permissions`: the agent then has no limit.
         self.assertEqual(0, self.bir("install").returncode)
-        rendered = self.home / ".agents/agents/designer.md"
-        self.assertTrue(rendered.is_file() and not rendered.is_symlink())
+        names = {path.stem for path in (BIR / "kit/agents").glob("*.md")} - {"README"}
+        self.assertEqual(names, {path.stem for path in (self.home / ".config/opencode/agents").glob("*.md")})
+        for name in names:
+            self.assertEqual(["description", "mode", "permissions"], self.keys(f".config/opencode/agents/{name}.md"), name)
+            self.assertLessEqual({"name", "description"}, set(self.keys(f".claude/agents/{name}.md")), name)
+            self.assertLessEqual(set(self.keys(f".claude/agents/{name}.md")), {"name", "description", "disallowedTools"}, name)
+            for folder in (".claude/agents", ".config/opencode/agents"):
+                self.assertFalse((self.home / folder / f"{name}.md").is_symlink(), name)
+        self.assertFalse((self.home / ".agents/agents").exists())
+
+    def test_a_description_is_quoted(self):
+        # The reviewer's holds `edits: `, which plain YAML reads as a second key: the whole file is then invalid.
+        self.assertEqual(0, self.bir("install").returncode)
+        source = (BIR / "kit/agents/reviewer.md").read_text().split("\ndescription: ", 1)[1].split("\n", 1)[0]
         for folder in (".claude/agents", ".config/opencode/agents"):
-            self.assertEqual(str(rendered), os.readlink(self.home / folder / "designer.md"))
-        header = rendered.read_text().split("\n---\n", 1)[0]
-        for line in ("name: designer", "disallowedTools: Agent, AskUserQuestion", "mode: subagent", "permissions:"):
-            self.assertIn(line, header)
-        self.assertNotIn("\nmodel:", header)
-        self.assertEqual([], [p for p in (self.home / ".agents/agents").iterdir() if p.is_dir()])
+            text = (self.home / folder / "reviewer.md").read_text()
+            self.assertEqual(source, json.loads(text.split("\ndescription: ", 1)[1].split("\n", 1)[0]), folder)
+
+    def test_both_harnesses_get_the_same_prompt(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        bodies = {(self.home / folder / "developer.md").read_text().split("\n---\n", 1)[1]
+                  for folder in (".claude/agents", ".config/opencode/agents")}
+        self.assertEqual(1, len(bodies))
+
+    def test_a_shell_limited_to_a_list_is_no_shell_on_claude_code(self):
+        # Claude Code cannot hold a command list: an open shell would be the alternative.
+        rules = [{"action": "shell", "resource": "*", "effect": "deny"},
+                 {"action": "shell", "resource": "sleep *", "effect": "allow"},
+                 {"action": "edit", "resource": "*", "effect": "deny"},
+                 {"action": "edit", "resource": "*DESIGN.md", "effect": "allow"}]
+        self.assertEqual(["shell"], bir_tool.denied_outright(rules))
+        rules[0]["effect"], rules[1]["effect"] = "allow", "deny"
+        self.assertEqual([], bir_tool.denied_outright(rules))
 
     def test_bir_is_a_main_agent_that_can_only_dispatch(self):
         self.assertEqual(0, self.bir("install").returncode)
         header = (self.home / ".claude/agents/bir.md").read_text().split("\n---\n", 1)[0]
-        self.assertIn("\nmode: primary\n", header)
-        self.assertIn("disallowedTools: Edit, Write, NotebookEdit, Bash, Skill\n", header)
-        self.assertNotIn("\nmain:", header)
+        self.assertIn("\ndisallowedTools: Edit, Write, NotebookEdit, Bash, Skill", header)
+        self.assertIn("\nmode: primary\n", (self.home / ".config/opencode/agents/bir.md").read_text())
 
     def test_every_agent_but_bir_is_a_subagent(self):
         self.assertEqual(0, self.bir("install").returncode)
@@ -114,56 +145,65 @@ class BirTest(ScratchHome):
     def test_only_the_product_may_edit_the_glossary(self):
         self.assertEqual(0, self.bir("install").returncode)
         rule = '  - action: edit\n    resource: "*GLOSSARY.md"\n    effect: allow\n'
-        agents = (self.home / ".agents/agents").glob("*.md")
+        agents = (self.home / ".config/opencode/agents").glob("*.md")
         self.assertEqual(["product"], [path.stem for path in agents if rule in path.read_text()])
 
     def test_each_project_document_has_one_owner_that_may_edit_it(self):
         self.assertEqual(0, self.bir("install").returncode)
-        agents = list((self.home / ".agents/agents").glob("*.md"))
+        agents = list((self.home / ".config/opencode/agents").glob("*.md"))
         for document, owner in (("PRODUCT.md", "product"), ("DESIGN.md", "designer")):
             rule = f'  - action: edit\n    resource: "*{document}"\n    effect: allow\n'
             self.assertEqual([owner], [path.stem for path in agents if rule in path.read_text()], document)
 
     def test_the_product_launches_no_subagent(self):
         self.assertEqual(0, self.bir("install").returncode)
-        header = (self.home / ".agents/agents/product.md").read_text().split("\n---\n", 1)[0]
-        self.assertIn("disallowedTools: Agent\n", header)
+        header = (self.home / ".claude/agents/product.md").read_text().split("\n---\n", 1)[0]
+        self.assertIn("\ndisallowedTools: Agent", header)
 
-    def test_one_harness_still_gets_the_shared_file(self):
+    def test_one_harness_gets_its_own_file_alone(self):
         self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
-        self.assertTrue((self.home / ".agents/agents/developer.md").is_file())
+        self.assertTrue((self.home / ".config/opencode/agents/developer.md").is_file())
         self.assertFalse((self.home / ".claude/agents/developer.md").exists())
 
-    def test_an_agent_file_an_older_bir_rendered_becomes_a_link(self):
-        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
-        old = self.home / ".claude/agents/developer.md"
-        target = os.readlink(old)
-        old.unlink()
-        old.write_text("rendered by bir 0.2.1\n")
+    def test_the_shared_files_and_links_of_an_older_bir_are_replaced(self):
+        self.assertEqual(0, self.bir("install").returncode)
         manifest = self.manifest()
-        manifest["files"][str(old)] = ""
+        shared = self.home / ".agents/agents/developer.md"
+        shared.parent.mkdir(parents=True)
+        shared.write_text("one file for every harness\n")
+        manifest["files"] = {str(shared): ""}
+        for folder in (".claude/agents", ".config/opencode/agents"):
+            link = self.home / folder / "developer.md"
+            link.unlink()
+            link.symlink_to(shared)
+            manifest["links"][str(link)] = str(shared)
+            for path in (self.home / folder).glob("*.md"):
+                if not path.is_symlink():
+                    path.unlink()
         (self.home / ".config/bir/installed.json").write_text(json.dumps(manifest))
-        self.assertEqual(0, self.bir("install", "--harness", "claude").returncode)
-        self.assertEqual(target, os.readlink(old))
+        result = self.bir("install")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertFalse(shared.exists())
+        for folder in (".claude/agents", ".config/opencode/agents"):
+            path = self.home / folder / "developer.md"
+            self.assertFalse(path.is_symlink())
+            self.assertIn("# Story developer", path.read_text())
 
     def test_an_upgrade_removes_an_agent_the_kit_no_longer_has(self):
         self.assertEqual(0, self.bir("install").returncode)
         manifest = self.manifest()
-        old = [self.home / ".agents/agents/presenter.md", self.home / ".claude/agents/presenter.md"]
-        old[0].write_text("an agent from an older kit\n")
-        old[1].symlink_to(old[0])
-        manifest["files"][str(old[0])] = ""
-        manifest["links"][str(old[1])] = str(old[0])
+        old = self.home / ".claude/agents/presenter.md"
+        old.write_text("an agent from an older kit\n")
+        manifest["files"][str(old)] = ""
         (self.home / ".config/bir/installed.json").write_text(json.dumps(manifest))
         self.assertEqual(0, self.bir("install").returncode)
-        self.assertFalse(old[0].exists())
-        self.assertFalse(old[1].is_symlink())
+        self.assertFalse(old.exists())
 
-    def test_uninstall_removes_the_rendered_agents_and_their_links(self):
+    def test_uninstall_removes_the_rendered_agents(self):
         self.bir("install")
         self.bir("uninstall")
-        self.assertFalse((self.home / ".agents/agents/developer.md").exists())
-        self.assertFalse((self.home / ".claude/agents/developer.md").is_symlink())
+        for folder in (".claude/agents", ".config/opencode/agents"):
+            self.assertFalse((self.home / folder / "developer.md").exists())
 
     def test_opencode_alone_links_the_skills_into_the_shared_folder_only(self):
         self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
@@ -717,6 +757,13 @@ class SkillsTest(StubbedTools):
 
 class ToolsTest(StubbedTools):
     """The tools `bir skills` installs and `doctor` reports: `playwright-cli` and a browser for the designer."""
+
+    def test_doctor_names_an_opencode_that_ignores_the_permissions(self):
+        self.assertEqual(0, self.bir("install", "--harness", "opencode").returncode)
+        for version, old in (("1.19.6", True), ("2.0.0", False), ("2.7.0", False)):
+            (self.stubs / "opencode").write_text(f"#!/bin/sh\necho {version}\n")
+            (self.stubs / "opencode").chmod(0o755)
+            self.assertEqual(old, f"opencode {version}: the agents have no limits" in self.bir("doctor").stdout, version)
 
     def test_a_missing_playwright_cli_is_installed_with_npm(self):
         (self.stubs / "playwright-cli").unlink()

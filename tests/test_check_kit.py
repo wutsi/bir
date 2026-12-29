@@ -640,6 +640,26 @@ class CheckKitTest(unittest.TestCase):
         for name in ("kit/agents/tester.md", "kit/LIFECYCLE.md", "kit/skills/bir-groom/qa.md", "kit/skills/bir-story/SKILL.md"):
             self.assertNotRegex(self.flat(name), r"unticks (one|it|a `)", name)
 
+    def test_the_set_up_on_test_runs_once_per_story_and_never_fails_it(self):
+        app, verify = self.flat("kit/playbooks/environment/app.md"), self.flat("kit/skills/bir-verify/SKILL.md")
+        self.assertIn("Run `environment.<name>.before` in order", app)
+        self.assertIn("Never run it again for a criterion or a viewport", app)
+        self.assertIn("Run them after a failed set-up too", app)
+        self.assertIn("| `production` | never run them |", app)
+        self.assertIn("Run them once for the story", verify)
+        self.assertIn("`NOT VERIFIED`, never `FAIL`", verify)
+        self.assertNotIn("Run the `after` steps only for a sandbox", verify)
+        self.assertIn("Never go to the sandbox because the set-up failed on test", self.flat("kit/agents/tester.md"))
+
+    def test_a_qa_that_names_the_sandbox_comes_before_a_usable_test(self):
+        for name in ("kit/skills/bir-groom/qa.md", "kit/skills/bir-verify/SKILL.md"):
+            self.assertIn("**Environment:** sandbox", self.flat(name), name)
+        tester = self.flat("kit/agents/tester.md")
+        self.assertLess(tester.index("names the `sandbox`, and it is usable"), tester.index("| `test` is usable |"))
+        verify = self.flat("kit/skills/bir-verify/SKILL.md")
+        self.assertLess(verify.index("| the user gave `--env` |"), verify.index("| the `## QA` names the `sandbox` |"))
+        self.assertLess(verify.index("| the `## QA` names the `sandbox` |"), verify.index("| a bug names where"))
+
     def test_a_failure_stays_visible_after_the_tester(self):
         self.assertIn("the verdict of the tester's last comment", self.flat("kit/skills/bir-story/SKILL.md"))
         self.assertIn("already in `tracker.statuses.done`", self.flat("kit/agents/tester.md"))

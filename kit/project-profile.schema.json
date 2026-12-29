@@ -416,7 +416,7 @@
               }
             }
           },
-          "description": "The set-up steps, in order: start the app (and its test backend)."
+          "description": "The set-up steps, in order. sandbox: start the app (and its test backend). test: create the data of a story's checks, once per story. production: never run."
         },
         "after": {
           "type": "array",
@@ -437,7 +437,7 @@
               }
             }
           },
-          "description": "One-shot clean-up steps, always run, after the background steps are stopped."
+          "description": "One-shot clean-up steps, always run after a set-up, once the background steps are stopped. production: never run."
         },
         "origins": {
           "type": "array",

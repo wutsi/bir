@@ -126,6 +126,8 @@ What each one does:
     its own run.
   - It checks a bug where the bug was found, when the fix is deployed there.
     Otherwise it uses the sandbox, then a local worktree.
+    A story whose `## QA` names the sandbox is checked there.
+  - On test, it runs the profile's set-up and clean-up steps once per story.
   - It stops when the environment given with `--env` is not usable.
   - It posts one comment on the story for each run, with the evidence.
   - With `--dry-run`, it prints the result and writes nothing to GitHub.

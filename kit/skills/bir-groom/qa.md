@@ -20,6 +20,34 @@ person runs on TEST after the deployment.
   nothing.
 - The section holds one fenced `yaml` list, with one entry per acceptance
   criterion, in the order of the `AC<n>` labels.
+- An optional `**Environment:** sandbox` line comes before the list.
+
+**The environment.**
+Without that line, the `tester` checks the story on TEST when TEST is usable.
+With it, the `tester` checks the whole story in the sandbox, even when TEST is
+usable.
+Write it only when the profile has `environment.sandbox`, and one of these
+holds:
+
+- a script opens a record that exists only in the sandbox;
+- every `manual` entry checks only what a page displays, and `AGENTS.md` or the
+  user sends such stories to the sandbox.
+
+Never write it when an `expect` depends on the real backend, such as saved data
+or a server rule, and `environment.sandbox.mocked` is `true`.
+Why: a mock cannot prove it.
+`sandbox` is the only value.
+
+````markdown
+## QA
+
+**Environment:** sandbox
+
+```yaml
+- ac: AC1
+  ...
+```
+````
 
 For each criterion, first ask one question.
 Could the deployed environment make it behave differently from the code's tests?
@@ -67,7 +95,13 @@ A clean precondition (an empty list, a first-time user) comes from one of these:
 
 - its own account;
 - unique names;
-- set-up and tear-down in its own steps.
+- set-up and tear-down in its own steps;
+- the steps of `environment.test.before`, when the profile has them.
+
+Those steps run once for the story, before its first script.
+Every script and viewport of the story shares their data.
+So never write a script that uses up what another one needs.
+Name in `note` the data the script needs from them.
 
 **The account.**
 

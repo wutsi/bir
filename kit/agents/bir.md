@@ -398,6 +398,7 @@ Why: each phase reads the story, git and the pull request afresh.
    A story still in `tracker.statuses.in_testing` waits for the user's QA.
    `verified on sandbox` does not show that the deployed version works. Tell the
    user to check that item on test.
+   Skip this when the `tester`'s `NOTES` say `named by its QA`.
 
 A `blocked` run is safe to start again once its cause is fixed: ask to ship the
 same story.

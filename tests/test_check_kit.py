@@ -857,6 +857,29 @@ class CheckKitTest(unittest.TestCase):
         self.assertTrue(any('"drop #793"' in line and "*To start again*" in line for line in before), before)
         self.assertTrue(any("stop the sprint" in line and "start nothing more" in line for line in before), before)
 
+    def test_a_sprint_dropped_or_stopped_before_it_began_gets_no_result(self):
+        readers = self.steps_section("The readers")
+        rule = "If the user drops a story or stops the sprint before the run begins, give no result to that sprint"
+        self.assertIn(rule, readers)
+        self.assertLess(readers.index(rule), readers.index("sprint.py components <sprint-id>"), "before the command")
+        self.assertRegex(readers, r"\| dropped a story \| keep the lines for the new sprint[^|]*\|")
+        self.assertRegex(readers, r"\| stopped the sprint \| do nothing with them[^|]*\|")
+        blocked = self.steps_section("A blocked reader")
+        self.assertIn("Never give a line to the old sprint", blocked)
+        self.assertNotIn("Then give all of them in one command", blocked)
+        rows = [line for line in (BIR / "kit/playbooks/ship-sprint/steps.md").read_text().splitlines() if line.startswith("|")]
+        for request in ('"drop #793", before the run began', "stop the sprint, before the run began"):
+            row = next(line for line in rows if request in line)
+            self.assertIn("*The readers*", row, request)
+
+    def test_a_reader_silent_twice_goes_to_the_user(self):
+        self.assertIn("If the second timer ends without a report, show the reader to the user",
+                      self.steps_section("The readers"))
+
+    def test_a_blocked_components_reader_runs_again_once_its_cause_is_fixed(self):
+        section = self.steps_section("A blocked reader")
+        self.assertEqual(2, section.count("| fixed the cause | dispatch the reader again"))
+
     def test_a_resume_asks_when_the_published_log_is_longer(self):
         text = self.flat("kit/playbooks/ship-sprint/run-file.md")
         self.assertRegex(text, r"\| `published` \| [^|]*stop and ask[^|]* \|")

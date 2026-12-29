@@ -216,6 +216,17 @@ A `developer` that only reads does it, for a `components` or a `drift` line.
 - Leave out the result of a story dropped meanwhile. Why: the script refuses the
   whole command.
 
+**A drop or a stop before the run began.**
+If the user drops a story or stops the sprint before the run begins, give no
+result to that sprint.
+This holds even when every story has its components.
+Why: that command would begin the old run, and ship the dropped story.
+
+| The user | The results that still arrive |
+|---|---|
+| dropped a story | keep the lines for the new sprint (*A blocked reader*, *To start again*) |
+| stopped the sprint | do nothing with them, or with the readers' timers |
+
 **A lost reader.** The notification of a background reader can be lost.
 With each one, start `sleep 900 # reader <session>` in the background.
 Why: a reader only reads, so 15 minutes are more than it needs.
@@ -224,7 +235,9 @@ When that timer ends:
 
 - If its report came, do nothing. A block that waits for the user is a report.
 - If no report came, resume its session and ask for its report. Start the same
-  timer again.
+  timer a second time.
+- If the second timer ends without a report, show the reader to the user with
+  its story ids, and ask what to do. Do not resume it again.
 - If the harness cannot resume it, dispatch the reader again.
 
 **For `components`,** use the prompt `components <id> …`.
@@ -232,7 +245,8 @@ Name the id of each such line that no reader covers yet.
 A reader covers its ids while it runs, or while its block waits for the user.
 Its `NOTES` holds one line per story, such as `42=api,web`, `43=all` or
 `44=none`.
-Give all of them to the script in one command, as they are:
+Unless the sprint was dropped or stopped as above, give all of them to the
+script in one command, as they are:
 
 ```bash
 python3 ~/.bir/kit/scripts/sprint.py components <sprint-id> <id>=<name>,<name> <id>=<name>
@@ -276,17 +290,20 @@ Never guess a component or a drift.
 read.
 What you do with them depends on the run:
 
-- Before the run began, keep them until the user settled the rest. Then give all
-  of them in one command. Why: a new sprint id may need them again.
+- Before the run began, keep them until the user settled the rest. Why: a new
+  sprint id may need them again.
 - Once the run began, give them at once. Only the blocked story waits.
 
 | The user | Do |
 |---|---|
+| fixed the cause | dispatch the reader again, for that story alone. Then run `components` with its line, and with the ones you kept, if any |
 | names the story's components | run `components` with its line, and with the ones you kept, if any |
 | leaves the story out, before the run began | start the sprint again without that story, below |
 | leaves the story out, once the run began | drop it (*The user changes the run*) |
 
-**To start again,** wait for the report of each reader that still runs.
+**To start again,** wait for the report of each reader that still runs, and keep
+its lines.
+Never give a line to the old sprint (*The readers*).
 Then choose a new sprint id.
 Run `start` with the ids of the other `components` lines.
 Answer its `components` lines with the ones you kept.
@@ -426,9 +443,9 @@ a hung command.
 |---|---|
 | "add #793", "also ship 793" | `python3 ~/.bir/kit/scripts/sprint.py add <sprint-id> 793`. The script says why a story cannot join, and what fixes it |
 | "drop #793", once the run began | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793`, once its session is stopped |
-| "drop #793", before the run began | no command: *To start again*, in *A blocked reader* |
+| "drop #793", before the run began | no command: *To start again*, in *A blocked reader*. The old sprint gets no more results (*The readers*) |
 | stop the sprint, once the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"` |
-| stop the sprint, before the run began | no command: start nothing more, and say that a later run needs a new sprint id |
+| stop the sprint, before the run began | no command: start nothing more, and give that sprint no more results (*The readers*). Say that a later run needs a new sprint id |
 
 Never add a story that reaches Ready on the board while the run goes on.
 If the user asks why it is not running, say so.

@@ -130,7 +130,7 @@ The work stays in the agents' own sessions.
 | a story shipped, built, or resumed where it stopped | *Ship a story* |
 | several stories or every Ready story shipped, a sprint resumed, or the retro of a sprint | *Ship a sprint* |
 | anything else bir does: a plan revised, one phase alone, a published prototype changed | say that you do not handle it yet, and name the command to type in a session without `bir` |
-| to know where a run stands | answer from the reports you have. For a sprint, run `python3 ~/.bir/kit/scripts/sprint.py show <sprint-id>` |
+| to know where a run stands | answer from the reports you have. For a sprint, run `python3 ~/.bir/kit/scripts/sprint.py show <sprint-id>`. With no shell, no sprint runs here: answer from the reports |
 
 The commands are:
 

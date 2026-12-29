@@ -4,6 +4,7 @@ import importlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -208,10 +209,65 @@ class SprintRecordTest(unittest.TestCase):
         self.assertEqual((1, ""), (code, out))
         self.assertRegex(err, "^sprint-record: .*missing")
 
+    def test_publish_refuses_a_symlink_in_the_sprints_path_or_folder(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        (outside / "secret").write_text("secret\n")
+        self.log(START)
+        for path in (".bir", ".bir/sprints", FOLDER):
+            with self.subTest(path=path):
+                link, real = self.local / path, self.tmp / "real"
+                link.rename(real)
+                link.symlink_to(real)
+                self.refuses_the_link(link)
+                link.unlink()
+                real.rename(link)
+        (self.local / FOLDER / "sub").mkdir()
+        for name, target in (("run.md", outside / "secret"), ("notes", outside), ("sub/.hidden", outside / "secret"),
+                             ("gone", self.tmp / "missing")):
+            with self.subTest(entry=name):
+                link = self.local / FOLDER / name
+                link.symlink_to(target)
+                self.refuses_the_link(link)
+                link.unlink()
+        self.publish()
+
+    def refuses_the_link(self, link):
+        code, out, err = self.run_script("publish", SID, "--trailer", TRAILER)
+        self.assertEqual((1, ""), (code, out))
+        self.assertEqual(f"sprint-record: {link} is a symlink: nothing is published through one\n", err)
+        self.assertEqual("", self.git("branch", "--list", "bir"))
+
+    def test_an_unreadable_published_file_exits_1(self):
+        self.log(START)
+        self.publish()
+        self.forget()
+        git = self.tmp / "gh/git"
+        git.write_text('#!/bin/sh\nif [ "$1" = cat-file ]; then echo "fatal: bad file" >&2; exit 128; fi\n'
+                       f'exec "{shutil.which("git")}" "$@"\n')
+        git.chmod(0o755)
+        for command in (["list"], ["compare", SID], ["fetch", SID]):
+            with self.subTest(command=command[0]):
+                code, out, err = self.run_script(*command)
+                self.assertEqual((1, ""), (code, out))
+                self.assertRegex(err, r"\Asprint-record: .*cat-file.*\n\Z")
+
+    def test_compare_with_an_unreachable_remote_exits_1(self):
+        self.log(START)
+        self.remote.rename(self.tmp / "moved.git")
+        code, out, err = self.run_script("compare", SID)
+        self.assertEqual((1, ""), (code, out))
+        self.assertTrue(err.startswith("sprint-record: git ls-remote"), err)
+
     def test_no_command_takes_a_path_a_remote_a_root_or_a_repository(self):
-        for option in ("--path", "--remote", "--root", "--repo"):
-            with self.subTest(option=option), self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
-                sprint_record.main(["publish", SID, "--trailer", TRAILER, option, "x"])
+        for command in (["ready"], ["list"], ["compare", SID], ["fetch", SID], ["publish", SID, "--trailer", TRAILER]):
+            for option in ("--path", "--remote", "--root", "--repo"):
+                err = io.StringIO()
+                with self.subTest(command=command[0], option=option), redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as refused:
+                        sprint_record.main([*command, option, "x"])
+                    self.assertEqual(2, refused.exception.code)
+                    self.assertIn(f"unrecognized arguments: {option}", err.getvalue())
 
 
 if __name__ == "__main__":

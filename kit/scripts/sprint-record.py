@@ -13,7 +13,7 @@ Run it in the repository's clone. `<sprint>` is the sprint's id, `YYYY-MM-DD-<sl
 - `list`: `<sprint>\\t<here|published|both>\\t<finished|unfinished|no log>`, by id. `events.log` of a finished sprint has
   `run.end`, here or published.
 - `compare`: `same`, `here` or `published`: the side whose `events.log` has more lines.
-- `fetch` and `publish`: as record.py does them.
+- `fetch` and `publish`: as record.py does them. `publish` refuses a symlink in the folder or on its path.
 
 It exits 1 with `sprint-record: <reason>` when it refuses. Standard library only.
 """
@@ -93,6 +93,14 @@ def compare(root: Path, remote: str, name: str) -> None:
     print("same" if here == published else "here" if here > published else "published")
 
 
+def refuse_symlinks(root: Path, folder: str) -> None:
+    """A symlink could publish a file from outside the sprint's folder."""
+    path = root / folder
+    for entry in (path.parents[1], path.parent, path, *sorted(path.rglob("*"))):
+        if entry.is_symlink():
+            raise record.RecordError(f"{entry} is a symlink: nothing is published through one")
+
+
 def main(argv: list[str], remote: str | None = None) -> int:
     """`remote` replaces the repository's URL in the tests: the command line has no option for it."""
     parser = argparse.ArgumentParser(description="A sprint's records.")
@@ -122,9 +130,11 @@ def main(argv: list[str], remote: str | None = None) -> int:
             folder = f"{SPRINTS}/{args.sprint}"
             if args.command == "fetch":
                 return record.fetch(argparse.Namespace(path=folder, **values))
+            refuse_symlinks(root, folder)
             return record.publish(argparse.Namespace(path=[folder], message=f"sprint: {args.sprint}",
                                                      trailer=args.trailer, **values))
-    except (record.RecordError, sprint.ship.ReadError, OSError, ValueError, KeyError) as error:  # the last three: a bad snapshot
+    except (record.RecordError, sprint.ship.ReadError, subprocess.CalledProcessError,  # the third: git cat-file
+            OSError, ValueError, KeyError) as error:  # a bad snapshot
         print(f"sprint-record: {error}", file=sys.stderr)
         return 1
     return 0

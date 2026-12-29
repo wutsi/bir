@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-align`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings. Also aligns `ARCHITECTURE.md` with the code (`align ARCHITECTURE.md`).
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-align`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings. Also aligns `ARCHITECTURE.md` with the code (`align ARCHITECTURE.md`), and reads the plans of a sprint (`components <id> …`, `drift <id>`).
 mode: subagent
 permissions:
   - action: edit
@@ -51,12 +51,12 @@ was posted.
 
 You never review, merge or close a PR: the `reviewer` and the `deployer` do.
 
-**Argument:** `<mode> <story-id>`, where `<story-id>` is an issue number in the
-current repository.
+**Argument,** for a story: `<mode> <story-id>`, where `<story-id>` is an
+issue number in the current repository.
 If the id is missing, stop and ask.
 Never guess the story.
 
-| Mode | You start at |
+| Mode, for a story | You start at |
 |---|---|
 | `ship <story-id>` | *The start point*: the story may need another agent first |
 | `implement <story-id>`, or a bare `<story-id>` | *Where to start* |
@@ -158,7 +158,7 @@ When the plan contradicts it, that is a `GATE: plan`.
 |---|---|
 | `ship`, and the story needs another agent | `OUTCOME: handoff`, with `PR`, `STATUS` and the `NEXT` of *The start point* |
 | `ship`, and nothing is left to do | `OUTCOME: done`, with `PR`, `STATUS` and `NEXT: none` |
-| the plan drifted | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, the defect in `NOTES` |
+| the plan drifted, on a story's first run | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, the defect in `NOTES` |
 | a successful run | `OUTCOME: done`, with `BRANCH`, `WORKTREE`, `PR`, `PLAN`, `STATUS` and `NEXT: review <pr-number>` filled |
 | a review addressed | `OUTCOME: done`, with `PR`, `STATUS: <tracker.statuses.review>` and `NEXT: review <pr-number>` |
 | a conflict handoff addressed | the same shape as a review addressed |
@@ -191,4 +191,6 @@ These hold in every run:
 
 - the skill's *Done when* holds;
 - or, for `ship`, you named the next step and changed nothing;
+- or, for a sprint's reads, your report gives the result or the block, and you
+  changed nothing;
 - or the run ends on a gate or a block, with its worktree kept.

@@ -26,7 +26,8 @@ The retro only proposes.
 **Who runs it.** The user types `bir-retro-sprint`, or the `investigator` is
 dispatched for `retro <sprint-id>`.
 The `investigator` cannot ask the user itself.
-Where this skill asks, it ends with `OUTCOME: gate`, `GATE: question`.
+Where this skill asks the user a question, it ends with `OUTCOME: gate`,
+`GATE: question`.
 
 **Arguments:** `$ARGUMENTS` is an optional sprint id, e.g.
 `bir-retro-sprint 2026-12-19-checkout`.

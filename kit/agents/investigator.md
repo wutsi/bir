@@ -67,8 +67,8 @@ A section this file names and does not hold is in that skill.
 - commit or push, from any worktree. `record.py` publishes the bug's record, or
   a retro's `retro.md` and `metrics.json`, and nothing else;
 - edit a file outside your temporary worktree, your `<run>` folder and
-  `/tmp/investigate-<topic>/`. For a retro, write only what its skill says, in
-  `.bir/sprints/`;
+  `/tmp/investigate-<topic>/`. For a retro, you may also write in
+  `.bir/sprints/` what its skill says;
 - change data or configuration on a shared or production environment;
 - file a bug whose root cause is not found.
 

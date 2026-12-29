@@ -106,6 +106,15 @@ REQUIRED_TOOLS = {
         "install": ["playwright-cli", "install-browser", "chromium"],
     },
 }
+# Tools one skill needs and the rest do without: `skills` installs a missing one with Homebrew when it is there, and names
+# the command otherwise, since bir never runs as root. A missing one is a note, never a problem.
+OPTIONAL_TOOLS = {
+    "ffmpeg": {
+        "why": "`bir-demo` makes a WebM video instead of an MP4 without it",
+        "install": ["brew", "install", "ffmpeg"],
+        "by_hand": "`sudo apt install ffmpeg` on Debian or Ubuntu, or https://ffmpeg.org/download.html",
+    },
+}
 # Commands bir never installs, that you install yourself: `doctor` reports a missing one, and `gh` without a login.
 PREREQUISITES = {
     "git": {"why": "branches, worktrees and the `bir` records branch", "get": "https://git-scm.com/downloads"},
@@ -625,6 +634,21 @@ def missing_tools() -> list[str]:
     return [name for name in REQUIRED_TOOLS if not _tool_present(name)]
 
 
+def missing_optional_tools() -> list[str]:
+    return [name for name in OPTIONAL_TOOLS if not shutil.which(name)]
+
+
+def install_optional_tools(dry_run: bool) -> None:
+    for name in missing_optional_tools():
+        spec = OPTIONAL_TOOLS[name]
+        if not shutil.which(spec["install"][0]):
+            print(f"optional tool: {name} — by hand: {spec['by_hand']} ({spec['why']})")
+            continue
+        print(f"optional tool: {name} — install: $ {shlex.join(spec['install'])}")
+        if not dry_run and subprocess.run(spec["install"], stdin=subprocess.DEVNULL).returncode != 0:
+            print(f"  failed: {shlex.join(spec['install'])} ({spec['why']})")
+
+
 def _update_command(spec: dict, harness: str, install_command: list[str]) -> list[str] | None:
     """The command that brings an installed source to its newest version, or None when bir cannot update it: a Claude
     Code plugin is updated in place, a clone bir made is pulled, an `npx` installer is run again; a skill you put in
@@ -660,7 +684,8 @@ def _link_for_claude(harness: str, clone: Path) -> bool:
 
 def skills(selected: list[str], dry_run: bool = False) -> int:
     """Install the missing third-party skills and update the present ones — one command per source and harness — then
-    install the missing tools (`REQUIRED_TOOLS`): `playwright-cli`, and its Chromium when there is no Chrome."""
+    install the missing tools: `playwright-cli`, and its Chromium when there is no Chrome (`REQUIRED_TOOLS`), and `ffmpeg`
+    (`OPTIONAL_TOOLS`), whose absence is no failure."""
     failed = 0
     for harness, names in missing_skills(selected).items():
         for source, spec in SKILL_SOURCES.items():
@@ -717,6 +742,7 @@ def skills(selected: list[str], dry_run: bool = False) -> int:
         if subprocess.run(command, stdin=subprocess.DEVNULL).returncode != 0:
             print(f"  failed: {shlex.join(command)}")
             failed += 1
+    install_optional_tools(dry_run)
     left = {h: n for h, n in missing_skills(selected).items() if n}
     tools_left = [] if dry_run else missing_tools()
     if not dry_run:
@@ -753,6 +779,8 @@ def doctor(project: Path | None) -> int:
     for name in missing_tools():
         print(f"missing tool: {name} — {REQUIRED_TOOLS[name]['why']}; run `bir skills`")
         problems += 1
+    for name in missing_optional_tools():
+        print(f"optional tool missing: {name} — {OPTIONAL_TOOLS[name]['why']}; run `bir skills`")
     missing = missing_prerequisites()
     for name in missing:
         print(f"missing tool: {name} — {PREREQUISITES[name]['why']}; install it: {PREREQUISITES[name]['get']}")

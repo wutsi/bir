@@ -135,7 +135,7 @@ The work stays in the agents' own sessions.
 
 The commands are:
 
-- `revise <story-id>`, `bir-prototype`, `bir-verify`;
+- `revise <story-id>`, `bir-prototype`, `bir-verify`, `bir-demo`;
 - `bir-implement`, `bir-review` and `bir-deploy`, for one phase alone.
 
 If the feature, the PRD or the story is missing, ask for it.
@@ -389,6 +389,9 @@ Why: each phase reads the story, git and the pull request afresh.
    - what is left for the user: the unticked QA items and the `**QA:**` link;
    - where the story is deployed, from the profile's `environment.test.urls`;
    - on a `FAIL`, `bir-investigate <the failure>`, which files the bug.
+
+   When the `tester`'s `NOTES` say `feature complete: PRD-NNN`, suggest
+   `bir-demo PRD-NNN`, to type in a session without `bir`. Never start it.
 
    Then follow *The contradictions*, when the story is merged.
 

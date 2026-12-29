@@ -267,7 +267,7 @@ components:
 
 Where the product runs: `sandbox`, `test` or `production`.
 Each environment has its own URLs, origins, personas and screenshot settings.
-`bir-verify` and `bir-investigate` read them.
+`bir-verify`, `bir-investigate` and `bir-demo` read them.
 
 `bir-investigate` reproduces a bug in the environment where it was reported,
 when that environment has its `urls`.
@@ -333,7 +333,30 @@ The template's commented `environment` block is a complete `sandbox` example.
 | `environment.<name>.viewports.<name>.height` | integer ≥ 1 | no | — | Height in pixels. |
 | `environment.<name>.viewports.<name>.scale` | number ≥ 1 | no | `2` | The screenshot's pixel ratio, at most the device's. |
 | `environment.<name>.default_viewports` | list of names | no | `[mobile, desktop]` | The viewports used when a script names none. The first is the primary. |
-| `environment.<name>.mask` | list of CSS selectors | no | — | Blurred out of every screenshot (personal data, live prices). |
+| `environment.<name>.mask` | list of CSS selectors | no | — | Blurred out of every screenshot and demo video (personal data, live prices). |
+
+## `demo`
+
+The screen `bir-demo` records, and where it publishes the video.
+`--viewport` and `--publish` change them for one run.
+
+A video shows the app on a phone, unless `demo.viewport` says otherwise.
+
+It publishes only once you approved the video.
+
+With `command`, bir runs your own upload, to S3, Drive or anywhere else.
+The command prints the video's URL on its last line, and bir posts it on the
+story or the epic.
+It uses the login already on your machine: never put a credential in it.
+Who can open the video is the destination's own setting.
+
+| Setting | Type | Required | Default | What it does |
+| --- | --- | --- | --- | --- |
+| `demo` | object | no | — | The videos `bir-demo` records. |
+| `demo.viewport` | string | no | `mobile` | The screen a video shows: a key of `environment.<name>.viewports`. Without that key, `mobile` is an iPhone 13 and `desktop` is 1280x720. |
+| `demo.publish` | object | no | — | Where a video goes. |
+| `demo.publish.type` | `local` · `github` · `command` | no | `local` | `local`: it stays in `.bir/demos/` on this machine. `github`: attached to a comment on the story or the epic. `command`: `demo.publish.run` uploads it. |
+| `demo.publish.run` | string | for `command` | — | A shell command, e.g. `./scripts/publish-demo.sh {file} {id}`. Placeholders, quoted for you: `{file}`, the video, and `{id}`, `PRD-NNN` or the story's number. |
 
 ## `agent_models`
 

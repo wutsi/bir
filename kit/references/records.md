@@ -23,6 +23,9 @@ the baseline a story's prototype starts from. A story groomed before `.bir/stori
 `.bir/contradictions.jsonl` is not a record: it stays in the main checkout, and is
 never published ([`README.md`](README.md), *The contradictions log*).
 
+`.bir/demos/` is not a record either: `bir-demo` keeps its videos there, in the main
+checkout, and never publishes them to the `bir` branch.
+
 `bir init` leaves the `bir` branch out of a clone's plain fetches: name it
 (`git fetch origin bir`) to read it.
 The demo runs an older bir published stay on that branch, and on the retired

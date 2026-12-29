@@ -182,10 +182,10 @@ RETIRED_ENVIRONMENT_KEY = re.compile(r"environment\.[^.]+\.(auto|image)")
 
 
 def check_retired_demo_keys(root: Path, project: Path) -> list[str]:
-    """A project profile still setting a key of the removed demo, or the old top-level `demo` block."""
+    """A project profile still setting a key of the removed demo in its `demo` block, which now holds only `publish` and `viewport`."""
     keys = _profile_keys(project)
     findings = []
-    if "demo" in keys:
+    if "demo" in keys and {k for k in keys if re.fullmatch(r"demo\.[^.]+", k)} - {"demo.publish", "demo.viewport"}:
         findings.append(f"{PROFILE}: `demo` is no longer a setting: move its settings under `environment.sandbox`")
     if "demo.retention" in keys:
         findings.append(f"{PROFILE}: `demo.retention` is no longer a setting: the demo was removed; delete it")
@@ -853,6 +853,7 @@ TIGHT_FILES = (
     "kit/skills/bir-investigate/SKILL.md",
     "kit/skills/bir-align/SKILL.md",
     "kit/skills/bir-verify/SKILL.md",
+    "kit/skills/bir-demo/SKILL.md",
     "kit/skills/bir-prototype/SKILL.md",
     "kit/skills/bir-prototype/story.md",
     "kit/skills/bir-prd/prd-template.md",

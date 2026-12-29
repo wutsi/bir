@@ -1,7 +1,7 @@
 # Environment: running the app and following a script
 
-The `bir-verify` and `bir-investigate` skills start the app, follow a script in
-a browser and tear down as this playbook says.
+The `bir-verify`, `bir-investigate` and `bir-demo` skills start the app, follow
+a script in a browser and tear down as this playbook says.
 Each skill says which of its sections it uses, and with which environment's
 settings.
 

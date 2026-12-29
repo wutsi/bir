@@ -31,7 +31,7 @@ A skill that runs in the session reads these files too:
 
 | Skill | Reads | Its mode |
 |---|---|---|
-| `bir-prototype`, `bir-slice`, `bir-verify` | all of them | Ask |
+| `bir-prototype`, `bir-slice`, `bir-verify`, `bir-demo` | all of them | Ask |
 | `bir-retro` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
 | `bir-story` | all of them | none: it relays an agent's question, and never answers it |
 

@@ -1110,6 +1110,18 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn(".agents/project-profile.yaml: `demo` is no longer a setting: move its settings under "
                       "`environment.sandbox`", found)
 
+    def test_a_demo_block_with_today_s_keys_is_clean(self):
+        template = (BIR / "templates/project-profile.yaml").read_text()
+        for block in ("  publish:\n    type: github\n", "  publish: { type: github }\n", "  viewport: desktop\n",
+                      "  viewport: mobile\n  publish:\n    type: local\n"):
+            with self.subTest(block=block):
+                self.write(".agents/project-profile.yaml", template + "\ndemo:\n" + block)
+                self.assertEqual([], check_kit.main(self.root, BIR))
+
+    def test_an_old_demo_key_beside_publish_is_still_told_to_move(self):
+        self.write(".agents/project-profile.yaml", PROFILE + "\ndemo:\n  publish:\n    type: github\n  origins: []\n")
+        self.assertTrue(any("`demo` is no longer a setting" in f for f in self.findings()))
+
     def test_the_real_kit_is_clean_for_a_profile_with_one_environment(self):
         template = (BIR / "templates/project-profile.yaml").read_text()
         for name in ("sandbox", "test", "production"):

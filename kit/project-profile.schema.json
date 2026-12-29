@@ -188,6 +188,40 @@
         "$ref": "#/$defs/environment"
       }
     },
+    "demo": {
+      "type": "object",
+      "description": "The videos `bir-demo` records.",
+      "properties": {
+        "viewport": {
+          "type": "string",
+          "default": "mobile",
+          "description": "The screen a video shows: a key of the environment's `viewports`. `mobile` and `desktop` work without one."
+        },
+        "publish": {
+          "type": "object",
+          "description": "Where `bir-demo` publishes a video, once you approved it.",
+          "properties": {
+            "type": {
+              "enum": ["local", "github", "command"],
+              "default": "local",
+              "description": "local: the video stays on this machine. github: attached to a comment on the story or the epic. command: `run` uploads it."
+            },
+            "run": {
+              "type": "string",
+              "pattern": "\\{file\\}",
+              "description": "For `command`: a shell command that uploads the video and prints its URL on the last line. Placeholders: {file}, {id}."
+            }
+          },
+          "if": {
+            "properties": { "type": { "const": "command" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["run"]
+          }
+        }
+      }
+    },
 
     "branch": {
       "type": "object",

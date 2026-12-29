@@ -200,6 +200,14 @@ Run `qa-checklist.py state <id>` again.
 - On any other word, leave the story in `tracker.statuses.in_testing`.
 - If the move fails, report `blocked`.
 
+**The feature.** After the move, look at the story's parent issue.
+The feature is complete when both hold:
+
+- the parent's body starts with a `**PRD:**` line;
+- `gh-board.sh status` gives `tracker.statuses.done` for each of its sub-issues.
+
+A failed read changes nothing in your report: leave the line out.
+
 ## Report
 
 "Every criterion" means every one you checked.
@@ -226,6 +234,7 @@ A `FAIL` is a result, not an error: your *Done when* is met.
 - the number of criteria covered by tests;
 - when an item is left to the user, the story's `**QA:**` link;
 - the comment's URL;
+- when the feature is complete, `feature complete: PRD-NNN`;
 - each failed criterion, with what was expected and what was seen;
 - each `NOT VERIFIED` criterion, with its reason.
 

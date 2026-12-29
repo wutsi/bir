@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.28
 
 - **A story's checks on test can have their own data.** Set
   `environment.test.before` and `environment.test.after` in your profile.

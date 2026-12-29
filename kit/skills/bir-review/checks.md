@@ -64,6 +64,20 @@ Name where you looked.
 - tenancy/authorization;
 - performance.
 
+**The project's architecture**, when `ARCHITECTURE.md` exists
+(`~/.bir/kit/references/README.md`, *The architecture*).
+Read it at `origin/<repository.default_branch>`, and compare the diff with it.
+
+| The case | Is |
+|---|---|
+| the diff breaks a boundary the file describes, and the plan does not name the change | a finding: the code follows the file, or the change goes back to the plan |
+| the diff makes a structural change the plan names, and does not correct the file | a finding |
+| the diff edits the file, and the plan names no structural change | a finding |
+| the merged code already disagreed with the file before this diff | a note, unless the plan or the PR body lists it |
+
+When the plan itself breaks a boundary and names no change to the file, that is
+a plan defect. Report it as *Plan soundness* says.
+
 ## Testing
 
 - Tests verify real behavior, not mocks.

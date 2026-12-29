@@ -784,8 +784,8 @@ def init(project: Path) -> int:
         print(f"created {path}")
     for change in prepare_records(project) + prepare_fetches(project):
         print(change)
-    print("next: fill in every CHANGE ME in .agents/project-profile.yaml, write PRODUCT.md, DESIGN.md and GLOSSARY.md"
-          " (the agents read them, never write them), then `bir.py doctor <project>`")
+    print("next: fill in every CHANGE ME in .agents/project-profile.yaml, write PRODUCT.md, DESIGN.md, GLOSSARY.md"
+          " and ARCHITECTURE.md (the agents read them), then `bir.py doctor <project>`")
     return 0
 
 

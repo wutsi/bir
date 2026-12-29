@@ -8,7 +8,8 @@ and each harness reads it through what `tools/bir.py install` puts in its user d
 reaches every repository on the machine at the next `bir update` (or the install line again), which moves to the
 newest release tag. A repository holds only what is its own: `AGENTS.md` (with its one-line `CLAUDE.md` stub),
 `.agents/project-profile.yaml` and the fixed project documents (`PRODUCT.md`,
-`DESIGN.md`, `GLOSSARY.md`), which you write. It never keeps a copy of a kit
+`DESIGN.md`, `GLOSSARY.md`, `ARCHITECTURE.md`), which you write.
+It never keeps a copy of a kit
 agent or skill — a harness prefers a project's copy over the shared one, so a
 copy would silently win; `check_kit.py` flags it.
 

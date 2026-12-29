@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **The agents read `ARCHITECTURE.md`**, when your repository has one. It
+  describes your components, their boundaries and what depends on what.
+  - The `analyst`, `developer`, `reviewer` and `investigator` read it.
+  - When the merged code disagrees with it, the code wins. The agent reports the
+    disagreement, and you decide which one is wrong.
+  - A pull request never wins over it. The `reviewer` blocks one that breaks a
+    boundary its plan does not change.
+  - The `developer` corrects the file in the story's pull request, only for a
+    structural change the plan names.
+  - No agent creates the file.
+
 ## v0.4.25
 
 - **The agents and skills agree on who does the QA after a deployment.** The

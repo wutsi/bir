@@ -254,6 +254,17 @@ fields, test names and UI copy.
 - A term it lacks or contradicts is a `GATE: question`.
 - A plan that names a new thing with an avoided word is a `GATE: plan`.
 
+**The architecture**, when `ARCHITECTURE.md` exists
+(`~/.bir/kit/references/README.md`, *The architecture*).
+
+- Keep what you add within the boundaries it describes.
+- Where the merged code disagrees with it, follow the code. Never copy one
+  stray violation.
+- List the disagreement in the PR body, unless the plan lists it.
+- Correct the file only for a structural change the plan names, in the story's
+  pull request.
+- A structural change the plan does not name is a `GATE: plan`.
+
 **Tests.**
 
 - Every behavior change has a test.
@@ -332,6 +343,8 @@ unrelated: `git status` is clean.
      included.
    - Leave the user's own documents, and any prototype page outside this story's
      delta. List those in the PR body.
+     The lines of `ARCHITECTURE.md` the plan names are the exception: correct
+     them.
    - Why: each leftover the reviewer finds costs a review round.
 2. Run the format mode in each touched component when `verify.format` or
    `verify.tool` is set.

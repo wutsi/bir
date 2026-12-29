@@ -32,6 +32,14 @@ not a generic one. The prototype goes through a user journey, a visual language 
 > You review the words of each term when you approve the PRD. The `product` then adds them to `GLOSSARY.md` in a pull
 > request, which you merge. It does the same for the terms a groomed story needs (step 4).
 > No agent edits the two others, and no other agent edits the glossary.
+>
+> You can also write `ARCHITECTURE.md`: the components, their boundaries and
+> what depends on what.
+> The `analyst`, `developer`, `reviewer` and `investigator` read it.
+> When the merged code disagrees with it, they follow the code and report the
+> disagreement.
+> The `developer` corrects it in a story's pull request, only for a structural
+> change the plan names.
 
 **You get:**
 

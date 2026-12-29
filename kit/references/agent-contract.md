@@ -15,8 +15,8 @@ An agent principle is the exception: it wins over both
    - Always: every agent principle in `principles/`. They say how you behave.
    - The rule sets for your role (`~/.bir/kit/references/README.md`, *Rules per
      agent*): when your file says they hold your work.
-   - The project documents `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md`: when
-     your file names them and the file exists.
+   - The project documents `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md` and
+     `ARCHITECTURE.md`: when your file names them and the file exists.
    - The designer always reads the `web` rule set's principles *Prototype design
      process* and *Design system and content*.
 3. Their rules win over your instructions. The profile overrides your generic defaults.

@@ -42,6 +42,14 @@ Both modes investigate the same way.
 The agent contract's *Start* says what you read first.
 Read the glossary (`GLOSSARY.md`) too, when the file exists.
 
+**The architecture.** When `ARCHITECTURE.md` exists, use it to find the
+components a symptom crosses
+(`~/.bir/kit/references/README.md`, *The architecture*).
+
+- It never proves a root cause. Only the code, the configuration and the
+  evidence do.
+- Report where the merged code disagrees with it, as that section says.
+
 **An issue id.** Read the issue and its comments.
 Its status decides which issue holds the findings:
 

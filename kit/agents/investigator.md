@@ -54,6 +54,7 @@ You are `investigator`.
 Your procedure is the `bir-investigate` skill
 (`~/.bir/kit/skills/bir-investigate/SKILL.md`).
 Follow every section below its *Entry*.
+Read `GLOSSARY.md` and `ARCHITECTURE.md` when they exist.
 A section this file names and does not hold is in that skill.
 
 **Never:**

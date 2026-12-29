@@ -83,7 +83,8 @@ It is your procedure.
 A section this file names and does not hold is in that skill.
 
 Read the rule sets for `reviewer` (`~/.bir/kit/references/README.md`).
-Read `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` when they exist.
+Read `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md` and `ARCHITECTURE.md` when they
+exist.
 
 - Those rule sets are what your findings cite, by rule ID.
 - A `Deviation:` line in the PR is what excuses a MUST. For a `security`,

@@ -241,6 +241,7 @@ Every step ends by telling you the next command.
 | the agent says a status does not exist on the board | every value under `tracker.statuses` must be one of the board's *Status* options, spelled the same |
 | the agent stops and names an environment variable | a `${NAME}` in your profile is not set in the shell your agent runs in: export it and restart the agent; `bir doctor .` lists every one |
 | `missing skill: …`, or `missing tool: playwright-cli` / `browser` | `bir skills`, then restart your coding agent |
+| `optional tool missing: ffmpeg` | only `bir-demo` uses it: run `bir skills`, which installs it with Homebrew or gives you the command |
 | `missing tool: git` or `missing tool: gh` | install it yourself: the line gives the link |
 | `jq: command not found` | install [jq](https://jqlang.org/download/) |
 | `CLAUDE.md: must be exactly '@AGENTS.md'` | move your `CLAUDE.md` content into `AGENTS.md` and leave `CLAUDE.md` with `@AGENTS.md` |

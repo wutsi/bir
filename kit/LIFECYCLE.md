@@ -334,6 +334,22 @@ no box is unticked. In any other case the move is yours.
 `UI: yes` or `no` makes no difference; what decides is the plan's `## QA`. A story groomed before QA scripts existed
 has no checklist: test it where it was deployed, and file a failure as a new story citing the original.
 
+### Show it to stakeholders
+
+`bir-demo PRD-NNN` records a short video of the feature: the problem, the main
+flow and the result, with slides and captions. `bir-demo <story-id>` does it for
+one story.
+The best time is once every story of the feature is done.
+It records on test, or in the sandbox when test is not usable.
+Choose with `--env sandbox|test|production`. In production it only reads.
+The video shows the app on a phone. Change that with `demo.viewport` in the
+profile, or `--viewport desktop` for one video.
+
+**You do:** approve the storyboard, then watch the video. Nothing is published
+before you approve it.
+The video stays in `.bir/demos/`, unless the profile's `demo.publish` sends it to
+GitHub or through your own upload command.
+
 ---
 
 ## 7 · Align your documents
@@ -381,6 +397,7 @@ What the code cannot prove, such as your users' needs, stays as you wrote it.
 | Reviews                                  | 5 · review    | reviewer                     | the pull request                                         | developer                      |
 | Verification comment and ticks           | 5 · verify    | tester                       | the story                                                | you                            |
 | A bug's root cause and evidence          | before 4      | investigator                 | the bug's issue body; `.bir/stories/<id>/investigation.md` and `evidences/` | you, analyst          |
+| Demo video                               | after 6       | `bir-demo`                   | `.bir/demos/<id>/` on your machine, and where `demo.publish` says | you, your stakeholders |
 | Bug                                      | 6 · QA        | you, or the investigator     | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | the `bir` agent                  | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro`                   |
 | Sprint retro (`retro.md`, metrics)       | after 5       | the `investigator`, or `bir-retro` | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |

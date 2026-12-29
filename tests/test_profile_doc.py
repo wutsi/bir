@@ -86,7 +86,7 @@ class ProfileDocTest(unittest.TestCase):
 
     def test_environment_has_only_the_three_named_environments(self):
         schema = json.loads(SCHEMA.read_text())
-        self.assertNotIn("demo", schema["properties"])
+        self.assertEqual(["viewport", "publish"], list(schema["properties"]["demo"]["properties"]))
         environment = schema["properties"]["environment"]
         self.assertEqual(["sandbox", "test", "production"], environment["propertyNames"]["enum"])
         self.assertIn("environment.<name>.urls", schema_paths(schema))

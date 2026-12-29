@@ -1,6 +1,6 @@
 # The repository skills
 
-Thirteen skills ship with this repository. These are the words a user types:
+Fourteen skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Thirteen skills ship with this repository. These are the words a user types:
 | `bir-deploy <pr-number>` | [`bir-deploy`](bir-deploy/SKILL.md) | `bir-story`'s `merge` mode: the `deployer` |
 | `bir-ship <story-id>` | [`bir-ship`](bir-ship/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `developer`, the `reviewer`, the `deployer` and the `tester` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
+| `bir-demo <PRD-NNN or story-id> [--env <name>] [--viewport <name>] [--publish <where>]` | [`bir-demo`](bir-demo/SKILL.md) | its own procedure: a short captioned video for stakeholders, published once you approved it |
 | `bir-retro [<sprint-id>]` | [`bir-retro`](bir-retro/SKILL.md) | its own procedure: the retro of a finished sprint |
 | `bir-align [<file>…]` | [`bir-align`](bir-align/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `product`, the `designer` and the `developer` align their documents with the code |
 
@@ -43,6 +44,7 @@ directory, so an edit here is live at once.
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | `investigator` |
 | [`bir-prototype`](bir-prototype/SKILL.md) | seeing and approving the UI of **one PRD or story** before its plan | no agent |
 | [`bir-verify`](bir-verify/SKILL.md) | proving that **one** story or bug fix meets its acceptance criteria | no agent |
+| [`bir-demo`](bir-demo/SKILL.md) | showing stakeholders **one feature or story** that works | no agent |
 | [`bir-align`](bir-align/SKILL.md) | the **project documents** may no longer match the code | `product`, `designer` and `developer`, each for its own files |
 
 What each one does:
@@ -129,6 +131,16 @@ What each one does:
   - With `--dry-run`, it prints the result and writes nothing to GitHub.
   - It ticks, moves and files nothing. The `tester` agent follows it in
     `bir-ship`, then ticks and moves the story itself.
+- **`bir-demo`**
+  - It writes a storyboard: the problem, a few scenes, the result. It stops at
+    the user's approval.
+  - It records on test, or in the sandbox when test is not usable. `--env`
+    chooses. In production it only reads.
+  - It shows the app on a phone. `demo.viewport` or `--viewport` changes that.
+  - It rehearses, then films one take with slides and captions.
+  - It stops again for the user to watch the video.
+  - It keeps the video local, attaches it on GitHub or runs the profile's upload
+    command (`demo.publish`).
 - **`bir-align`**
   - It compares `PRODUCT.md`, `GLOSSARY.md`, `DESIGN.md` and `ARCHITECTURE.md`
     with the merged code.
@@ -160,6 +172,7 @@ bir-investigate the invoice total is wrong after a refund
 bir-groom 123
 bir-ship 123
 bir-verify 123
+bir-demo PRD-001
 bir-retro
 bir-align
 bir-align DESIGN.md
@@ -207,7 +220,7 @@ A missing skill is a stop, not a fallback.
 `bir-prototype` loads the three design skills.
 A missing skill is a stop, not a fallback.
 
-`bir-verify` and `bir-align` load no skill.
+`bir-verify`, `bir-demo` and `bir-align` load no skill.
 
 `bir-slice` loads no skill.
 It reads the profile's board values, `GLOSSARY.md` and the plans on the `bir`
@@ -229,6 +242,8 @@ less:
   a `gh` login that can edit an issue and push the `bir` branch.
 - `bir-verify` needs a `gh` login that can comment, and `playwright-cli` to
   check a page. It needs `gh` 2.99.0 or later to attach screenshots.
+- `bir-demo` needs `playwright-cli`, `ffmpeg` for an MP4, a usable environment
+  in the profile, and a user to approve the storyboard and the video.
 - `bir-align` needs a `gh` login that can push a branch and open a pull request,
   and a user to approve the lines.
 

@@ -162,6 +162,14 @@ conflicts:
 #     origins: []
 #     personas: {}
 
+# demo:
+#   viewport: mobile              # the screen a `bir-demo` video shows: a name of `viewports`; mobile is the default
+#   # Where `bir-demo` publishes a video, once you approved it.
+#   publish:
+#     type: github                 # local (the default) | github | command
+#     # With `command`: your own upload. It prints the video's URL on its last line.
+#     # run: "./scripts/publish-demo.sh {file} {id}"
+
 agent_models:
   # The model each agent runs on under Claude Code, passed at dispatch by the story skills. OpenCode's models are in
   # opencode.jsonc.

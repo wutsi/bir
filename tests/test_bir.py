@@ -851,6 +851,50 @@ class ToolsTest(StubbedTools):
         self.assertFalse(any(c.startswith(("npm ", "playwright-cli ", "brew ")) for c in self.calls()))
 
 
+class OptionalToolsTest(StubbedTools):
+    """`ffmpeg`, which only `bir-demo` uses: installed when Homebrew is there, and never a problem when it is not."""
+
+    def setUp(self):
+        super().setUp()
+        (self.stubs / "basename").symlink_to(shutil.which("basename"))  # the stubs log their own name with it
+
+    def only_stubs(self, *args):
+        env = {**self.env, "PATH": str(self.stubs)}
+        return subprocess.run([sys.executable, str(BIR / "tools/bir.py"), *args], capture_output=True, text=True, env=env)
+
+    def test_a_missing_ffmpeg_is_installed_with_homebrew(self):
+        self.stub("claude", "npx", "git", "npm", "brew")
+        self.only_stubs("skills", "--harness", "claude")
+        self.assertIn("brew install ffmpeg", self.calls())
+
+    def test_a_dry_run_installs_no_ffmpeg(self):
+        self.stub("claude", "npx", "git", "npm", "brew")
+        result = self.only_stubs("skills", "--harness", "claude", "--dry-run")
+        self.assertIn("optional tool: ffmpeg — install: $ brew install ffmpeg", result.stdout)
+        self.assertNotIn("brew install ffmpeg", self.calls())
+
+    def test_without_homebrew_the_command_is_given(self):
+        self.stub("claude", "npx", "git", "npm")
+        result = self.only_stubs("skills", "--harness", "claude", "--dry-run")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertIn("optional tool: ffmpeg — by hand: `sudo apt install ffmpeg`", result.stdout)
+
+    def test_a_present_ffmpeg_is_left_alone(self):
+        self.stub("claude", "npx", "git", "npm", "brew", "ffmpeg")
+        self.assertNotIn("ffmpeg", self.only_stubs("skills", "--harness", "claude").stdout)
+        self.assertTrue(any(c.startswith("npx ") for c in self.calls()))
+        self.assertFalse(any(c.startswith("brew ") for c in self.calls()))
+
+    def test_doctor_notes_a_missing_ffmpeg_without_counting_it(self):
+        self.stub("git", "gh")
+        without = self.only_stubs("doctor")
+        self.assertIn("optional tool missing: ffmpeg — ", without.stdout)
+        self.stub("ffmpeg")
+        present = self.only_stubs("doctor")
+        self.assertNotIn("ffmpeg", present.stdout)
+        self.assertEqual([l for l in without.stdout.splitlines() if "ffmpeg" not in l], present.stdout.splitlines())
+
+
 class BrowserTest(unittest.TestCase):
     """Where `bir` looks for a browser: Chrome, or Playwright's Chromium cache."""
 

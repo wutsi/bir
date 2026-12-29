@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- **`bir-demo` records a video of a feature for your stakeholders.** Type
+  `bir-demo PRD-001`, or `bir-demo 42` for one story.
+  - You approve a storyboard first: the problem, a few scenes, the result.
+  - It films one take, with slides and captions. The sign-in is never filmed,
+    and the environment's `mask` selectors are blurred.
+  - It records on test, or in the sandbox when test is not usable. Choose with
+    `--env sandbox|test|production`. In production it only reads.
+  - The video shows the app on a phone, with the texts beside it. Set
+    `demo.viewport: desktop` in your profile, or add `--viewport desktop`, to
+    change it.
+  - You watch the video before anything is published. It stays in `.bir/demos/`
+    by default.
+  - Set `demo.publish` in your profile to attach it on GitHub, or to run your own
+    upload to S3, Drive or anywhere else.
+  - `bir update` installs `ffmpeg` with Homebrew when it is missing. Elsewhere it
+    prints the command. Without `ffmpeg`, the video is a WebM.
+  - `bir` suggests a demo once the last story of a feature is done.
+
 ## v0.4.27
 
 - **The `bir` agent ships a whole sprint.** Ask it to ship the sprint, or name

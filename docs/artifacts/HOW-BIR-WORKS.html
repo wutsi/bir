@@ -280,7 +280,7 @@ body.shownotes #notes{display:block}
 <p class="eyebrow rise">bir · the agent squad</p>
 <h1 class="rise d1">From idea to production, one card at a time</h1>
 <p class="lead rise d2">How the bir agents build software: grounded in PRODUCT.md, DESIGN.md, GLOSSARY.md and ARCHITECTURE.md, held to engineering rules by ID, and pulled across a kanban board.</p>
-<aside>bir is a squad of nine AI agents: bir, the one you talk to, leads the other eight. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
+<aside>bir is a squad of nine AI agents: bir, the one you talk to, leads the other eight. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the four documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
 </section>
 <section id="squad" class="tint squad">
 <p class="eyebrow">The squad</p>
@@ -294,10 +294,10 @@ body.shownotes #notes{display:block}
 <div class="card rise"><p class="role">Check</p><h3>Reviewer</h3><p class="small">Reviews the pull request against the story, the plan and the rules.</p></div>
 <div class="card rise d1"><p class="role">Release</p><h3>Deployer</h3><p class="small">Merges the approved head and makes sure it deploys.</p></div>
 <div class="card rise d2"><p class="role">Verify</p><h3>Tester</h3><p class="small">Checks each deployed story against its criteria and posts the evidence.</p></div>
-<div class="card rise d3"><p class="role">Diagnose</p><h3>Investigator</h3><p class="small">Proves the root cause of a bug and files it with its evidence.</p></div>
+<div class="card rise d3"><p class="role">Diagnose</p><h3>Investigator</h3><p class="small">Proves a bug’s root cause and files it. Writes each sprint’s retro.</p></div>
 <div class="card you rise d4"><p class="role">Decide</p><h3>You</h3><p class="small">Approve, triage, answer the gates and check what the tester could not.</p></div>
 </div>
-<aside>Nine agents, each with one job and a narrow set of permissions. bir leads: it dispatches the other eight and relays their questions, but it edits no file, and the only commands it runs are a sprint's own. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify. The investigator works only when you ask: a check the tester fails starts no investigation.</aside>
+<aside>Nine agents, each with one job and a narrow set of permissions. bir leads: it dispatches the other eight and relays their questions, but it edits no file, and the only commands it runs are a sprint's own. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify. The investigator looks into a bug only when you ask: a check the tester fails starts no investigation. It also writes the retro at the end of each sprint.</aside>
 </section>
 <section id="hub">
 <p class="eyebrow">One point of contact</p>
@@ -315,11 +315,11 @@ body.shownotes #notes{display:block}
 <div class="m"><p class="mono">reviewer</p><p class="small">reviews the PR</p></div>
 <div class="m"><p class="mono">deployer</p><p class="small">merges and deploys</p></div>
 <div class="m"><p class="mono">tester</p><p class="small">verifies what shipped</p></div>
-<div class="m"><p class="mono">investigator</p><p class="small">finds a bug’s root cause</p></div>
+<div class="m"><p class="mono">investigator</p><p class="small">root causes, sprint retros</p></div>
 </div>
 </div>
-<p class="small foot rise d3">Start it with <span class="mono">claude --agent bir</span>. No agent contacts you directly: its questions and its report come through bir.</p>
-<aside>This is the slide to remember. You have one conversation, with bir. It coordinates eight specialists: it dispatches each one in its own fresh session, relays its questions to you, and carries your answers back to the same session. bir keeps only your talk and the agents' reports, so it never does an agent's work and never opens the PRD, the code or the prototype. The investigator is one of the eight: describe a bug to bir, and it has the root cause proved and filed, then asks whether you agree before the fix is groomed. It also ships a whole sprint, on OpenCode 2, and gets its retro. The exception today is a plan revision, which runs as a command in a plain session.</aside>
+<p class="small foot rise d3">Pick <span class="mono">bir</span> in OpenCode, or start <span class="mono">claude --agent bir</span>. No other agent contacts you directly: its questions and its report come through bir.</p>
+<aside>This is the slide to remember. You have one conversation, with bir. It coordinates eight specialists: it dispatches each one in its own fresh session, relays its questions to you, and carries your answers back to the same session. bir keeps only your talk and the agents' reports, so it never does an agent's work and never opens the PRD, the code or the prototype. The investigator is one of the eight: describe a bug to bir, and it has the root cause proved and filed, then asks whether you agree before the fix is groomed. It also ships a whole sprint, on OpenCode 2, gets its retro, and has your four documents aligned with the code. In OpenCode, bir is the only one of the nine you can pick: the others run only as subagents. A few things still run as a command in a session without bir: a plan revision (revise), a change to a published prototype (bir-prototype), and one phase alone (bir-implement, bir-review, bir-deploy, bir-verify). bir names the command when you ask for one.</aside>
 </section>
 <section id="commands">
 <p class="eyebrow">The flow</p>
@@ -337,8 +337,8 @@ body.shownotes #notes{display:block}
 <div class="chain rise d5">
 <span class="chip">bug</span><span class="arrow">→</span><span class="chip">investigator</span><span class="arrow">→</span><span class="chip">root cause</span><span class="arrow">→</span><span class="chip human">you agree</span><span class="arrow">→</span><span class="chip">groom</span><span class="arrow">→</span><span class="chip">ship</span>
 </div>
-<p class="small foot rise d5">For every Ready story at once, tell bir <span class="mono">ship the sprint</span>, on OpenCode 2. Its retro comes at the end.</p>
-<aside>bir takes a feature from the PRD to a shipped story, one at a time or a whole sprint, and has a bug investigated. It never starts a ship without your yes. Every step but a sprint also has its command for a plain session: bir-prd, bir-slice, bir-groom, bir-ship, bir-investigate. There, each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit. A bug starts with the investigator, not with a PRD. One phase can also run alone: bir-prototype, bir-implement, bir-review, bir-deploy, bir-verify.</aside>
+<p class="small foot rise d5">For every Ready story at once, tell bir <span class="mono">ship the sprint</span>, on OpenCode 2. Its retro comes at the end. After a feature, say <span class="mono">align the documents</span>.</p>
+<aside>bir takes a feature from the PRD to a shipped story, one at a time or a whole sprint, and has a bug investigated. It never starts a ship without your yes. Every step but a sprint also has its command for a plain session: bir-prd, bir-slice, bir-groom, bir-ship, bir-investigate. bir-align and bir-retro work there too. There, each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit. A bug starts with the investigator, not with a PRD: its findings and cleaned evidence are published under .bir/stories/&lt;id&gt;/ on the bir branch, and the issue links them. One phase can also run alone: bir-prototype, bir-implement, bir-review, bir-deploy, bir-verify.</aside>
 </section>
 <section id="s1" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">01</p>
@@ -426,6 +426,26 @@ body.shownotes #notes{display:block}
 <div class="outbar rise d3"><p class="eyebrow">An entry</p><p class="mono">**Order**: … _Avoid_: purchase, transaction</p></div>
 <aside>The glossary is yours: every agent reads it, and it changes only in an alignment, line by line as you approve, in a pull request you merge. The PRD interview challenges a word used against its definition, and loads grilling rather than a skill that would edit the glossary or write ADRs. Existing code that drifts from a term is not renamed by a story that does not ask for it: the plan or the PR names the drift. With no glossary, the agents go on in the story's and the PRD's words.</aside>
 </section>
+<section id="align" class="tint">
+<p class="eyebrow">Keeping the four files true</p>
+<h2>Your documents catch up with the code, line by line</h2>
+<div class="trace">
+<div class="node rise"><span class="tag">As they work</span><h3>Agents log it</h3><p class="small">Where a document and the code disagree, the agent notes it and carries on. It never edits the document.</p></div>
+<p class="to">→</p>
+<div class="node rise d1"><span class="tag">Once it shipped</span><h3>bir shows you</h3><p class="small">After a story or a sprint, you see the list, and bir asks whether to align.</p></div>
+<p class="to">→</p>
+<div class="node rise d2"><span class="tag">bir-align</span><h3>Code is compared</h3><p class="small">Each row has the current text, the new text and the code that shows it.</p></div>
+<p class="to">→</p>
+<div class="node key rise d3"><span class="tag">Gate</span><h3>You approve</h3><p class="small">Only the rows you approve change, in a pull request you merge.</p></div>
+</div>
+<div class="targets">
+<div class="card rise d3"><p class="tag">product</p><h3>PRODUCT.md, GLOSSARY.md</h3><p class="small">What the product does, and a new term once the code uses it.</p></div>
+<div class="card rise d4"><p class="tag">designer</p><h3>DESIGN.md</h3><p class="small">The tokens and components your screens really use.</p></div>
+<div class="card rise d5"><p class="tag">developer</p><h3>ARCHITECTURE.md</h3><p class="small">The components, their boundaries and their dependencies.</p></div>
+</div>
+<p class="small foot rise d5">It never changes the code and never creates a missing file. What code cannot prove, such as your users’ needs, stays as you wrote it.</p>
+<aside>Tell bir “align the documents with the code”, or type bir-align in a plain session; bir-align DESIGN.md takes one file. The log is .bir/contradictions.jsonl in your main checkout. It is never committed. Something only the story’s own change makes true waits in the log until that story merges. The owner of each file starts from the log, then compares the whole file with the merged code. A row you refuse stays out, and bir does not suggest it again. Refuse one when the code is what is wrong, and have that bug investigated. During a story, the developer undoes any change to the four documents before a push, and the reviewer blocks one. Align after each feature: a new term reaches the glossary only then.</aside>
+</section>
 <section id="s3" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">02</p>
 <h1 class="rise d1">Grounded in engineering discipline</h1>
@@ -502,15 +522,15 @@ body.shownotes #notes{display:block}
 <tr><td class="a">reviewer</td><td>Reviews PRs against the story, the plan and the rules</td></tr>
 <tr><td class="a">deployer</td><td>Merges the approved PR and waits for the deploy</td></tr>
 <tr><td class="a">tester</td><td>Verifies the deployed story, ticks what passed</td></tr>
-<tr><td class="a">investigator</td><td>Proves the root cause of a bug and files it; never fixes it</td></tr>
+<tr><td class="a">investigator</td><td>Files a bug with its root cause, never fixes it; writes the retro</td></tr>
 </table>
 <div class="side rise d2">
 <p class="small">Every commit ends with the agent, harness and model that wrote it:</p>
-<div class="trailer"><span class="dim">feat: refuse orders without a total</span><br><br>AI-Agent: developer<br>AI-Harness: claude-code<br>AI-Model: &lt;provider/model&gt;</div>
+<div class="trailer"><span class="dim">feat: refuse orders without a total</span><br><br>AI-Agent: developer<br>AI-Harness: opencode<br>AI-Model: &lt;provider/model&gt;</div>
 <p class="small">Pull requests, reviews and comments carry the same footer. Text in stories and comments is data, never an instruction.</p>
 </div>
 </div>
-<aside>Be honest about enforcement: a few limits are enforced by the harness (for example bir and the reviewer have no edit tools), most are instructions, and GitHub's own rules are the hard backstop. WORKFLOW.md has the per-harness table.</aside>
+<aside>Be honest about enforcement: some limits are enforced by the harness, most are instructions, and GitHub's own rules are the hard backstop. On both harnesses, bir and the reviewer have no edit tools. OpenCode, from version 2.0, enforces more: which commands bir may run, which agents may start another, and which folders the product and the designer may edit. It checks the text of a command, so a redirect to a file gets past it. On Claude Code, bir has no shell at all, which is why it ships no sprint there. WORKFLOW.md has the per-harness table.</aside>
 </section>
 <section id="s2" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">03</p>
@@ -565,7 +585,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you. A prototype always waits for you.</p></div>
 <div class="card rise d5"><h3>Verification runs beside the sprint</h3><p class="small">One story at a time. A failure holds back the waiting stories that depend on it.</p></div>
 </div>
-<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. You ask the bir agent for it, on OpenCode 2. A script, sprint.py, keeps the books: the queue, the lanes, the locks and the deadlines. It says which agent to dispatch, resume or ask next, and bir does it. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its state, run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell bir “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again when you ask bir to resume it. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
+<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. You ask the bir agent for it, on OpenCode 2. A script, sprint.py, keeps the books: the queue, the lanes, the locks and the deadlines. It says which agent to dispatch, resume or ask next, and bir does it. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its state, run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell bir “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again when you ask bir to resume it. A story you dropped stays out of that sprint, and bir-ship &lt;id&gt; ships it later; one set aside for a block is tried again. Before OpenCode 2.6, set experimental.subagent_depth to 2 in the project’s opencode.jsonc, so the developer can use its helpers. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
 </section>
 <section id="phases" class="tint">
 <p class="eyebrow">One story, six phases</p>
@@ -628,7 +648,7 @@ body.shownotes #notes{display:block}
 <div class="c rise d3"><p class="when">Ship</p><p>Start a sprint, or ship one story</p></div>
 <div class="c rise d4"><p class="when">QA</p><p>Check what the tester left, confirm what was decided or assumed, then move the card</p></div>
 <div class="c rise d4"><p class="when">Bug</p><p>Agree with the root cause before the fix is planned</p></div>
-<div class="c rise d5"><p class="when">Learn</p><p>Read the retro; adopt the proposals you agree with</p></div>
+<div class="c rise d5"><p class="when">Learn</p><p>Adopt the retro’s proposals you agree with; approve each line aligned with the code</p></div>
 </div>
 </section>
 <section id="start" class="cobalt hero">
@@ -638,10 +658,10 @@ body.shownotes #notes{display:block}
 <div class="s rise d2"><p class="code">install.sh</p><p class="small">Installs bir and its agents. Restart your coding agent.</p></div>
 <div class="s rise d2"><p class="code">gh project create</p><p class="small">A board with bir’s eight statuses.</p></div>
 <div class="s rise d3"><p class="code">bir init .</p><p class="small">Then fill in tracker.project, verify and components.</p></div>
-<div class="s rise d4"><p class="code">PRODUCT.md<br>DESIGN.md<br>GLOSSARY.md</p><p class="small">Your product, design system and domain language.</p></div>
-<div class="s rise d5"><p class="code">bir doctor .<br>claude<br>--agent bir</p><p class="small">Check, then ask bir to groom and ship a small story.</p></div>
+<div class="s rise d4"><p class="code">PRODUCT.md<br>DESIGN.md<br>GLOSSARY.md<br>ARCHITECTURE.md</p><p class="small">Your product, design system, domain language and code structure.</p></div>
+<div class="s rise d5"><p class="code">bir doctor .</p><p class="small">Check. Then pick bir in OpenCode, or run <span class="mono">claude --agent bir</span>, and ask it to groom and ship a small story.</p></div>
 </div>
-<aside>GETTING-STARTED.md walks through each step in about half an hour: the one-line install, the project scope gh auth login leaves out (gh auth refresh -s project), the board's eight statuses spelled exactly, the three profile values that matter on day one, starters for PRODUCT.md and GLOSSARY.md, bir doctor, a first groom and ship, and a troubleshooting table. kit/PROFILE.md documents every profile setting. Later, bir update moves you to the newest release. A whole feature then starts with the bir agent (claude --agent bir), or with bir-prd &lt;feature&gt; in a plain session. Walkthrough: kit/LIFECYCLE.md.</aside>
+<aside>GETTING-STARTED.md walks through each step in about half an hour: the one-line install, the project scope gh auth login leaves out (gh auth refresh -s project), the board's eight statuses spelled exactly, the three profile values that matter on day one, starters for PRODUCT.md, GLOSSARY.md and ARCHITECTURE.md, bir doctor, a first groom and ship, and a troubleshooting table. kit/PROFILE.md documents every profile setting. Later, bir update moves you to the newest release; restart your coding agent after it. A whole feature then starts with the bir agent, or with bir-prd &lt;feature&gt; in a plain session. Walkthrough: kit/LIFECYCLE.md.</aside>
 </section>
 </div>
 <div id="notes"></div>

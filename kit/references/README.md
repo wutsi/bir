@@ -38,6 +38,10 @@ The references are:
   - the `product` updates `GLOSSARY.md` (*The glossary*, below);
   - the `developer` updates `ARCHITECTURE.md` (*The architecture*, below).
 
+  The `bir-align` skill is the other way in. Each file's owner corrects the
+  lines the merged code contradicts, once the user approved each one
+  ([`bir-align`](../skills/bir-align/SKILL.md)).
+
   A file that does not exist yet is skipped.
 
 ## Rules per agent
@@ -107,6 +111,9 @@ Most stories make none, and leave the file alone.
   there.
 - A structural change the plan does not name is a `GATE: plan`.
 
+An alignment (`bir-align`) has no story and no plan.
+It corrects the disagreements the user approved.
+
 ## The glossary
 
 `GLOSSARY.md` at the repository root is the project's domain language: one
@@ -114,7 +121,8 @@ entry per term, its definition, and the words to avoid for it
 (`**Order**: … _Avoid_: purchase, transaction`). It is **the user's**, and every
 agent and skill reads it.
 **Only the `product` writes it**, in a pull request the user merges.
-It writes when a PRD is created or changed, or after a story is groomed.
+It writes when a PRD is created or changed, after a story is groomed, or in an
+alignment with the code (`bir-align`).
 The user reviews the words of each entry before it writes them.
 No other agent writes it, and no skill an agent loads may (`domain-modeling`,
 `grill-with-docs`: bir never loads them, even where the harness has them
@@ -133,7 +141,7 @@ PRD's words, and asks nothing about terms.
   the plan or the PR instead.
 - **UI copy in another language.** When `product.ui_language` is not English, the glossary names the concept, not the
   label: one concept keeps one label across screens.
-- **Never commit it**, outside the `product`'s glossary pull request. A change to `GLOSSARY.md` against
+- **Never commit it**, outside the `product`'s glossary or alignment pull request. A change to `GLOSSARY.md` against
   `origin/<repository.default_branch>` is never kept, in a diff, a commit, a
   conflict resolution or a publish. So is a new `GLOSSARY-MAP.md` or another
   `GLOSSARY.md` anywhere. Restore it before anything is pushed or published, and

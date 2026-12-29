@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **`bir-align` brings your documents in line with the code.** It compares
+  `PRODUCT.md`, `GLOSSARY.md`, `DESIGN.md` and `ARCHITECTURE.md` with the merged
+  code. Ask the `bir` agent, or type `bir-align`, or `bir-align DESIGN.md` for
+  one file.
+  - You get one list: the current text, the new text and the code that shows it.
+  - Only the lines you approve change. Each file's owner opens a pull request,
+    and you merge it.
+  - The owners are the `product` for `PRODUCT.md` and `GLOSSARY.md`, the
+    `designer` for `DESIGN.md`, and the `developer` for `ARCHITECTURE.md`.
+  - It never changes the code, and never creates a missing file.
+  - What the code cannot prove, such as your users' needs, stays as you wrote it.
 - **The agents read `ARCHITECTURE.md`**, when your repository has one. It
   describes your components, their boundaries and what depends on what.
   - The `analyst`, `developer`, `reviewer` and `investigator` read it.

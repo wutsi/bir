@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Dispatched by the `bir` agent, or by a session that runs `bir-prd`, `bir-groom`, `bir-story` or `bir-ship-sprint`, never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-prd`, `bir-groom`, `bir-story`, `bir-ship-sprint` or `bir-align`, never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation. Also aligns `DESIGN.md` with the code (`align DESIGN.md`).
 mode: subagent
 permissions:
   - action: edit
@@ -12,9 +12,27 @@ permissions:
   - action: edit
     resource: "*.bir/stories/*/prototype/*"
     effect: allow
+  - action: edit
+    resource: "*DESIGN.md"
+    effect: allow
   - action: shell
     resource: "*"
     effect: allow
+  - action: shell
+    resource: "git push*--force"
+    effect: deny
+  - action: shell
+    resource: "git push*--force *"
+    effect: deny
+  - action: shell
+    resource: "git push* -f"
+    effect: deny
+  - action: shell
+    resource: "git push* -f *"
+    effect: deny
+  - action: shell
+    resource: "gh pr merge*"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -40,6 +58,14 @@ If the skill is not registered, read it at
 `~/.bir/kit/skills/bir-prototype/SKILL.md`.
 This file says what differs for you.
 You write no commit or comment.
+
+**An alignment.** When your dispatch prompt says `align DESIGN.md`, follow the
+`bir-align` skill alone (`~/.bir/kit/skills/bir-align/SKILL.md`), its report
+included.
+Follow the contract's *Attribution* too.
+You may then run the git and `gh` commands that skill gives, and edit
+`DESIGN.md`.
+The rest of this file is for a prototype.
 
 **Input:** a design brief.
 For a story, your dispatcher gives the path of the brief the `analyst` wrote:

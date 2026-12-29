@@ -117,6 +117,13 @@ class BirTest(ScratchHome):
         agents = (self.home / ".agents/agents").glob("*.md")
         self.assertEqual(["product"], [path.stem for path in agents if rule in path.read_text()])
 
+    def test_each_project_document_has_one_owner_that_may_edit_it(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        agents = list((self.home / ".agents/agents").glob("*.md"))
+        for document, owner in (("PRODUCT.md", "product"), ("DESIGN.md", "designer")):
+            rule = f'  - action: edit\n    resource: "*{document}"\n    effect: allow\n'
+            self.assertEqual([owner], [path.stem for path in agents if rule in path.read_text()], document)
+
     def test_the_product_launches_no_subagent(self):
         self.assertEqual(0, self.bir("install").returncode)
         header = (self.home / ".agents/agents/product.md").read_text().split("\n---\n", 1)[0]

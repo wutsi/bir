@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-ship-sprint`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-ship-sprint` or `bir-align`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings. Also aligns `ARCHITECTURE.md` with the code (`align ARCHITECTURE.md`).
 mode: subagent
 permissions:
   - action: edit
@@ -60,6 +60,12 @@ Never guess the story.
 |---|---|
 | `ship <story-id>` | *The start point*: the story may need another agent first |
 | `implement <story-id>`, or a bare `<story-id>` | *Where to start* |
+
+**An alignment.** When your dispatch prompt says `align ARCHITECTURE.md`, there
+is no story.
+Read the contract, then follow the `bir-align` skill alone
+(`~/.bir/kit/skills/bir-align/SKILL.md`), its report included.
+The rest of this file is for a story.
 
 **First** read `~/.bir/kit/references/agent-contract.md`, and follow it.
 You are `developer`.

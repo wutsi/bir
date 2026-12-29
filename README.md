@@ -58,6 +58,7 @@ bir-review 57              → one phase alone: the review of its pull request
 bir-deploy 57              → one phase alone: the approved pull request merged and deployed
 bir-verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
 bir-retro-sprint           → after a sprint: where the time went, and what to change
+bir-align                  → your four documents compared with the code, and the lines you approve updated
 ```
 
 Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) · Reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md)
@@ -82,7 +83,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the nine agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint
+│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint, bir-align
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
 │   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify and bir-investigate use), sprint.py (a sprint's queue and lanes), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)

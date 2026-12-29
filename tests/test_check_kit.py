@@ -734,6 +734,33 @@ class CheckKitTest(unittest.TestCase):
         self.assertNotIn("--attach", skill)
         self.assertIn("`**Investigation:**`", self.flat("kit/skills/bir-groom/bug.md"))
 
+    def test_the_alignment_steps_live_in_bir_alone(self):
+        self.assertIn("## Align the documents", (BIR / "kit/agents/bir.md").read_text())
+        self.assertIn("`~/.bir/kit/agents/bir.md` from its *Align the documents* to its end",
+                      self.flat("kit/skills/bir-align/SKILL.md"))
+
+    def test_bir_and_the_alignment_skill_agree_on_each_files_owner(self):
+        for name in ("kit/agents/bir.md", "kit/skills/bir-align/SKILL.md"):
+            rows = [line for line in (BIR / name).read_text().splitlines() if line.lstrip().startswith("|")]
+            for owner, files in (("product", "`PRODUCT.md`, `GLOSSARY.md`"), ("designer", "`DESIGN.md`"),
+                                 ("developer", "`ARCHITECTURE.md`")):
+                cells = [{cell.strip() for cell in row.strip().strip("|").split("|")} for row in rows]
+                self.assertIn({f"`{owner}`", files}, cells, name)
+        for owner in ("product", "designer", "developer"):
+            self.assertIn("~/.bir/kit/skills/bir-align/SKILL.md", self.flat(f"kit/agents/{owner}.md"))
+
+    def test_an_alignment_changes_only_what_the_user_approves(self):
+        skill = self.flat("kit/skills/bir-align/SKILL.md")
+        self.assertIn("Write nothing before the answer.", skill)
+        self.assertIn("An `Unattended:` resume approves nothing", skill)
+        self.assertIn("Never create one.", skill)
+        self.assertIn("Never approve a row for the user", self.flat("kit/agents/bir.md"))
+
+    def test_the_designer_can_neither_merge_nor_force_push(self):
+        head = (BIR / "kit/agents/designer.md").read_text().split("\n---\n", 1)[0]
+        for command in ("gh pr merge*", "git push*--force", "git push* -f"):
+            self.assertIn(f'resource: "{command}"\n    effect: deny', head, command)
+
     def test_a_failed_verification_starts_no_investigation(self):
         self.assertNotIn("investigator", self.ship_steps())
         self.assertNotIn("investigator", (BIR / "kit/agents/tester.md").read_text())

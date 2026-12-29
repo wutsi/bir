@@ -13,7 +13,9 @@ In a plain session, `bir-prd <feature>` does the same.
 
 `bir` dispatches the `product`, then the `designer`, and brings you their questions.
 It also slices the PRD, grooms and ships one story at a time, and has a bug investigated.
-A sprint, its retro and a plan revision run in a plain session.
+On OpenCode 2, it ships a whole sprint too. It has a sprint's retro written on
+either harness.
+A plan revision runs in a plain session.
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
@@ -140,14 +142,14 @@ Add `--dry-run` to print the bug without filing it.
 No agent but the analyst edits a plan.
 
 **You say:** `revise <story-id>`, with the defect in your words.
-`bir-ship` and `bir-ship-sprint` revise a plan on their own when an agent gates on it.
+`bir-ship` and a sprint revise a plan on their own when an agent gates on it.
 
 **The agent does:**
 1. The `analyst` changes only what the defect needs, on the `bir` branch, at the plan's path, and rebuilds the
    story's `## QA` checklist, keeping the ticks of the items that did not change.
 2. A change to an acceptance criterion (`AC<n>`) or to the `UI:` flag comes to you first, as
    `AC<n>: <was> → <becomes>`, and nothing is edited until you approve.
-   Under `bir-ship-sprint`, an unanswered change takes the agent's recommendation after `sprint.gate_timeout` minutes.
+   In a sprint, an unanswered change takes the agent's recommendation after `sprint.gate_timeout` minutes.
    A `gate_timeout` of 0 disables this.
    It lands in the story's `## QA` checklist as an `Assumed — …` item for you to confirm.
 3. It comments the revised plan on the story. The story keeps its status; a revision is not a review round.
@@ -166,18 +168,20 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 - `bir-ship <story-id>` for one groomed story, it takes the story from **ready** to deployed and verified in four phases
 (implement, review, deploy, verify), each in a fresh agent session, and stops only when
 it needs you. What the tester leaves is yours (step 6).
-- or `bir-ship sprint`, it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
+- or, to the `bir` agent on OpenCode 2, `ship the sprint`: it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.
 
-When the sprint logs `run.end`, `bir-ship-sprint` runs `bir-retro-sprint`.
-It reads the events log and writes `.bir/sprints/<id>/retro.md`.
+When the sprint logs `run.end`, `bir` has the `investigator` write its retro.
+The `investigator` reads the events log and writes `.bir/sprints/<id>/retro.md`.
 The file says where the time went: the agents, your gates, waits for a lane,
 the merge queue.
 It compares the sprint with the past 7 finished sprints.
 It also says why, and gives 3 to 5 recommendations for the process, the work
 or the kit.
 It only proposes: the changes are yours to make.
+You can also ask `bir` for the retro of a sprint.
+In a plain session, `bir-retro-sprint` does the same.
 
 ### 5.1 · Implement
 
@@ -259,7 +263,7 @@ It never fixes code and never files a bug.
 A story whose every criterion is covered by tests needs no environment, unless it is a bug. Any other story needs
 `environment.test.urls` or `environment.sandbox` in the profile. With neither, it is not verified and its QA is yours.
 
-Under `bir-ship sprint`, stories are verified one at a time. After a failure, the waiting stories that depend on the failed
+In a sprint, stories are verified one at a time. After a failure, the waiting stories that depend on the failed
 one are held back for that sprint, and the report names them.
 
 **You get:**
@@ -378,8 +382,8 @@ What the code cannot prove, such as your users' needs, stays as you wrote it.
 | Verification comment and ticks           | 5 · verify    | tester                       | the story                                                | you                            |
 | A bug's root cause and evidence          | before 4      | investigator                 | the bug's issue body; `.bir/stories/<id>/investigation.md` and `evidences/` | you, analyst          |
 | Bug                                      | 6 · QA        | you, or the investigator     | the board                                                | analyst                        |
-| Sprint record (run file, events log)     | 5 · sprint    | `bir-ship-sprint`                | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro-sprint`            |
-| Sprint retro (`retro.md`, metrics)       | after 5       | `bir-retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
+| Sprint record (run file, events log)     | 5 · sprint    | the `bir` agent                  | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro-sprint`            |
+| Sprint retro (`retro.md`, metrics)       | after 5       | the `investigator`, or `bir-retro-sprint` | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

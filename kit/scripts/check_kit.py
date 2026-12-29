@@ -386,7 +386,7 @@ NEXT_HANDLER = ("→", "dispatch", "record it")
 
 def _next_handled(root: Path, mode: str) -> bool:
     routers = [root / "kit/agents/bir.md", *sorted(root.glob("kit/skills/bir-story/*.md")),
-               *sorted(root.glob("kit/skills/bir-ship-sprint/*.md"))]
+               *sorted(root.glob("kit/playbooks/ship-sprint/*.md"))]
     for path in routers:
         for line in _read(path):
             if f"NEXT: {mode}" in line and any(marker in line for marker in NEXT_HANDLER):
@@ -401,7 +401,7 @@ def check_next_targets(root: Path) -> list[str]:
     producer would have to mean it, and the report template lets a human-facing action be free-form.
     """
     return [
-        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir, bir-story or bir-ship-sprint"
+        f"{_rel(path, root)}:{number}: NEXT {match.group(1)!r} is not handled by bir, bir-story or a sprint's steps"
         for path, number, line in _scan(root)
         for match in NEXT_TARGET.finditer(line)
         if not _next_handled(root, match.group(1))
@@ -825,10 +825,10 @@ TIGHT_FILES = (
     "kit/playbooks/environment/personas.md",
     "kit/skills/bir-story/SKILL.md",
     "kit/skills/bir-implement/plan-drift.md",
-    "kit/skills/bir-ship-sprint/SKILL.md",
-    "kit/skills/bir-ship-sprint/components.md",
-    "kit/skills/bir-ship-sprint/run-file.md",
-    "kit/skills/bir-ship-sprint/events-log.md",
+    "kit/playbooks/ship-sprint/steps.md",
+    "kit/playbooks/ship-sprint/components.md",
+    "kit/playbooks/ship-sprint/run-file.md",
+    "kit/playbooks/ship-sprint/events-log.md",
     "kit/agents/developer.md",
     "kit/skills/bir-implement/SKILL.md",
     "kit/skills/bir-implement/review.md",

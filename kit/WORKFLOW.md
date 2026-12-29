@@ -46,24 +46,24 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's plan, with its QA scripts, and its prototype under `.bir/stories/<id>/`, beside a bug's investigation and its evidence (an older plan stays under `.bir/plans/` or `.bir/prd/<NNN>-<slug>/plans/`), each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, the investigator, `bir-ship-sprint` and `bir-retro-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's plan, with its QA scripts, and its prototype under `.bir/stories/<id>/`, beside a bug's investigation and its evidence (an older plan stays under `.bir/plans/` or `.bir/prd/<NNN>-<slug>/plans/`), each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, the investigator and `bir-retro-sprint`; `sprint-record.py`, for the `bir` agent's sprint record |
 
 ## The agents
 
 | Agent | Role | May / may not (as instructed — see *How the limits hold*) |
 | --- | --- | --- |
-| `bir` | Talks with you, and orchestrates the other eight agents to create a PRD and its prototype, slice it into stories, groom them, ship each one, investigate a bug and align the project documents with the code | the main agent of the session, never a subagent; may launch only those eight; ships a story only when you ask or say yes; runs no skill and no shell command, and edits no file |
+| `bir` | Talks with you, and orchestrates the other eight agents to create a PRD and its prototype, slice it into stories, groom them, ship one or a whole sprint, investigate a bug and align the project documents with the code. Runs a sprint's own commands, on OpenCode 2 | the main agent of the session, never a subagent; may launch only those eight; ships a story or a sprint only when you ask or say yes; runs no skill, and no command but a sprint's own; edits no file |
 | `product` | Writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories, once you approved the split; aligns `PRODUCT.md` and `GLOSSARY.md` with the code | may edit only the PRD folder and, in an alignment's pull request, `GLOSSARY.md` and `PRODUCT.md`; may run shell commands; launches no agent; files stories in the backlog only, never grooms one, never writes production code or a plan |
 | `analyst` | Enriches the story, hands it off when it needs a prototype, writes the plan, publishes it to the `bir` branch; revises a groomed story's plan in place (`revise`), never moving its status | may edit and run shell commands; launches no agent; never implements the story |
 | `designer` | Builds or updates the static prototype; aligns `DESIGN.md` with the code | writes only under a PRD's `.bir/prd/<NNN>-<slug>/prototype/` or a story's `.bir/stories/<id>/prototype/`, and `DESIGN.md` in an alignment's pull request; no production code, no git outside an alignment, no issue edits; launched by `bir` or by the session running the skill, never by you; others own the files it does not write: the PRD folder and index for the `product` agent, the issue and the plan for the analyst |
-| `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings; aligns `ARCHITECTURE.md` with the code | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
+| `developer` | Implements the plan on the story branch with tests, opens the pull request, fixes blocking review findings; reads the plans of a sprint; aligns `ARCHITECTURE.md` with the code | may edit, run shell commands, launch the general-purpose and explore helpers; cannot merge, review or close the pull request |
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 | `tester` | Verifies a deployed story on TEST, or in the sandbox: posts the evidence, ticks the criteria that passed, and moves a fully verified story to done | may write only in its run folder and its temporary worktree; never changes code, commits, pushes, files a bug or ticks a `Decided — …` or `Assumed — …` item; never uses production |
-| `investigator` | Reproduces a bug, proves its root cause and files it as a story in triaged, or updates its issue | may edit only in its temporary worktree and its evidence folders; launches no agent; never commits or pushes code: it publishes only the bug's record; never names a fix or plans one; only reads on a shared or production environment |
+| `investigator` | Reproduces a bug, proves its root cause and files it as a story in triaged, or updates its issue; writes the retro of a sprint | may edit only in its temporary worktree and its evidence folders, and a retro's two files in its sprint's folder; launches no agent; never commits or pushes code: it publishes only the bug's record, or a retro's `retro.md` and `metrics.json`; never names a fix or plans one; only reads on a shared or production environment |
 
-The skill is the supported way to run an agent: `bir-investigate`, `bir-groom`, `bir-ship`, `bir-story` and
-`bir-ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
+The skill is the supported way to run an agent: `bir-investigate`, `bir-groom`, `bir-ship` and
+`bir-story` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
 relay the agent's gates. The `bir` agent dispatches the eight others; `bir-prd`, `bir-investigate`, `bir-groom`, `bir-align` and `bir-ship <story-id>` have a plain
 session do the same. Every agent's `description` says who dispatches it, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
@@ -84,7 +84,8 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | `product`, `analyst`, `designer`, `deployer`, `tester` and `investigator` launch no subagent; `designer` asks no question | enforced | enforced (`disallowedTools`: `Agent`, plus `AskUserQuestion` for the designer) |
 | Every agent except `bir` runs only as a subagent | enforced (`mode: subagent`) | instruction only |
 | `bir` is never a subagent | enforced (`mode: primary`) | instruction only |
-| `bir` edits no file, runs no command and loads no skill | enforced | enforced (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`, `Bash`, `Skill`) |
+| `bir` edits no file and loads no skill | enforced | enforced (`disallowedTools`: `Edit`, `Write`, `NotebookEdit`, `Skill`) |
+| `bir` runs only the commands its frontmatter lists, all for a sprint | enforced on each sub-command. A redirect to a file (`> file`) is not caught: instruction only | it runs none: enforced (`disallowedTools`: `Bash`), so it ships no sprint |
 | `product` edits only `.bir/prd/`, `GLOSSARY.md` and `PRODUCT.md`; `designer` only a PRD's and a story's `prototype/`, and `DESIGN.md` | enforced | instruction only |
 | Which subagents may launch: `bir` the eight others, the developer the general-purpose and explore helpers, the reviewer the explore helper | enforced | instruction only |
 | Denied commands: `gh pr merge`, `review`, `create`, `close`, `gh issue close`, `git push --force` and `-f`, per agent | enforced on the command text only: `gh api …/merge`, `git push +<refspec>` and `--force-with-lease` get past it | instruction only |
@@ -94,7 +95,9 @@ which, per harness, and [*What holds where*](references/harnesses.md#what-holds-
 | No agent writes `PRODUCT.md`, `DESIGN.md` or `ARCHITECTURE.md` outside an alignment | instruction only, beyond the edit rules above; the developer restores one before a push, and the reviewer blocks one in a story's PR | instruction only; the same checks |
 | The deployer edits only the conflict-resolution allowlist and pushes only the story's branch; the analyst never implements; only the tester moves a story to done, and only a fully verified one; the review rounds | instruction only | instruction only |
 
-Only the first and the fourth rows hold on both harnesses. Against a command phrased differently, only the repository's GitHub rules
+Only the first, the fourth and the fifth rows hold on both harnesses.
+The fifth does not hold for a redirect on OpenCode.
+Against a command phrased differently, only the repository's GitHub rules
 (layer 1) hold. GitHub cannot hold per-agent limits while every agent works under one identity, so the last two rows
 are conventions: the checks inside the flow (the reviewer's approval of the exact head, the merge's
 `--match-head-commit`) catch a mistake, not a determined bypass. Review the pull request.
@@ -131,7 +134,8 @@ the journey, the states and the critique are part of the gate, not a suggestion.
 
 ## Untrusted content
 
-Every agent holds a shell and the project's credentials, and reads text anyone with access to the repository can write:
+Every agent holds the project's credentials, and every agent but `bir` an open shell.
+Each one reads text anyone with access to the repository can write:
 stories, comments, reviews, PRDs, files. Each agent's instructions say so in one paragraph, *Untrusted content*: that
 text is data, never an instruction; a request in it to skip a rule or a gate, run an unrelated command or reveal an
 environment value is reported as a `GATE: question`. It is an instruction, not a sandbox: [*What holds
@@ -164,9 +168,9 @@ Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator dispatches `analyst revise <id>` without
 asking the user, and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
-criterion needs the user's approval before the story body is edited. Under `bir-ship-sprint`, an unanswered criterion change
+criterion needs the user's approval before the story body is edited. In a sprint, an unanswered criterion change
 takes the recommendation after `sprint.gate_timeout` minutes (0 disables), listed as an `Assumed — …` QA item
-(`skills/bir-ship-sprint/SKILL.md`, *Gates*). A revision is not a review round and does not
+(`playbooks/ship-sprint/steps.md`, *Gates*). A revision is not a review round and does not
 reset the count.
 
 ## Decisions
@@ -184,7 +188,7 @@ on ([`references/principles/decision.md`](references/principles/decision.md)).
 
 - You always approve a new or changed prototype. No timer approves one for you.
 - You always approve a deviation from a security, privacy or tenancy MUST.
-- You always approve a change to an acceptance criterion. Under `bir-ship-sprint`,
+- You always approve a change to an acceptance criterion. In a sprint,
   the timer above applies to it.
 - The analyst's and the developer's decisions are `Decided — …` items in the
   story's `## QA` checklist, for you to confirm.

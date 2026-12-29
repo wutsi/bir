@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- **The `bir` agent ships a whole sprint.** Ask it to ship the sprint, or name
+  the stories.
+  - You talk to it while the stories run. Answer a question, add or drop a
+    story, stop the sprint, or ask where it stands.
+  - It never starts a sprint without your request or your yes. A sprint merges
+    and deploys.
+  - It needs OpenCode 2. On Claude Code, `bir` has no shell and ships no sprint.
+  - Before OpenCode 2.6, set `experimental.subagent_depth` to 2 in your
+    project's `opencode.jsonc`.
+  - Before a sprint starts or resumes, `bir` reads `subagent_depth` in your
+    OpenCode settings. When it is below 2, `bir` asks whether to start without
+    the developer's helpers. It also asks for your OpenCode version when it
+    does not know it.
+  - To carry on a sprint that stopped, ask `bir` to resume it.
+  - A resumed sprint no longer ships a story you dropped. A story dropped for a
+    block is still tried again, unless you drop it too.
+  - **Changed:** `bir-ship-sprint` and `bir-ship sprint` are gone. `bir-ship 42`
+    still ships one story.
+  - **Changed:** `bir` now runs commands, on OpenCode alone. Its file lists the
+    few it may run, all for a sprint.
+- **The `bir` agent gets a sprint's retro.** It comes at the end of each sprint,
+  or when you ask.
+  - The `investigator` writes it.
+  - `bir-retro-sprint` in a plain session still works.
 - **The agents' limits hold on OpenCode 2.0 and 2.1.** Those versions read an
   agent file with a key they do not know as version 1. They then ignore its
   `permissions`, so no limit applied.

@@ -1,6 +1,6 @@
 ---
 name: deployer
-description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`merge <pr>`), or by `bir-ship-sprint`, never chosen directly. Merges an approved PR, moves the story to the deploying status, waits for its deployment, then closes the story and moves it to the testing status.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`merge <pr>`), never chosen directly. Merges an approved PR, moves the story to the deploying status, waits for its deployment, then closes the story and moves it to the testing status.
 mode: subagent
 permissions:
     -   action: edit

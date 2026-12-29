@@ -84,7 +84,8 @@ See [`WORKFLOW.md`](WORKFLOW.md#the-board) for what each status means.
 
 ## `sprint`
 
-Used by `bir-ship sprint`, which ships every Ready story in parallel lanes.
+Used by a sprint, in which the `bir` agent ships every Ready story in parallel
+lanes.
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
@@ -248,7 +249,7 @@ components:
 
 | Setting | Type | Required | Default | What it does |
 | --- | --- | --- | --- | --- |
-| `locks` | map | no | `{}` | Resources two verifications cannot use at once. `bir-ship sprint` runs only one story at a time per lock, among the stories whose components hold it (`components[].locks`). |
+| `locks` | map | no | `{}` | Resources two verifications cannot use at once. A sprint runs only one story at a time per lock, among the stories whose components hold it (`components[].locks`). |
 | `locks.<name>` | string | — | — | Why it cannot be shared, e.g. `db: "the endpoint tests share one database schema"`. |
 
 ## `conflicts`

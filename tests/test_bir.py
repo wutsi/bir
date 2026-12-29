@@ -74,7 +74,9 @@ class BirTest(ScratchHome):
         self.assertEqual(str(self.home / ".agents/skills/bir-story"), os.readlink(link))
         self.assertEqual(str(self.home / ".bir/kit/skills/bir-story"), os.readlink(self.home / ".agents/skills/bir-story"))
         self.assertTrue((link / "SKILL.md").exists())
-        self.assertTrue((self.home / ".agents/skills/bir-ship-sprint/SKILL.md").exists())
+        self.assertTrue((self.home / ".agents/skills/bir-ship/SKILL.md").exists())
+        self.assertFalse(os.path.lexists(self.home / ".agents/skills/bir-ship-sprint"))
+        self.assertTrue((self.home / ".bir/kit/playbooks/ship-sprint/steps.md").exists())
         self.assertFalse((self.home / ".config/opencode/skills").exists())
         self.assertEqual(["claude", "opencode"], self.manifest()["harnesses"])
 
@@ -130,7 +132,10 @@ class BirTest(ScratchHome):
         self.assertEqual(0, self.bir("install").returncode)
         header = (self.home / ".claude/agents/bir.md").read_text().split("\n---\n", 1)[0]
         self.assertIn("\ndisallowedTools: Edit, Write, NotebookEdit, Bash, Skill", header)
-        self.assertIn("\nmode: primary\n", (self.home / ".config/opencode/agents/bir.md").read_text())
+        opencode = (self.home / ".config/opencode/agents/bir.md").read_text().split("\n---\n", 1)[0]
+        self.assertIn("\nmode: primary\n", opencode)
+        # A sprint's commands: OpenCode holds the list, and Claude Code, which cannot, gives no shell at all.
+        self.assertIn('  - action: shell\n    resource: "python3 ~/.bir/kit/scripts/sprint.py *"\n    effect: allow', opencode)
 
     def test_every_agent_but_bir_is_a_subagent(self):
         self.assertEqual(0, self.bir("install").returncode)

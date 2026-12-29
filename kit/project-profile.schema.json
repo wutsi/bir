@@ -130,13 +130,13 @@
           "type": "integer",
           "minimum": 1,
           "default": 15,
-          "description": "Minutes a bir-ship-sprint phase may go without a report or a sign of progress before a wake-up checks it."
+          "description": "Minutes a sprint's phase may go without a report or a sign of progress before a wake-up checks it."
         },
         "gate_timeout": {
           "type": "integer",
           "minimum": 0,
           "default": 30,
-          "description": "Minutes a gate waits for the user before bir-ship-sprint takes the agent's recommendations as assumed answers, each confirmed at QA; 0 waits for the user. A prototype always waits for the user."
+          "description": "Minutes a gate waits for the user before the sprint takes the agent's recommendations as assumed answers, each confirmed at QA; 0 waits for the user. A prototype always waits for the user."
         }
       }
     },

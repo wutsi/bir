@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.26
 
 - **No agent changes your four documents as it works.** Only `bir-align` does,
   with the lines you approve.

@@ -35,14 +35,14 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 
 | Agent | Skills it must be able to load |
 | --- | --- |
-| `bir` | none — it only dispatches the other agents |
+| `bir` | none: it dispatches the other agents, and runs a sprint's own commands |
 | `product` | `superpowers:brainstorming`, and the `bir-prd` skill, which also loads `grilling`; `bir-slice` to slice a PRD |
 | `analyst` | the `bir-groom` skill, `superpowers:brainstorming`, `superpowers:writing-plans` |
 | `developer` | the `bir-implement` skill, `superpowers:using-git-worktrees`, `superpowers:subagent-driven-development` (or `superpowers:executing-plans` when subagents are unavailable), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
 | `reviewer` | the `bir-review` skill — it reads, runs the repository's checks and posts its review |
 | `deployer` | the `bir-deploy` skill — it merges, waits, restarts a failed run and reports |
 | `tester` | none — it reads the kit's `bir-verify` skill as a file, and needs `playwright-cli` to check a page |
-| `investigator` | the `bir-investigate` skill, `superpowers:systematic-debugging`; it needs `playwright-cli` to reproduce a bug on a page |
+| `investigator` | the `bir-investigate` skill, `superpowers:systematic-debugging`; the `bir-retro-sprint` skill for a sprint's retro, read as a file; it needs `playwright-cli` to reproduce a bug on a page |
 
 ### The design skills
 

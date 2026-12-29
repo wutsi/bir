@@ -53,7 +53,7 @@ guarantee.
 | Layer | Holds on | What it holds |
 |---|---|---|
 | 1. The repository's GitHub rules (rulesets, branch protection) | every harness, every token | Whatever the repository configures. The minimum: no force-push to and no deletion of the default branch. |
-| 2. The rendered agent frontmatter | its harness | On OpenCode, each agent's edit paths, denied commands and allowed subagents; on Claude Code, only the actions an agent may not use at all (`disallowedTools`). The command rules match command text, so an equivalent command phrased differently (`gh api …/merge` for `gh pr merge`, a `+<refspec>` push for `--force`) is not caught. |
+| 2. The rendered agent frontmatter | its harness | On OpenCode, each agent's edit paths, denied commands and allowed subagents; on Claude Code, only the actions an agent may not use at all, and a shell limited to a list, which is blocked whole (`disallowedTools`). OpenCode checks each sub-command of a shell call, but not a redirect to a file. The command rules match command text, so an equivalent command phrased differently (`gh api …/merge` for `gh pr merge`, a `+<refspec>` push for `--force`) is not caught. |
 | 3. The agent's instructions | every harness | Everything else — the reviewer never merges, the deployer merges only an approved head, only the tester moves a story to Done, once it is fully verified — and, on Claude Code, the path- and command-bound rules of layer 2. |
 
 GitHub cannot hold approvals or per-agent limits while every agent works under one GitHub identity: GitHub refuses a

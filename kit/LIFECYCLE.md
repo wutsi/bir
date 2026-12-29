@@ -13,7 +13,9 @@ In a plain session, `bir-prd <feature>` does the same.
 
 `bir` dispatches the `product`, then the `designer`, and brings you their questions.
 It also slices the PRD, grooms and ships one story at a time, and has a bug investigated.
-A sprint, its retro and a plan revision run in a plain session.
+On OpenCode 2, it ships a whole sprint too. It has a sprint's retro written on
+either harness.
+A plan revision runs in a plain session.
 
 **The agent does:** 
 1. The `product` reads [PRODUCT.md](https://github.com/dot-org-ai/product.md) first: the product as it stands, 
@@ -166,7 +168,7 @@ A story in **in testing** has merged code: only its `## QA` section can be revis
 - `bir-ship <story-id>` for one groomed story, it takes the story from **ready** to deployed and verified in four phases
 (implement, review, deploy, verify), each in a fresh agent session, and stops only when
 it needs you. What the tester leaves is yours (step 6).
-- or, to the `bir` agent on OpenCode, `ship the sprint`: it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
+- or, to the `bir` agent on OpenCode 2, `ship the sprint`: it does the same for every story in **ready**. One blocked story never stops the sprint: it is set
 aside with the stories that depend on it, and the rest carry on. A blocked merge or deployment is the exception: it
 stops the run, since every later merge would land on the same default branch.
 
@@ -178,6 +180,8 @@ It compares the sprint with the past 7 finished sprints.
 It also says why, and gives 3 to 5 recommendations for the process, the work
 or the kit.
 It only proposes: the changes are yours to make.
+You can also ask `bir` for the retro of a sprint.
+In a plain session, `bir-retro-sprint` does the same.
 
 ### 5.1 · Implement
 
@@ -379,7 +383,7 @@ What the code cannot prove, such as your users' needs, stays as you wrote it.
 | A bug's root cause and evidence          | before 4      | investigator                 | the bug's issue body; `.bir/stories/<id>/investigation.md` and `evidences/` | you, analyst          |
 | Bug                                      | 6 · QA        | you, or the investigator     | the board                                                | analyst                        |
 | Sprint record (run file, events log)     | 5 · sprint    | the `bir` agent                  | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro-sprint`            |
-| Sprint retro (`retro.md`, metrics)       | after 5       | `bir-retro-sprint`               | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
+| Sprint retro (`retro.md`, metrics)       | after 5       | the `investigator`, or `bir-retro-sprint` | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

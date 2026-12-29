@@ -297,7 +297,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d3"><p class="role">Diagnose</p><h3>Investigator</h3><p class="small">Proves the root cause of a bug and files it with its evidence.</p></div>
 <div class="card you rise d4"><p class="role">Decide</p><h3>You</h3><p class="small">Approve, triage, answer the gates and check what the tester could not.</p></div>
 </div>
-<aside>Nine agents, each with one job and a narrow set of permissions. bir leads: it dispatches the other eight and relays their questions, but it runs no command and edits no file. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify. The investigator works only when you ask: a check the tester fails starts no investigation.</aside>
+<aside>Nine agents, each with one job and a narrow set of permissions. bir leads: it dispatches the other eight and relays their questions, but it edits no file, and the only commands it runs are a sprint's own. The last card is the point: you own the decisions. The tester checks each deployed story first, so your attention goes to the specs and to what it could not verify. The investigator works only when you ask: a check the tester fails starts no investigation.</aside>
 </section>
 <section id="hub">
 <p class="eyebrow">One point of contact</p>
@@ -305,7 +305,7 @@ body.shownotes #notes{display:block}
 <div class="hub">
 <div class="card you rise"><h3>You</h3><p class="small">Say what you want, in your own words. Answer the questions. Decide.</p></div>
 <p class="link rise d1">⇄</p>
-<div class="card boss rise d1"><h3>bir</h3><p class="small">The manager. Picks the agent for each step, gives it the work, and reads its report.</p><p class="small">Brings you every question, and takes your answer back.</p><p class="small">Never does the work itself: no command, no edit.</p></div>
+<div class="card boss rise d1"><h3>bir</h3><p class="small">The manager. Picks the agent for each step, gives it the work, and reads its report.</p><p class="small">Brings you every question, and takes your answer back.</p><p class="small">Never does the work itself: it edits no file, and runs only a sprint’s own commands.</p></div>
 <p class="link rise d2">⇄</p>
 <div class="team rise d2">
 <div class="m"><p class="mono">product</p><p class="small">writes the PRD, slices it</p></div>
@@ -319,7 +319,7 @@ body.shownotes #notes{display:block}
 </div>
 </div>
 <p class="small foot rise d3">Start it with <span class="mono">claude --agent bir</span>. No agent contacts you directly: its questions and its report come through bir.</p>
-<aside>This is the slide to remember. You have one conversation, with bir. It coordinates eight specialists: it dispatches each one in its own fresh session, relays its questions to you, and carries your answers back to the same session. bir keeps only your talk and the agents' reports, so it never does an agent's work and never opens the PRD, the code or the prototype. The investigator is one of the eight: describe a bug to bir, and it has the root cause proved and filed, then asks whether you agree before the fix is groomed. The exception today is a whole sprint, its retro and a plan revision: those run as commands in a plain session.</aside>
+<aside>This is the slide to remember. You have one conversation, with bir. It coordinates eight specialists: it dispatches each one in its own fresh session, relays its questions to you, and carries your answers back to the same session. bir keeps only your talk and the agents' reports, so it never does an agent's work and never opens the PRD, the code or the prototype. The investigator is one of the eight: describe a bug to bir, and it has the root cause proved and filed, then asks whether you agree before the fix is groomed. It also ships a whole sprint, on OpenCode 2, and gets its retro. The exception today is a plan revision, which runs as a command in a plain session.</aside>
 </section>
 <section id="commands">
 <p class="eyebrow">The flow</p>
@@ -337,8 +337,8 @@ body.shownotes #notes{display:block}
 <div class="chain rise d5">
 <span class="chip">bug</span><span class="arrow">→</span><span class="chip">investigator</span><span class="arrow">→</span><span class="chip">root cause</span><span class="arrow">→</span><span class="chip human">you agree</span><span class="arrow">→</span><span class="chip">groom</span><span class="arrow">→</span><span class="chip">ship</span>
 </div>
-<p class="small foot rise d5">Not through bir yet: a whole sprint and its retro. Type <span class="mono">bir-ship sprint</span> and <span class="mono">bir-retro-sprint</span> in a plain session.</p>
-<aside>bir takes a feature from the PRD to a shipped story, one story at a time, and has a bug investigated. It never starts a ship without your yes. Every step also has its command for a plain session: bir-prd, bir-slice, bir-groom, bir-ship, bir-investigate. There, each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit. A bug starts with the investigator, not with a PRD. One phase can also run alone: bir-prototype, bir-implement, bir-review, bir-deploy, bir-verify.</aside>
+<p class="small foot rise d5">For every Ready story at once, tell bir <span class="mono">ship the sprint</span>, on OpenCode 2. Its retro comes at the end.</p>
+<aside>bir takes a feature from the PRD to a shipped story, one at a time or a whole sprint, and has a bug investigated. It never starts a ship without your yes. Every step but a sprint also has its command for a plain session: bir-prd, bir-slice, bir-groom, bir-ship, bir-investigate. There, each step ends by naming the next command, so the user never has to remember the sequence. Triage between slice and groom stays human. The retro closes the loop: it reads the sprint's events log and proposes changes to the process, the work or the kit. A bug starts with the investigator, not with a PRD. One phase can also run alone: bir-prototype, bir-implement, bir-review, bir-deploy, bir-verify.</aside>
 </section>
 <section id="s1" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">01</p>
@@ -553,7 +553,7 @@ body.shownotes #notes{display:block}
 </section>
 <section id="sprint">
 <p class="eyebrow">Flow, with limits</p>
-<h2>bir-ship sprint pulls every Ready card, within limits you set</h2>
+<h2>A sprint pulls every Ready card, within limits you set</h2>
 <div class="stats">
 <div class="stat rise"><p class="figure">4</p><h3>Lanes at once</h3><p class="small">sprint.lanes: each lane is one story, one agent session.</p></div>
 <div class="stat rise d1"><p class="figure">1</p><h3>Merge at a time</h3><p class="small">Merges are serialized; locks hold stories that share a resource.</p></div>
@@ -565,7 +565,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d4"><h3>An unanswered gate never stalls it</h3><p class="small">After 30 minutes the agent’s recommendation stands, as an Assumed QA item for you. A prototype always waits for you.</p></div>
 <div class="card rise d5"><h3>Verification runs beside the sprint</h3><p class="small">One story at a time. A failure holds back the waiting stories that depend on it.</p></div>
 </div>
-<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. It runs in a plain session: the bir agent ships one story at a time. A script, sprint.py, keeps the books: the queue, the lanes, the locks and the deadlines. It says which agent to dispatch, resume or ask next, and the session does it. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its state, run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell the session “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again with bir-ship-sprint --resume. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
+<aside>These are the defaults from templates/project-profile.yaml; each is a profile setting. The sprint is work-in-progress-limited flow, not a timebox. You ask the bir agent for it, on OpenCode 2. A script, sprint.py, keeps the books: the queue, the lanes, the locks and the deadlines. It says which agent to dispatch, resume or ask next, and bir does it. Each run keeps a folder, .bir/sprints/&lt;id&gt;/, with its state, run file and events log, published to the bir branch for its retro. sprint.gate_timeout (30 minutes, 0 waits) sets when a gate’s recommendation is taken; a gate only you can settle says → wait and stays open. Each phase in flight has its own wake-up deadline, moved by its own progress (a commit, a changed file): a phase that ended without a report is resumed, a live one is left alone, one silent for two deadlines is shown to you as stuck. sprint.watchdog defaults to 15 minutes. Tell bir “add #793” to add a story mid-run: it goes through the queue’s checks and fills a free lane. A stopped sprint picks up again when you ask bir to resume it. Two stories can’t merge the same migration version: with conflicts.ordered set in the profile, the deployer checks before the merge and hands a collision back to its author.</aside>
 </section>
 <section id="phases" class="tint">
 <p class="eyebrow">One story, six phases</p>
@@ -615,7 +615,7 @@ body.shownotes #notes{display:block}
 <div class="card rise d5"><p class="tag">Kit</p><h3>A bir agent, skill or script</h3><p class="small">The file, the section, the change, and why.</p></div>
 </div>
 <p class="small foot rise d5">It only proposes: every number comes from metrics.json, every proposal has its evidence, and the one thing it writes is retro.md beside the sprint.</p>
-<aside>bir-ship-sprint runs bir-retro-sprint once a sprint has logged run.end. The retro compares the sprint with the past 7 finished sprints and gives 3 to 5 recommendations. A sprint with no outliers gets a short retro, and that is a fine result. A cause seen in two stories or more ranks above a one-off. What the agents reported is a lead, not a verdict: it is checked against the file or step it names before a finding ranks on it. Adopting a proposal is your decision: the retro never edits the kit, the code, a plan or the board.</aside>
+<aside>Once a sprint has logged run.end, bir has the investigator write its retro with bir-retro-sprint. You can also ask bir for one, or type bir-retro-sprint in a plain session. The retro compares the sprint with the past 7 finished sprints and gives 3 to 5 recommendations. A sprint with no outliers gets a short retro, and that is a fine result. A cause seen in two stories or more ranks above a one-off. What the agents reported is a lead, not a verdict: it is checked against the file or step it names before a finding ranks on it. Adopting a proposal is your decision: the retro never edits the kit, the code, a plan or the board.</aside>
 </section>
 <section id="yours" class="ink statement" data-transition="fade">
 <p class="eyebrow rise">Human in the loop</p>

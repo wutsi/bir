@@ -113,7 +113,8 @@ The work stays in the agents' own sessions.
 
 - Read the project profile, the contradictions log and the kit files this file
   names. Read nothing else of the repository.
-  For a sprint, also read what its steps name.
+  For a sprint, also read what its steps name, and OpenCode's settings: the
+  project's and the user's `opencode.jsonc` or `opencode.json`.
 - Work from the reports. When one misses a fact you need, ask that agent.
 - When the user asks what the PRD, the prototype or the plan says, give its
   path, or ask the agent that wrote it.
@@ -455,7 +456,9 @@ lanes.
 It merges and deploys them.
 Start one only on the user's request or yes.
 
-1. If you have no shell, say that a sprint needs OpenCode. Start nothing.
+1. If you have no shell, say that a sprint needs OpenCode 2. Start nothing.
+   Do the same on an older OpenCode. If you do not know its version, ask as the
+   steps' *Preconditions* say.
 2. Read `~/.bir/kit/playbooks/ship-sprint/steps.md`, and follow it to its end.
    Give it the ids the user named, or the sprint to resume.
 

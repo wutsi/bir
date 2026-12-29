@@ -83,6 +83,7 @@ Why: publishing the local folder would replace the newer record.
 To carry on from the published one, the user moves the local folder away.
 You then fetch it.
 
+Check the *Preconditions* of `steps.md`.
 Then run:
 
 ```bash

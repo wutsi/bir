@@ -78,10 +78,21 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 
 ## Preconditions
 
-- **Nesting.** The harness must allow a subagent to dispatch its own
-  (`~/.bir/kit/references/harnesses.md`, *Nesting*). When a phase agent reports
-  the nesting limit, give its report with `--shared` (*Reports*). Then report
-  the harness setting it names.
+Check the version and the nesting before `start` and before `resume`.
+Their values are in `~/.bir/kit/references/harnesses.md`, *Nesting*.
+
+- **Version.** A sprint needs OpenCode 2. On an older one, say so, and start
+  nothing.
+- **Nesting.** The harness must allow a subagent to dispatch its own. Read its
+  depth as *Nesting* says.
+  - At 2 or more, go on.
+  - Below 2, name the setting to the user. Say to set it to 2 and to restart.
+    Then ask the user whether to start anyway, without the developer's helpers.
+    Why: the developer does not report that it works without them.
+  - When a phase agent reports the nesting limit, give its report with
+    `--shared` (*Reports*). Then report the harness setting it names.
+- **An unknown version.** Ask the user for it, once in the session. When the
+  nesting needs an answer too, ask both in one question.
 - **Background.** The harness must run subagents in the background. You dispatch
   every phase agent there, and the alarms and the timers too.
   - When it cannot, start the run with `--lanes 1`, and say so in the report.
@@ -109,6 +120,8 @@ Three rules keep the books right:
   give its result (*The readers*).
 - **When it exits 1, nothing changed.** Its message says why. Correct the
   command. Never edit `state.json`, `run.md` or `events.log`.
+  The late report of a dropped story needs no correction (*The user changes the
+  run*).
 
 If you no longer know where the run stands, run this command.
 It changes nothing, and prints what is still to do:
@@ -123,6 +136,9 @@ Your shell refuses any other command.
 - Write it alone in its call, on one line, with `~` in its path.
 - Use no variable, no pipe, no substitution and no second command.
 - Give a text on stdin by a quoted heredoc, as the examples do.
+- Before you run a heredoc, check that no line of the text is exactly the
+  closing word. If one is, use another word that the text does not hold, still
+  in single quotes. Why: the shell would run the lines after it.
 - Never redirect a command's output to a file. Why: your shell may not block
   it, and you write no file.
 
@@ -221,6 +237,9 @@ If the user drops a story or stops the sprint before the run begins, give no
 result to that sprint.
 This holds even when every story has its components.
 Why: that command would begin the old run, and ship the dropped story.
+Run `stop` on that sprint at once (*The user changes the run*), and never
+resume it.
+Do nothing that this `stop` prints. Why: nothing ran.
 
 | The user | The results that still arrive |
 |---|---|
@@ -301,8 +320,9 @@ What you do with them depends on the run:
 | leaves the story out, before the run began | start the sprint again without that story, below |
 | leaves the story out, once the run began | drop it (*The user changes the run*) |
 
-**To start again,** wait for the report of each reader that still runs, and keep
-its lines.
+**To start again,** follow these steps.
+First stop the old sprint (*The user changes the run*).
+Wait for the report of each reader that still runs, and keep its lines.
 Never give a line to the old sprint (*The readers*).
 Then choose a new sprint id.
 Run `start` with the ids of the other `components` lines.
@@ -431,21 +451,28 @@ a hung command.
 - Never resume it. Why: two sessions on one branch would conflict.
 - When the user answers its prompt in that session, its report comes as any
   other.
-- When the user stops that session and gives the story up, run:
+- When the user gives the story up, run this command at once:
 
   ```bash
   python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> <id> --reason stuck
   ```
+
+  Then ask the user to stop that session.
 
 ## The user changes the run
 
 | The user says | Run |
 |---|---|
 | "add #793", "also ship 793" | `python3 ~/.bir/kit/scripts/sprint.py add <sprint-id> 793`. The script says why a story cannot join, and what fixes it |
-| "drop #793", once the run began | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793`, once its session is stopped |
-| "drop #793", before the run began | no command: *To start again*, in *A blocked reader*. The old sprint gets no more results (*The readers*) |
+| "drop #793", once the run began | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793` at once. Then ask the user to stop the story's session, if one runs |
+| "drop #793", before the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"`, then *To start again*, in *A blocked reader*. The old sprint gets no more results (*The readers*) |
 | stop the sprint, once the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"` |
-| stop the sprint, before the run began | no command: start nothing more, and give that sprint no more results (*The readers*). Say that a later run needs a new sprint id |
+| stop the sprint, before the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"`. Start nothing more, and give that sprint no more results (*The readers*). Say that a later run needs a new sprint id |
+
+**A dropped story's session** may still run.
+The script refuses its late report. That is expected: do nothing.
+Never wait for the session before you run `drop`.
+Why: a report that arrives before the drop moves the story on.
 
 Never add a story that reaches Ready on the board while the run goes on.
 If the user asks why it is not running, say so.

@@ -812,7 +812,9 @@ class CheckKitTest(unittest.TestCase):
     def test_bir_ships_a_sprint_from_the_playbook(self):
         section = self.agent_section("bir", "Ship a sprint")
         self.assertIn("`~/.bir/kit/playbooks/ship-sprint/steps.md`", section)
-        self.assertIn("a sprint needs OpenCode", section)
+        self.assertIn("a sprint needs OpenCode 2", section)
+        self.assertIn("on an older OpenCode", section)
+        self.assertRegex(section, r"do not know its version, ask")
         self.assertIn("Start one only on the user's request or yes", section)
         self.assertIn("`investigator` for `retro <sprint-id>`", section)
         main = self.flat("kit/agents/bir.md")
@@ -848,14 +850,56 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("If the harness cannot resume it, dispatch the reader again", readers)
         self.assertRegex(self.steps_section("Wake-up"), r"No alarm finds a reader")
 
-    def test_a_drop_or_a_stop_before_the_run_begins_runs_no_command(self):
+    def test_a_drop_or_a_stop_before_the_run_begins_stops_the_old_sprint(self):
         rows = [line for line in (BIR / "kit/playbooks/ship-sprint/steps.md").read_text().splitlines() if line.startswith("|")]
-        for command in ("drop <sprint-id> 793`", "stop <sprint-id>"):
-            row = next(line for line in rows if f"sprint.py {command}" in line)
-            self.assertIn("once the run began", row)
-        before = [line for line in rows if "before the run began" in line and "sprint.py" not in line]
-        self.assertTrue(any('"drop #793"' in line and "*To start again*" in line for line in before), before)
-        self.assertTrue(any("stop the sprint" in line and "start nothing more" in line for line in before), before)
+        row = next(line for line in rows if "sprint.py drop <sprint-id> 793`" in line)
+        self.assertIn("once the run began", row)
+        for request in ('"drop #793"', "stop the sprint"):
+            row = next(line for line in rows if f"{request}, before the run began" in line)
+            self.assertIn('`python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"`', row)
+            self.assertIn("*To start again*" if "drop" in request else "Start nothing more", row)
+        self.assertIn("never resume it", self.steps_section("The readers"))
+        self.assertIn("First stop the old sprint", self.steps_section("A blocked reader"))
+
+    def test_a_drop_never_waits_for_the_session(self):
+        changes = self.steps_section("The user changes the run")
+        self.assertNotIn("once its session is stopped", changes)
+        self.assertRegex(changes, r"drop <sprint-id> 793` at once\. Then ask the user to stop [^|]*session")
+        self.assertRegex(changes, r"refuses [^.]*late report[^.]*\. [^|]*do nothing")
+        stuck = self.steps_section("Wake-up")
+        self.assertNotIn("When the user stops that session", stuck)
+        self.assertLess(stuck.index("--reason stuck"), stuck.index("ask the user to stop that session"))
+        self.assertIn("late report", self.steps_section("The script"), "the exception to: correct the command")
+
+    def test_a_text_never_closes_its_own_heredoc(self):
+        script = self.steps_section("The script")
+        self.assertIn("no line of the text is exactly the closing word", script)
+        self.assertRegex(script, r"another word that the text does not hold, still in single quotes")
+
+    def test_a_sprint_checks_the_harness_before_a_start_and_a_resume(self):
+        checks = self.steps_section("Preconditions")
+        self.assertIn("before `start` and before `resume`", checks)
+        self.assertIn("*Nesting*", checks)
+        self.assertIn("A sprint needs OpenCode 2", checks)
+        self.assertRegex(checks, r"At 2 or more, go on")
+        self.assertRegex(checks, r"Below 2, [^.]*name the setting")
+        self.assertIn("restart", checks)
+        self.assertRegex(checks, r"ask the user whether to start")
+        self.assertIn("in one question", checks)
+        self.assertNotIn("subagent_depth", checks, "the harness's values live in harnesses.md")
+        self.assertIn("*Preconditions* of `steps.md`", self.flat("kit/playbooks/ship-sprint/run-file.md"))
+
+    def test_the_harnesses_say_where_the_nesting_depth_is_read(self):
+        text = (BIR / "kit/references/harnesses.md").read_text().split("\n## Nesting\n", 1)[1].split("\n## ", 1)[0]
+        for value in ("`experimental.subagent_depth`", "`opencode.jsonc`", "`opencode.json`", "`~/.config/opencode/`"):
+            self.assertIn(value, text)
+        self.assertLess(text.index("the project's"), text.index("`~/.config/opencode/`"), "the project's file comes first")
+        self.assertRegex(text, r"\| absent \| older than 2\.6, or unknown \| 1 \|")
+        self.assertRegex(text, r"\| absent \| 2\.6 or later \| 2 \|")
+        reads = self.agent_section("bir", "What you read")
+        self.assertIn("`opencode.jsonc`", reads)
+        self.assertIn("`opencode.json`", reads)
+        self.assertIn("the user's", reads)
 
     def test_a_sprint_dropped_or_stopped_before_it_began_gets_no_result(self):
         readers = self.steps_section("The readers")

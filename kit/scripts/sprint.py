@@ -1026,6 +1026,8 @@ class Run:
         state = self.state
         if state["ended"]:
             raise Refused(f"{state['id']} is finished: start a new sprint")
+        if not state["begun"] and state["stopped"]:
+            raise Refused(f"{state['id']} was stopped before it began: start a new sprint")
         if not state["begun"]:
             raise Refused(f"{state['id']} has not begun: give the components that `show` asks for")
         stories = self.stories()

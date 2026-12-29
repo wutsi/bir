@@ -11,6 +11,10 @@
   - It needs OpenCode 2. On Claude Code, `bir` has no shell and ships no sprint.
   - Before OpenCode 2.6, set `experimental.subagent_depth` to 2 in your
     project's `opencode.jsonc`.
+  - Before a sprint starts or resumes, `bir` reads `subagent_depth` in your
+    OpenCode settings. When it is below 2, `bir` asks whether to start without
+    the developer's helpers. It also asks for your OpenCode version when it
+    does not know it.
   - To carry on a sprint that stopped, ask `bir` to resume it.
   - A resumed sprint no longer ships a story you dropped. A story dropped for a
     block is still tried again.

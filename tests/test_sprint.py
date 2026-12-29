@@ -1211,6 +1211,24 @@ class ResumeTest(SprintCase):
             self.cmd("drop", number)
         self.cmd("resume", rc=1)
 
+    def test_a_sprint_stopped_before_it_began_is_over(self):
+        shutil.rmtree(self.repo / f".bir/sprints/{SID}")
+        self.cmd("start")
+        self.cmd("resume", rc=1)
+        self.assertIn("`show`", self.err)
+        self.lacks("components", self.cmd("stop", "the user dropped #2"))
+        self.lacks("components", self.cmd("show"))
+        self.cmd("resume", rc=1)
+        self.assertIn("start a new sprint", self.err)
+        self.assertNotIn("components", self.err)
+
+    def test_the_late_report_of_a_dropped_story_changes_nothing(self):
+        self.dispatched("1=dev1", "2=dev2")
+        self.cmd("drop", 2)
+        before = self.state
+        self.cmd("report", "dev2", stdin=BUILT(58), rc=1)
+        self.assertEqual(before, self.state)
+
     def test_a_sprint_with_no_state_is_not_guessed(self):
         (self.repo / f".bir/sprints/{SID}/state.json").unlink()
         self.cmd("resume", rc=1)

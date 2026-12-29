@@ -66,6 +66,23 @@ The orchestrator skills dispatch the phase agents, and a phase agent may dispatc
 implementation agents, the reviewer's explore helper): two levels below the main session, for the `bir` agent,
 a sprint included, and `bir-story` alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1, before 2.6, forbids the helpers.
 
+**On OpenCode**, the depth is `experimental.subagent_depth`.
+Read it in these files. The first one that sets it wins:
+
+1. the project's `opencode.jsonc` or `opencode.json`;
+2. the user's, with the same names, in `~/.config/opencode/`.
+
+| The setting | OpenCode | The depth |
+|---|---|---|
+| set | any version | its value |
+| absent | 2.6 or later | 2 |
+| absent | older than 2.6, or unknown | 1 |
+
+A change of the setting needs a restart of OpenCode.
+
+A sprint needs OpenCode 2.
+Why: an older version ignores the agents' `permissions:`, so no limit holds.
+
 ## Attribution
 
 Every commit, pull request, review, review reply and comment an agent writes says which agent wrote it, on which

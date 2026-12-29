@@ -38,8 +38,8 @@ The glossary is the domain language every PRD speaks
 
 - The user owns the glossary. Never edit it during this skill, and never let a
   skill you load do so.
-- After the approval, the `product` applies §10 to it, in a pull request (its
-  *The glossary's pull request*).
+- An approved term stays in §10. An alignment (`bir-align`) writes it in the
+  glossary, once the code has it.
 
 **The issue.**
 Read the issue when one exists, and every file it references.
@@ -211,6 +211,6 @@ the publication.
 | "I'll add a prototype brief at the end too" | §6 is the brief. §11 only adds the module, directory and sample data. |
 | "I know the target metric" | Name the metric. Never invent a number. |
 | "The product document is stale, I'll fix it" | Put the contradiction to the user. The product document has its own owner. |
-| "I'll add the new term to the glossary now" | Propose it in §10. It enters the glossary only after the owner approves the PRD. |
+| "I'll add the new term to the glossary now" | Propose it in §10. Only an alignment (`bir-align`) writes the glossary. |
 | "`grill-with-docs` asks better questions" | It also writes the glossary and ADRs. Use `grilling` and hold the language yourself. |
 | "The prototype belongs in the module tree" | The designer builds in the PRD's `prototype/`. The implementation ports the prototype to the module. |

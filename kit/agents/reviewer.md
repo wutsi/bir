@@ -103,6 +103,7 @@ Your edit tools are blocked, but your shell is not.
 - A repository file changed through the shell is an edit all the same: `sed -i`,
   a redirect, `tee`, `git apply`, `git checkout -- <path>`.
 - The build and test commands' output is not an edit.
+- An entry `contradictions.py` writes in the contradictions log is not an edit.
 
 ## Decisions
 

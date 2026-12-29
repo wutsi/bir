@@ -29,18 +29,14 @@ not a generic one. The prototype goes through a user journey, a visual language 
 > words to avoid); `bir init` does not create them.
 >
 > A feature that contradicts one of them is put to you as a question. A new domain term is a proposal in the PRD's §10.
-> You review the words of each term when you approve the PRD. The `product` then adds them to `GLOSSARY.md` in a pull
-> request, which you merge. It does the same for the terms a groomed story needs (step 4).
-> No other agent edits the glossary.
-> An agent edits the two others only when you align them (step 7).
+> You review the words of each term when you approve the PRD.
 >
 > You can also write `ARCHITECTURE.md`: the components, their boundaries and
 > what depends on what.
-> The `analyst`, `developer`, `reviewer` and `investigator` read it.
-> When the merged code disagrees with it, they follow the code and report the
-> disagreement.
-> The `developer` corrects it in a story's pull request, only for a structural
-> change the plan names.
+>
+> No agent edits these four files while it works.
+> When the code and a file disagree, the agent logs it. You then align the files
+> (step 7).
 
 **You get:**
 
@@ -87,8 +83,8 @@ In a plain session, `bir-groom <story-id>` does the same.
 Either way, the session dispatches the `analyst`, and the `designer` when the story needs a prototype. It brings you
 their questions.
 
-When the story needs terms your glossary lacks, the `product` then shows you each entry.
-Once you approved the words, it opens a pull request on `GLOSSARY.md`, which you merge.
+When the story needs a term your glossary lacks, the `analyst` asks you for it.
+The term stays in the story until you align your documents (step 7).
 
 **The agent does:** 
 1. The `analyst` reads the story, the code it touches and the PRD it cites. 
@@ -338,15 +334,21 @@ has no checklist: test it where it was deployed, and file a failure as a new sto
 
 ## 7 · Align your documents
 
-Your documents drift as the code changes. Run this when you like, for example
-after a feature shipped.
+Your documents drift as the code changes.
+While the agents work, they log each contradiction they come across in
+`.bir/contradictions.jsonl`, in your main checkout.
+Once a story or a sprint shipped, you see that list, and the files to align.
+
+Align after each feature. Why: a new term reaches the glossary only then, and
+the stories of another PRD could pick another word for it.
 
 **You say:** "align the documents with the code" to the `bir` agent.
 In a plain session, `bir-align` does the same. `bir-align DESIGN.md` takes one
 file.
 
 **The agent does:**
-1. Each file's owner compares it with the merged code: the `product` for
+1. Each file's owner starts from the log, then compares the whole file with the
+   merged code: the `product` for
    `PRODUCT.md` and `GLOSSARY.md`, the `designer` for `DESIGN.md`, and the
    `developer` for `ARCHITECTURE.md`.
 2. You get one list. Each row has the current text, the new text and the code
@@ -357,7 +359,7 @@ It never changes the code, and never creates a missing file.
 What the code cannot prove, such as your users' needs, stays as you wrote it.
 
 > **Your call:** refuse a row when the code is what is wrong. Then
-> `bir-investigate` the bug.
+> `bir-investigate` the bug. A row you refused is not suggested again.
 
 ---
 

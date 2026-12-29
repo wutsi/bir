@@ -756,6 +756,28 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("Never create one.", skill)
         self.assertIn("Never approve a row for the user", self.flat("kit/agents/bir.md"))
 
+    def test_only_an_alignment_changes_the_project_documents(self):
+        for path in sorted((BIR / "kit").glob("**/*.md")):
+            text = path.read_text()
+            for retired in ("glossary <story-id>", "The glossary's pull request", "The glossary of a story"):
+                self.assertNotIn(retired, text, path.relative_to(BIR))
+        documents = "`PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md` or `ARCHITECTURE.md`"
+        for name, rule in (("bir-groom/plan.md", f"No step edits {documents}."),
+                           ("bir-implement/SKILL.md", f"It never touches {documents}"),
+                           ("bir-review/checks.md", f"A diff that touches {documents}")):
+            self.assertIn(rule, self.flat(f"kit/skills/{name}"))
+
+    def test_who_finds_a_contradiction_logs_it_and_bir_reads_the_log(self):
+        for name in ("bir-groom/SKILL.md", "bir-groom/plan.md", "bir-implement/SKILL.md", "bir-review/checks.md",
+                     "bir-investigate/SKILL.md", "bir-align/SKILL.md"):
+            self.assertIn("*The contradictions log*", self.flat(f"kit/skills/{name}"), name)
+        self.assertIn("## The contradictions log", (BIR / "kit/references/README.md").read_text())
+        for name in ("kit/agents/bir.md", "kit/references/README.md"):
+            self.assertIn("`.bir/contradictions.jsonl`", self.flat(name), name)
+        for field in ("`status`", "`open`", "`says`", "`missing`", "`what`", "`code`"):
+            self.assertIn(field, self.flat("kit/agents/bir.md"))
+        self.assertIn("contradictions.py merged <id>", self.flat("kit/skills/bir-deploy/SKILL.md"))
+
     def test_the_designer_can_neither_merge_nor_force_push(self):
         head = (BIR / "kit/agents/designer.md").read_text().split("\n---\n", 1)[0]
         for command in ("gh pr merge*", "git push*--force", "git push* -f"):

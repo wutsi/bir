@@ -260,9 +260,9 @@ fields, test names and UI copy.
 - Keep what you add within the boundaries it describes.
 - Where the merged code disagrees with it, follow the code. Never copy one
   stray violation.
-- List the disagreement in the PR body, unless the plan lists it.
-- Correct the file only for a structural change the plan names, in the story's
-  pull request.
+- Log the disagreement (*The contradictions log*, same file).
+- For a structural change the plan names, build it and log it with
+  `--after-merge`. Never edit the file.
 - A structural change the plan does not name is a `GATE: plan`.
 
 **Tests.**
@@ -342,9 +342,10 @@ unrelated: `git status` is clean.
    - Fix every comment and doc the change made wrong, stylesheets and templates
      included.
    - Leave the user's own documents, and any prototype page outside this story's
-     delta. List those in the PR body.
-     The lines of `ARCHITECTURE.md` the plan names are the exception: correct
-     them.
+     delta. Log what the change makes wrong in `PRODUCT.md`, `DESIGN.md`,
+     `GLOSSARY.md` or `ARCHITECTURE.md`, with `--after-merge`
+     (`~/.bir/kit/references/README.md`, *The contradictions log*).
+     List any other in the PR body.
    - Why: each leftover the reviewer finds costs a review round.
 2. Run the format mode in each touched component when `verify.format` or
    `verify.tool` is set.
@@ -369,8 +370,11 @@ This agent never pushes to `repository.default_branch`.
 - `git status` is clean.
 - `git diff origin/<repository.default_branch> --stat` touches only what this
   story is for.
-- It never touches `GLOSSARY.md`, nor adds another `GLOSSARY.md` or
-  `GLOSSARY-MAP.md`. Such a change is restored before the push, and reported.
+- It never touches `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md` or
+  `ARCHITECTURE.md` at the repository root, nor adds one that is missing.
+  Restore such a change before the push, and report it.
+- It adds no other `GLOSSARY.md`, and no `GLOSSARY-MAP.md`. Remove one before
+  the push, and report it.
 - Commits are conventional commits.
 - `superpowers:verification-before-completion`: the targeted tests (§3) are
   green in each touched component, on the tree being pushed.

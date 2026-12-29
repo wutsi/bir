@@ -235,10 +235,6 @@ Two outcomes need nothing more from you:
 - an analyst's `OUTCOME: handoff`, `NEXT: build the prototype` goes to the
   `designer`.
 
-Never dispatch the `product` for the glossary terms a revision lists.
-They stay in the story's `## Glossary` section. Name them in your *Report*.
-Why: an entry needs the user's own review, and a sprint can run without them.
-
 If the script finds no readable report, resume the session and ask for its
 report.
 
@@ -362,6 +358,10 @@ Then:
 - the stories skipped, deferred or dropped, and why (a dependent names the story
   it was dropped with);
 - the leftover work;
+- the contradictions the agents logged, by file, and `bir-align <files>` as a
+  next step, when this prints any:
+  `python3 ~/.bir/kit/scripts/contradictions.py list`.
+  Never start the alignment yourself;
 - the sprint folder, and its published URL on the `bir` branch (or why the
   publish failed);
 - the command to resume (`bir-ship-sprint --resume <sprint-id>`), or, once

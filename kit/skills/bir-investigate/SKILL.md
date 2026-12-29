@@ -48,7 +48,9 @@ components a symptom crosses
 
 - It never proves a root cause. Only the code, the configuration and the
   evidence do.
-- Report where the merged code disagrees with it, as that section says.
+- Log where the merged code disagrees with it (*The contradictions log*, same
+  file). A dry run logs it too. Why: the log is local.
+- When the disagreement explains the bug, say so in `## Root cause` too.
 
 **An issue id.** Read the issue and its comments.
 Its status decides which issue holds the findings:

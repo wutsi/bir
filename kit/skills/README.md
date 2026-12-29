@@ -73,8 +73,8 @@ What each one does:
     `designer` build it, and gets the user's approval.
   - The `analyst` then writes the plan, publishes it and moves the story to
     Ready.
-  - When the story needs new glossary terms, the `product` has the user review
-    them. It then opens a pull request on `GLOSSARY.md`.
+  - It asks the user about each term the glossary lacks, and logs it for the
+    next alignment.
 - **`bir-implement`**
   - The `developer` codes the plan with tests, on the story's branch, and opens
     the pull request.
@@ -131,6 +131,7 @@ What each one does:
     with the merged code.
   - It lists each line the code contradicts, with the new text and the code that
     shows it.
+  - It starts from what the agents logged while they worked.
   - It stops at the user's approval of each line.
   - Each file's owner opens a pull request with the approved lines.
   - It changes no code, files no story and creates no missing file.
@@ -196,7 +197,7 @@ The `product` returns its questions as gates, and its dispatcher relays them.
 - It loads `brainstorming` and `grilling`. A missing skill is a stop, not a
   fallback.
 - The `product` agent reads `PRODUCT.md`, `DESIGN.md` and `GLOSSARY.md` before
-  it runs the skill. It writes none of them before the user approves the PRD.
+  it runs the skill. It writes none of them.
 - It skips a project document that does not exist yet.
 
 `bir-investigate` loads `superpowers:systematic-debugging`.

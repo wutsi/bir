@@ -57,12 +57,31 @@ agent file says for its other work.
    Reuse an existing one only when it is clean. Then move it to the merged code
    with `git -C <worktree> switch --detach origin/<repository.default_branch>`.
    If it is dirty, stop and report.
+3. Read what the other agents logged for your files, in that worktree
+   (`~/.bir/kit/references/README.md`, *The contradictions log*):
+
+   ```bash
+   python3 ~/.bir/kit/scripts/contradictions.py list --status all --file <file> [<file>]
+   ```
 
 Read the files and the code in that worktree only.
 Why: the user's checkout can hold work that is not merged.
 
 ## 2. Compare
 
+**The log first.** Check each entry against the merged code yourself.
+
+| The entry | Do |
+|---|---|
+| `open` or `pending`, and the merged code shows it | propose its row |
+| the same, but it is one stray place (below) | list it under *Stray code*, with no row |
+| `pending`, the merged code does not show it, and one of its `stories` is still open | leave the entry: its story is not merged |
+| `pending`, the merged code does not show it, and all its `stories` are closed | close it |
+| `open`, and the merged code does not show it | close it |
+| `kept`, and the file no longer has its `says` text, or now has its `missing` item | close it |
+| any other `kept` | propose no row for it, and count it. When the user asks for the kept rows, propose them again |
+
+Then compare the whole file, since the log holds only what an agent came across.
 Take the file one statement at a time.
 Look for the code that proves it or contradicts it.
 
@@ -79,7 +98,7 @@ file's own kind that the table below names.
 | File | Compare with | Propose an `add` for |
 |---|---|---|
 | `PRODUCT.md` | the pages, endpoints, roles and limits the product has | a capability or a kind of user as large as those the file lists |
-| `GLOSSARY.md` | the types, tables, endpoints, events, fields and UI text | a domain concept that has its own type or table, and that a user sees |
+| `GLOSSARY.md` | the types, tables, endpoints, events, fields and UI text | a term the log says is missing, once the code uses it; a domain concept that has its own type or table, and that a user sees |
 | `DESIGN.md` | the production stylesheets, tokens, templates and components | a token or a component used in more than one screen |
 | `ARCHITECTURE.md` | the modules, their imports and calls, the build files and the configuration | a component, a dependency or an external system of the kind the file lists |
 
@@ -91,6 +110,9 @@ file's own kind that the table below names.
   the glossary's term. Otherwise the code drifts, and the entry stays.
 - A prototype, a plan, a PRD, a test or a comment is not evidence. Only the
   production code and its configuration are.
+- The words of a logged term are the exception: the user already settled them.
+  Take them from the `## Glossary` section of a story in the entry's `stories`,
+  or from §10 of its PRD (`~/.bir/kit/references/records.md`).
 - Code behind a flag that is off is not live. Treat it as planned.
 
 **One stray place is not the rule.**
@@ -121,7 +143,7 @@ Write nothing before the answer.
 `NOTES` holds, for each file:
 
 ```text
-<file>: <n> to decide, <n> not checkable
+<file>: <n> to decide, <n> not checkable, <n> kept earlier
 
 <file> #<n> · <change | add | remove> · recommended: <apply | keep>
   Line:  <line number, or the section an `add` goes in>
@@ -138,7 +160,8 @@ Stray code:
 - Give every row. Never shorten the list to fit.
 - Keep the worktree, and give it as `WORKTREE`.
 
-When no file has a row to propose, go to *5. The end*.
+When no file has a row to propose, settle the log (*4. Apply*), then go to
+*5. The end*.
 
 ## 4. Apply
 
@@ -169,6 +192,20 @@ with the same gate again.
 
 With no row approved, skip these steps.
 
+**Settle the log**, whatever the user approved:
+
+| The row | Run |
+|---|---|
+| applied, and it was logged | `contradictions.py close <entry-id>` |
+| refused, and it was logged | `contradictions.py keep <entry-id>` |
+| refused, and it was not logged | `contradictions.py add` with `--kept`, from the worktree, with the file's current text |
+| none: a logged stray place you listed | `contradictions.py keep <entry-id>` |
+| not mentioned, or left out in step 2 | nothing: it stays open |
+
+Close an entry only once the pull request is open.
+`bir` never suggests a kept entry again, so never keep a row the user did not
+mention.
+
 The user merges it. Never merge it, never push the default branch, and never
 force-push.
 If a step fails, end with `OUTCOME: blocked`. Give the error and the worktree.
@@ -185,12 +222,14 @@ Report:
 | rows to decide | `OUTCOME: gate`, `GATE: approval`, `WORKTREE: <path>`, `NEXT: approve the rows`, and the list in `NOTES` |
 | rows applied | `OUTCOME: done`, `BRANCH: <branch>`, `PR: <URL>`, `APPROVAL: yes`, `NEXT: merge the pull request`, and in `NOTES` the rows applied, and each row left out with its reason |
 | no row approved | `OUTCOME: done`, `PR: -`, `APPROVAL: no`, `NEXT: none` |
-| nothing to propose | `OUTCOME: done`, `PR: -`, `APPROVAL: -`, `NEXT: none`, and in `NOTES` the number not checkable and the stray code, for each file |
+| nothing to propose | `OUTCOME: done`, `PR: -`, `APPROVAL: -`, `NEXT: none`, and in `NOTES` the number not checkable, the number kept and the stray code, for each file |
 | a file is missing | the row above that fits, and the file's name in `NOTES` |
 
 ## Done when
 
 - Every statement of each file was compared, or counted as not checkable.
 - Every row the user approved is in the pull request, or reported as left out.
+- Each logged entry of those files is closed, kept, or left open for a reason
+  this skill gives.
 - No other file changed, and the code did not change.
 - The worktree is removed, unless the run ends on a gate or a block.

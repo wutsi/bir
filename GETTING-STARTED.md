@@ -139,9 +139,9 @@ a token in the profile.
 
 ### Your four documents
 
-The agents read four documents you write. As they work, they change only two, in a pull request you can review: the `product`
-updates `GLOSSARY.md`, and the `developer` updates `ARCHITECTURE.md`. When you run `bir-align`, they propose
-updates to all four from the code, and change only the lines you approve. A missing one is skipped, so you can start
+The agents read four documents you write, and never change them as they work. When the code and a document disagree,
+they log it, and suggest `bir-align` once the story shipped. It proposes updates from the code, and changes only the
+lines you approve, in a pull request. A missing one is skipped, so you can start
 without them, but the agents are much better with them: they stop asking what these already answer.
 
 - **`PRODUCT.md`:** what the product is, who uses it and the problems it solves.

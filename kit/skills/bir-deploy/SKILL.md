@@ -141,6 +141,11 @@ So the approval stays exact.
 1. Run `gh-board.sh set-status <id> "<tracker.statuses.deploying>"`. This is the
    only status move before the close.
    A story that never merged stays in review.
+
+   Then run `python3 ~/.bir/kit/scripts/contradictions.py merged <id>`. It opens
+   what the agents logged for this story
+   (`~/.bir/kit/references/README.md`, *The contradictions log*).
+   If it fails, give its error in `NOTES`, and carry on.
 2. Wait for the runs the merge commit started:
 
    ```bash

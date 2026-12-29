@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-ship-sprint` or `bir-align`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings. Also aligns `ARCHITECTURE.md` with the code (`align ARCHITECTURE.md`).
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`, `implement <id>`), or by `bir-align`, never chosen directly. Finds where a story to ship stands. Implements a story in the ready state — codes its plan on the story's branch, with tests, pushes it and opens its PR for review — or addresses that PR's review findings. Also aligns `ARCHITECTURE.md` with the code (`align ARCHITECTURE.md`).
 mode: subagent
 permissions:
   - action: edit
@@ -98,7 +98,7 @@ A sprint needs facts from a plan, and its orchestrator never opens one.
 
 | Your dispatch prompt | Follow |
 |---|---|
-| `components <id> …`, one id or more | `~/.bir/kit/skills/bir-ship-sprint/components.md`, for each story |
+| `components <id> …`, one id or more | `~/.bir/kit/playbooks/ship-sprint/components.md`, for each story |
 | `drift <id>`, with the line `Events: <absolute path>` | `~/.bir/kit/skills/bir-implement/plan-drift.md`, for that story |
 
 The `Events:` line gives the sprint's events log.

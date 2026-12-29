@@ -38,13 +38,13 @@ product:
   ui_language: en              # UI copy, e-mails and contracts; code, comments, logs and docs stay English
 
 sprint:
-  # How many story lanes `bir-ship-sprint` may run at once. A lane is a full agent session, so this is also the spend
+  # How many story lanes a sprint may run at once. A lane is a full agent session, so this is also the spend
   # multiplier. The locks (components[].locks) still serialize the stories that share a resource.
   lanes: 4
   # Minutes each phase in flight may go without a sign of progress (a commit, a changed file) before its deadline.
-  # One alarm wakes `bir-ship-sprint` at the earliest deadline; a phase that ended without a report is resumed.
+  # One alarm wakes the `bir` agent at the earliest deadline; a phase that ended without a report is resumed.
   watchdog: 15
-  # Minutes an agent's question waits for you before `bir-ship-sprint` takes the agent's recommendations as assumed
+  # Minutes an agent's question waits for you before the sprint takes the agent's recommendations as assumed
   # answers. Each lands in the story's QA checklist for you to confirm. 0 waits. A prototype always waits for you.
   gate_timeout: 30
 
@@ -96,7 +96,7 @@ components:
     title_prefix: app
 
 locks: {}   # replace {} with one entry per lock
-  # A resource two verifications cannot use at once; `bir-ship-sprint` runs one story per lock, e.g.
+  # A resource two verifications cannot use at once; a sprint runs one story per lock, e.g.
   # locks:
   #   db: "the endpoint tests share one database schema"
 

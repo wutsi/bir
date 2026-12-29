@@ -63,7 +63,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-ship-sprint`, `bir-retro-sprint` and `bir-align` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-retro-sprint` and `bir-align` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
 `grilling` comes from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
 ADRs, and the glossary, which only an alignment changes ([`../references/README.md`](../references/README.md#the-glossary)).

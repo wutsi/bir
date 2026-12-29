@@ -15,7 +15,7 @@
     python3 ~/.bir/kit/scripts/sprint.py resume <sprint> [--lanes <n>]
     python3 ~/.bir/kit/scripts/sprint.py show <sprint>
 
-Run it in the repository's clone. The orchestrator of `bir-ship-sprint` tells it what happened, and does what it
+Run it in the repository's clone. The `bir` agent, which runs the sprint, tells it what happened, and does what it
 prints. It decides every order, and it dispatches, merges and publishes nothing itself. `<sprint>` is the sprint's id,
 `YYYY-MM-DD-<slug>`. `--lanes` replaces the profile's `sprint.lanes` for the run.
 
@@ -1127,7 +1127,7 @@ class Run:
         def listed(numbers) -> str:
             return ", ".join(f"#{n}" for n in numbers)
 
-        parts = [f"bir-ship-sprint --resume {self.state['id']}"]
+        parts = [f"ask bir to resume the sprint {self.state['id']}"]
         parts += [f"lane {s['lane']} {session(s)}" for s in sorted((s for s in stories if s["lane"]), key=lambda s: s["lane"])]
         off = ", ".join(session(s) for s in stories if s["place"] == "off")
         gated = ", ".join(f"#{s['id']} ({s['gate']['agent']}, session {s['gate']['session']}, {s['gate']['type']})"

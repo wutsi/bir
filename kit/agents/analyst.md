@@ -1,6 +1,6 @@
 ---
 name: analyst
-description: Dispatched by the `bir` agent, or by a session that runs `bir-groom <id>` or `bir-story` (`groom <id>`, `revise <id>`), or by `bir-ship-sprint` (`revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, hands it off when it needs a prototype, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-groom <id>` or `bir-story` (`groom <id>`, `revise <id>`), never chosen directly. Grooms a story in the backlog or triaged state — enriches it, hands it off when it needs a prototype, writes its plan, publishes the plan and moves the story to the ready state — or revises a groomed story's plan in place.
 mode: subagent
 permissions:
   - action: edit

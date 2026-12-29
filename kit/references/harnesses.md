@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `bir` agent and the `bir-story`, `bir-ship`, `bir-ship-sprint`, `bir-prd`, `bir-investigate`, `bir-groom` and `bir-align` skills, which dispatch the analyst, developer, reviewer, deployer, tester, investigator and `product` agent, add two lines to the dispatch
+The `bir` agent and the `bir-story`, `bir-ship`, `bir-prd`, `bir-investigate`, `bir-groom` and `bir-align` skills, which dispatch the analyst, developer, reviewer, deployer, tester, investigator and `product` agent, add two lines to the dispatch
 prompt. For a prototype, the designer writes no commit or comment, so its
 dispatchers pass neither. For `align DESIGN.md`, they pass both:
 
@@ -38,6 +38,7 @@ Never copy an example value, and never guess.
 | Model source | `opencode.jsonc` (`agents.<agent>.model`) | the profile's `agent_models.claude.<agent>`, passed at dispatch as the subagent tool's `model` |
 | General-purpose helper subagent | `general` | `general-purpose` |
 | Read-only explore subagent | `explore` | `Explore` |
+| Background subagent (a sprint's phases) | the subagent tool with `background: true` before OpenCode 2.3; from 2.3, every subagent runs in the background | the subagent tool with `run_in_background: true` |
 | Background shell (the sprint alarm, a gate's timer) | `shell` with `background: true` | `Bash` with `run_in_background: true` |
 | Liveness (a sprint phase past its deadline) | none: the signs of progress alone | the background agent's task status: running or finished |
 | Notification (a gate opened) | none: the gate is only shown | the `PushNotification` tool, when the session has it; none otherwise |
@@ -63,7 +64,7 @@ that user covers every agent. Holding them needs one GitHub identity per role, s
 
 The orchestrator skills dispatch the phase agents, and a phase agent may dispatch its own helpers (the developer's
 implementation agents, the reviewer's explore helper): two levels below the main session, for the `bir` agent,
-`bir-story` and `bir-ship-sprint` alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1, before 2.6, forbids the helpers.
+a sprint included, and `bir-story` alike. A harness with a nesting limit needs it at 2 or more; OpenCode's default of 1, before 2.6, forbids the helpers.
 
 ## Attribution
 
@@ -87,4 +88,4 @@ harness and with which model. A GitHub body with no footer is a human's.
   <!-- ai-agent: <agent>; ai-model: <provider/model>; ai-harness: <id> -->
   ```
 
-- **A skill run in the session** (`bir-slice`, `bir-prototype`, `bir-verify`, `bir-ship-sprint`, `bir-retro-sprint`) names the session's agent, never the skill.
+- **A skill run in the session** (`bir-slice`, `bir-prototype`, `bir-verify`, `bir-retro-sprint`) names the session's agent, never the skill.

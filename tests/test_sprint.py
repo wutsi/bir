@@ -1056,6 +1056,7 @@ class ResumeTest(SprintCase):
         self.has('dispatch deployer 1 lane=- pr=57', out)
         self.has("dispatch reviewer 2 lane=A", out)
         self.has("dispatch developer 3 lane=B", out)
+        self.assertIn(f"Resume: ask bir to resume the sprint {SID}; ", self.run_md())
         event = self.events("run.resume")[0]
         self.assertEqual(("2", "0", "1"), tuple(event[k] for k in ("running", "gated", "merges")))
 

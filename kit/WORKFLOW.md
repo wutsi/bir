@@ -46,7 +46,7 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | Branch | Holds | Written by |
 | --- | --- | --- |
 | the default branch (`repository.default_branch`) | the code, through reviewed pull requests; the components' standing prototypes (`docs/prototype/<component>/`) | the deployer's merges, the developer's pull request updating a standing prototype |
-| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's plan, with its QA scripts, and its prototype under `.bir/stories/<id>/`, beside a bug's investigation and its evidence (an older plan stays under `.bir/plans/` or `.bir/prd/<NNN>-<slug>/plans/`), each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, the investigator, `bir-ship-sprint` and `bir-retro-sprint` |
+| `bir` | bir's records, at the same `.bir/` paths as in a checkout ([`references/records.md`](references/records.md)) — the PRDs, their prototypes and the PRD index under `.bir/prd/`, a story's plan, with its QA scripts, and its prototype under `.bir/stories/<id>/`, beside a bug's investigation and its evidence (an older plan stays under `.bir/plans/` or `.bir/prd/<NNN>-<slug>/plans/`), each sprint's run file, events log and retro under `.bir/sprints/<id>/` — an orphan branch, never merged and never rewritten | `record.py`, for the `product` agent, `bir-slice`, `bir-prototype`, the analyst, the investigator and `bir-retro-sprint`; `sprint-record.py`, for the `bir` agent's sprint record |
 
 ## The agents
 
@@ -62,8 +62,8 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | `tester` | Verifies a deployed story on TEST, or in the sandbox: posts the evidence, ticks the criteria that passed, and moves a fully verified story to done | may write only in its run folder and its temporary worktree; never changes code, commits, pushes, files a bug or ticks a `Decided — …` or `Assumed — …` item; never uses production |
 | `investigator` | Reproduces a bug, proves its root cause and files it as a story in triaged, or updates its issue | may edit only in its temporary worktree and its evidence folders; launches no agent; never commits or pushes code: it publishes only the bug's record; never names a fix or plans one; only reads on a shared or production environment |
 
-The skill is the supported way to run an agent: `bir-investigate`, `bir-groom`, `bir-ship`, `bir-story` and
-`bir-ship-sprint` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
+The skill is the supported way to run an agent: `bir-investigate`, `bir-groom`, `bir-ship` and
+`bir-story` pass the mode, the id, the repository path, the `Harness:` and `Model:` lines and the profile's model, and
 relay the agent's gates. The `bir` agent dispatches the eight others; `bir-prd`, `bir-investigate`, `bir-groom`, `bir-align` and `bir-ship <story-id>` have a plain
 session do the same. Every agent's `description` says who dispatches it, because a harness
 matches that text when it picks an agent to delegate to: the main model must never choose one of these agents on its
@@ -164,9 +164,9 @@ Only the `analyst` edits a plan. A `developer` or `reviewer` that finds the plan
 `OUTCOME: gate`, `GATE: plan` and `NEXT: revise <id>`; the orchestrator dispatches `analyst revise <id>` without
 asking the user, and resumes the gated session, which re-reads the plan where the story's `**Plan:**` line points. `revise` works on a story in `ready`,
 `in_progress`, `review` or, for its `## QA` section only, `in_testing`, and never moves it. A change to an acceptance
-criterion needs the user's approval before the story body is edited. Under `bir-ship-sprint`, an unanswered criterion change
+criterion needs the user's approval before the story body is edited. In a sprint, an unanswered criterion change
 takes the recommendation after `sprint.gate_timeout` minutes (0 disables), listed as an `Assumed — …` QA item
-(`skills/bir-ship-sprint/SKILL.md`, *Gates*). A revision is not a review round and does not
+(`playbooks/ship-sprint/steps.md`, *Gates*). A revision is not a review round and does not
 reset the count.
 
 ## Decisions
@@ -184,7 +184,7 @@ on ([`references/principles/decision.md`](references/principles/decision.md)).
 
 - You always approve a new or changed prototype. No timer approves one for you.
 - You always approve a deviation from a security, privacy or tenancy MUST.
-- You always approve a change to an acceptance criterion. Under `bir-ship-sprint`,
+- You always approve a change to an acceptance criterion. In a sprint,
   the timer above applies to it.
 - The analyst's and the developer's decisions are `Decided — …` items in the
   story's `## QA` checklist, for you to confirm.

@@ -12,7 +12,7 @@ A re-run keeps the id and the folder of the sprint it resumes.
 | `state.json` | the run's state | `sprint.py` |
 | `run.md` | the same, for people | `sprint.py` |
 | `events.log` | every event, for the retro (`events-log.md`) | `sprint.py` |
-| `retro.md`, `metrics.json` | the retro | `bir-retro-sprint` |
+| `retro.md`, `metrics.json` | the retro | the `investigator` |
 
 Never edit the first three.
 
@@ -30,13 +30,13 @@ It is never merged and never rewritten.
 Publish the folder there, never with `git push`:
 
 ```bash
-python3 ~/.bir/kit/scripts/record.py publish --path .bir/sprints/<id> --repo <owner>/<repo> \
-  --message "sprint: <id>" --trailer "<trailer>"
+python3 ~/.bir/kit/scripts/sprint-record.py publish <sprint-id> --trailer $'<co-author trailer>\nAI-Agent: bir\nAI-Harness: <id>\nAI-Model: <provider/model>'
 ```
 
-`<trailer>` is the trailer paragraph `~/.bir/kit/references/harnesses.md`
-defines for a commit.
-It names the session's agent, never the skill.
+The text after `--trailer` is the trailer paragraph
+`~/.bir/kit/references/harnesses.md` defines for a commit (*Attribution*).
+Its values are your own: you are the session's agent.
+Keep the `$'…'` form. Why: each `\n` in it starts a line of the paragraph.
 
 Each publish adds one commit: the folder as it stands, the other sprints
 untouched.
@@ -51,24 +51,37 @@ it again.
 
 ## A re-run
 
-A re-run is `bir-ship-sprint --resume [<sprint-id>]` (`SKILL.md`, *Arguments*).
+The user asks you to resume a sprint (`steps.md`, *What the user asks*).
 
-**The folder is missing on this machine**, as for a sprint stopped elsewhere.
-Fetch it from the `bir` branch first:
+`python3 ~/.bir/kit/scripts/sprint-record.py list` says where each sprint is:
+`here`, `published` or `both`.
 
-- `record.py list --path .bir/sprints --repo <owner>/<repo>` names the published
-  sprints;
-- `record.py fetch --path .bir/sprints/<id> --repo <owner>/<repo>` restores one.
-  It never overwrites a local folder.
+**The folder is only `published`**, as for a sprint stopped elsewhere.
+Fetch it from the `bir` branch first.
+The command never overwrites a local folder:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint-record.py fetch <sprint-id>
+```
 
 **The folder is on this machine.**
 First check that it is not older than the published one.
 A run resumed and published elsewhere has a longer `events.log` on the `bir`
-branch
-(`git fetch origin bir && git show origin/bir:.bir/sprints/<id>/events.log | wc -l`).
+branch:
 
-If the published log is longer than the local one, stop and ask.
+```bash
+python3 ~/.bir/kit/scripts/sprint-record.py compare <sprint-id>
+```
+
+| It prints | Do |
+|---|---|
+| `published` | stop and ask, before any publish. The published log is the longer one |
+| `here` | go on: the local log is the longer one |
+| `same` | go on: the logs have the same length, or neither side has one |
+
 Why: publishing the local folder would replace the newer record.
+To carry on from the published one, the user moves the local folder away.
+You then fetch it.
 
 Then run:
 
@@ -78,8 +91,8 @@ python3 ~/.bir/kit/scripts/sprint.py resume <sprint-id>
 
 Each story carries on from what git, the pull request and the board show.
 A story dropped for `failed verification of #<id>` stays dropped.
-Why: the hold lasts for the sprint. `bir-ship <id>` ships it once the user
-decides.
+Why: the hold lasts for the sprint. The user asks you to ship it once they
+decide.
 
 **If `state.json` is missing**, an older bir ran that sprint.
 Start a new sprint with the ids its `run.md` names as unfinished.

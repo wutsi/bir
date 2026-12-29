@@ -70,7 +70,7 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   a phase still running.
   - Independent children of one step go in that same step, where they still run
     together.
-  - Background belongs to `bir-ship-sprint`'s root alone.
+  - Background belongs to a sprint alone, which the `bir` agent runs.
 - **A report is the completion signal.** An idle child is not a finished child.
   When a report says `OUTCOME: done` but its `NOTES` names a child still
   running, the phase is not finished. Resume its session, and never treat it as
@@ -103,14 +103,14 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
   `PROTOTYPE`, `STATUS`, `APPROVAL`, `NEXT`, `FRICTION`, `OFF_PLAN`, `FINDINGS`,
   `NOTES`.
 - `FRICTION`, `OFF_PLAN` and `FINDINGS` are for a sprint's retro, and
-  `bir-ship-sprint` logs them. This skill routes on none of them.
+  `sprint.py` logs them. This skill routes on none of them.
 
 Act on the report:
 
 | The report | Do |
 |---|---|
 | `OUTCOME: done` | in `ship`, what *Ship* says; in an explicit mode, report the result and stop |
-| `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; `bir-ship-sprint` stages its stories the same way, on its own routing |
+| `OUTCOME: staged` | only under `--to-review`: report the pull request and the status, and stop; the merge is a later `merge <pr>`; a sprint stages its stories the same way, on its own routing |
 | `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>` | dispatch as *A plan gate* says, below |
 | `OUTCOME: gate`, any other `GATE` | show the user the questions in `NOTES`, or the prototype paths (`GATE: prototype`); send their answer to the same child session, and wait |
 | the analyst's `OUTCOME: handoff`, `NEXT: build the prototype` | *A prototype handoff*, below, in every mode |

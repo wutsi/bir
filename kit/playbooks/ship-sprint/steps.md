@@ -1,10 +1,6 @@
----
-name: bir-ship-sprint
-description: Use when asked to ship a whole sprint — every story in Ready, several lanes in parallel with merges serialized — e.g. "ship the sprint", "ship all ready stories", "run the sprint", "bir-ship-sprint". Not for one story (use `bir-ship <story-id>`).
----
-
 # Ship sprint
 
+You are the `bir` agent.
 You ship the stories in `tracker.statuses.ready`, in up to `sprint.lanes`
 parallel lanes (four when the profile has no such value).
 
@@ -21,46 +17,49 @@ Your work:
 - dispatch and resume the agents it names;
 - give it their reports, and the user's answers;
 - show the user the gates;
-- read the plans, and check their drift;
+- have the `developer` read the plans, and check their drift;
 - publish the sprint's folder.
 
 You never choose the next story or the next agent yourself.
 You never code, review, merge, push or edit the board yourself.
-Your pushes go through `record.py`: the sprint record (`run-file.md`), then the
-retro's files (*After `run.end`*).
+Your one push is the sprint record, through `sprint-record.py` (`run-file.md`).
 
 There is one level of orchestration.
 You dispatch every phase agent directly.
 The developer and the reviewer may dispatch their own helpers.
 
-**Arguments:** `$ARGUMENTS` is one of:
+**What the user asks** is one of:
 
-| You say | It runs |
+| The user asks for | It runs |
 |---|---|
-| `bir-ship-sprint` | a new run on every story in Ready |
-| `bir-ship-sprint 360 375` | a new run on those story ids. An id that is not in Ready is not added |
-| `bir-ship-sprint --resume <sprint-id>` | a re-run of that sprint |
-| `bir-ship-sprint --resume` | a re-run of the newest unfinished sprint |
+| the sprint, with no story named | a new run on every story in Ready |
+| a sprint of named stories, such as 360 and 375 | a new run on those story ids. An id that is not in Ready is not added |
+| a sprint resumed, by its id | a re-run of that sprint |
+| a sprint resumed, with no id | a re-run of the newest unfinished sprint |
 
 **An unfinished sprint** is a sprint folder whose `events.log` has no `run.end`.
-Look for one locally and on the `bir` branch (`record.py list`, `run-file.md`).
+This command lists the sprints, here and on the `bir` branch, by date.
+It prints `unfinished` for each of them:
 
-- `--resume` without an id takes the newest unfinished sprint. If there is none,
-  stop and ask.
-- On a plain `bir-ship-sprint` while an unfinished sprint exists, ask the user
-  whether to resume it. Never guess.
+```bash
+python3 ~/.bir/kit/scripts/sprint-record.py list
+```
+
+- For a resume without an id, take the newest unfinished sprint. If there is
+  none, stop and ask.
+- For a new run while an unfinished sprint exists, ask the user whether to
+  resume it. Never guess.
 
 **Read first:**
 
 - the repository's agent instructions (`AGENTS.md`);
-- the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it
-  read from the environment;
+- the project profile (`.agents/project-profile.yaml`), each `${NAME}` in it as
+  the *Dispatch* of `~/.bir/kit/agents/bir.md` says;
 - the references `~/.bir/kit/references/README.md` describes, notably the GitHub
   API budget (`GHB-*`), the harnesses and the agent principles;
-- the `bir-story` skill (`~/.bir/kit/skills/bir-story/SKILL.md`);
 - `run-file.md`, beside this file.
 
-The `bir-story` skill's *Dispatch* applies here too.
+The *Dispatch* of `~/.bir/kit/agents/bir.md` applies here too.
 When this file says otherwise, follow this file.
 
 The profile supplies `tracker.project`, `tracker.statuses.*`,
@@ -84,7 +83,7 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
   the nesting limit, give its report with `--shared` (*Reports*). Then report
   the harness setting it names.
 - **Background.** The harness must run subagents in the background. You dispatch
-  every agent there, and the alarms and the timers too.
+  every phase agent there, and the alarms and the timers too.
   - When it cannot, start the run with `--lanes 1`, and say so in the report.
   - When it can run fewer agents at once than the lanes and the two slots, start
     it with the `--lanes` it can run, and say so.
@@ -93,47 +92,62 @@ If the profile is missing, or its `platform` is not `github`, stop and ask.
 
 ## The script
 
-```bash
-S=~/.bir/kit/scripts/sprint.py
-python3 $S <command> <sprint-id> …
-```
-
-Its header lists every command.
+The header of `~/.bir/kit/scripts/sprint.py` lists every command.
 Each output is the complete list of what to do now.
 
 1. Run the command for what just happened.
 2. Do every line it prints, as *What it prints* says.
 3. Wait for the next event: a report, an answer, a timer or an alarm.
 
-Two rules keep the books right:
+Three rules keep the books right:
 
 - **Record a dispatch before anything else.** Right after you dispatch or resume
-  the agents, run one `started` with every session. Until then, each output
-  prints the same dispatch again: never do it twice.
+  the agents, run one `started` with every session (*Dispatch*). Until then,
+  each output prints the same dispatch again: never do it twice.
+- **Never dispatch a reader again while it runs.** Each output repeats a
+  `components` or a `drift` line until you give its result (*The readers*).
 - **When it exits 1, nothing changed.** Its message says why. Correct the
   command. Never edit `state.json`, `run.md` or `events.log`.
 
-If you no longer know where the run stands, run `show`.
-It changes nothing, and prints what is still to do.
+If you no longer know where the run stands, run this command.
+It changes nothing, and prints what is still to do:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint.py show <sprint-id>
+```
+
+**Write each command as this file and `run-file.md` do.**
+Your shell refuses any other command.
+
+- Write it alone in its call, on one line, with `~` in its path.
+- Use no variable, no pipe, no substitution and no second command.
+- Give a text on stdin by a quoted heredoc, as the examples do.
+- Never redirect a command's output to a file. Why: your shell may not block
+  it, and you write no file.
 
 ## Start
 
-1. Check `bash ~/.bir/kit/scripts/gh-board.sh rate`. Below 500 GraphQL points
-   left, wait for the reset. Why: the queue needs one call per story.
+1. Check the GraphQL points left. Below 500, wait for the reset: start
+   `sleep <seconds> # rate` in the background, then check again. Why: the queue
+   needs one call per story.
+
+   ```bash
+   bash ~/.bir/kit/scripts/gh-board.sh rate
+   ```
 2. For a run without ids, list the Ready stories, to name the sprint:
 
    ```bash
-   CACHE=$(bash ~/.bir/kit/scripts/gh-board.sh snapshot <tracker.project>)
-   jq -r --arg status "<tracker.statuses.ready>" \
-     '.items[] | select(.content.type=="Issue" and .status==$status) | "\(.content.number)\t\(.title)"' "$CACHE"
+   python3 ~/.bir/kit/scripts/sprint-record.py ready
    ```
 3. Choose the sprint's id: the date, then a short lower-case slug of what it
    ships.
-4. Start it, with the user's ids or without:
+4. Start it, with the user's ids or without. Add `--lanes <n>` when
+   *Preconditions* says so.
 
-   ```bash
-   python3 $S start <sprint-id> [<story-id> …]
-   ```
+   | The run | The command |
+   |---|---|
+   | every story in Ready | `python3 ~/.bir/kit/scripts/sprint.py start <sprint-id>` |
+   | the user's ids | `python3 ~/.bir/kit/scripts/sprint.py start <sprint-id> <story-id> <story-id>` |
 
 It builds the queue, and says which stories it skipped or dropped, and why.
 It then asks for the plans' components.
@@ -143,10 +157,10 @@ Nothing is dispatched before you gave all of them.
 
 | Line | Do |
 |---|---|
-| `components <id> plan=<url>` | read the plan's touched components as `components.md` says; then `components <sprint-id> <id>=<name>,<name>`, all the stories in one command |
-| `drift <id> lane=<A> plan=<url>` | *Plan drift*, below |
+| `components <id> plan=<url>` | *The readers*: one `developer` for all these lines |
+| `drift <id> lane=<A> plan=<url>` | *The readers*: one `developer` for each of these lines |
 | `dispatch <agent> <id> … prompt="…"` | dispatch a new session of that agent (*Dispatch*) |
-| `resume <agent> <id> … session=<id>` | resume that session with the text below the line, verbatim |
+| `resume <agent> <id> … session=<id>` | resume that session with the text below the line, verbatim, then record it (*Dispatch*) |
 | `gate <id> n=<n> …` | show it to the user (*Gates*) |
 | `timer <seconds> # gate #<id> <n>` | start `sleep <seconds> # gate #<id> <n>` in the background |
 | `alarm <seconds> # alarm <n>` | start `sleep <seconds> # alarm <n>` in the background |
@@ -161,17 +175,12 @@ Remove that prefix, and nothing else.
 
 ## Dispatch
 
-Dispatch each agent as the `bir-story` skill's *Dispatch* says:
-
-- the agent ID, never a generic agent;
-- the prompt with the quoted `prompt`, the repository path, and the `Harness:`
-  and `Model:` lines;
-- the model from `agent_models`, where the harness takes one.
-
+Dispatch each agent as the *Dispatch* of `~/.bir/kit/agents/bir.md` says.
 These differ:
 
-- **You dispatch in the background.** That skill reserves background dispatch
-  for this one.
+- **You dispatch in the background.** Only a reader is different (*The
+  readers*).
+- **The quoted `prompt`** is the mode and the id of the prompt.
 - **Add the text below the line** to the prompt, verbatim.
 - **`drift=checked`** adds the line `Drift: checked` to the prompt. Why: the
   developer checks the drift otherwise, and cannot read this run's `OFF_PLAN`
@@ -179,30 +188,98 @@ These differ:
 - **The designer** gets the brief, the worktree and the prototype directory of
   the text below the line, as *The prototype of a story* in
   `~/.bir/kit/agents/bir.md` says.
+- **If the harness cannot resume a session**, stop the run and ask. The one
+  exception is a re-run (`run-file.md`, *A session that is gone*). Never
+  dispatch a new agent to answer a gate. Why: the questions and the answers live
+  only in the session that asked.
 
-Then record them:
+Then record every session you dispatched or resumed, in one command:
 
 ```bash
-python3 $S started <sprint-id> <id>=<session> <id>=<session>
+python3 ~/.bir/kit/scripts/sprint.py started <sprint-id> <id>=<session> <id>=<session>
 ```
 
-**If the harness cannot resume a session**, stop the run and ask.
-The one exception is a re-run (`run-file.md`, *A session that is gone*).
-Never dispatch a new agent to answer a gate.
-Why: the questions and the answers live only in the session that asked.
+## The readers
 
-## Plan drift
+You never open a plan.
+A `developer` that only reads does it, for a `components` or a `drift` line.
 
-Follow `~/.bir/kit/skills/bir-implement/plan-drift.md` against the default
-branch as it is now.
-For a blocker that shipped in this run, the `OFF_PLAN` entries the check needs
-are in this run's `events.log`.
+- Dispatch it in the foreground when the harness can. When it runs in the
+  background, wait for its report as for any other.
+- First dispatch and record the other agents of that output. Then dispatch its
+  readers together, in one turn.
+- `sprint.py` does not track a reader. Never give it to `started`, and never
+  give its report to `report`.
+- When a reader ended without a report, dispatch it again.
 
-| The drift | Run |
+**For `components`,** use the prompt `components <id> …`, with the id of every
+such line.
+Its `NOTES` holds one line per story, such as `42=api,web`, `43=all` or
+`44=none`.
+Give all of them to the script in one command, as they are:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint.py components <sprint-id> <id>=<name>,<name> <id>=<name>
+```
+
+**For `drift`,** use the prompt `drift <id>`, and add this line to it:
+`Events: <absolute path of the sprint's events.log>`.
+The log is `.bir/sprints/<sprint-id>/events.log` in the repository.
+Why: for a blocker that shipped in this run, the `OFF_PLAN` entries the check
+needs are there.
+
+The first line of its `NOTES` gives the command.
+Copy `base`, `commits`, `expected` and `paths` from the lines below it.
+
+- `none`:
+
+  ```bash
+  python3 ~/.bir/kit/scripts/sprint.py drift <sprint-id> <id> none
+  ```
+- `expected`:
+
+  ```bash
+  python3 ~/.bir/kit/scripts/sprint.py drift <sprint-id> <id> expected --base <sha> --commits <n> --expected <n> --paths '<paths>'
+  ```
+- `revise`, with the defect, which is the rest of `NOTES`, on stdin:
+
+  ```bash
+  python3 ~/.bir/kit/scripts/sprint.py drift <sprint-id> <id> revise --base <sha> --commits <n> --expected <n> --paths '<paths>' <<'DEFECT'
+  <the defect, verbatim>
+  DEFECT
+  ```
+
+## A blocked reader
+
+A reader that reports `OUTCOME: blocked` could not read a plan.
+Show the user its `NOTES`, labelled with the story id, and ask.
+The other lanes go on.
+Never guess a component or a drift.
+
+**For `components`,** the report still holds the lines of the stories it could
+read.
+Keep them until the user settled the rest.
+Then give all of them in one command.
+
+| The user | Do |
 |---|---|
-| none | `drift <sprint-id> <id> none` |
-| every commit expected | `drift <sprint-id> <id> expected --base <sha> --commits <n> --expected <n> --paths "<paths>"` |
-| any other | `drift <sprint-id> <id> revise --base <sha> --commits <n> --expected <n> --paths "<paths>"`, with the defect on stdin |
+| names the story's components | add its line to the ones you kept, and run `components` |
+| leaves the story out, before the run began | start the sprint again without that story, below |
+| leaves the story out, once the run began | drop it (*The user changes the run*), then run `components` with the lines you kept, if any |
+
+**To start again,** choose a new sprint id.
+Run `start` with the ids of the other `components` lines.
+Answer its `components` lines with the ones you kept.
+If there is no other story, start nothing.
+Why: `sprint.py` cannot drop a story before the run begins.
+The run begins once it has the components of every story.
+
+**For `drift`:**
+
+| The user | Do |
+|---|---|
+| fixed the cause | dispatch the reader again |
+| gives the story up | drop it (*The user changes the run*) |
 
 ## Reports
 
@@ -210,10 +287,11 @@ Read only the agent's final report (`~/.bir/kit/agent-report.md`), never its
 tool transcript.
 You never poll for one.
 
-Give it to the script whole, the moment you read it:
+Give it to the script whole, the moment you read it.
+Put the options of the table below after `<session>`:
 
 ```bash
-python3 $S report <sprint-id> <session> [options] <<'REPORT'
+python3 ~/.bir/kit/scripts/sprint.py report <sprint-id> <session> <<'REPORT'
 <the report, verbatim>
 REPORT
 ```
@@ -222,6 +300,8 @@ First check what only you can see:
 
 | The report | Do |
 |---|---|
+| is a reader's | *The readers* |
+| is of a session you started for another request | *Another request during the run* |
 | names a child that still runs | the phase is not finished: resume that session, and record nothing |
 | is `blocked` by a cause every lane shares: the harness's nesting limit, or the GitHub rate limit after its one wait (GHB-3) | add `--shared`: the run stops |
 | is `blocked` by an unmerged story | add `--unblock "gh issue edit <id> --add-blocked-by <blocker>"` |
@@ -249,22 +329,40 @@ When the script prints a `gate`:
    `<story> gated (<agent>, <type>): <first question>`.
 
 A gate never stops the other lanes.
-Give the user's answer to the script, with its text on stdin:
+Give the user's answer to the script:
 
-| The user | Run |
-|---|---|
-| answers a question, or wants a prototype changed | `answer <sprint-id> <id> answered` |
-| approves the prototype | `answer <sprint-id> <id> approved` |
-| gives feedback on a prototype that changes what the story does | `answer <sprint-id> <id> changes` |
-| wants a plan revised again | `answer <sprint-id> <id> revise` |
-| gives the story up | `answer <sprint-id> <id> drop` |
+| The user | `<decision>` | Text on stdin |
+|---|---|---|
+| answers a question, or wants a prototype changed | `answered` | the answer |
+| approves the prototype | `approved` | none |
+| gives feedback on a prototype that changes what the story does | `changes` | the feedback |
+| wants a plan revised again | `revise` | none |
+| gives the story up | `drop` | none |
+
+With a text:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint.py answer <sprint-id> <id> <decision> <<'ANSWER'
+<the user's answer>
+ANSWER
+```
+
+With none:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint.py answer <sprint-id> <id> <decision>
+```
 
 **Only the user's own answer approves a prototype** (`DEC-5`), as *The prototype
 of a story* in `~/.bir/kit/agents/bir.md` says.
 Never run `approved` without it.
 
-**When a timer finishes**, run `timer <sprint-id> <id> <n>` with the numbers of
-its label.
+**When a timer finishes**, run this command with the numbers of its label:
+
+```bash
+python3 ~/.bir/kit/scripts/sprint.py timer <sprint-id> <id> <n>
+```
+
 The script takes the agent's recommendations, or keeps the gate open for the
 user.
 If the user answers after that, tell them that the recommendations were taken.
@@ -278,11 +376,12 @@ A notification can be lost: the alarm finds that phase later.
 When an alarm finishes, run:
 
 ```bash
-python3 $S wake <sprint-id> --alarm <n> --status <id>=running|finished|unknown …
+python3 ~/.bir/kit/scripts/sprint.py wake <sprint-id> --alarm <n> --status <id>=<status>
 ```
 
 - `<n>` is the number of its label.
-- Give a `--status` for each story with a running phase, from the harness (the
+- `<status>` is `running`, `finished` or `unknown`.
+- Give one `--status` for each story with a running phase, from the harness (the
   *Liveness* row of `harnesses.md`'s table). Omit it where the harness cannot
   say.
 
@@ -294,24 +393,41 @@ a hung command.
 - Never resume it. Why: two sessions on one branch would conflict.
 - When the user answers its prompt in that session, its report comes as any
   other.
-- When the user stops that session and gives the story up, run
-  `drop <sprint-id> <id> --reason stuck`.
+- When the user stops that session and gives the story up, run:
+
+  ```bash
+  python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> <id> --reason stuck
+  ```
 
 ## The user changes the run
 
 | The user says | Run |
 |---|---|
-| `add #793`, "also ship 793" | `add <sprint-id> 793`. The script says why a story cannot join, and what fixes it |
-| `drop #793` | `drop <sprint-id> 793`, once its session is stopped |
-| stop the sprint | `stop <sprint-id> "<reason>"` |
+| "add #793", "also ship 793" | `python3 ~/.bir/kit/scripts/sprint.py add <sprint-id> 793`. The script says why a story cannot join, and what fixes it |
+| "drop #793" | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793`, once its session is stopped |
+| stop the sprint | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"` |
 
 Never add a story that reaches Ready on the board while the run goes on.
 If the user asks why it is not running, say so.
 A story the user adds after `end` is a new run.
 
 **The user checks what the tester left**, by hand, after the run or while it
-goes on (the `bir-story` skill's *Your QA*).
-They file a QA failure as a bug.
+goes on.
+What is left is in step 3 of *Ship a story* in `~/.bir/kit/agents/bir.md`.
+They file a QA failure as a bug, or ask you to investigate it.
+
+### Another request during the run
+
+| The user asks for | Do |
+|---|---|
+| a PRD, a slice, a groom or an investigation | do it now, and dispatch its agents in the background |
+| one story shipped, and it is in Ready | add it to the sprint, as above |
+| one story shipped that is not in Ready, or with `--to-review` | do it after the run |
+| the documents aligned | do it after the run |
+
+Follow `~/.bir/kit/agents/bir.md` for each one.
+Its sessions are not the sprint's.
+Never give them to `started`, and never give their reports to `report`.
 
 ## A stopped run
 
@@ -321,19 +437,19 @@ A stop never kills a phase that runs.
 - Give the script each report that still arrives.
 - When none is left, publish, then report (*Report*).
 
-Run `stop <sprint-id> "<reason>"` yourself when *Stop and ask* applies.
+Run the `stop` command yourself when *Stop and ask* applies to a run that began.
 
 ## After `run.end`
 
-Once `run.end` is logged and the sprint folder is published, run
-`bir-retro-sprint` for the finished sprint:
+Once `run.end` is logged and the sprint folder is published, have the retro of
+the finished sprint written:
 
-1. Read `~/.bir/kit/skills/bir-retro-sprint/SKILL.md`.
-2. Follow it with `<sprint-id>` as its argument, to its *Done when*.
-3. Put its report in this run's report (*Report*).
+1. Dispatch the `investigator` for `retro <sprint-id>`.
+2. Act on its report as *Ship a sprint* in `~/.bir/kit/agents/bir.md` says.
+3. Put the retro's report in this run's report (*Report*).
 
 A retro that stops and asks does not reopen the run.
-Say why it stopped in the report.
+If it stops, say why in the report.
 
 ## Report
 
@@ -349,23 +465,23 @@ One table, with these columns:
 Then:
 
 - the merge queue and the verify queue left over;
-- each failed verification: the failed criteria, the tester's comment, and
-  `bir-investigate <the failure>`;
-- each story held back by one, with the command that blocks it on the bug once
-  the bug is filed: `gh issue edit <dependent> --add-blocked-by <bug>`;
+- each failed verification: the failed criteria, the tester's comment, and an
+  offer to investigate the failure, which files the bug;
+- each story held back by one, with the command the user runs to block it on the
+  bug once the bug is filed:
+  `gh issue edit <dependent> --add-blocked-by <bug>`;
 - each dependent of a failed story that carried on;
 - the epics, with their child progress;
 - the stories skipped, deferred or dropped, and why (a dependent names the story
   it was dropped with);
 - the leftover work;
-- the contradictions the agents logged, by file, and `bir-align <files>` as a
-  next step, when this prints any:
+- the contradictions the agents logged, by file, when this prints any:
   `python3 ~/.bir/kit/scripts/contradictions.py list`.
-  Never start the alignment yourself;
+  Offer to align those files. Never start the alignment without a yes;
 - the sprint folder, and its published URL on the `bir` branch (or why the
   publish failed);
-- the command to resume (`bir-ship-sprint --resume <sprint-id>`), or, once
-  `run.end` is logged, the retro's report (*After `run.end`*).
+- how to resume: the user asks you to resume the sprint `<sprint-id>`. Once
+  `run.end` is logged, give the retro's report instead (*After `run.end`*).
 
 Do not repeat the agents' tool output.
 
@@ -374,11 +490,12 @@ Do not repeat the agents' tool output.
 - the profile is missing, or its `platform` is not GitHub;
 - the board cannot be resolved to exactly one project;
 - `start` refuses: the queue has a cycle, or a story cannot be read;
-- a queued story's plan is missing, or its components cannot be read from it;
 - a gate needs the user's answer, and no lane or merge can go on without it;
 - a report and the board disagree;
 - the run is `stopped`;
 - an agent session cannot be resumed, except on a re-run.
+
+A plan that is missing or cannot be read is *A blocked reader*.
 
 ## Done when
 
@@ -388,10 +505,10 @@ One of these holds.
 
 - the script printed `end`;
 - the sprint folder is published, or the report says why its publish failed;
-- the `bir-retro-sprint` procedure ran, or its report says why it stopped.
+- the retro ran, or the report says why it stopped.
 
 **The run stopped** on a gate or a block:
 
 - no phase is running, or you reported each one that still is;
 - the folder is published, or the report says why its publish failed;
-- the report gives the command to resume.
+- the report says how to resume.

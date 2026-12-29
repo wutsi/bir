@@ -97,8 +97,8 @@ puts both back to `draft`, until the owner approves it again. -->
 | | | | |
 
 <!-- The terms this PRD relies on. Link the glossary (`GLOSSARY.md`) and list only what it lacks or this PRD
-changes: `add`, `change` or `contradicts`. These are proposals. Once the owner approves the PRD, the `product` agent puts them in the glossary, in a
-pull request. Use its canonical terms everywhere else in this PRD. -->
+changes: `add`, `change` or `contradicts`. The approval of the PRD covers their words. `bir-align` puts them in the glossary, once
+the code has them. Use its canonical terms everywhere else in this PRD. -->
 
 ## 11. Handoff to design
 

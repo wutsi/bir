@@ -59,8 +59,7 @@ The profile supplies `tracker.statuses.*`, `repository.story_ref` and
 
 - `analyst` is dispatched for `groom` and `revise` only.
 - `tester` is dispatched for `ship` only.
-- `product` is dispatched only for a story's glossary terms, after a `groom` or
-  a `revise`.
+- `product` is never dispatched.
 - `designer` is dispatched only on an `analyst` handoff, as *A prototype
   handoff* says.
 
@@ -166,8 +165,6 @@ Dispatch `analyst revise <story-id>` with the defect.
   revised checklist.
 - With no gated agent waiting, the analyst reports `NEXT: implement <id>`.
   Report `implement <id>` as the next action.
-  When its `NOTES` names glossary terms, first follow *The glossary of a story*
-  in `~/.bir/kit/agents/bir.md`.
 - Under `ship`, a revision is part of a plan gate, not a start point.
 
 ### `implement <story-id>` and `push <story-id>`

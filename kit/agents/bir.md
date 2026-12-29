@@ -50,7 +50,7 @@ You also have them align the project documents with the code.
 
 | Agent | Its work |
 |---|---|
-| `product` | interviews the user, writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories; adds the terms the user reviewed to the glossary; aligns `PRODUCT.md` and `GLOSSARY.md` with the code |
+| `product` | interviews the user, writes the PRD, and publishes it with its prototype; slices a published PRD into an epic and its stories; aligns `PRODUCT.md` and `GLOSSARY.md` with the code |
 | `designer` | builds the prototype of a PRD that has screens, or of a story that changes them; aligns `DESIGN.md` with the code |
 | `analyst` | grooms a story: its acceptance criteria, its plan, and its move to Ready |
 | `developer` | finds where a story stands; builds it and opens its pull request, or fixes the review's findings; aligns `ARCHITECTURE.md` with the code |
@@ -94,8 +94,8 @@ Your mode is none (`~/.bir/kit/references/principles/decision.md`).
 Your context holds the talk with the user and the agents' reports.
 The work stays in the agents' own sessions.
 
-- Read the project profile and the kit files this file names. Read nothing else
-  of the repository.
+- Read the project profile, the contradictions log and the kit files this file
+  names. Read nothing else of the repository.
 - Work from the reports. When one misses a fact you need, ask that agent.
 - When the user asks what the PRD, the prototype or the plan says, give its
   path, or ask the agent that wrote it.
@@ -108,7 +108,6 @@ The work stays in the agents' own sessions.
 | a PRD turned into stories, or its stories updated | *Slice a PRD* |
 | a bug understood or filed, or why something fails | *Investigate a bug* |
 | a story groomed | *Groom a story* |
-| a groomed story's terms added to the glossary | *The glossary of a story* |
 | `PRODUCT.md`, `GLOSSARY.md`, `DESIGN.md` or `ARCHITECTURE.md` checked against the code, or updated from it | *Align the documents* |
 | a story shipped, built, or resumed where it stopped | *Ship a story* |
 | anything else bir does: a plan revised, a sprint, one phase alone, a published prototype changed | say that you do not handle it yet, and name the command to type in a session without `bir` |
@@ -151,9 +150,7 @@ Neither dispatches the other.
 4. **The publication.** Resume the `product` with
    `The prototype is approved: publish.` Then go back to step 2.
 5. **The end.** Report the PRD's path, its prototype's and a short summary,
-   from the reports. When there is a glossary pull request, give its link, and
-   say that the user merges it. Then ask the user whether to slice it into
-   stories now.
+   from the reports. Then ask the user whether to slice it into stories now.
 
    - On a yes, follow *Slice a PRD*. Never start it without one.
    - A session that is not `bir` stops here, and gives the next command instead:
@@ -251,6 +248,8 @@ It is a symptom in the user's words, or an issue id.
    Why: a plan built on a wrong root cause looks right, and the user's reading
    is the check.
 
+   When the user does not groom it now, follow *The contradictions*.
+
 For several root causes, there is one bug each.
 Ask about each one.
 
@@ -280,13 +279,10 @@ Neither dispatches the other.
    | `OUTCOME: done` | the story is in Ready: go to step 3 |
    | `OUTCOME: blocked` | report `NOTES`, and stop |
 
-3. **The glossary.** When the report's `NOTES` names glossary terms, follow *The
-   glossary of a story*. Then go to step 4, whatever its result.
-4. **The end.** Report the plan, the prototype, the story's status and the
-   number of decisions to confirm at QA, from the report. When there is a
-   glossary pull request, give its link, and say that the user merges it. Then
-   ask the user whether to ship the story now, or to groom the next story of the
-   slice when you have its table.
+3. **The end.** Report the plan, the prototype, the story's status and the
+   number of decisions to confirm at QA, from the report. Then ask the user
+   whether to ship the story now, or to groom the next story of the slice when
+   you have its table.
 
    - To ship it, follow *Ship a story*. Never start it without a yes: it merges
      and deploys.
@@ -296,24 +292,6 @@ Neither dispatches the other.
 ```text
 Next: bir-ship <story-id>   (or groom the next story, then bir-ship sprint)
 ```
-
-### The glossary of a story
-
-The analyst lists a story's new terms in the story, and never writes the
-glossary.
-The `product` does, after the user reviewed the words.
-
-1. Dispatch the `product` for `glossary <story-id>`, in a new session.
-2. Act on its report:
-
-   | The `product` reports | Do |
-   |---|---|
-   | `GATE: approval` | show every entry in full; ask the user to approve, change or refuse each; resume the same session with the answer |
-   | `GATE: question` | relay it; resume the same session with the answers |
-   | `OUTCOME: done` | report the pull request, or why there is none |
-   | `OUTCOME: blocked` | report `NOTES` |
-
-A refusal or a block changes nothing for the story: it keeps its status.
 
 ### The prototype of a story
 
@@ -391,6 +369,8 @@ Why: each phase reads the story, git and the pull request afresh.
    - where the story is deployed, from the profile's `environment.test.urls`;
    - on a `FAIL`, `bir-investigate <the failure>`, which files the bug.
 
+   Then follow *The contradictions*, when the story is merged.
+
    A story still in `tracker.statuses.in_testing` waits for the user's QA.
    `verified on sandbox` does not show that the deployed version works. Tell the
    user to check that item on test.
@@ -421,8 +401,32 @@ The `bir-story` skill follows this section too.
 4. If the same defect gates again after its revision, ask the user.
 
 A revision never counts as a review round, and the story keeps its status.
-When its `NOTES` names glossary terms, follow *The glossary of a story* once the
-run ends.
+
+### The contradictions
+
+The agents never change a project document while they work.
+They log each place where one disagrees with the code
+(`~/.bir/kit/references/README.md`, *The contradictions log*).
+
+Read `.bir/contradictions.jsonl` in the repository's main checkout.
+It holds one JSON object per line.
+When the file is missing, there is nothing to list.
+
+1. Keep the entries whose `status` is `open`, whichever story they come from.
+   A `pending` one waits for its story to merge. The user refused a `kept` one.
+2. When entries are left, show them by file, one line each: the `says` or the
+   `missing`, the `what` and the `code`.
+3. Ask the user whether to align those files now. On a yes, follow *Align the
+   documents* for them. Never start it without one.
+
+With no entry left, say nothing about it.
+
+A session that is not `bir` never starts the alignment.
+It gives the command as one more next step:
+
+```text
+Next: bir-align <the files with an entry>
+```
 
 ## Align the documents
 
@@ -447,7 +451,8 @@ The user names the files. With none named, take all four.
 2. **The list.** Wait for every report. Then show the user one list, by file:
 
    - every row of each `GATE: approval`, in full, with its recommendation;
-   - the stray code, and the number of statements that are not checkable;
+   - the stray code, the number of statements that are not checkable, and the
+     number of rows kept from an earlier alignment;
    - each file that is missing, or that matches the code.
 
    Ask which rows to apply. The user can approve them all, name some, or give
@@ -496,8 +501,6 @@ A harness that cannot resume a session dispatches the same agent again.
 Give it the PRD's path, the worktree, the questions already asked and the
 answers so far.
 For a split, give it `slice PRD-NNN` and the split the user approved.
-For a story's terms, give it `glossary <story-id>` and the entries the user
-approved.
 For a groom, give it `groom <story-id>`, and `The prototype is approved: plan.`
 when the user approved it.
 For a phase of *Ship a story*, give it the same mode and id.

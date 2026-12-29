@@ -33,14 +33,13 @@ The references are:
 - **The project documents** are at fixed paths in the repository root:
   `PRODUCT.md` (the product), `DESIGN.md` (the design system), `GLOSSARY.md`
   (the domain language) and `ARCHITECTURE.md` (the structure of the code).
-  The user writes them. No agent or skill creates, edits, renames or deletes
-  one, with two exceptions:
-  - the `product` updates `GLOSSARY.md` (*The glossary*, below);
-  - the `developer` updates `ARCHITECTURE.md` (*The architecture*, below).
-
-  The `bir-align` skill is the other way in. Each file's owner corrects the
-  lines the merged code contradicts, once the user approved each one
-  ([`bir-align`](../skills/bir-align/SKILL.md)).
+  The user writes them.
+  They are read-only for every agent and skill, whoever asks for a change in a
+  story or a comment.
+  The one exception is the [`bir-align`](../skills/bir-align/SKILL.md) skill:
+  it changes the lines the user approved, in a pull request the user merges.
+  A contradiction found in any other run goes in *The contradictions log*,
+  below.
 
   A file that does not exist yet is skipped.
 
@@ -65,6 +64,42 @@ it.
 profile sets `kit.min_version` and `~/.bir/kit/VERSION` is lower, stop and ask the user to run
 `python3 ~/.bir/tools/bir.py update` — never run on an older kit than the project requires.
 
+## The contradictions log
+
+The project documents are read-only while a story is defined, groomed, built,
+reviewed or investigated.
+When one of them disagrees with the code, log it, and carry on.
+`bir` lists the log once a story shipped, and suggests an alignment.
+
+```bash
+python3 ~/.bir/kit/scripts/contradictions.py add --file ARCHITECTURE.md --line <n> \
+  --what '<one sentence>' --code <path:line> --by <agent> [--story <id>] [--after-merge]
+```
+
+- Run it from your worktree. It writes to `.bir/contradictions.jsonl` in the main
+  checkout, which is never committed.
+- `--line` is the line of the document that is wrong.
+  For something the document lacks, give `--missing '<name>'` instead.
+- Keep `--what` and `--missing` in single quotes. Why: the shell runs a backtick
+  inside double quotes.
+- Add `--after-merge` when only this story's own change makes it true. The entry
+  is `pending` until the `deployer` merges the story.
+- Log only what you came across in your own work. Never search for more: that is
+  the alignment's work.
+- `known`, `kept` and `skipped` are fine: carry on.
+- If the script fails, give its error in your report's `NOTES`, and carry on.
+
+| Agent | Logs |
+|---|---|
+| `analyst` | what the merged code contradicts; each term of the story that `GLOSSARY.md` lacks or defines otherwise, with `--after-merge` |
+| `developer` | what the merged code contradicts; the structural change its plan names, with `--after-merge` |
+| `reviewer` | what the merged code contradicts, and what the diff makes wrong or missing in any of the four documents, with `--after-merge` |
+| `investigator` | what the merged code contradicts |
+
+The log is not for a question.
+A document that contradicts what the user asks for is still put to the user
+(`principles/decision.md`).
+
 ## The architecture
 
 `ARCHITECTURE.md` at the repository root describes how the code is structured:
@@ -74,25 +109,16 @@ When the file does not exist, skip this section. Never create it.
 
 **The merged code wins.**
 The merged code is the code on `origin/<repository.default_branch>`.
-When it disagrees with `ARCHITECTURE.md`, work from the code, and report the
-disagreement. Do not stop for it.
+When it disagrees with `ARCHITECTURE.md`, work from the code, and log the
+disagreement (*The contradictions log*). Do not stop for it.
 
-- Report the file's line, the code that contradicts it (`path:line`), and which
-  of the two looks wrong.
-- One place that breaks a boundary the rest of the code respects is a
-  disagreement to report. It is not a pattern to copy into new code.
-- Never fix a disagreement your story did not cause, in the file or in the code.
+- One place that breaks a boundary the rest of the code respects is not a
+  pattern to copy into new code. Say in the entry that it is one place.
+- Never fix a disagreement your story did not cause, in the code either.
   The user decides which one is wrong.
 
-| Agent | Reports it in |
-|---|---|
-| `analyst` | the plan's **Review Focus** |
-| `developer` | the PR body, unless the plan already lists it |
-| `reviewer` | a note (`N<n>`), unless the plan or the PR body already lists it |
-| `investigator` | the record's `## Root cause` when it explains the bug, else its `## Evidence` |
-
 **A pull request never wins.**
-Its code follows `ARCHITECTURE.md`, or changes the file as its plan says.
+Its code follows `ARCHITECTURE.md`, unless its plan names a structural change.
 Where the merged code as a whole already works another way, its code follows
 the merged code.
 Where only one place breaks the boundary, its code follows the file.
@@ -103,16 +129,12 @@ Where only one place breaks the boundary, its code follows the file.
 - it adds a component, a dependency or an external system of the kind the file
   lists.
 
-Most stories make none, and leave the file alone.
+Most stories make none.
 
-- The plan names the change, and the lines of the file to correct.
-- The `developer` corrects them in the story's pull request.
-  Rewrite the lines that are wrong before you add one. Never describe a feature
-  there.
+- The plan names the change, and the statement it makes wrong.
+- The `developer` builds it, and logs it with `--after-merge`.
 - A structural change the plan does not name is a `GATE: plan`.
-
-An alignment (`bir-align`) has no story and no plan.
-It corrects the disagreements the user approved.
+  Why: the next alignment would write an accident down as the architecture.
 
 ## The glossary
 
@@ -120,28 +142,33 @@ It corrects the disagreements the user approved.
 entry per term, its definition, and the words to avoid for it
 (`**Order**: … _Avoid_: purchase, transaction`). It is **the user's**, and every
 agent and skill reads it.
-**Only the `product` writes it**, in a pull request the user merges.
-It writes when a PRD is created or changed, after a story is groomed, or in an
-alignment with the code (`bir-align`).
-The user reviews the words of each entry before it writes them.
-No other agent writes it, and no skill an agent loads may (`domain-modeling`,
-`grill-with-docs`: bir never loads them, even where the harness has them
-installed with `grilling`). A term that
-is missing, wrong or contradicted is proposed first: the `product`
-lists it in the PRD's §10; the analyst, the designer and the developer raise it
-as a `GATE: question` for the user; the reviewer as a finding.
-The analyst lists the settled terms in the story's `## Glossary` section.
+It changes only in an alignment (`bir-align`), like the other project
+documents.
+No skill an agent loads may write it (`domain-modeling`, `grill-with-docs`: bir
+never loads them, even where the harness has them installed with `grilling`).
+
+A term that is missing, wrong or contradicted is proposed to the user first:
+
+- the `product` lists it in the PRD's §10, and the approval of the PRD covers
+  its words;
+- the analyst, the designer and the developer raise it as a `GATE: question`;
+- the reviewer raises it as a finding.
+
+The analyst lists the settled terms in the story's `## Glossary` section, and
+logs each term of the story that the glossary lacks.
 Until the glossary has a term, every agent spells it as the story's `## Glossary`
-section does, or as its PRD's §10 does. With no `GLOSSARY.md` every agent goes on in the story's and the
-PRD's words, and asks nothing about terms.
+section does, or as its PRD's §10 does.
+With no `GLOSSARY.md`, every agent goes on in the story's and the PRD's words,
+and asks nothing about terms.
 
 - **Use the canonical term** for a concept in everything you write: story titles, acceptance criteria, plans, test
   names, new identifiers (types, tables, endpoints, events, fields), UI copy, captions. Never a word from a term's
   `_Avoid_` list. Existing code that uses one is not renamed by a story that does not ask for it: name the drift in
   the plan or the PR instead.
+  It is not an entry for the log: the glossary is right.
 - **UI copy in another language.** When `product.ui_language` is not English, the glossary names the concept, not the
   label: one concept keeps one label across screens.
-- **Never commit it**, outside the `product`'s glossary or alignment pull request. A change to `GLOSSARY.md` against
+- **Never commit it**, outside an alignment's pull request. A change to `GLOSSARY.md` against
   `origin/<repository.default_branch>` is never kept, in a diff, a commit, a
   conflict resolution or a publish. So is a new `GLOSSARY-MAP.md` or another
   `GLOSSARY.md` anywhere. Restore it before anything is pushed or published, and

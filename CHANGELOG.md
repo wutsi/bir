@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **No agent changes your four documents as it works.** Only `bir-align` does,
+  with the lines you approve.
+  - An agent that finds a contradiction with the code logs it in
+    `.bir/contradictions.jsonl`, in your main checkout. The file is not
+    committed.
+  - Once a story or a sprint shipped, you see the list, and the files to align.
+  - `bir-align` starts from that list, and deletes each entry once it is settled.
+    A line you refused is not suggested again.
+  - **Changed:** the `product` no longer opens a pull request on `GLOSSARY.md`
+    after a PRD or a grooming. You still settle the words there. `bir-align`
+    adds the term once the code has it.
+  - `glossary <story-id>` is gone.
+  - The `developer` undoes any change to the four documents before a push, and
+    the `reviewer` blocks one.
 - **`bir-align` brings your documents in line with the code.** It compares
   `PRODUCT.md`, `GLOSSARY.md`, `DESIGN.md` and `ARCHITECTURE.md` with the merged
   code. Ask the `bir` agent, or type `bir-align`, or `bir-align DESIGN.md` for
@@ -20,9 +34,7 @@
     disagreement, and you decide which one is wrong.
   - A pull request never wins over it. The `reviewer` blocks one that breaks a
     boundary its plan does not change.
-  - The `developer` corrects the file in the story's pull request, only for a
-    structural change the plan names.
-  - No agent creates the file.
+  - No agent creates or edits the file as it works.
 
 ## v0.4.25
 

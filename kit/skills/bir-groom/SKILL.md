@@ -182,8 +182,11 @@ columns of a PRD's §10.
 
 - Leave out a term the PRD's §10 already proposes.
 - Write no section when there is no term to list.
-- Give the number of terms this run listed in your report's `NOTES`.
-  The `product` then has the user review them, and writes the glossary.
+- Log each term of this story that the glossary lacks or defines otherwise, the
+  PRD's §10 terms it uses included
+  (`~/.bir/kit/references/README.md`, *The contradictions log*).
+  Use `--missing '<term>'` for an `add`, `--line` for a `change`, and
+  `--after-merge`. An alignment then writes them, once the code has them.
 
 Update the description with `gh issue edit`.
 Read it again just before, and keep what changed since your first read

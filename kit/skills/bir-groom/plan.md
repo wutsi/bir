@@ -71,17 +71,19 @@ terms, and those of the story's `## Glossary` section.
 Where the code the plan touches already uses an avoided word, say so in the
 **Review Focus**.
 Never plan a rename the story does not ask for.
-No plan step edits the glossary.
 
 **The architecture**, when `ARCHITECTURE.md` exists
 (`~/.bir/kit/references/README.md`, *The architecture*).
 
 - Plan each step within the boundaries it describes.
-- Where the merged code disagrees with it, plan on the code. List the
-  disagreement in the **Review Focus**.
-- For a structural change, add a step that corrects the file. Name its lines,
-  and what they say afterwards.
-- With no structural change, no step touches the file.
+- Where the merged code disagrees with it, plan on the code, and log it
+  (*The contradictions log*, same file).
+- For a structural change, name in its step the change and the statement of the
+  file it makes wrong. Name both in the **Review Focus** too.
+
+**The project documents.**
+No step edits `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md` or `ARCHITECTURE.md`.
+Only an alignment does.
 
 ## Check what the plan prescribes before it is Ready
 

@@ -88,8 +88,6 @@ You have no *Always ask* case beyond the shared list.
 | you need the user | `OUTCOME: gate`, `GATE: question`, the details in `NOTES`, the worktree path as `WORKTREE` |
 
 Give the number of decisions you recorded in `NOTES`.
-When this run listed terms in the story's `## Glossary` section, give their
-number there too.
 
 `FRICTION` is what cost you time (`agent-report.md`).
 On a revision, a `plan` entry names what the plan had wrong at root, beyond the

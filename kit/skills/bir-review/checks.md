@@ -71,12 +71,20 @@ Read it at `origin/<repository.default_branch>`, and compare the diff with it.
 | The case | Is |
 |---|---|
 | the diff breaks a boundary the file describes, and the plan does not name the change | a finding: the code follows the file, or the change goes back to the plan |
-| the diff makes a structural change the plan names, and does not correct the file | a finding |
-| the diff edits the file, and the plan names no structural change | a finding |
-| the merged code already disagreed with the file before this diff | a note, unless the plan or the PR body lists it |
+| the diff makes a structural change the plan names | no finding: log it with `--after-merge` |
+| the merged code already disagreed with the file before this diff | no finding: log it |
 
-When the plan itself breaks a boundary and names no change to the file, that is
-a plan defect. Report it as *Plan soundness* says.
+When the plan itself breaks a boundary and does not name the change, that is a
+plan defect. Report it as *Plan soundness* says.
+
+**The project documents.**
+A diff that touches `PRODUCT.md`, `DESIGN.md`, `GLOSSARY.md` or
+`ARCHITECTURE.md` at the repository root is a finding.
+Why: only an alignment changes them, once the user approved each line.
+
+Log what the diff makes wrong or missing in one of them, with `--after-merge`
+(`~/.bir/kit/references/README.md`, *The contradictions log*).
+It is never a finding or a note.
 
 ## Testing
 
@@ -124,9 +132,7 @@ A word from a term's `_Avoid_` list:
 | a published API, a schema, an event, a field or UI text | a finding: it is hard to revert, or a user sees it |
 | an internal name or a comment | a note |
 
-A diff that touches `GLOSSARY.md`, or adds another `GLOSSARY.md` or
-`GLOSSARY-MAP.md`, is a finding.
-Why: a story's pull request never changes the glossary
+A diff that adds another `GLOSSARY.md`, or a `GLOSSARY-MAP.md`, is a finding
 (`~/.bir/kit/references/README.md`, *The glossary*).
 
 Existing code the diff does not change is out of scope.

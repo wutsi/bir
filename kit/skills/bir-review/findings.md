@@ -38,7 +38,7 @@ sets.
 | a red check | |
 | a decision that *The decisions* rejects, or one not recorded | a decision you would have made differently |
 | a claim or a dependency that *Evidence* rejects | |
-| a finding of *The project's architecture* (`checks.md`) | merged code that already disagreed with `ARCHITECTURE.md` |
+| a finding of *The project's architecture* or *The project documents* (`checks.md`) | |
 | a defect a user sees (a typo in UI text, an error message or a published API name included) | |
 
 - When in doubt, it is a note.

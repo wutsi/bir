@@ -378,7 +378,7 @@ body.shownotes #notes{display:block}
 <div class="chips"><span class="chip agent">analyst</span><span class="chip agent">developer</span><span class="chip agent">reviewer</span><span class="chip agent">investigator</span></div>
 </div>
 </div>
-<p class="small foot">bir init does not create them: you write all four. The product updates GLOSSARY.md and the developer updates ARCHITECTURE.md, each in a pull request. bir-align brings all four in line with the code. Their paths are fixed at the repository root.</p>
+<p class="small foot">bir init does not create them: you write all four. No agent changes them as it works: it logs each contradiction with the code, and bir-align updates the lines you approve. Their paths are fixed at the repository root.</p>
 <aside>PRODUCT.md follows the product.md format, DESIGN.md the design.md specification. GLOSSARY.md holds one entry per term. ARCHITECTURE.md describes the components and their boundaries. They are the product truth every feature extends, the design system the designer reuses, the words every story, test and screen uses, and the structure the code keeps to. Every agent finds them by their fixed names and reads the ones its role needs.</aside>
 </section>
 <section id="prd">
@@ -421,10 +421,10 @@ body.shownotes #notes{display:block}
 <div class="steps">
 <div class="rule rise"><p class="n">1</p><h3>Use the canonical term</h3><p class="lead">In story titles, criteria, plans, test names, new identifiers and UI copy. Never a word from a term’s Avoid list.</p></div>
 <div class="rule rise d1"><p class="n">2</p><h3>Propose, never write</h3><p class="lead">A new term goes in the PRD’s §10. The analyst, designer and developer ask you; the reviewer flags it.</p></div>
-<div class="rule rise d2"><p class="n">3</p><h3>One writer, your merge</h3><p class="lead">You review the words of each term, from a PRD or a groomed story. The product agent then adds them in a pull request you merge.</p></div>
+<div class="rule rise d2"><p class="n">3</p><h3>Aligned, your merge</h3><p class="lead">You settle the words in the PRD or at grooming. Once the code has the term, bir-align adds it in a pull request you merge.</p></div>
 </div>
 <div class="outbar rise d3"><p class="eyebrow">An entry</p><p class="mono">**Order**: … _Avoid_: purchase, transaction</p></div>
-<aside>The glossary is yours: every agent reads it, and only the product agent updates it, after you reviewed the words, in a pull request you merge. The PRD interview challenges a word used against its definition, and loads grilling rather than a skill that would edit the glossary or write ADRs. Existing code that drifts from a term is not renamed by a story that does not ask for it: the plan or the PR names the drift. With no glossary, the agents go on in the story's and the PRD's words.</aside>
+<aside>The glossary is yours: every agent reads it, and it changes only in an alignment, line by line as you approve, in a pull request you merge. The PRD interview challenges a word used against its definition, and loads grilling rather than a skill that would edit the glossary or write ADRs. Existing code that drifts from a term is not renamed by a story that does not ask for it: the plan or the PR names the drift. With no glossary, the agents go on in the story's and the PRD's words.</aside>
 </section>
 <section id="s3" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">02</p>

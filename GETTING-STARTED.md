@@ -137,9 +137,10 @@ is optional and off until you fill it in.
 A value can name an environment variable as `${NAME}`, for a value that differs per machine. Never put a password or
 a token in the profile.
 
-### Your three documents
+### Your four documents
 
-The agents read three documents you write. They never edit them. A missing one is skipped, so you can start
+The agents read four documents you write. They change only two, in a pull request you can review: the `product`
+updates `GLOSSARY.md`, and the `developer` updates `ARCHITECTURE.md`. A missing one is skipped, so you can start
 without them, but the agents are much better with them: they stop asking what these already answer.
 
 - **`PRODUCT.md`:** what the product is, who uses it and the problems it solves.
@@ -160,6 +161,17 @@ without them, but the agents are much better with them: they stop asking what th
   ```markdown
   **Order**: what a customer places for one pickup. _Avoid_: cart, basket, purchase.
   **Pickup slot**: the 15-minute window a customer collects an order in. _Avoid_: delivery time, booking.
+  ```
+
+- **`ARCHITECTURE.md`:** how your code is structured: its components, their boundaries and what depends on what.
+  Write what the code alone does not say. When the merged code disagrees with it, the agents follow the code and
+  report it.
+
+  ```markdown
+  # Architecture
+  - `web` renders pages. It calls `api` over HTTP, and never reads the database.
+  - `api` owns the database. Its controllers call services, and only services call repositories.
+  - Payments go through Stripe, from `api` alone.
   ```
 
 Commit the profile, `AGENTS.md`, `CLAUDE.md` and your documents to your default branch.

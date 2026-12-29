@@ -70,7 +70,7 @@ A section this file names and does not hold is in that skill.
 
 Read the rule sets for `developer` (`~/.bir/kit/references/README.md`).
 Every rule set listed there for you is a rule this work is held to.
-Read `GLOSSARY.md` when it exists.
+Read `GLOSSARY.md` and `ARCHITECTURE.md` when they exist.
 
 The profile overrides your defaults, notably:
 

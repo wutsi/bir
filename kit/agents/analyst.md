@@ -59,7 +59,7 @@ Then read the `bir-groom` skill (`~/.bir/kit/skills/bir-groom/SKILL.md`).
 A section this file names and does not hold is in that skill.
 Read the rule sets for `analyst` (`~/.bir/kit/references/README.md`).
 Your plan is held to them.
-Read `PRODUCT.md` and `GLOSSARY.md` when they exist.
+Read `PRODUCT.md`, `GLOSSARY.md` and `ARCHITECTURE.md` when they exist.
 
 ## Decisions
 

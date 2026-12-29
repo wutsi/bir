@@ -31,10 +31,13 @@ The references are:
   GitHub token's budget), [`harnesses.md`](harnesses.md) (attribution, models and what holds on which harness) and
   [`records.md`](records.md) (bir's records on the `bir` branch: the PRDs, the plans, the sprints).
 - **The project documents** are at fixed paths in the repository root:
-  `PRODUCT.md` (the product), `DESIGN.md` (the design system) and `GLOSSARY.md`
-  (the domain language). The user writes them. No agent or skill creates,
-  edits, renames or deletes one, with one exception: the `product` updates
-  `GLOSSARY.md` (*The glossary*, below).
+  `PRODUCT.md` (the product), `DESIGN.md` (the design system), `GLOSSARY.md`
+  (the domain language) and `ARCHITECTURE.md` (the structure of the code).
+  The user writes them. No agent or skill creates, edits, renames or deletes
+  one, with two exceptions:
+  - the `product` updates `GLOSSARY.md` (*The glossary*, below);
+  - the `developer` updates `ARCHITECTURE.md` (*The architecture*, below).
+
   A file that does not exist yet is skipped.
 
 ## Rules per agent
@@ -57,6 +60,52 @@ it.
 **The kit version.** The kit is installed once per machine at `~/.bir` and shared by every repository. When the
 profile sets `kit.min_version` and `~/.bir/kit/VERSION` is lower, stop and ask the user to run
 `python3 ~/.bir/tools/bir.py update` — never run on an older kit than the project requires.
+
+## The architecture
+
+`ARCHITECTURE.md` at the repository root describes how the code is structured:
+its components, their boundaries and what depends on what.
+The `analyst`, the `developer`, the `reviewer` and the `investigator` read it.
+When the file does not exist, skip this section. Never create it.
+
+**The merged code wins.**
+The merged code is the code on `origin/<repository.default_branch>`.
+When it disagrees with `ARCHITECTURE.md`, work from the code, and report the
+disagreement. Do not stop for it.
+
+- Report the file's line, the code that contradicts it (`path:line`), and which
+  of the two looks wrong.
+- One place that breaks a boundary the rest of the code respects is a
+  disagreement to report. It is not a pattern to copy into new code.
+- Never fix a disagreement your story did not cause, in the file or in the code.
+  The user decides which one is wrong.
+
+| Agent | Reports it in |
+|---|---|
+| `analyst` | the plan's **Review Focus** |
+| `developer` | the PR body, unless the plan already lists it |
+| `reviewer` | a note (`N<n>`), unless the plan or the PR body already lists it |
+| `investigator` | the record's `## Root cause` when it explains the bug, else its `## Evidence` |
+
+**A pull request never wins.**
+Its code follows `ARCHITECTURE.md`, or changes the file as its plan says.
+Where the merged code as a whole already works another way, its code follows
+the merged code.
+Where only one place breaks the boundary, its code follows the file.
+
+**A structural change** does one of these:
+
+- it makes a statement of the file wrong;
+- it adds a component, a dependency or an external system of the kind the file
+  lists.
+
+Most stories make none, and leave the file alone.
+
+- The plan names the change, and the lines of the file to correct.
+- The `developer` corrects them in the story's pull request.
+  Rewrite the lines that are wrong before you add one. Never describe a feature
+  there.
+- A structural change the plan does not name is a `GATE: plan`.
 
 ## The glossary
 

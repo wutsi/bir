@@ -247,8 +247,9 @@ section.statement h2{font-size:112px;line-height:1.04;max-width:1500px;margin-bo
 .targets .tag{font-family:var(--font-mono);font-weight:600;font-size:24px;color:var(--accent)}
 
 /* three files */
-.pair.trio{grid-template-columns:repeat(3,1fr);gap:24px}
-.trio .doc{padding:40px}
+.pair.quad{grid-template-columns:repeat(4,1fr);gap:24px}
+.quad .doc{padding:32px}
+.quad .doc .fname{font-size:34px}
 /* events log */
 .log{background:var(--ink);border-radius:12px;padding:32px;box-sizing:border-box;margin-bottom:48px;display:flex;flex-direction:column;gap:6px}
 .log p{font-family:var(--font-mono);font-weight:400;font-size:24px;line-height:1.5;color:var(--accent-light);white-space:nowrap;overflow:hidden}
@@ -278,7 +279,7 @@ body.shownotes #notes{display:block}
 <section id="cover" class="cobalt hero" data-transition="fade">
 <p class="eyebrow rise">bir · the agent squad</p>
 <h1 class="rise d1">From idea to production, one card at a time</h1>
-<p class="lead rise d2">How the bir agents build software: grounded in PRODUCT.md, DESIGN.md and GLOSSARY.md, held to engineering rules by ID, and pulled across a kanban board.</p>
+<p class="lead rise d2">How the bir agents build software: grounded in PRODUCT.md, DESIGN.md, GLOSSARY.md and ARCHITECTURE.md, held to engineering rules by ID, and pulled across a kanban board.</p>
 <aside>bir is a squad of nine AI agents: bir, the one you talk to, leads the other eight. You file the idea; the squad takes it to production. This deck walks through how they work, with three threads: the product, design and glossary documents they read, the engineering rules they are held to, and the kanban board that drives everything.</aside>
 </section>
 <section id="squad" class="tint squad">
@@ -342,12 +343,12 @@ body.shownotes #notes{display:block}
 <section id="s1" class="cobalt hero divider" data-transition="fade">
 <p class="num rise">01</p>
 <h1 class="rise d1">Grounded in the product truth</h1>
-<p class="lead rise d2">PRODUCT.md, DESIGN.md and GLOSSARY.md: three files you write, and the agents read the ones their role needs before they ask.</p>
+<p class="lead rise d2">PRODUCT.md, DESIGN.md, GLOSSARY.md and ARCHITECTURE.md: four files you write, and the agents read the ones their role needs before they ask.</p>
 </section>
 <section id="twofiles" class="tint">
-<p class="eyebrow">Three files you own</p>
+<p class="eyebrow">Four files you own</p>
 <h2>The agents read the files they need before they ask you anything</h2>
-<div class="pair trio">
+<div class="pair quad">
 <div class="doc rise">
 <p class="fname">PRODUCT.md</p>
 <p>The product as it stands: its users, and the problems it solves.</p>
@@ -369,9 +370,16 @@ body.shownotes #notes{display:block}
 <p class="meta">Read by</p>
 <div class="chips"><span class="chip agent">every agent</span><span class="chip agent">every skill</span></div>
 </div>
+<div class="doc rise d3">
+<p class="fname">ARCHITECTURE.md</p>
+<p>How the code is structured: its components, their boundaries and what depends on what.</p>
+<p class="meta">Fixed at the repository root</p>
+<p class="meta">Read by</p>
+<div class="chips"><span class="chip agent">analyst</span><span class="chip agent">developer</span><span class="chip agent">reviewer</span><span class="chip agent">investigator</span></div>
 </div>
-<p class="small foot">bir init does not create them: you write all three, and no agent rewrites them. Their paths are fixed at the repository root.</p>
-<aside>PRODUCT.md follows the product.md format, DESIGN.md the design.md specification. GLOSSARY.md holds one entry per term. They are the product truth every feature extends, the design system the designer reuses, and the words every story, test and screen uses. Every agent finds them by their fixed names and reads the ones its role needs.</aside>
+</div>
+<p class="small foot">bir init does not create them: you write all four. The product updates GLOSSARY.md and the developer updates ARCHITECTURE.md, each in a pull request. Their paths are fixed at the repository root.</p>
+<aside>PRODUCT.md follows the product.md format, DESIGN.md the design.md specification. GLOSSARY.md holds one entry per term. ARCHITECTURE.md describes the components and their boundaries. They are the product truth every feature extends, the design system the designer reuses, the words every story, test and screen uses, and the structure the code keeps to. Every agent finds them by their fixed names and reads the ones its role needs.</aside>
 </section>
 <section id="prd">
 <p class="eyebrow">PRODUCT.md in action</p>

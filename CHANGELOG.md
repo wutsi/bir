@@ -12,6 +12,8 @@
   - Before OpenCode 2.6, set `experimental.subagent_depth` to 2 in your
     project's `opencode.jsonc`.
   - To carry on a sprint that stopped, ask `bir` to resume it.
+  - A resumed sprint no longer ships a story you dropped. A story dropped for a
+    block is still tried again.
   - **Changed:** `bir-ship-sprint` and `bir-ship sprint` are gone. `bir-ship 42`
     still ships one story.
   - **Changed:** `bir` now runs commands, on OpenCode alone. Its file lists the

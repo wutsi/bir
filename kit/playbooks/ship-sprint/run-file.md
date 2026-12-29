@@ -90,9 +90,16 @@ python3 ~/.bir/kit/scripts/sprint.py resume <sprint-id>
 ```
 
 Each story carries on from what git, the pull request and the board show.
-A story dropped for `failed verification of #<id>` stays dropped.
-Why: the hold lasts for the sprint. The user asks you to ship it once they
-decide.
+These stories stay dropped:
+
+- one the user dropped, at a gate or during the run, `stuck` included;
+- one dropped for `failed verification of #<id>`. Why: the hold lasts for the
+  sprint.
+
+The user asks you to ship such a story once they decide.
+`add` never brings back a story the user dropped.
+A story dropped for a block is queued again.
+A verification the user gave up is not started again.
 
 **If `state.json` is missing**, an older bir ran that sprint.
 Start a new sprint with the ids its `run.md` names as unfinished.

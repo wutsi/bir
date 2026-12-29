@@ -1083,6 +1083,105 @@ class ResumeTest(SprintCase):
         self.cmd("resume")
         self.assertEqual("dropped", self.state["stories"]["9"]["place"])
 
+    def age(self, number, **facts):
+        """Rewrite the story as a sprint.py without the user's mark left it."""
+        path = self.repo / f".bir/sprints/{SID}/state.json"
+        state = json.loads(path.read_text())
+        state["stories"][str(number)].pop("given_up", None)
+        state["stories"][str(number)].update(facts)
+        path.write_text(json.dumps(state))
+
+    def stays_dropped(self, number, out):
+        for agent in ("developer", "reviewer", "deployer", "tester"):
+            self.lacks(f"dispatch {agent} {number} ", out)
+        state = self.state
+        self.assertEqual("dropped", state["stories"][str(number)]["place"])
+        self.assertNotIn(number, state["merges"] + state["verifies"])
+
+    def test_a_story_the_user_dropped_stays_dropped(self):
+        for reason in ((), ("--reason", "stuck"), ("--reason", "too risky")):
+            with self.subTest(reason=reason):
+                self.setUp()
+                self.dispatched("1=dev1", "2=dev2")
+                self.cmd("drop", 2, *reason)
+                self.cmd("stop", "the laptop closes")
+                for _ in range(2):  # a second resume keeps it dropped too
+                    out = self.cmd("resume")
+                    self.has("dispatch developer 1", out)
+                    self.stays_dropped(2, out)
+
+    def test_a_story_the_user_dropped_at_a_gate_stays_dropped(self):
+        self.dispatched("1=dev1", "2=dev2")
+        self.report("dev2", QUESTION)
+        self.cmd("answer", 2, "drop")
+        self.cmd("stop", "the laptop closes")
+        self.stays_dropped(2, self.cmd("resume"))
+
+    def test_a_story_dropped_while_its_deployer_runs_is_never_merged(self):
+        self.board.add(9, blocked_by=[1])
+        self.cmd("add", 9)
+        self.cmd("components", "9=docs")
+        self.stage(1, 57)
+        self.dispatched("1=dep1")
+        self.board.stories[1].update(status="In review", step="merge", pr=57)
+        self.cmd("drop", 1)
+        out = self.cmd("resume", "--lanes", 5)
+        self.stays_dropped(1, out)
+        self.stays_dropped(9, out)
+        self.assertEqual(["1", "9"], [e["story"] for e in self.events("story.dropped")])
+
+    def test_a_verification_the_user_gave_up_is_not_started_again(self):
+        self.ship(1, 57)
+        self.dispatched("1=test1")
+        self.cmd("drop", 1)
+        self.lacks("dispatch tester 1", self.cmd("resume"))
+        self.assertEqual([], self.state["verifies"])
+        self.assertEqual("shipped", self.state["stories"]["1"]["place"])
+
+    def test_a_story_dropped_for_a_block_is_queued_again(self):
+        self.dispatched("1=dev1")
+        self.report("dev1", report("blocked", NOTES="the user dropped a table"))
+        self.cmd("stop", "the laptop closes")
+        self.has("dispatch developer 1", self.cmd("resume"))
+
+    def test_an_older_state_keeps_the_users_drop(self):
+        for reason in ("the user dropped it", "stuck"):
+            with self.subTest(reason=reason):
+                self.setUp()
+                self.cmd("drop", 2, "--reason", reason)
+                self.cmd("stop", "the laptop closes")
+                self.age(2)
+                self.stays_dropped(2, self.cmd("resume"))
+
+    def test_an_older_state_keeps_the_users_drop_at_a_gate(self):
+        self.dispatched("1=dev1", "2=dev2")
+        self.report("dev2", QUESTION)
+        self.cmd("answer", 2, "drop")
+        self.age(2)
+        self.stays_dropped(2, self.cmd("resume"))
+
+    def test_an_older_state_keeps_the_drop_of_a_story_whose_deployer_ran(self):
+        self.stage(1, 57)
+        self.dispatched("1=dep1")
+        self.board.stories[1].update(status="In review", step="merge", pr=57)
+        self.cmd("drop", 1)
+        self.age(1)
+        self.stays_dropped(1, self.cmd("resume"))
+
+    def test_an_older_state_queues_a_blocked_story_again(self):
+        self.dispatched("1=dev1")
+        self.report("dev1", report("blocked", NOTES="stuck on a missing key"))
+        self.age(1)
+        self.has("dispatch developer 1", self.cmd("resume"))
+
+    def test_adding_a_story_the_user_dropped_says_how_to_ship_it(self):
+        self.cmd("drop", 2)
+        out = "\n".join(self.cmd("add", 2))
+        self.assertIn("info #2 is already in the run: dropped", out)
+        self.assertIn("the user dropped it", out)
+        self.assertIn("bir-ship 2", out)
+        self.assertEqual("dropped", self.state["stories"]["2"]["place"])
+
     def test_a_gate_is_kept_and_its_lost_session_is_replaced(self):
         self.dispatched("1=dev1")
         self.report("dev1", QUESTION)

@@ -78,6 +78,8 @@ COUNTS = re.compile(r"verified on (\S+): (\d+) pass, (\d+) fail, (\d+) not verif
 REVISED = "The plan is revised: re-read it where the story's Plan line points, then carry on"
 APPROVED = "The prototype is approved: plan."
 FAILED = "failed verification of #"
+DROPPED = "the user dropped it"
+AT_A_GATE = f"{DROPPED} at a gate"
 QUERY = """query($owner:String!, $repo:String!, $n:Int!) { repository(owner:$owner, name:$repo) { issue(number:$n) {
   number title state body parent { number }
   subIssues(first:100) { totalCount nodes { number state } }
@@ -271,7 +273,7 @@ def new_story(facts: dict, place: str = "wait") -> dict:
             "place": place, "components": None, "added": False, "assigned": False, "lane": None, "locks": [], "waits": [],
             "phase": None, "next": None, "awaiting": None, "held": [], "gate": None, "asked": None, "revised": False,
             "carry": None, "rounds": 0, "pr": None, "branch": "", "worktree": "", "last": "", "outcome": "", "verified": "",
-            "qa_left": "", "reason": "", "at": ""}
+            "qa_left": "", "reason": "", "given_up": "", "at": ""}
 
 
 def rank(story: dict) -> tuple:
@@ -424,6 +426,17 @@ class Run:
             self.state["verifies"].append(story["id"])
         else:
             self.unverified(story, start["why"])
+
+    def given_up(self, story: dict) -> str:
+        """Why the user gave the story up, or its verification. A state written before `given_up` has only the texts."""
+        if "given_up" in story:
+            return story["given_up"]
+        for reason in (DROPPED, AT_A_GATE, "stuck"):
+            if (story["place"] == "dropped" and story["reason"] == reason
+                    or story["place"] == "shipped" and story["verified"] == f"not verified: {reason}"
+                    or story["place"] == "merge" and self.state["stopped"] == f"#{story['id']}: its deployer is {reason}"):
+                return reason
+        return ""
 
     def unverified(self, story: dict, why: str) -> None:
         if story["id"] in self.state["verifies"]:
@@ -704,7 +717,9 @@ class Run:
     def add(self, number: int) -> None:
         known = self.state["stories"].get(str(number))
         if known and known["place"] != "skipped":
-            self.info(known, f"is already in the run: {self.where(known)}")
+            gone = known["place"] != "shipped" and self.given_up(known)
+            self.info(known, f"is already in the run: {self.where(known)}" + (
+                f"; {DROPPED}, and this sprint never takes it back; to ship it: bir-ship {number}" if gone else ""))
             return
         facts = self.reader.story(number)
         story = new_story(facts)
@@ -733,6 +748,7 @@ class Run:
         story = self.get(number)
         if story["place"] in CLOSED:
             raise Refused(f"#{story['id']} is {story['place']}")
+        story["given_up"] = reason or DROPPED
         if story["place"] == "verify":  # it is shipped: only its verification is given up
             self.dog.append(["end", story["id"]])
             self.unverified(story, reason)
@@ -756,7 +772,8 @@ class Run:
         story["gate"] = None
         text = text.strip()
         if decision == "drop":
-            self.drop(story, "the user dropped it at a gate")
+            story["given_up"] = AT_A_GATE
+            self.drop(story, AT_A_GATE)
             return
         if decision == "revise":
             self.revise(story, gate, gate["notes"])
@@ -1013,10 +1030,16 @@ class Run:
             raise Refused(f"{state['id']} has not begun: give the components that `show` asks for")
         stories = self.stories()
         self.log("run.resume", running=len(self.running()), gated=sum(1 for s in stories if s["gate"]), merges=len(state["merges"]))
+        for story in stories:
+            story["given_up"] = self.given_up(story)  # before `stopped` goes: an older state has it there
+            if story["given_up"] and story["place"] not in CLOSED:  # its deployer ran when the user dropped it
+                self.drop(story, story["given_up"], cascade=False)
         state.update(stopped=None, alarm=None, resumes=state["resumes"] + 1)
         self.dog.append(["reset"])
         staged = [self.get(n) for n in state["merges"]]
         for story in stories:
+            if story["given_up"]:
+                continue
             if story["gate"]:
                 story["gate"]["timer"] = False
                 continue
@@ -1218,7 +1241,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     commands["timer"].add_argument("gate", type=int)
     commands["wake"].add_argument("--alarm", type=int)
     commands["wake"].add_argument("--status", action="append", default=[])
-    commands["drop"].add_argument("--reason", default="the user dropped it")
+    commands["drop"].add_argument("--reason", default=DROPPED)
     commands["stop"].add_argument("reason")
     return parser.parse_args(argv)
 

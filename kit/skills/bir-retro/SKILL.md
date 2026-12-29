@@ -1,6 +1,6 @@
 ---
-name: bir-retro-sprint
-description: Use when asked for a retro of a sprint the `bir` agent ran — e.g. "retro the sprint", "sprint retro", "bir-retro-sprint", "what slowed the last sprint down". Reads the sprint's events log and run file, counts where the time went and what the agents reported, compares it with the past 7 sprints, follows the outliers into the pull requests, plans and gates, and writes the sprint's retro.md with proposals, 3 to 5 recommendations and the comparison. Not for shipping a sprint (ask the `bir` agent).
+name: bir-retro
+description: Use when asked for a retro of a sprint the `bir` agent ran — e.g. "retro the sprint", "sprint retro", "bir-retro", "what slowed the last sprint down". Reads the sprint's events log and run file, counts where the time went and what the agents reported, compares it with the past 7 sprints, follows the outliers into the pull requests, plans and gates, and writes the sprint's retro.md with proposals, 3 to 5 recommendations and the comparison. Not for shipping a sprint (ask the `bir` agent).
 ---
 
 # Retro sprint
@@ -23,14 +23,14 @@ The retro only proposes.
   the script writes.
 - Your one push is those two files, through `record.py` (*Publish*).
 
-**Who runs it.** The user types `bir-retro-sprint`, or the `investigator` is
+**Who runs it.** The user types `bir-retro`, or the `investigator` is
 dispatched for `retro <sprint-id>`.
 The `investigator` cannot ask the user itself.
 Where this skill asks the user a question, it ends with `OUTCOME: gate`,
 `GATE: question`.
 
 **Arguments:** `$ARGUMENTS` is an optional sprint id, e.g.
-`bir-retro-sprint 2026-12-19-checkout`.
+`bir-retro 2026-12-19-checkout`.
 Without it, take the newest sprint: the last id, in name order, under
 `.bir/sprints/` here, else among the published ones.
 

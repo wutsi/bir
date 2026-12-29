@@ -32,7 +32,7 @@ A skill that runs in the session reads these files too:
 | Skill | Reads | Its mode |
 |---|---|---|
 | `bir-prototype`, `bir-slice`, `bir-verify` | all of them | Ask |
-| `bir-retro-sprint` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
+| `bir-retro` | `evidence.md` and `writes.md` | none: it lists its open questions in the retro |
 | `bir-story` | all of them | none: it relays an agent's question, and never answers it |
 
 The `bir` agent reads all of them for a sprint, and its mode is the same as

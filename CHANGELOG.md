@@ -25,7 +25,8 @@
 - **The `bir` agent gets a sprint's retro.** It comes at the end of each sprint,
   or when you ask.
   - The `investigator` writes it.
-  - `bir-retro-sprint` in a plain session still works.
+  - **Changed:** `bir-retro-sprint` is now `bir-retro`. You can still type it in a
+    plain session.
 - **The agents' limits hold on OpenCode 2.0 and 2.1.** Those versions read an
   agent file with a key they do not know as version 1. They then ignore its
   `permissions`, so no limit applied.

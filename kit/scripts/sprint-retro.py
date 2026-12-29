@@ -5,7 +5,7 @@ Usage:
 
 Reads `<sprint>/events.log` (written by sprint-log.sh: the UTC time, then `key="value"` fields), writes
 `<sprint>/metrics.json` and prints a short Markdown summary. Every number is counted from the log, never estimated:
-the `bir-retro-sprint` skill reads them and explains them. Durations are in seconds.
+the `bir-retro` skill reads them and explains them. Durations are in seconds.
 
 - The run: wall time from `run.start` to `run.end` (or the last line), the time stopped (each `run.stop` to the next
   `run.resume`), the active time (wall minus stopped), and lane use (the time stories held a lane over lanes × active).

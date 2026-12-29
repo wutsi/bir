@@ -181,7 +181,7 @@ It also says why, and gives 3 to 5 recommendations for the process, the work
 or the kit.
 It only proposes: the changes are yours to make.
 You can also ask `bir` for the retro of a sprint.
-In a plain session, `bir-retro-sprint` does the same.
+In a plain session, `bir-retro` does the same.
 
 ### 5.1 · Implement
 
@@ -382,8 +382,8 @@ What the code cannot prove, such as your users' needs, stays as you wrote it.
 | Verification comment and ticks           | 5 · verify    | tester                       | the story                                                | you                            |
 | A bug's root cause and evidence          | before 4      | investigator                 | the bug's issue body; `.bir/stories/<id>/investigation.md` and `evidences/` | you, analyst          |
 | Bug                                      | 6 · QA        | you, or the investigator     | the board                                                | analyst                        |
-| Sprint record (run file, events log)     | 5 · sprint    | the `bir` agent                  | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro-sprint`            |
-| Sprint retro (`retro.md`, metrics)       | after 5       | the `investigator`, or `bir-retro-sprint` | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
+| Sprint record (run file, events log)     | 5 · sprint    | the `bir` agent                  | `.bir/sprints/<id>/`, on the `bir` branch too            | you, `bir-retro`                   |
+| Sprint retro (`retro.md`, metrics)       | after 5       | the `investigator`, or `bir-retro` | `.bir/sprints/<id>/`, on the `bir` branch too            | you                            |
 | Agent report (`OUTCOME`, `NEXT`, `GATE`) | every step    | every agent                  | the session                                              | you, the orchestrating skill   |
 
 Every commit, pull request and comment an agent writes carries its agent, model and harness. A comment without them

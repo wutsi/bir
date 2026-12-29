@@ -607,7 +607,7 @@ class CheckKitTest(unittest.TestCase):
     def test_the_investigator_writes_a_sprints_retro_and_publishes_only_its_two_files(self):
         agent = self.flat("kit/agents/investigator.md")
         self.assertIn("`retro <sprint-id>`", agent.split("**First**")[0])
-        self.assertIn("~/.bir/kit/skills/bir-retro-sprint/SKILL.md", agent)
+        self.assertIn("~/.bir/kit/skills/bir-retro/SKILL.md", agent)
         never = agent[agent.index("**Never:**"):agent.index("## Decisions")]
         self.assertIn("commit or push", never)
         self.assertRegex(never, r"`record.py` publishes [^-]*`retro.md` and `metrics.json`")
@@ -616,10 +616,10 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("*Report*", section)
 
     def test_the_retro_skill_serves_the_user_and_the_investigator(self):
-        skill = self.flat("kit/skills/bir-retro-sprint/SKILL.md")
+        skill = self.flat("kit/skills/bir-retro/SKILL.md")
         self.assertIn("`retro <sprint-id>`", skill)
         self.assertIn("`OUTCOME: gate`, `GATE: question`", skill)
-        self.assertIn("`bir-retro-sprint 2026-12-19-checkout`", skill)
+        self.assertIn("`bir-retro 2026-12-19-checkout`", skill)
 
     @staticmethod
     def flat(name):

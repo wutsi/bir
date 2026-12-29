@@ -847,7 +847,7 @@ TIGHT_FILES = (
     "kit/agents/bir.md",
     "kit/skills/bir-prd/SKILL.md",
     "kit/skills/bir-slice/SKILL.md",
-    "kit/skills/bir-retro-sprint/SKILL.md",
+    "kit/skills/bir-retro/SKILL.md",
     "kit/skills/bir-ship/SKILL.md",
     "kit/skills/bir-groom/SKILL.md",
     "kit/skills/bir-investigate/SKILL.md",

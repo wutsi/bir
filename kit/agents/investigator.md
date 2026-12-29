@@ -74,8 +74,8 @@ A section this file names and does not hold is in that skill.
 
 ## A sprint's retro
 
-Your procedure is the `bir-retro-sprint` skill
-(`~/.bir/kit/skills/bir-retro-sprint/SKILL.md`), for the sprint id of your
+Your procedure is the `bir-retro` skill
+(`~/.bir/kit/skills/bir-retro/SKILL.md`), for the sprint id of your
 dispatch prompt.
 
 | The run | The report |

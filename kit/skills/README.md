@@ -15,7 +15,7 @@ Thirteen skills ship with this repository. These are the words a user types:
 | `bir-deploy <pr-number>` | [`bir-deploy`](bir-deploy/SKILL.md) | `bir-story`'s `merge` mode: the `deployer` |
 | `bir-ship <story-id>` | [`bir-ship`](bir-ship/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `developer`, the `reviewer`, the `deployer` and the `tester` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
-| `bir-retro-sprint [<sprint-id>]` | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
+| `bir-retro [<sprint-id>]` | [`bir-retro`](bir-retro/SKILL.md) | its own procedure: the retro of a finished sprint |
 | `bir-align [<file>…]` | [`bir-align`](bir-align/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `product`, the `designer` and the `developer` align their documents with the code |
 
 `revise` is a mode of `bir-story`.
@@ -38,7 +38,7 @@ directory, so an edit here is live at once.
 | [`bir-implement`](bir-implement/SKILL.md) | building **one groomed story**, or fixing the review of its pull request | `developer` |
 | [`bir-review`](bir-review/SKILL.md) | reviewing **one story's pull request** | `reviewer` |
 | [`bir-deploy`](bir-deploy/SKILL.md) | merging and deploying **one approved pull request** | `deployer` |
-| [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | after a sprint the `bir` agent ran, to learn from it | no agent |
+| [`bir-retro`](bir-retro/SKILL.md) | after a sprint the `bir` agent ran, to learn from it | no agent |
 | [`bir-slice`](bir-slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | `investigator` |
 | [`bir-prototype`](bir-prototype/SKILL.md) | seeing and approving the UI of **one PRD or story** before its plan | no agent |
@@ -58,7 +58,7 @@ What each one does:
   - It has each deployed story verified, one at a time, through the tester.
   - It leaves the rest of the QA to the user, and records progress.
   - Once `run.end` is logged, the `investigator` writes the sprint's
-    retro with `bir-retro-sprint`.
+    retro with `bir-retro`.
   - Background subagents run its lanes in parallel. Without them it runs one
     lane.
 - **`bir-prd`**
@@ -88,7 +88,7 @@ What each one does:
 - **`bir-deploy`**
   - The `deployer` merges an approved head and waits for its deployment.
   - It closes the story and moves it to testing.
-- **`bir-retro-sprint`**
+- **`bir-retro`**
   - It counts where the time went from the events log (`sprint-retro.py`).
   - It compares the sprint with the past 7 finished sprints and gives 1 to 3
     trend findings.
@@ -160,7 +160,7 @@ bir-investigate the invoice total is wrong after a refund
 bir-groom 123
 bir-ship 123
 bir-verify 123
-bir-retro-sprint
+bir-retro
 bir-align
 bir-align DESIGN.md
 ```

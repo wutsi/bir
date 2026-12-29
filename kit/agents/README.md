@@ -42,7 +42,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `reviewer` | the `bir-review` skill — it reads, runs the repository's checks and posts its review |
 | `deployer` | the `bir-deploy` skill — it merges, waits, restarts a failed run and reports |
 | `tester` | none — it reads the kit's `bir-verify` skill as a file, and needs `playwright-cli` to check a page |
-| `investigator` | the `bir-investigate` skill, `superpowers:systematic-debugging`; the `bir-retro-sprint` skill for a sprint's retro, read as a file; it needs `playwright-cli` to reproduce a bug on a page |
+| `investigator` | the `bir-investigate` skill, `superpowers:systematic-debugging`; the `bir-retro` skill for a sprint's retro, read as a file; it needs `playwright-cli` to reproduce a bug on a page |
 
 ### The design skills
 
@@ -63,7 +63,7 @@ Their output is governed by the prototype process (`UX-1`–`UX-5`) in
 
 ### Skills in this repository
 
-`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-retro-sprint` and `bir-align` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
+`bir-prd`, `bir-slice`, `bir-investigate`, `bir-prototype`, `bir-groom`, `bir-implement`, `bir-review`, `bir-deploy`, `bir-verify`, `bir-ship`, `bir-story`, `bir-retro` and `bir-align` ship here and need no install; see [`../skills/README.md`](../skills/README.md).
 `grilling` comes from [mattpocock/skills](https://github.com/mattpocock/skills),
 installed in the agent environment like the Superpowers skills. Never `grill-with-docs` or `domain-modeling`: they write
 ADRs, and the glossary, which only an alignment changes ([`../references/README.md`](../references/README.md#the-glossary)).

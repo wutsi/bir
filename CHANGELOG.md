@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.27
 
 - **The `bir` agent ships a whole sprint.** Ask it to ship the sprint, or name
   the stories.

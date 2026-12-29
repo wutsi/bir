@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`), never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
+description: Dispatched by the `bir` agent, or by a session that runs `bir-ship` or `bir-story` (`ship <id>`), never chosen directly. Verifies a deployed story against its acceptance criteria on test, or in the sandbox when test is not usable or the story's QA names the sandbox, posts the evidence, ticks the criteria that passed, and moves a fully verified story to done.
 mode: subagent
 permissions:
     -   action: edit
@@ -123,13 +123,17 @@ Its table still says when an environment is usable.
 
 | The case | Verify in |
 |---|---|
+| the profile has neither `environment.test.urls` nor `environment.sandbox` | nowhere: post no comment, tick nothing, and go to *Report* |
+| the plan's `## QA` names the `sandbox`, and it is usable | `sandbox`, even when `test` is usable. The reason is `named by its QA` |
+| the plan's `## QA` names the `sandbox`, and it is not usable | nowhere: post no comment, and report `blocked` with the reason. Never use `test` |
 | `test` is usable | `test` |
 | `sandbox` is usable | `sandbox`. Give the reason `test` was not usable |
-| the profile has neither `environment.test.urls` nor `environment.sandbox` | nowhere: post no comment, tick nothing, and go to *Report* |
 | any other | nowhere: post no comment, and report `blocked` with the reason for each |
 
 - Choose once, for the whole story.
 - Never check a criterion in the sandbox because it failed on test.
+- Never go to the sandbox because the set-up failed on test. The criteria are
+  `NOT VERIFIED`, as the skill's *3. Prepare* says.
 - Never use `local` or `production`, even for a bug found there.
 
 **A question.** You cannot ask the user.
@@ -230,13 +234,15 @@ A `FAIL` is a result, not an error: your *Done when* is met.
 - with no environment in the profile, only `not verified: the profile has
   neither environment.test.urls nor environment.sandbox`;
 - first, `verified on <env>: <n> pass, <n> fail, <n> not verified`, with `none`
-  as the environment when there was nothing to check;
+  as the environment when there was nothing to check. Add ` (named by its QA)`
+  after a sandbox the `## QA` names;
 - the number of criteria covered by tests;
 - when an item is left to the user, the story's `**QA:**` link;
 - the comment's URL;
 - when the feature is complete, `feature complete: PRD-NNN`;
 - each failed criterion, with what was expected and what was seen;
-- each `NOT VERIFIED` criterion, with its reason.
+- each `NOT VERIFIED` criterion, with its reason;
+- each clean-up step that failed, and the data left on test.
 
 These may take `NOTES` past two lines.
 

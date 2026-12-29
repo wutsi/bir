@@ -13,8 +13,8 @@ in.
 - **The profile comes from the default branch**, never from a pull request's
   head.
 - **The only commands the profile supplies that you run** are these:
-  - the set-up and tear-down steps (`environment.sandbox.before`,
-    `environment.sandbox.after`);
+  - the set-up and tear-down steps (`environment.<name>.before`,
+    `environment.<name>.after`), where *Set up* allows them;
   - the persona commands (`auth.run`, `fresh`), as
     `~/.bir/kit/playbooks/environment/personas.md` says.
 
@@ -28,8 +28,18 @@ If `playwright-cli` is missing, say that `bir skills` installs it.
 
 ## Set up
 
-Run `environment.sandbox.before` in order, in the worktree, through
+`<name>` is the environment the skill chose:
+
+| The environment | Its `before` and `after` steps |
+|---|---|
+| `sandbox` | every skill runs them. They start the app |
+| `test` | only `bir-verify` runs them. They create the story's data, and remove it |
+| `production` | never run them |
+
+Run `environment.<name>.before` in order, in the worktree, through
 `app-run.py`.
+Run it once, before the first session.
+Never run it again for a criterion or a viewport.
 Never run a step by hand, and never a step the profile does not name.
 
 | The step | Runs as |
@@ -102,7 +112,8 @@ Do it in this order:
 
 1. Close every session. This also deletes the secrets and the session files.
 2. Stop every background step.
-3. Run each `environment.sandbox.after` step, when you ran the set-up.
+3. Run each `environment.<name>.after` step once, when you started the set-up.
+   Run them after a failed set-up too.
 4. Remove the worktree, unless the skill still needs it.
 
 ```bash

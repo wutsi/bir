@@ -118,6 +118,7 @@ conflicts:
 #   # `bir-investigate` reproduces a bug where it was reported, then falls back to `sandbox`.
 #   # `bir-verify` checks the fix there once it is deployed, and otherwise in `sandbox`.
 #   # `bir-ship`'s `tester` checks each deployed story in `test`, and otherwise in `sandbox`.
+#   # A story whose plan's `## QA` names the sandbox is checked only there.
 #   sandbox:
 #     # Opt-in: `bir-verify` and `bir-investigate` start the app on this machine (kit/playbooks/environment/app.md).
 #     mocked: false                # true: the backend is a mock, so the sandbox proves nothing about the backend
@@ -155,6 +156,11 @@ conflicts:
 #   # `test` and `production` use the same settings. `bir-investigate` and `bir-verify` read their urls, origins and personas.
 #   test:
 #     urls: { app: "${APP_TEST_URL}" }
+#     # Optional: the data of a story's checks, created and removed once per story by `bir-verify` and the `tester`.
+#     # before:                    # first remove what an interrupted run left
+#     #   - run: "make qa-seed STORY={story}"
+#     # after:                     # always run, whatever the result
+#     #   - run: "make qa-clean STORY={story}"
 #     origins: []
 #     personas: {}
 #   production:

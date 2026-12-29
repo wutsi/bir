@@ -252,6 +252,9 @@ testing.
 
 **The agent does:**
 1. The `tester` checks each criterion the tests do not cover on TEST. When TEST is not usable, it uses the sandbox.
+   When the plan's `## QA` names the sandbox, it checks the whole story there.
+   On TEST, it runs the profile's set-up steps before the checks and its clean-up steps after them, once per story.
+   After a failed set-up, the criteria it would check are `NOT VERIFIED`, never `FAIL`.
    It also replays a bug's reproduction. It never runs the tests of a covered criterion again.
 2. It posts one comment on the story: `PASS`, `FAIL` or `NOT VERIFIED` for each one, with the evidence.
    A covered criterion is listed as `covered by tests, not rerun`.
@@ -299,7 +302,8 @@ It only reports, and ticks nothing.
 
 - A ticked `(covered by tests)` item is proven by the code's tests.
 - `verified on test` means that the tester saw it pass on TEST.
-- `verified on sandbox` means that it passed on a sandbox copy. Check it on TEST if the deployed version matters.
+- `verified on sandbox` means that it passed on a sandbox copy. Check it on TEST if the deployed version matters,
+  unless the plan's `## QA` names the sandbox.
 - Every unticked item is yours. Follow its script from the plan's `## QA` section (the story's **QA:** link) on TEST,
   and tick it when every `expect` holds.
 

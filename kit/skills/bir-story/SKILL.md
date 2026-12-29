@@ -234,6 +234,7 @@ A story in `tracker.statuses.in_testing` carries its `## QA` checklist:
   `verified on test` or `verified on sandbox`.
 - `verified on sandbox` does not show that the deployed version works. Tell the
   user to check that item on test.
+  Skip this when the plan's `## QA` names the sandbox.
 
 Report:
 

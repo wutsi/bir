@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A story's checks on test can have their own data.** Set
+  `environment.test.before` and `environment.test.after` in your profile.
+  - `bir-verify` and the `tester` run them once per story, with `{story}`
+    filled. The clean-up runs whatever the result.
+  - A failed set-up makes the criteria `NOT VERIFIED`, with the reason. It is
+    never a `FAIL`.
+  - **Changed:** these steps were accepted and ignored on test. Check yours
+    before you update. They never run on production.
+- **A story's `## QA` can name the sandbox.** Add `**Environment:** sandbox`
+  above its list. The whole story is then checked there, even when test is
+  usable.
 - **`bir-demo` records a video of a feature for your stakeholders.** Type
   `bir-demo PRD-001`, or `bir-demo 42` for one story.
   - You approve a storyboard first: the problem, a few scenes, the result.

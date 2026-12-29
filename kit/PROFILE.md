@@ -278,11 +278,13 @@ Give their personas accounts with few rights.
 `bir-verify` checks a bug in the environment where it was found, when the fix is
 deployed there.
 Otherwise it uses the sandbox, then a local worktree.
-On test, it writes only what a story's QA script says.
+On test, it writes only what a story's QA script says, and what the set-up and
+clean-up steps do.
 On production, it only reads.
 
 The `tester` agent runs `bir-verify` on each story `bir-ship` deploys.
 It uses `test`, then the sandbox.
+When the story's `## QA` names the sandbox, it uses only the sandbox.
 It does not run the tests of a covered criterion again.
 A story fully covered by tests needs no environment, unless it is a bug.
 With neither `environment.test.urls` nor `environment.sandbox`, `bir-ship` does
@@ -291,6 +293,19 @@ not verify any other story.
 `environment.sandbox` is opt-in.
 With it, `bir-verify` and `bir-investigate` start the app on this machine, as
 [`playbooks/environment/app.md`](playbooks/environment/app.md) says.
+
+`environment.test.before` and `environment.test.after` create and remove the
+data of a story's checks.
+
+- `bir-verify` and the `tester` run each list once per story, with `{story}`
+  filled. No other skill runs them.
+- `after` runs whatever the result.
+- A failed `before` step leaves the story's scripts `NOT VERIFIED`, never
+  `FAIL`.
+- Make `before` remove what an earlier run left. Why: an interrupted run may
+  never reach `after`.
+
+These steps never run on production.
 
 The table's `<name>` is one of `sandbox`, `test` or `production`.
 The template's commented `environment` block is a complete `sandbox` example.
@@ -302,12 +317,12 @@ The template's commented `environment` block is a complete `sandbox` example.
 | `environment.<name>.mocked` | boolean | no | `false` | `true`: the backend is a mock, so the sandbox proves nothing about the backend. |
 | `environment.<name>.urls` | map | no | — | Each `web` component's URL in this environment. Add a `service` component's URL for `bir-verify` to check its API. |
 | `environment.<name>.urls.<name>` | URL | — | — | The URL of the component `<name>`, e.g. `app: http://localhost:3000`. |
-| `environment.<name>.before` | list | no | — | The set-up steps, in order: start the app (and its test backend). Each runs in the worktree of the commit being checked. |
+| `environment.<name>.before` | list | no | — | The set-up steps, in order. In `sandbox`, they start the app (and its test backend). In `test`, they create the story's data. Never run in `production`. Each runs in the worktree of the commit being checked. |
 | `environment.<name>.before[].run` | string | yes | — | A shell command. Placeholders: `{story}`, `{run}`, `{worktree}`. |
 | `environment.<name>.before[].background` | boolean | no | `false` | `true`: a server, kept running until the tear-down. Otherwise the command must exit 0. |
 | `environment.<name>.before[].ready` | string | no | — | For a background step: an `http(s)` URL that answers, or `tcp:PORT`, once it is up. |
 | `environment.<name>.before[].timeout` | integer ≥ 1, seconds | no | `120` / `600` | How long to wait for `ready` (120), or for a one-shot step to exit (600). |
-| `environment.<name>.after` | list | no | — | Clean-up steps, always run, once the background steps are stopped. |
+| `environment.<name>.after` | list | no | — | Clean-up steps, always run after a set-up, once the background steps are stopped. Never run in `production`. |
 | `environment.<name>.after[].run` | string | yes | — | A shell command; same placeholders as `environment.<name>.before[].run`. |
 | `environment.<name>.after[].timeout` | integer ≥ 1, seconds | no | `600` | How long it may run. |
 | `environment.<name>.origins` | list of origins | no | — | Other origins the app loads from (its API, a CDN, an identity provider). The browser reaches only these and `environment.<name>.urls`. |

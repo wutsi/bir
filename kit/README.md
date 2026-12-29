@@ -39,7 +39,7 @@ copy would silently win; `check_kit.py` flags it.
 A skill change is live as soon as the checkout moves; an agent change needs the re-render that `install` and `update`
 both run. The renderer writes one file per harness, with only the keys that harness knows.
 OpenCode gets `mode` and `permissions`.
-Claude Code gets `name`, and `disallowedTools` for an action denied outright.
+Claude Code gets `name`, and `disallowedTools` for an action denied outright or a shell limited to a list.
 Why: OpenCode before 2.2 ignores the `permissions` of a file that has a key it does not know. What
 holds on which harness is in [`references/harnesses.md`](references/harnesses.md#what-holds-where).
 

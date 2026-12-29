@@ -346,6 +346,11 @@ def install(selected: list[str], force: bool) -> int:
     if problem:
         print(problem)
         return 1
+    folders = {harness: harnesses()[harness]["agents"] for harness in selected}
+    if len({folder.resolve() for folder in folders.values()}) < len(folders):
+        print(f"{' and '.join(map(str, folders.values()))} are the same folder, and each harness needs its own agent "
+              "files: separate them, or pass --harness with one")
+        return 1
     for line in migrate_legacy_skills():
         print(line)
     manifest = read_manifest()
@@ -369,6 +374,8 @@ def install(selected: list[str], force: bool) -> int:
         Path(path).unlink(missing_ok=True)
     for path, text in files.items():
         Path(path).parent.mkdir(parents=True, exist_ok=True)
+        if Path(path).is_symlink():
+            Path(path).unlink()  # never write through a link: its target is someone else's file
         Path(path).write_text(text, encoding="utf-8")
     for path, target in links.items():
         link = Path(path)

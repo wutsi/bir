@@ -189,6 +189,24 @@ class BirTest(ScratchHome):
             self.assertFalse(path.is_symlink())
             self.assertIn("# Story developer", path.read_text())
 
+    def test_an_agent_file_you_replaced_with_a_link_is_never_written_through(self):
+        self.assertEqual(0, self.bir("install").returncode)
+        mine, path = self.home / "mine.md", self.home / ".claude/agents/developer.md"
+        mine.write_text("mine\n")
+        path.unlink()
+        path.symlink_to(mine)
+        self.assertEqual(0, self.bir("install").returncode)
+        self.assertEqual("mine\n", mine.read_text())
+        self.assertFalse(path.is_symlink())
+
+    def test_two_harnesses_on_one_agents_folder_are_refused(self):
+        (self.home / ".claude/agents").mkdir()
+        (self.home / ".config/opencode/agents").symlink_to(self.home / ".claude/agents")
+        result = self.bir("install")
+        self.assertEqual(1, result.returncode, result.stdout)
+        self.assertIn("are the same folder", result.stdout)
+        self.assertEqual([], list((self.home / ".claude/agents").iterdir()))
+
     def test_an_upgrade_removes_an_agent_the_kit_no_longer_has(self):
         self.assertEqual(0, self.bir("install").returncode)
         manifest = self.manifest()

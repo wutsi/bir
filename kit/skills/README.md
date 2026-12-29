@@ -1,6 +1,6 @@
 # The repository skills
 
-Fourteen skills ship with this repository. These are the words a user types:
+Thirteen skills ship with this repository. These are the words a user types:
 
 | Say | Skill | Runs |
 | --- | --- | --- |
@@ -13,12 +13,15 @@ Fourteen skills ship with this repository. These are the words a user types:
 | `bir-implement <story-id>` | [`bir-implement`](bir-implement/SKILL.md) | `bir-story`'s `implement` mode: the `developer` builds a story, or fixes its review |
 | `bir-review <pr-number>` | [`bir-review`](bir-review/SKILL.md) | `bir-story`'s `review` mode: the `reviewer` |
 | `bir-deploy <pr-number>` | [`bir-deploy`](bir-deploy/SKILL.md) | `bir-story`'s `merge` mode: the `deployer` |
-| `bir-ship <story-id>` · `bir-ship sprint` | [`bir-ship`](bir-ship/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `developer`, the `reviewer`, the `deployer` and the `tester` · `bir-ship-sprint` |
+| `bir-ship <story-id>` | [`bir-ship`](bir-ship/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `developer`, the `reviewer`, the `deployer` and the `tester` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
-| `bir-retro-sprint [<sprint-id>]` | [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | its own procedure: the retro of a finished sprint |
+| `bir-retro [<sprint-id>]` | [`bir-retro`](bir-retro/SKILL.md) | its own procedure: the retro of a finished sprint |
 | `bir-align [<file>…]` | [`bir-align`](bir-align/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `product`, the `designer` and the `developer` align their documents with the code |
 
-`revise` is a mode of `bir-story`. `bir-ship sprint` runs `bir-ship-sprint`.
+`revise` is a mode of `bir-story`.
+
+No skill ships a sprint: ask the [`bir`](../agents/bir.md) agent, on OpenCode.
+Its steps are in [`ship-sprint/steps.md`](../playbooks/ship-sprint/steps.md).
 
 `bir-ship` owns no procedure.
 It reads the file it names and follows it.
@@ -30,13 +33,12 @@ directory, so an edit here is live at once.
 | Skill | When to invoke it | Dispatches |
 | --- | --- | --- |
 | [`bir-story`](bir-story/SKILL.md) | grooming, implementing, reviewing, merging or shipping **one** story | `analyst`, `developer`, `reviewer`, `deployer`, `tester`, and `designer` when the analyst hands off |
-| [`bir-ship-sprint`](bir-ship-sprint/SKILL.md) | shipping **every** story in Ready (or an explicit list), several at a time | `developer`, `reviewer`, `deployer`, `tester`, `analyst` (`revise`, on a plan gate), and `designer` when it hands off |
 | [`bir-prd`](bir-prd/SKILL.md) | writing a **feature's** product requirements document before design and planning | `product`, then `designer` for a UI feature |
 | [`bir-groom`](bir-groom/SKILL.md) | getting **one story** ready to build | `analyst`, and `designer` when it hands off |
 | [`bir-implement`](bir-implement/SKILL.md) | building **one groomed story**, or fixing the review of its pull request | `developer` |
 | [`bir-review`](bir-review/SKILL.md) | reviewing **one story's pull request** | `reviewer` |
 | [`bir-deploy`](bir-deploy/SKILL.md) | merging and deploying **one approved pull request** | `deployer` |
-| [`bir-retro-sprint`](bir-retro-sprint/SKILL.md) | after a sprint `bir-ship-sprint` ran, to learn from it | no agent |
+| [`bir-retro`](bir-retro/SKILL.md) | after a sprint the `bir` agent ran, to learn from it | no agent |
 | [`bir-slice`](bir-slice/SKILL.md) | turning **one PRD** into an epic and its stories, all in Backlog | no agent |
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | `investigator` |
 | [`bir-prototype`](bir-prototype/SKILL.md) | seeing and approving the UI of **one PRD or story** before its plan | no agent |
@@ -48,14 +50,15 @@ What each one does:
 - **`bir-story`**
   - It validates the argument, and dispatches one agent per mode.
   - It relays the agent's gates, and follows its `NEXT`.
-- **`bir-ship-sprint`**
+- **A sprint**, which the `bir` agent ships with no skill
   - `sprint.py` computes the queue, fills the lanes under the resource locks,
-    and says which agent to dispatch next. The session does what it prints.
+    and says which agent to dispatch next. `bir` does what it prints.
   - Each story starts where `ship-state.py` says it stands.
   - It merges the approved PRs one at a time, through the deployer.
   - It has each deployed story verified, one at a time, through the tester.
   - It leaves the rest of the QA to the user, and records progress.
-  - Once `run.end` is logged, it runs `bir-retro-sprint` for the sprint.
+  - Once `run.end` is logged, the `investigator` writes the sprint's
+    retro with `bir-retro`.
   - Background subagents run its lanes in parallel. Without them it runs one
     lane.
 - **`bir-prd`**
@@ -85,7 +88,7 @@ What each one does:
 - **`bir-deploy`**
   - The `deployer` merges an approved head and waits for its deployment.
   - It closes the story and moves it to testing.
-- **`bir-retro-sprint`**
+- **`bir-retro`**
   - It counts where the time went from the events log (`sprint-retro.py`).
   - It compares the sprint with the past 7 finished sprints and gives 1 to 3
     trend findings.
@@ -136,7 +139,7 @@ What each one does:
   - Each file's owner opens a pull request with the approved lines.
   - It changes no code, files no story and creates no missing file.
 
-The two story skills are orchestrators.
+`bir-story` and a sprint only orchestrate.
 The main thread never writes code, commits, pushes, reviews, merges or edits the
 board.
 The agents own the work.
@@ -156,9 +159,8 @@ bir-prototype 123
 bir-investigate the invoice total is wrong after a refund
 bir-groom 123
 bir-ship 123
-bir-ship sprint
 bir-verify 123
-bir-retro-sprint
+bir-retro
 bir-align
 bir-align DESIGN.md
 ```
@@ -167,7 +169,6 @@ The longer prompts still work:
 
 ```text
 Run the bir-story skill for ship 123
-Run the bir-ship-sprint skill for 123 127
 Run the prd-to-story skill for PRD-001   (bir-slice's old name)
 ```
 
@@ -178,8 +179,8 @@ Its *Agents* table gives the status each one ends on
 
 ## Required skills
 
-`bir-story` and `bir-ship-sprint` load no skill themselves.
-The agents they dispatch do, and
+`bir-story` loads no skill itself.
+The agents it dispatches do, and
 [`../agents/README.md#required-skills`](../agents/README.md#required-skills)
 lists those skills.
 A run needs:
@@ -215,7 +216,8 @@ It needs a user to approve the split.
 
 ## Harness requirements
 
-The list below applies to the two story skills. The others need less:
+`bir-story` and a sprint need the last list of this section. The others need
+less:
 
 - `bir-prd` needs the skills above, a user to answer its rounds, and the
   `designer` for a UI feature.
@@ -230,17 +232,17 @@ The list below applies to the two story skills. The others need less:
 - `bir-align` needs a `gh` login that can push a branch and open a pull request,
   and a user to approve the lines.
 
-The two story skills need:
+`bir-story` and a sprint need:
 
 - **The agents registered** under the IDs above. A missing agent is reported as
   a block, never replaced by a generic one.
-- **A nesting depth of 2**, for `bir-story` and `bir-ship-sprint` alike.
-  - The skill dispatches the phase agents. The developer dispatches its
+- **A nesting depth of 2**, for `bir-story` and a sprint alike.
+  - The session dispatches the phase agents. The developer dispatches its
     implementation agents.
   - OpenCode sets the depth in the project's `opencode.jsonc`
     (`experimental.subagent_depth`). See
     [`../references/harnesses.md`](../references/harnesses.md#nesting).
-- **Background subagents at the root**, for `bir-ship-sprint`. Without
+- **Background subagents at the root**, for a sprint. Without
   background, it runs one lane and says so. It runs:
   - up to the profile's `sprint.lanes` phase agents (four when absent);
   - one deployer;
@@ -254,7 +256,7 @@ The two story skills need:
   supplies the labels. See
   [`../agents/README.md#what-a-run-also-needs`](../agents/README.md#what-a-run-also-needs).
 
-`bir-ship-sprint` keeps each sprint in one folder,
+`sprint.py` keeps each sprint in one folder,
 `.bir/sprints/YYYY-MM-DD-<slug>/`, ignored on the code's branches:
 
 - `state.json` holds its queue and progress. A re-run reads it first, so an
@@ -267,7 +269,7 @@ The two story skills need:
   - a gate opened and answered;
   - a lock wait, a merge, a ship, a verification or a drop.
 
-`kit/scripts/record.py` publishes the folder to the same path on the
+`kit/scripts/sprint-record.py` publishes the folder to the same path on the
 repository's `bir` branch at each checkpoint.
 It fetches the folder back on a machine that lacks it.
 
@@ -277,8 +279,8 @@ It fetches the folder back on a machine that lacks it.
   skill is `skills/<id>/SKILL.md`. Rename both together. Why: renaming only one
   makes the skill unreachable.
 - **The `description` is the trigger,** not documentation. It says when the
-  skill fires. As `bir-ship-sprint` does, it also says which neighbouring skill
-  to prefer instead. Keep it specific enough to route.
+  skill fires. As `bir-ship` does, it also says what to use instead for a
+  neighbouring request. Keep it specific enough to route.
 - **Keep the skill project-agnostic.** Repository values belong in
   [`templates/project-profile.yaml`](../../templates/project-profile.yaml). The
   skill names the profile key, never the value.

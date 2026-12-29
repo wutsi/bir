@@ -13,7 +13,7 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 
 | Agent | Mission |
 | --- | --- |
-| 🎖️ **bir** | The one you talk to: leads the others, from your PRD and its prototype to each story shipped |
+| 🎖️ **bir** | The one you talk to: leads the others, from your PRD and its prototype to a story or a whole sprint shipped |
 | 🧭 **product** | Brainstorms the feature with you and writes it up as a PRD |
 | 🎨 **designer** | Builds an HTML prototype from the PRD |
 | 🔍 **analyst** | Gets each story ready for development: acceptance criteria, approved prototype, plan |
@@ -43,6 +43,12 @@ bir update
 To specify a feature, start the `bir` agent in your project's folder (`claude --agent bir`, or pick it in OpenCode) and
 describe it in your own words. It creates the PRD and its prototype, then its stories, grooms them one at a time, and ships each one when you say so. Describe a bug to it, and it has the root cause found and filed.
 
+To ship every Ready story, ask `bir` to `ship the sprint`. You can also name the stories.
+
+- `bir` ships them in parallel, and brings you the agents' questions while they run.
+- It needs OpenCode 2. Before OpenCode 2.6, set `experimental.subagent_depth` to 2 in your project's `opencode.jsonc`.
+- At the end, you get the sprint's retro. You can ask `bir` for one later too.
+
 For every step, open your coding agent in your project's folder and type:
 
 ```
@@ -52,12 +58,12 @@ bir-investigate <symptom>  → a bug's root cause, filed as a story with its evi
 bir-prototype 42 | PRD-001 → its screens as HTML pages, to approve before the plan
 bir-groom 42               → a story ready to build
 revise 42                  → fix a groomed story's plan (an agent's plan gate, or a QA script you could not follow)
-bir-ship 42 | sprint       → merged, deployed and verified; what is left to check is yours
+bir-ship 42                → merged, deployed and verified; what is left to check is yours
 bir-implement 42           → one phase alone: its code and pull request, or the fixes its review asked for
 bir-review 57              → one phase alone: the review of its pull request
 bir-deploy 57              → one phase alone: the approved pull request merged and deployed
 bir-verify 42              → a verdict and its evidence for each acceptance criterion on the story (--env local, sandbox, test or production; --dry-run prints it)
-bir-retro-sprint           → after a sprint: where the time went, and what to change
+bir-retro                  → after a sprint: where the time went, and what to change
 bir-align                  → your four documents compared with the code, and the lines you approve updated
 ```
 
@@ -83,10 +89,11 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
 │   ├── agents/               the nine agents, one harness-neutral prompt each
-│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-ship-sprint, bir-retro-sprint, bir-align
+│   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-story, bir-ship, bir-retro, bir-align
+│   ├── playbooks/            the steps an agent reads when it needs them: a sprint (ship-sprint), the app under test (environment)
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
-│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify and bir-investigate use), sprint.py (a sprint's queue and lanes), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch)
+│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify and bir-investigate use), sprint.py (a sprint's queue and lanes), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch), sprint-record.py (a sprint's records, without a path to give), contradictions.py (where a project document and the code disagree)
 │   ├── LIFECYCLE.md          the walkthrough, from idea to done
 │   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win
 │   ├── agent-report.md       the report every agent ends with

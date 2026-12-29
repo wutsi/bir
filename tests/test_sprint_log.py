@@ -92,8 +92,8 @@ class SprintLogTest(unittest.TestCase):
         result = self.call("path", str(self.sprint))
         self.assertEqual(result.stdout.strip(), str(self.log))
 
-    def test_every_event_in_the_skill_is_known(self):
-        skill = (BIR / "kit/skills/bir-ship-sprint/events-log.md").read_text()
+    def test_every_event_in_the_playbook_is_known(self):
+        skill = (BIR / "kit/playbooks/ship-sprint/events-log.md").read_text()
         table = re.findall(r"^\| `([a-z]+\.[a-z]+)` \|", skill, flags=re.M)
         self.assertGreaterEqual(len(table), 18)
         script = SCRIPT.read_text()

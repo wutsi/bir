@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Dispatched by the `bir` agent, or by a session that runs `bir-prd`, `bir-groom`, `bir-story`, `bir-ship-sprint` or `bir-align`, never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation. Also aligns `DESIGN.md` with the code (`align DESIGN.md`).
+description: Dispatched by the `bir` agent, or by a session that runs `bir-prd`, `bir-groom`, `bir-story` or `bir-align`, never chosen directly. Builds or updates the static prototype of a UI change so the user can review and approve the design before implementation. Also aligns `DESIGN.md` with the code (`align DESIGN.md`).
 mode: subagent
 permissions:
   - action: edit

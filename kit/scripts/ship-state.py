@@ -4,7 +4,7 @@
 
 Run it in the repository's clone. It reads the profile, the story's board status, its issue, its pull request with the
 reviews and the deployer's comments, and the clone's branches and worktrees. It writes nothing, except the board
-snapshot `gh-board.sh` keeps. The `developer` runs it for `ship <id>`, and `bir-ship-sprint` for each story whose lane
+snapshot `gh-board.sh` keeps. The `developer` runs it for `ship <id>`, and a sprint (`sprint.py`) for each story whose lane
 starts. Standard library only.
 
 It prints why, then its result on the last line of stdout:

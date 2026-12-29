@@ -2,7 +2,10 @@
 
 The developer follows this file on a story's first run (*1. Start* of
 `SKILL.md`).
-`bir-ship-sprint` follows it before it dispatches that developer.
+In a sprint, the `developer` follows it for `drift <id>`, before the story's
+`implement` run.
+It then reports the result as *A sprint's reads* of
+`~/.bir/kit/agents/developer.md` says.
 
 A plan is written against the default branch as it was at grooming.
 Check that the code it plans on has not changed since.
@@ -68,8 +71,9 @@ Why: the plan was written against the code as that blocker's plan leaves it
 A blocker that merges as planned adds the code the plan expects.
 
 Only a sprint keeps a developer's `OFF_PLAN` entries.
-They are in `bir-ship-sprint`'s events log, as its `phase.note` lines of
+They are in the sprint's events log, as its `phase.note` lines of
 `kind=off-plan`.
+The `Events:` line of the `drift <id>` prompt gives the log's path.
 Outside a sprint, nothing shows the blocker merged on its plan, so its commits
 are unexplained.
 
@@ -89,10 +93,11 @@ are unexplained.
 Leave the expected commits out.
 The analyst need not re-plan what its blocker's plan already said.
 
-- The developer reports `OUTCOME: gate`, `GATE: plan`, `NEXT: revise <id>`, with
-  the defect in `NOTES`. It has moved nothing and created no worktree. Once the
-  plan is revised, it carries on in *1. Start*.
-- `bir-ship-sprint` revises the plan itself, as its *Plan drift* says.
+- On a story's first run, the developer reports `OUTCOME: gate`, `GATE: plan`,
+  `NEXT: revise <id>`, with the defect in `NOTES`. It has moved nothing and
+  created no worktree. Once the plan is revised, it carries on in *1. Start*.
+- For `drift <id>`, the developer reports `revise`, with the defect. The sprint
+  has the plan revised.
 
 Do not ask the user to approve a drift revision.
 The plan's intent is the same, and only the code under it changed.
@@ -106,8 +111,10 @@ criterion.
 
 ## Once per story
 
-The check runs once, on the first run. These never repeat it:
+The check runs once, on the first run or for `drift <id>`.
+These never repeat it:
 
+- a sprint's `implement` run, whose prompt has the line `Drift: checked`;
 - a resumed developer, after a plan revision included;
 - a review round;
 - a conflict handoff. The developer resolves a conflict at merge (its *Address a

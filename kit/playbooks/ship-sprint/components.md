@@ -1,8 +1,9 @@
 # Ship sprint: a plan's components
 
-Read when `sprint.py` prints a `components` line.
+The `developer` follows this file for `components <id> …`.
+A sprint dispatches it when `sprint.py` prints a `components` line.
 
-Read each queued story's plan where its `**Plan:**` line points, not from the
+Read each named story's plan where its `**Plan:**` line points, not from the
 checkout.
 
 - The link is `…/blob/<branch>/<path>`.
@@ -34,5 +35,6 @@ Leave out the components that depend on them: the script adds those, since their
 verification runs too.
 The script takes the locks of all of them.
 
-If a story's plan is missing, or you cannot read its paths there, stop and ask.
+If a story's plan is missing, or you cannot read its paths there, report that
+story as blocked (*A sprint's reads* of `~/.bir/kit/agents/developer.md`).
 Never guess the paths from the title.

@@ -502,7 +502,7 @@ class CheckKitTest(unittest.TestCase):
 
     def test_qa_left_counts_every_unticked_item(self):
         # A checklist from before manual QA has `ui`/`api` items with no suffix: they are still the user's to check.
-        for name in ("kit/skills/bir-story/SKILL.md", "kit/agents/bir.md", "kit/skills/bir-ship-sprint/SKILL.md"):
+        for name in ("kit/skills/bir-story/SKILL.md", "kit/agents/bir.md", "kit/playbooks/ship-sprint/steps.md"):
             text = (BIR / name).read_text()
             self.assertNotIn("`(manual)` items\nleft", text, name)
             self.assertNotIn("`(manual)` QA items left", text, name)
@@ -537,7 +537,7 @@ class CheckKitTest(unittest.TestCase):
 
     def ship_steps(self):
         text = (BIR / "kit/agents/bir.md").read_text()
-        return text[text.index("## Ship a story"):text.index("## Dispatch")]
+        return text[text.index("## Ship a story"):text.index("## Ship a sprint")]
 
     def test_the_ship_steps_live_in_bir_alone(self):
         for name in ("bir-ship", "bir-story"):
@@ -567,22 +567,73 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("ship-state.py", section)
 
     def test_a_sprints_developer_does_not_check_the_drift_again(self):
-        for name in ("bir-ship-sprint", "bir-implement"):
-            self.assertIn("`Drift: checked`", self.flat(f"kit/skills/{name}/SKILL.md"), name)
+        for name in ("kit/playbooks/ship-sprint/steps.md", "kit/skills/bir-implement/SKILL.md"):
+            self.assertIn("`Drift: checked`", self.flat(name), name)
+
+    def agent_section(self, agent, title):
+        """One `## ` section of an agent's file, on one line."""
+        text = (BIR / f"kit/agents/{agent}.md").read_text()
+        self.assertIn(f"\n## {title}\n", text)
+        return " ".join(text.split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0].split())
+
+    def test_the_developer_reads_a_sprints_plans_and_changes_nothing(self):
+        agent = self.flat("kit/agents/developer.md")
+        for prompt in ("`components <id> …`", "`drift <id>`"):
+            self.assertIn(prompt, agent.split("## Decisions")[0], prompt)
+        section = self.agent_section("developer", "A sprint's reads")
+        for limit in ("Create no worktree", "Move no story", "Post nothing"):
+            self.assertIn(limit, section)
+        for path in ("~/.bir/kit/skills/bir-implement/plan-drift.md", "components.md"):
+            self.assertIn(path, section)
+        self.assertIn("`OUTCOME: done`", section)
+        self.assertRegex(section, r"`OUTCOME: blocked`[^#]* the stories you could read")
+
+    def test_the_developers_reads_report_what_the_sprint_script_takes(self):
+        section = self.agent_section("developer", "A sprint's reads")
+        for shape in ("`<id>=<name>,<name>`", "`<id>=all`", "`<id>=none`"):
+            self.assertIn(shape, section)
+        self.assertIn("`Events: <absolute path>`", section)
+        self.assertIn("none|expected|revise base: <sha> commits: <n> expected: <n> paths: <path> <path> <the defect", section)
+        self.assertIn("Never report `GATE: plan`", section)
+
+    def test_a_sprints_developer_runs_the_drift_check_and_its_implement_run_does_not(self):
+        drift = self.flat("kit/skills/bir-implement/plan-drift.md")
+        self.assertRegex(drift, r"In a sprint, the `developer` follows it for `drift <id>`")
+        self.assertIn("`Events:`", drift)
+        self.assertIn("`Drift: checked`", drift.split("## Once per story")[1])
+        self.assertIn("The `developer` follows this file for `components <id> …`",
+                      self.flat("kit/playbooks/ship-sprint/components.md"))
+
+    def test_the_investigator_writes_a_sprints_retro_and_publishes_only_its_two_files(self):
+        agent = self.flat("kit/agents/investigator.md")
+        self.assertIn("`retro <sprint-id>`", agent.split("**First**")[0])
+        self.assertIn("~/.bir/kit/skills/bir-retro/SKILL.md", agent)
+        never = agent[agent.index("**Never:**"):agent.index("## Decisions")]
+        self.assertIn("commit or push", never)
+        self.assertRegex(never, r"`record.py` publishes [^-]*`retro.md` and `metrics.json`")
+        section = self.agent_section("investigator", "A sprint's retro")
+        self.assertIn("`OUTCOME: gate`, `GATE: question`", section)
+        self.assertIn("*Report*", section)
+
+    def test_the_retro_skill_serves_the_user_and_the_investigator(self):
+        skill = self.flat("kit/skills/bir-retro/SKILL.md")
+        self.assertIn("`retro <sprint-id>`", skill)
+        self.assertIn("`OUTCOME: gate`, `GATE: question`", skill)
+        self.assertIn("`bir-retro 2026-12-19-checkout`", skill)
 
     @staticmethod
     def flat(name):
         """A kit file's text on one line: a phrase may be wrapped anywhere."""
         return " ".join((BIR / name).read_text().split())
 
-    def test_the_sprint_skill_knows_every_line_and_every_command_of_its_script(self):
-        script, skill = (BIR / "kit/scripts/sprint.py").read_text(), self.flat("kit/skills/bir-ship-sprint/SKILL.md")
+    def test_the_sprint_steps_know_every_line_and_every_command_of_its_script(self):
+        script, steps = (BIR / "kit/scripts/sprint.py").read_text(), self.flat("kit/playbooks/ship-sprint/steps.md")
         for line in re.findall(r"^- `(\w+)", script[:script.index("from __future__")], re.M):
-            self.assertRegex(skill, rf"\| `{line}\b", line)
-        skill += self.flat("kit/skills/bir-ship-sprint/run-file.md")
+            self.assertRegex(steps, rf"\| `{line}\b", line)
+        steps += self.flat("kit/playbooks/ship-sprint/run-file.md")
         commands = re.search(r'for name in \((\"start\".*?)\):', script, re.S).group(1)
         for command in re.findall(r'"(\w+)"', commands):
-            self.assertRegex(skill, rf"(?:`|\$S |sprint\.py ){command}\b", command)
+            self.assertRegex(steps, rf"sprint\.py {command}\b", command)
 
     def test_the_tester_does_not_run_the_covered_tests_again(self):
         self.assertIn("Never run its tests again", self.flat("kit/agents/tester.md"))
@@ -650,8 +701,8 @@ class CheckKitTest(unittest.TestCase):
             for text in (main, skill):
                 self.assertIn(phrase, text)
         self.assertIn("`OUTCOME: handoff`", self.flat("kit/agents/analyst.md"))
-        for name in ("bir-story", "bir-ship-sprint"):
-            text = self.flat(f"kit/skills/{name}/SKILL.md")
+        for name in ("kit/skills/bir-story/SKILL.md", "kit/playbooks/ship-sprint/steps.md"):
+            text = self.flat(name)
             self.assertIn("`OUTCOME: handoff`, `NEXT: build the prototype`", text, name)
             self.assertIn("*The prototype of a story* in `~/.bir/kit/agents/bir.md`", text, name)
 
@@ -679,7 +730,7 @@ class CheckKitTest(unittest.TestCase):
                 self.assertIn(step, text)
                 self.assertNotIn(step, source)
                 self.assertIn(f"When you are **not** the `{agent}` agent, you are the entry point.", text)
-        self.assertEqual(["environment"], sorted(p.name for p in (BIR / "kit/playbooks").iterdir()))
+        self.assertEqual(["environment", "ship-sprint"], sorted(p.name for p in (BIR / "kit/playbooks").iterdir()))
 
     def test_every_kit_path_an_instruction_names_exists(self):
         named = re.compile(r"~/\.bir/(kit/[\w./-]+\.(?:md|py|sh))")
@@ -708,6 +759,208 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual(agents, set(allowed))
         for action in ("edit", "shell", "skill"):
             self.assertIn(f'- action: {action}\n    resource: "*"\n    effect: deny', head)
+
+    SHELL = ["python3 ~/.bir/kit/scripts/sprint.py *", "python3 ~/.bir/kit/scripts/sprint-record.py *",
+             "python3 ~/.bir/kit/scripts/contradictions.py list*", "bash ~/.bir/kit/scripts/gh-board.sh rate", "sleep *"]
+    SPRINT = ("kit/playbooks/ship-sprint/steps.md", "kit/playbooks/ship-sprint/run-file.md")
+
+    def test_bir_runs_a_sprints_commands_and_no_other(self):
+        head = (BIR / "kit/agents/bir.md").read_text().split("\n---\n", 1)[0]
+        rules = re.findall(r'- action: (\w+)\n    resource: (?:"([^"]*)"|(\S+))\n    effect: (\w+)', head)
+        shell = [(quoted or bare, effect) for action, quoted, bare, effect in rules if action == "shell"]
+        self.assertEqual([("*", "deny"), *((rule, "allow") for rule in self.SHELL)], shell)  # the last match wins
+        for action in ("edit", "skill"):
+            self.assertEqual([("*", "deny")], [(quoted or bare, effect) for a, quoted, bare, effect in rules if a == action])
+
+    def allowed(self, command):
+        """The rules match the command's text. A comment is not part of it, and `~` is not expanded."""
+        return any(re.fullmatch(re.escape(rule).replace(r"\*", ".*"), command, re.S) for rule in self.SHELL)
+
+    @staticmethod
+    def filled(command):
+        return re.sub(r"<[a-z][^<>]*>", "x", command)
+
+    def test_every_command_of_a_sprint_is_one_bir_may_run(self):
+        for name in self.SPRINT:
+            blocks = re.findall(r"^ *```bash\n(.*?)^ *```", (BIR / name).read_text(), re.S | re.M)
+            self.assertTrue(blocks, name)
+            for block in blocks:
+                lines = iter(block.splitlines())
+                for line in lines:
+                    command = self.filled(line.strip())
+                    self.assertTrue(self.allowed(command), f"{name}: {line}")
+                    for token in (";", "&&", "|", "$(", ">", "`", "\\\n"):
+                        self.assertNotIn(token, command, f"{name}: {line}")
+                    self.assertFalse(command.endswith("\\"), f"{name}: {line}")
+                    self.assertNotRegex(command, r"\$\w|\$\{", f"{name}: {line}")
+                    if "<<" in command:
+                        end = re.search(r"<<'(\w+)'$", command)
+                        self.assertTrue(end, f"{name}: a report goes in by a quoted heredoc: {line}")
+                        self.assertIn(end[1], [body.strip() for body in lines])  # reads to the end of the heredoc
+
+    def test_every_command_named_in_a_sprints_prose_is_in_full(self):
+        script = (BIR / "kit/scripts/sprint.py").read_text()
+        commands = "|".join(re.findall(r'"(\w+)"', re.search(r'for name in \((\"start\".*?)\):', script, re.S).group(1)))
+        for name in self.SPRINT:
+            text = " ".join(re.sub(r"^ *```.*?^ *```", "", (BIR / name).read_text(), flags=re.S | re.M).split())
+            self.assertNotRegex(text, rf"`(?:{commands}) <sprint-id>", name)
+            for span in re.findall(r"`((?:python3|bash|sleep) [^`]*)`", text):
+                self.assertTrue(self.allowed(self.filled(span)), f"{name}: {span}")
+            for token in ("S=~", "$S", "jq ", "git fetch", "git show", "record.py list --path"):
+                self.assertNotIn(token, text, name)
+
+    def test_bir_ships_a_sprint_from_the_playbook(self):
+        section = self.agent_section("bir", "Ship a sprint")
+        self.assertIn("`~/.bir/kit/playbooks/ship-sprint/steps.md`", section)
+        self.assertIn("a sprint needs OpenCode 2", section)
+        self.assertIn("on an older OpenCode", section)
+        self.assertRegex(section, r"do not know its version, ask")
+        self.assertIn("Start one only on the user's request or yes", section)
+        self.assertIn("`investigator` for `retro <sprint-id>`", section)
+        main = self.flat("kit/agents/bir.md")
+        self.assertIn("Run a command, except a sprint's own (*Ship a sprint*)", main)
+        row = next(line for line in (BIR / "kit/agents/bir.md").read_text().splitlines() if "do not handle it yet" in line)
+        self.assertNotIn("sprint", row)
+        self.assertNotIn("retro", row)
+
+    def test_a_sprints_steps_send_the_reading_to_other_agents(self):
+        steps = self.flat("kit/playbooks/ship-sprint/steps.md")
+        for prompt in ("`components <id> …`", "`drift <id>`", "`Events: <absolute path of the sprint's events.log>`"):
+            self.assertIn(prompt, steps)
+        self.assertIn("*The retro of a sprint*", steps)
+        self.assertNotIn("`retro <sprint-id>`", steps, "the retro's dispatch has one home, bir.md")
+        self.assertIn("## A blocked reader", steps)
+        self.assertIn("Never redirect", steps)
+        self.assertIn("Never run `approved` without it", steps)
+
+    def steps_section(self, title):
+        text = (BIR / "kit/playbooks/ship-sprint/steps.md").read_text()
+        self.assertIn(f"\n## {title}\n", text)
+        return " ".join(text.split(f"\n## {title}\n", 1)[1].split("\n## ", 1)[0].split())
+
+    def test_a_blocked_reader_is_not_dispatched_again_while_the_user_decides(self):
+        self.assertIn("Never dispatch a reader again while it runs, or while its block waits for the user",
+                      self.steps_section("The script"))
+
+    def test_a_lost_reader_is_found_by_its_own_timer(self):
+        readers = self.steps_section("The readers")
+        self.assertRegex(readers, r"`sleep \d+ # reader <session>` in the background")
+        self.assertIn("If its report came, do nothing", readers)
+        self.assertIn("resume its session and ask for its report", readers)
+        self.assertIn("If the harness cannot resume it, dispatch the reader again", readers)
+        self.assertRegex(self.steps_section("Wake-up"), r"No alarm finds a reader")
+
+    def test_a_drop_or_a_stop_before_the_run_begins_stops_the_old_sprint(self):
+        rows = [line for line in (BIR / "kit/playbooks/ship-sprint/steps.md").read_text().splitlines() if line.startswith("|")]
+        row = next(line for line in rows if "sprint.py drop <sprint-id> 793`" in line)
+        self.assertIn("once the run began", row)
+        for request in ('"drop #793"', "stop the sprint"):
+            row = next(line for line in rows if f"{request}, before the run began" in line)
+            self.assertIn('`python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> \'<reason>\'`', row)
+            self.assertIn("*To start again*" if "drop" in request else "Start nothing more", row)
+        self.assertIn("never resume it", self.steps_section("The readers"))
+        self.assertIn("First stop the old sprint", self.steps_section("A blocked reader"))
+
+    def test_a_drop_never_waits_for_the_session(self):
+        changes = self.steps_section("The user changes the run")
+        self.assertNotIn("once its session is stopped", changes)
+        self.assertRegex(changes, r"drop <sprint-id> 793` at once\. Then ask the user to stop [^|]*session")
+        self.assertRegex(changes, r"refuses [^.]*late report[^.]*\. [^|]*do nothing")
+        stuck = self.steps_section("Wake-up")
+        self.assertNotIn("When the user stops that session", stuck)
+        self.assertLess(stuck.index("--reason stuck"), stuck.index("ask the user to stop that session"))
+        self.assertIn("late report", self.steps_section("The script"), "the exception to: correct the command")
+
+    def test_a_text_never_closes_its_own_heredoc(self):
+        script = self.steps_section("The script")
+        self.assertIn("no line of the text is exactly the closing word", script)
+        self.assertRegex(script, r"another word that the text does not hold, still in single quotes")
+
+    def test_free_text_on_a_command_line_is_in_single_quotes(self):
+        script = self.steps_section("The script")
+        self.assertRegex(script, r"free text on a command line in single quotes: [^.]*`--paths`[^.]*`stop`")
+        self.assertRegex(script, r"Leave a single quote out of a reason")
+        self.assertRegex(script, r"path holds a single quote, show it to the user and ask")
+        for name in self.SPRINT:
+            text = (BIR / name).read_text()
+            self.assertNotIn('"<reason>"', text, name)
+            self.assertNotRegex(text, r"--paths (?!'<paths>')<|--paths \"", name)
+            self.assertNotRegex(text, r"sprint\.py stop <sprint-id> (?!'<reason>')", name)
+
+    def test_the_run_file_warns_of_a_merge_after_a_drop(self):
+        text = self.flat("kit/playbooks/ship-sprint/run-file.md")
+        self.assertRegex(text, r"dropped while its deployer ran may already be merged")
+        self.assertRegex(text, r"[Tt]ell the user to check its pull request")
+
+    def test_a_sprint_checks_the_harness_before_a_start_and_a_resume(self):
+        checks = self.steps_section("Preconditions")
+        self.assertIn("before `start` and before `resume`", checks)
+        self.assertIn("*Nesting*", checks)
+        self.assertIn("A sprint needs OpenCode 2", checks)
+        self.assertRegex(checks, r"At 2 or more, go on")
+        self.assertRegex(checks, r"Below 2, [^.]*name the setting")
+        self.assertIn("restart", checks)
+        self.assertRegex(checks, r"ask the user whether to start")
+        self.assertIn("in one question", checks)
+        self.assertNotIn("subagent_depth", checks, "the harness's values live in harnesses.md")
+        self.assertIn("*Preconditions* of `steps.md`", self.flat("kit/playbooks/ship-sprint/run-file.md"))
+
+    def test_the_harnesses_say_where_the_nesting_depth_is_read(self):
+        text = (BIR / "kit/references/harnesses.md").read_text().split("\n## Nesting\n", 1)[1].split("\n## ", 1)[0]
+        for value in ("`experimental.subagent_depth`", "`opencode.jsonc`", "`opencode.json`", "`~/.config/opencode/`"):
+            self.assertIn(value, text)
+        self.assertLess(text.index("the project's"), text.index("`~/.config/opencode/`"), "the project's file comes first")
+        self.assertRegex(text, r"\| absent \| older than 2\.6, or unknown \| 1 \|")
+        self.assertRegex(text, r"\| absent \| 2\.6 or later \| 2 \|")
+        reads = self.agent_section("bir", "What you read")
+        self.assertIn("`opencode.jsonc`", reads)
+        self.assertIn("`opencode.json`", reads)
+        self.assertIn("the user's", reads)
+
+    def test_a_sprint_dropped_or_stopped_before_it_began_gets_no_result(self):
+        readers = self.steps_section("The readers")
+        rule = "If the user drops a story or stops the sprint before the run begins, give no result to that sprint"
+        self.assertIn(rule, readers)
+        self.assertLess(readers.index(rule), readers.index("sprint.py components <sprint-id>"), "before the command")
+        self.assertRegex(readers, r"\| dropped a story \| keep the lines for the new sprint[^|]*\|")
+        self.assertRegex(readers, r"\| stopped the sprint \| do nothing with them[^|]*\|")
+        blocked = self.steps_section("A blocked reader")
+        self.assertIn("Never give a line to the old sprint", blocked)
+        self.assertNotIn("Then give all of them in one command", blocked)
+        rows = [line for line in (BIR / "kit/playbooks/ship-sprint/steps.md").read_text().splitlines() if line.startswith("|")]
+        for request in ('"drop #793", before the run began', "stop the sprint, before the run began"):
+            row = next(line for line in rows if request in line)
+            self.assertIn("*The readers*", row, request)
+
+    def test_a_reader_silent_twice_goes_to_the_user(self):
+        self.assertIn("If the second timer ends without a report, show the reader to the user",
+                      self.steps_section("The readers"))
+
+    def test_a_blocked_components_reader_runs_again_once_its_cause_is_fixed(self):
+        section = self.steps_section("A blocked reader")
+        self.assertEqual(2, section.count("| fixed the cause | dispatch the reader again"))
+
+    def test_a_resume_asks_when_the_published_log_is_longer(self):
+        text = self.flat("kit/playbooks/ship-sprint/run-file.md")
+        self.assertRegex(text, r"\| `published` \| [^|]*stop and ask[^|]* \|")
+
+    def test_the_sprint_skill_is_gone(self):
+        self.assertFalse((BIR / "kit/skills/bir-ship-sprint").exists())
+        found = []
+        for path in [*sorted((BIR / "kit").rglob("*")), BIR / "templates/project-profile.yaml"]:
+            if not path.is_file() or "__pycache__" in path.parts or path.name == "CHANGELOG.md":
+                continue
+            name = str(path.relative_to(BIR))
+            for line in path.read_text(errors="replace").splitlines():
+                if "bir-ship-sprint" in line or "bir-ship sprint" in line and name != "kit/skills/bir-ship/SKILL.md":
+                    found.append(f"{name}: {line[:80]}")
+        self.assertEqual([], found)
+
+    def test_bir_ship_ships_one_story_and_names_bir_for_a_sprint(self):
+        rows = [line for line in (BIR / "kit/skills/bir-ship/SKILL.md").read_text().splitlines() if "`bir-ship sprint`" in line]
+        self.assertEqual(1, len(rows), rows)
+        self.assertIn("several story ids", rows[0])
+        self.assertIn("ask the `bir` agent", rows[0])
 
     def test_the_investigation_steps_live_in_bir_alone(self):
         self.assertIn("## Investigate a bug", (BIR / "kit/agents/bir.md").read_text())

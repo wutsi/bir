@@ -46,7 +46,7 @@ NOTES: <one or two lines; for GATE: question, one question per line, each with i
   privacy or tenancy MUST, or a fact you could not find
   (`references/principles/evidence.md`). `references/principles/decision.md` says what to
   ask, and what to decide and record instead.
-- **An assumed answer.** Under `bir-ship-sprint`, a gate nobody answers within `sprint.gate_timeout` minutes is answered
+- **An assumed answer.** In a sprint, a gate nobody answers within `sprint.gate_timeout` minutes is answered
   with your recommendations: the resume starts `Unattended:` and quotes them. It answers only the gate you raised and
   only with what you recommended — a `→ wait` line is never assumed, and neither is a `GATE: prototype`. Act on it as on the user's answer, then record
   each assumed answer before your report: a story comment, `Assumed (unattended): <question> → <answer>`, one per line,

@@ -17,7 +17,7 @@
     does not know it.
   - To carry on a sprint that stopped, ask `bir` to resume it.
   - A resumed sprint no longer ships a story you dropped. A story dropped for a
-    block is still tried again.
+    block is still tried again, unless you drop it too.
   - **Changed:** `bir-ship-sprint` and `bir-ship sprint` are gone. `bir-ship 42`
     still ships one story.
   - **Changed:** `bir` now runs commands, on OpenCode alone. Its file lists the

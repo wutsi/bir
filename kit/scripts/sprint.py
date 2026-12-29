@@ -746,6 +746,10 @@ class Run:
 
     def drop_by_user(self, number: str, reason: str) -> None:
         story = self.get(number)
+        if story["place"] == "dropped" and not self.given_up(story):  # for a block, or with its blocker
+            story["given_up"] = reason or DROPPED
+            self.info(story, "was already dropped; it now stays dropped on a resume")
+            return
         if story["place"] in CLOSED:
             raise Refused(f"#{story['id']} is {story['place']}")
         story["given_up"] = reason or DROPPED

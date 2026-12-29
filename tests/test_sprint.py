@@ -1144,6 +1144,47 @@ class ResumeTest(SprintCase):
         self.cmd("stop", "the laptop closes")
         self.has("dispatch developer 1", self.cmd("resume"))
 
+    def test_a_drop_of_a_story_dropped_for_a_block_is_recorded(self):
+        for stopped in (False, True):
+            with self.subTest(stopped=stopped):
+                self.setUp()
+                self.dispatched("1=dev1", "2=dev2")
+                self.report("dev1", report("blocked", NOTES="a missing key"))
+                self.dispatched("3=dev3")
+                if stopped:
+                    self.cmd("stop", "the laptop closes")
+                out = [line for line in self.cmd("drop", 1) if not line.startswith("stopped ")]
+                self.assertEqual(1, len(out), out)
+                self.assertRegex(out[0], r"^info #1 .*stays dropped on a resume")
+                self.assertEqual("a missing key", self.state["stories"]["1"]["reason"])
+                self.assertEqual(1, len(self.events("story.dropped")))
+                self.cmd("stop", "the laptop closes")
+                out = self.cmd("resume")
+                self.has("dispatch developer 2", out)
+                self.stays_dropped(1, out)
+
+    def test_a_drop_of_a_dependent_of_a_dropped_story_is_recorded(self):
+        self.board.add(9, blocked_by=[2])
+        self.cmd("add", 9)
+        self.cmd("components", "9=docs")
+        self.dispatched("1=dev1", "2=dev2")
+        self.report("dev2", report("blocked", NOTES="x"))
+        self.cmd("drop", 9)
+        self.board.stories[2].update(status="Done", step="done", closed=True)
+        self.stays_dropped(9, self.cmd("resume", "--lanes", 5))
+
+    def test_a_story_the_user_dropped_shipped_or_skipped_is_not_dropped_again(self):
+        self.board.add(8, status="Backlog")
+        self.cmd("add", 8)
+        self.ship(1, 57, step="shipped")
+        self.cmd("drop", 2)
+        for number, place in ((1, "shipped"), (2, "dropped"), (8, "skipped")):
+            with self.subTest(number=number):
+                before = self.state
+                self.cmd("drop", number, rc=1)
+                self.assertIn(f"#{number} is {place}", self.err)
+                self.assertEqual(before, self.state)
+
     def test_an_older_state_keeps_the_users_drop(self):
         for reason in ("the user dropped it", "stuck"):
             with self.subTest(reason=reason):

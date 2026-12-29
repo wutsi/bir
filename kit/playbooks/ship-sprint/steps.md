@@ -139,6 +139,10 @@ Your shell refuses any other command.
 - Before you run a heredoc, check that no line of the text is exactly the
   closing word. If one is, use another word that the text does not hold, still
   in single quotes. Why: the shell would run the lines after it.
+- Put free text on a command line in single quotes: the paths of `--paths`, and
+  the reason of `stop`. The text itself holds no single quote.
+  Leave a single quote out of a reason.
+  When a path holds a single quote, show it to the user and ask.
 - Never redirect a command's output to a file. Why: your shell may not block
   it, and you write no file.
 
@@ -465,9 +469,9 @@ a hung command.
 |---|---|
 | "add #793", "also ship 793" | `python3 ~/.bir/kit/scripts/sprint.py add <sprint-id> 793`. The script says why a story cannot join, and what fixes it |
 | "drop #793", once the run began | `python3 ~/.bir/kit/scripts/sprint.py drop <sprint-id> 793` at once. Then ask the user to stop the story's session, if one runs |
-| "drop #793", before the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"`, then *To start again*, in *A blocked reader*. The old sprint gets no more results (*The readers*) |
-| stop the sprint, once the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"` |
-| stop the sprint, before the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"`. Start nothing more, and give that sprint no more results (*The readers*). Say that a later run needs a new sprint id |
+| "drop #793", before the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> '<reason>'`, then *To start again*, in *A blocked reader*. The old sprint gets no more results (*The readers*) |
+| stop the sprint, once the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> '<reason>'` |
+| stop the sprint, before the run began | `python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> '<reason>'`. Start nothing more, and give that sprint no more results (*The readers*). Say that a later run needs a new sprint id |
 
 **A dropped story's session** may still run.
 The script refuses its late report. That is expected: do nothing.

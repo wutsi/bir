@@ -102,6 +102,9 @@ The user asks you to ship such a story once they decide.
 A story dropped for a block is queued again.
 A verification the user gave up is not started again.
 
+A story dropped while its deployer ran may already be merged.
+Tell the user to check its pull request.
+
 **If `state.json` is missing**, an older bir ran that sprint.
 Start a new sprint with the ids its `run.md` names as unfinished.
 

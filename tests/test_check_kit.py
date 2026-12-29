@@ -856,7 +856,7 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("once the run began", row)
         for request in ('"drop #793"', "stop the sprint"):
             row = next(line for line in rows if f"{request}, before the run began" in line)
-            self.assertIn('`python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> "<reason>"`', row)
+            self.assertIn('`python3 ~/.bir/kit/scripts/sprint.py stop <sprint-id> \'<reason>\'`', row)
             self.assertIn("*To start again*" if "drop" in request else "Start nothing more", row)
         self.assertIn("never resume it", self.steps_section("The readers"))
         self.assertIn("First stop the old sprint", self.steps_section("A blocked reader"))
@@ -875,6 +875,22 @@ class CheckKitTest(unittest.TestCase):
         script = self.steps_section("The script")
         self.assertIn("no line of the text is exactly the closing word", script)
         self.assertRegex(script, r"another word that the text does not hold, still in single quotes")
+
+    def test_free_text_on_a_command_line_is_in_single_quotes(self):
+        script = self.steps_section("The script")
+        self.assertRegex(script, r"free text on a command line in single quotes: [^.]*`--paths`[^.]*`stop`")
+        self.assertRegex(script, r"Leave a single quote out of a reason")
+        self.assertRegex(script, r"path holds a single quote, show it to the user and ask")
+        for name in self.SPRINT:
+            text = (BIR / name).read_text()
+            self.assertNotIn('"<reason>"', text, name)
+            self.assertNotRegex(text, r"--paths (?!'<paths>')<|--paths \"", name)
+            self.assertNotRegex(text, r"sprint\.py stop <sprint-id> (?!'<reason>')", name)
+
+    def test_the_run_file_warns_of_a_merge_after_a_drop(self):
+        text = self.flat("kit/playbooks/ship-sprint/run-file.md")
+        self.assertRegex(text, r"dropped while its deployer ran may already be merged")
+        self.assertRegex(text, r"[Tt]ell the user to check its pull request")
 
     def test_a_sprint_checks_the_harness_before_a_start_and_a_resume(self):
         checks = self.steps_section("Preconditions")

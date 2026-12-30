@@ -828,7 +828,7 @@
   paths, flow or signatures — the story groomed first is the blocker. A plan never fixes an ordered identifier the
   default branch may take first (a migration version): it names the next free one when implemented.
 
-## Unreleased
+## v0.4.30
 
 - **A sprint no longer stalls on an unanswered gate.** Every `GATE: question` line now carries the agent's
   recommendation (`→ recommended: …`), or `→ wait: …` for what only the user can settle (a credential, an irreversible

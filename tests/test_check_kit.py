@@ -592,6 +592,31 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("`GATE: approval`", agent)
         self.assertIn("`GATE: question`", agent)
 
+    def test_every_agent_is_in_the_rules_and_decisions_tables(self):
+        agents = {p.stem for p in (BIR / "kit/agents").glob("*.md")} - {"README"}
+        rules = (BIR / "kit/references/README.md").read_text()
+        rules = rules[rules.index("## Rules per agent"):]
+        rules = rules[:rules.index("\n## ", 1)]
+        for agent in sorted(agents):
+            self.assertIn(f"| `{agent}` |", rules, agent)
+        workflow = (BIR / "kit/WORKFLOW.md").read_text()
+        decisions = workflow[workflow.index("## Decisions"):]
+        decisions = decisions[:decisions.index("\n## ", 1)]
+        for agent in sorted(agents):
+            self.assertIn(f"`{agent}`", decisions, agent)
+
+    def test_every_agent_prompt_is_in_tight_files(self):
+        agents = [p for p in sorted((BIR / "kit/agents").glob("*.md")) if p.name != "README.md"]
+        self.assertTrue(agents)
+        for path in agents:
+            self.assertIn(f"kit/agents/{path.name}", check_kit.TIGHT_FILES, path.name)
+
+    def test_the_presenter_comments_only_to_publish_an_approved_video(self):
+        agent = self.flat("kit/agents/presenter.md")
+        self.assertIn("comment on an issue only to publish an approved video", agent)
+        workflow = self.flat("kit/WORKFLOW.md")
+        self.assertIn("comments only to publish an approved video", workflow)
+
     def test_the_developer_finds_the_start_point_with_the_script(self):
         skill = (BIR / "kit/skills/bir-implement/SKILL.md").read_text()
         section = skill[skill.index("## The start point"):skill.index("## Where to start")]

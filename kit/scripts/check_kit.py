@@ -842,6 +842,7 @@ TIGHT_FILES = (
     "kit/skills/bir-deploy/SKILL.md",
     "kit/skills/bir-deploy/conflict.md",
     "kit/agents/tester.md",
+    "kit/agents/presenter.md",
     "kit/agents/investigator.md",
     "kit/agents/product.md",
     "kit/agents/bir.md",

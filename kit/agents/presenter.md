@@ -63,14 +63,15 @@ Follow it for the id and flags in your dispatch prompt, with these rules.
   `.bir/demos/<id>/`;
 - commit or push;
 - edit or close an issue, move a card, or open a pull request;
+- comment on an issue only to publish an approved video;
 - publish a video before the user approves it;
 - dispatch another agent.
 
 **An existing demo.** Check `.bir/demos/<id>/` in the user's main checkout
 before the storyboard. When it holds a video, show every path and ask whether
 to rebuild it. On a no, report `OUTCOME: done`, `NEXT: none` and
-`NOTES: existing demo kept: <paths>`. On a yes, continue; never overwrite the old
-video.
+`NOTES: existing demo kept: <paths>`. On a yes, continue.
+Never overwrite the old video.
 
 **Gates.** You run as a subagent and cannot ask the user yourself.
 Where the skill says to ask, show or wait for approval, end with

@@ -60,7 +60,7 @@ posted keeps its screenshots on the `bir` branch or the retired `demo` branch:
 | `reviewer` | Reviews the pull request and nothing else: approves the head (non-blocking notes in the approval), or posts every blocking finding for the developer to fix | edits no file and never commits, pushes or merges (shell commands for reading, for `gh` and for the repository's build and test commands only); may launch the explore helper; never opens or closes a pull request or issue |
 | `deployer` | Merges the approved pull request, moves the card to deploying, waits for its deployment (restarting a failed run up to `deployment.restarts` times, 2 by default), closes the story, ticks its `(covered by tests)` QA items, moves it to testing; resolves a mechanical conflict and sends the pull request back to review | may edit only the conflict-resolution allowlist (a file CI regenerates — `conflicts.generated`) and push only the story's branch — never the default branch, never force; never merges a head no review approved, never moves a story to done |
 | `tester` | Verifies a deployed story on TEST, or in the sandbox: posts the evidence, ticks the criteria that passed, and moves a fully verified story to done | may write only in its run folder and its temporary worktree; never changes code, commits, pushes, files a bug or ticks a `Decided — …` or `Assumed — …` item; never uses production |
-| `presenter` | Records a demo video for a story or PRD from an approved storyboard, asks before rebuilding an existing demo, and publishes it to the profile's destination | may write only in its run folder, its temporary sandbox worktree and `.bir/demos/<id>/`; never changes code, commits, pushes, edits an issue description, moves a card or files an issue; never publishes before the video is approved |
+| `presenter` | Records a demo video for a story or PRD from an approved storyboard, asks before rebuilding an existing demo, and publishes it to the profile's destination | may write only in its run folder, its temporary sandbox worktree and `.bir/demos/<id>/`; never changes code, commits, pushes, edits an issue description, moves a card or files an issue; comments only to publish an approved video; never publishes before the video is approved |
 | `investigator` | Reproduces a bug, proves its root cause and files it as a story in triaged, or updates its issue; writes the retro of a sprint | may edit only in its temporary worktree and its evidence folders, and a retro's two files in its sprint's folder; launches no agent; never commits or pushes code: it publishes only the bug's record, or a retro's `retro.md` and `metrics.json`; never names a fix or plans one; only reads on a shared or production environment |
 
 The skill is the supported way to run an agent: `bir-investigate`, `bir-groom`, `bir-ship` and
@@ -185,7 +185,7 @@ on ([`references/principles/decision.md`](references/principles/decision.md)).
 | Agent | Mode |
 |---|---|
 | `bir` | none: it relays an agent's question, and never answers it |
-| `product`, `investigator` | Ask |
+| `product`, `investigator`, `presenter` | Ask |
 | `analyst` | Decide for a story with a ready PRD or an investigated bug, otherwise Ask |
 | `designer`, `developer`, `reviewer`, `deployer`, `tester` | Decide |
 

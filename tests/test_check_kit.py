@@ -569,6 +569,29 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("`NEXT: plan unchanged`", section)
         self.assertIn("`OUTCOME: blocked`", section)
 
+    def test_bir_routes_a_demo_to_the_presenter(self):
+        text = (BIR / "kit/agents/bir.md").read_text()
+        self.assertIn("| a demo video of a story or PRD | *Demo a story* |", text)
+        self.assertNotIn("- `bir-prototype`, `bir-verify`, `bir-demo`;", text)
+        section = self.agent_section("bir", "Demo a story")
+        self.assertIn("Dispatch the `presenter` for `demo <id>`", section)
+        self.assertIn("`GATE: question`", section)
+        self.assertIn("`GATE: approval`", section)
+        self.assertIn("`OUTCOME: blocked`", section)
+        self.assertIn("`.bir/demos/<id>/`", section)
+
+    def test_the_presenter_checks_existing_demos_before_recording(self):
+        skill = self.flat("kit/skills/bir-demo/SKILL.md")
+        self.assertIn("The `presenter` agent follows it", skill)
+        self.assertIn("**An existing demo.**", skill)
+        self.assertIn("whether to rebuild", skill)
+        self.assertIn("never overwriting an old one", skill)
+        agent = self.flat("kit/agents/presenter.md")
+        self.assertIn("~/.bir/kit/skills/bir-demo/SKILL.md", agent)
+        self.assertIn("existing demo kept", agent)
+        self.assertIn("`GATE: approval`", agent)
+        self.assertIn("`GATE: question`", agent)
+
     def test_the_developer_finds_the_start_point_with_the_script(self):
         skill = (BIR / "kit/skills/bir-implement/SKILL.md").read_text()
         section = skill[skill.index("## The start point"):skill.index("## Where to start")]
@@ -1190,11 +1213,6 @@ class CheckKitTest(unittest.TestCase):
         found = [f for f in self.findings() if "the demo was removed" in f]
         self.assertEqual([f".agents/project-profile.yaml: `environment.sandbox.{key}` is no longer a setting: the demo "
                           "was removed; delete it" for key in ("auto", "image")], found)
-
-    def test_a_presenter_model_in_the_profile_is_flagged(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "    presenter: sonnet\n")
-        self.assertIn(".agents/project-profile.yaml: agent_models.claude.presenter names the removed presenter agent: "
-                      "delete it", self.findings())
 
     def test_a_project_that_ignores_its_records_is_clean(self):
         self.write(".gitignore", ".bir/\n")

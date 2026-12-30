@@ -211,7 +211,7 @@ def check_obsolete_qa_block(root: Path, project: Path) -> list[str]:
 
 # Agents the kit once had, and what became of each. A project copy of one still claims its old dispatch, and a harness
 # may pick it; a profile model for one sets nothing.
-RETIRED_AGENTS = {"presenter": "was removed (`bir-verify` checks a story)"}
+RETIRED_AGENTS = {}
 RENAMED_AGENTS = {"product-manager": "product"}
 
 

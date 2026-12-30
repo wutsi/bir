@@ -12,12 +12,20 @@ You dispatch no agent.
 You change no code, tick nothing and move no story.
 A demo is not evidence: `bir-verify` gives that.
 
-**Only the user starts this skill.**
-If another skill, an agent or a dispatch prompt sent you here, stop and say so.
+**Only the user starts this skill, with one exception.**
+The `presenter` agent follows it when `bir` dispatches it, and
+`~/.bir/kit/agents/presenter.md` says what differs for it.
+If another skill, another agent or a dispatch prompt sent you here, stop and say
+so.
 
 **Argument:** `$ARGUMENTS` is one `PRD-NNN` or one story id (`42` or `#42`),
 with an optional `--env`, `--viewport` and `--publish`.
 If the id is missing, ask for it. Never guess it.
+
+**An existing demo.** Look in `.bir/demos/<id>/` in the user's main checkout
+for `.mp4` and `.webm` files. When any exist, show every path and ask whether
+to rebuild. Keep them on a no, and stop. On a yes, record a new file, never
+overwriting an old one (*6. Show it*).
 
 ## Inputs
 
@@ -287,6 +295,8 @@ Environment: <name>, <date>
 - the stories left out;
 - the data left on test.
 
+When the user kept an existing demo, report its path and stop.
+
 Then delete `<run>`.
 Keep the video in `.bir/demos/`.
 
@@ -296,6 +306,7 @@ Keep the video in `.bir/demos/`.
   its publication.
 - The video is in `.bir/demos/<id>/`, and at its destination, or the user knows
   why not.
+- Or the user kept an existing demo, and its path is reported.
 - Nothing else changed on GitHub, and nothing in the user's working tree but
   that file.
 - Every session and process you started is stopped, and the worktree is removed.

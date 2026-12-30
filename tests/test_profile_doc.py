@@ -92,6 +92,21 @@ class ProfileDocTest(unittest.TestCase):
         self.assertIn("environment.<name>.urls", schema_paths(schema))
         self.assertIn("environment.<name>.personas.<name>.auth.type", schema_paths(schema))
 
+    def test_environment_requires_env_is_a_list_of_upper_case_names(self):
+        schema = json.loads(SCHEMA.read_text())
+        env = schema["$defs"]["environment"]["properties"]["requires"]["properties"]["env"]
+        self.assertEqual("array", env["type"])
+        self.assertEqual("string", env["items"]["type"])
+        pattern = re.compile(env["items"]["pattern"])
+        self.assertTrue(pattern.fullmatch("QA_SECRET"))
+        self.assertTrue(pattern.fullmatch("INBOX_URL_2"))
+        for value in ("qa_secret", "1_TOKEN", "QA-SECRET", "QA SECRET", ""):
+            self.assertIsNone(pattern.fullmatch(value), value)
+        self.assertIn("environment.<name>.requires", schema_paths(schema))
+        self.assertIn("environment.<name>.requires.env", schema_paths(schema))
+        self.assertIn("environment.<name>.requires.env", documented(PAGE.read_text()))
+        self.assertIn("requires:", TEMPLATE.read_text())
+
     def test_every_setting_is_documented(self):
         paths = schema_paths(json.loads(SCHEMA.read_text()))
         page = PAGE.read_text() if PAGE.exists() else ""

@@ -7,6 +7,14 @@ description: Use when the user says `bir-ship <story-id>` — take one groomed s
 
 A step of the workflow: `bir-prd` → `bir-slice` → `bir-groom` → **`bir-ship`**.
 
+**Before a ship**, the *Ship a story* steps run the environment preflight:
+`python3 ~/.bir/kit/scripts/preflight.py <story-id>`.
+It reads the readiness `bir doctor <project>` reports.
+When the environment is not ready, they name the missing variables and ask the
+user whether to stop or continue.
+A story whose every criterion is covered by tests, and that is not a bug,
+needs no environment and skips the check.
+
 **Arguments:** `$ARGUMENTS` is one of:
 
 | You say | It runs |

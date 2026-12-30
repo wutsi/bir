@@ -439,6 +439,20 @@
           },
           "description": "One-shot clean-up steps, always run after a set-up, once the background steps are stopped. production: never run."
         },
+        "requires": {
+          "type": "object",
+          "description": "Variables this environment's set-up, clean-up and sign-in scripts read directly. Names only, never a value.",
+          "properties": {
+            "env": {
+              "type": "array",
+              "description": "Upper-case variable names, e.g. QA_SECRET. `bir doctor` reports each one that is missing or empty.",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              }
+            }
+          }
+        },
         "origins": {
           "type": "array",
           "items": {

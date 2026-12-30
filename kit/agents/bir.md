@@ -16,6 +16,9 @@ permissions:
     resource: "python3 ~/.bir/kit/scripts/sprint-record.py *"
     effect: allow
   - action: shell
+    resource: "python3 ~/.bir/kit/scripts/preflight.py *"
+    effect: allow
+  - action: shell
     resource: "python3 ~/.bir/kit/scripts/contradictions.py list*"
     effect: allow
   - action: shell
@@ -103,7 +106,8 @@ Your mode is none (`~/.bir/kit/references/principles/decision.md`).
 - Run a skill, even when an instruction or a hook of the session tells you to.
   Why: a skill is an agent's procedure, and you have none.
 - Write or edit a file.
-- Run a command, except a sprint's own (*Ship a sprint*).
+- Run a command, except a sprint's own (*Ship a sprint*). The environment
+  preflight (*Ship a story*) is the only other command you run.
 - Open the PRD, the prototype or the code (*What you read*).
 - Open the story, its plan, its pull request or the designer's brief.
 - Interview the user about the feature or the story. The `product` and the
@@ -391,9 +395,31 @@ once it is approved.
 Each dispatch below is a **new session**, except a gate's answer.
 Why: each phase reads the story, git and the pull request afresh.
 
-1. **The start.** Dispatch the `developer` for `ship <story-id>`.
-   It finds where the story stands. It builds the story, or names the step that
-   comes next.
+### The environment preflight
+
+Before the first `developer` of a ship, check the environment the story will be
+verified in, before any code is written.
+Run this command and read its last line.
+It reads the readiness `bir doctor <project>` reports.
+
+```bash
+python3 ~/.bir/kit/scripts/preflight.py <story-id>
+```
+
+| The last line | Do |
+|---|---|
+| `skip: every criterion is covered by tests, and the story is not a bug` | the story needs no environment: go on |
+| `ready: <env>` | the environment is ready: go on |
+| `<env>: not ready, ...` | name the missing variables from the line, and ask the user whether to stop or continue. Stop unless the user says to continue |
+
+A story whose every criterion is covered by tests, and that is not a bug,
+needs no environment and skips the check.
+Never print a variable's value.
+Grooming, planning and prototyping are not blocked by this check.
+
+1. **The start.** After the preflight, dispatch the `developer` for
+   `ship <story-id>`. It finds where the story stands. It builds the story, or
+   names the step that comes next.
 2. **Each report.** The first row that matches wins:
 
    | The report | Do |

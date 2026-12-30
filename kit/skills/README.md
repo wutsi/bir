@@ -15,7 +15,7 @@ Fourteen skills ship with this repository. These are the words a user types:
 | `bir-deploy <pr-number>` | [`bir-deploy`](bir-deploy/SKILL.md) | `bir-story`'s `merge` mode: the `deployer` |
 | `bir-ship <story-id>` | [`bir-ship`](bir-ship/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `developer`, the `reviewer`, the `deployer` and the `tester` |
 | `bir-verify <story-id> [--env <name>] [--dry-run]` | [`bir-verify`](bir-verify/SKILL.md) | its own procedure: a verdict and its evidence for each acceptance criterion, as a comment on the story |
-| `bir-demo <PRD-NNN or story-id> [--env <name>] [--viewport <name>] [--publish <where>]` | [`bir-demo`](bir-demo/SKILL.md) | its own procedure: a short captioned video for stakeholders, published once you approved it |
+| `bir-demo <PRD-NNN or story-id> [--env <name>] [--viewport <name>] [--publish <where>]` | [`bir-demo`](bir-demo/SKILL.md) | `bir` dispatches `presenter`; its own procedure: a short captioned video for stakeholders, published once you approved it |
 | `bir-retro [<sprint-id>]` | [`bir-retro`](bir-retro/SKILL.md) | its own procedure: the retro of a finished sprint |
 | `bir-align [<file>…]` | [`bir-align`](bir-align/SKILL.md) | the steps of the [`bir`](../agents/bir.md) agent: the `product`, the `designer` and the `developer` align their documents with the code |
 
@@ -44,7 +44,7 @@ directory, so an edit here is live at once.
 | [`bir-investigate`](bir-investigate/SKILL.md) | understanding **one bug** before anyone fixes it | `investigator` |
 | [`bir-prototype`](bir-prototype/SKILL.md) | seeing and approving the UI of **one PRD or story** before its plan | no agent |
 | [`bir-verify`](bir-verify/SKILL.md) | proving that **one** story or bug fix meets its acceptance criteria | no agent |
-| [`bir-demo`](bir-demo/SKILL.md) | showing stakeholders **one feature or story** that works | no agent |
+| [`bir-demo`](bir-demo/SKILL.md) | showing stakeholders **one feature or story** that works | `presenter`, when `bir` dispatches it |
 | [`bir-align`](bir-align/SKILL.md) | the **project documents** may no longer match the code | `product`, `designer` and `developer`, each for its own files |
 
 What each one does:
@@ -135,6 +135,8 @@ What each one does:
   - It ticks, moves and files nothing. The `tester` agent follows it in
     `bir-ship`, then ticks and moves the story itself.
 - **`bir-demo`**
+  - It checks `.bir/demos/<id>/` first and asks whether to rebuild an existing
+    video.
   - It writes a storyboard: the problem, a few scenes, the result. It stops at
     the user's approval.
   - It records on test, or in the sandbox when test is not usable. `--env`

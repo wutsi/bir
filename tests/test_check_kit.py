@@ -569,6 +569,54 @@ class CheckKitTest(unittest.TestCase):
         self.assertIn("`NEXT: plan unchanged`", section)
         self.assertIn("`OUTCOME: blocked`", section)
 
+    def test_bir_routes_a_demo_to_the_presenter(self):
+        text = (BIR / "kit/agents/bir.md").read_text()
+        self.assertIn("| a demo video of a story or PRD | *Demo a story* |", text)
+        self.assertNotIn("- `bir-prototype`, `bir-verify`, `bir-demo`;", text)
+        section = self.agent_section("bir", "Demo a story")
+        self.assertIn("Dispatch the `presenter` for `demo <id>`", section)
+        self.assertIn("`GATE: question`", section)
+        self.assertIn("`GATE: approval`", section)
+        self.assertIn("`OUTCOME: blocked`", section)
+        self.assertIn("`.bir/demos/<id>/`", section)
+
+    def test_the_presenter_checks_existing_demos_before_recording(self):
+        skill = self.flat("kit/skills/bir-demo/SKILL.md")
+        self.assertIn("The `presenter` agent follows it", skill)
+        self.assertIn("**An existing demo.**", skill)
+        self.assertIn("whether to rebuild", skill)
+        self.assertIn("never overwriting an old one", skill)
+        agent = self.flat("kit/agents/presenter.md")
+        self.assertIn("~/.bir/kit/skills/bir-demo/SKILL.md", agent)
+        self.assertIn("existing demo kept", agent)
+        self.assertIn("`GATE: approval`", agent)
+        self.assertIn("`GATE: question`", agent)
+
+    def test_every_agent_is_in_the_rules_and_decisions_tables(self):
+        agents = {p.stem for p in (BIR / "kit/agents").glob("*.md")} - {"README"}
+        rules = (BIR / "kit/references/README.md").read_text()
+        rules = rules[rules.index("## Rules per agent"):]
+        rules = rules[:rules.index("\n## ", 1)]
+        for agent in sorted(agents):
+            self.assertIn(f"| `{agent}` |", rules, agent)
+        workflow = (BIR / "kit/WORKFLOW.md").read_text()
+        decisions = workflow[workflow.index("## Decisions"):]
+        decisions = decisions[:decisions.index("\n## ", 1)]
+        for agent in sorted(agents):
+            self.assertIn(f"`{agent}`", decisions, agent)
+
+    def test_every_agent_prompt_is_in_tight_files(self):
+        agents = [p for p in sorted((BIR / "kit/agents").glob("*.md")) if p.name != "README.md"]
+        self.assertTrue(agents)
+        for path in agents:
+            self.assertIn(f"kit/agents/{path.name}", check_kit.TIGHT_FILES, path.name)
+
+    def test_the_presenter_comments_only_to_publish_an_approved_video(self):
+        agent = self.flat("kit/agents/presenter.md")
+        self.assertIn("comment on an issue only to publish an approved video", agent)
+        workflow = self.flat("kit/WORKFLOW.md")
+        self.assertIn("comments only to publish an approved video", workflow)
+
     def test_the_developer_finds_the_start_point_with_the_script(self):
         skill = (BIR / "kit/skills/bir-implement/SKILL.md").read_text()
         section = skill[skill.index("## The start point"):skill.index("## Where to start")]
@@ -1191,11 +1239,6 @@ class CheckKitTest(unittest.TestCase):
         self.assertEqual([f".agents/project-profile.yaml: `environment.sandbox.{key}` is no longer a setting: the demo "
                           "was removed; delete it" for key in ("auto", "image")], found)
 
-    def test_a_presenter_model_in_the_profile_is_flagged(self):
-        self.write(".agents/project-profile.yaml", PROFILE + "    presenter: sonnet\n")
-        self.assertIn(".agents/project-profile.yaml: agent_models.claude.presenter names the removed presenter agent: "
-                      "delete it", self.findings())
-
     def test_a_project_that_ignores_its_records_is_clean(self):
         self.write(".gitignore", ".bir/\n")
         self._git_project()
@@ -1242,7 +1285,7 @@ class CheckKitTest(unittest.TestCase):
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
             ("kit/LIFECYCLE.md", "**Evidence on request, with `bir-verify`:**"),
-            ("kit/agents/README.md", "The nine agent definitions"),
+            ("kit/agents/README.md", "The ten agent definitions"),
         ):
             with self.subTest(file=name):
                 path = BIR / name

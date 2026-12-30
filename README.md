@@ -21,6 +21,7 @@ New to bir? [How the bir agents ship software](https://wutsi.github.io/bir/artif
 | 🛡️ **reviewer** | Reviews the PR |
 | 🚀 **deployer** | Merges the PR and makes sure it deploys |
 | 🧪 **tester** | Checks each shipped story against its acceptance criteria |
+| 🎬 **presenter** | Records a demo video for a story or PRD |
 | 🔬 **investigator** | Finds the root cause of a bug and files it with its evidence |
 
 ```
@@ -42,6 +43,9 @@ bir update
 
 To specify a feature, start the `bir` agent in your project's folder (`claude --agent bir`, or pick it in OpenCode) and
 describe it in your own words. It creates the PRD and its prototype, then its stories, grooms them one at a time, and ships each one when you say so. Describe a bug to it, and it has the root cause found and filed.
+
+Ask `bir` for a demo video of a story or PRD. It asks before rebuilding an
+existing demo.
 
 To ship every Ready story, ask `bir` to `ship the sprint`. You can also name the stories.
 
@@ -89,7 +93,7 @@ Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFE
 ```
 bir/
 ├── kit/                      the kit installed at ~/.bir/kit and shared by every project
-│   ├── agents/               the nine agents, one harness-neutral prompt each
+│   ├── agents/               the ten agents, one harness-neutral prompt each
 │   ├── skills/               the skills you call: bir-prd, bir-slice, bir-investigate, bir-prototype, bir-groom, bir-implement, bir-review, bir-deploy, bir-verify, bir-demo, bir-story, bir-ship, bir-retro, bir-align
 │   ├── playbooks/            the steps an agent reads when it needs them: a sprint (ship-sprint), the app under test (environment)
 │   ├── references/           the rules the agents follow

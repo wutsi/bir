@@ -541,8 +541,9 @@ Then:
   bug once the bug is filed:
   `gh issue edit <dependent> --add-blocked-by <bug>`;
 - each dependent of a failed story that carried on;
-- the epics, with their child progress. When every story of one is done, suggest
-  `bir-demo PRD-NNN`, to type in a session without `bir`. Never start it;
+- the epics, with their child progress. When every story of one is done, ask
+  the user whether to record a demo (`demo PRD-NNN`); follow *Demo a story* on
+  a yes. Never start it without one;
 - the stories skipped, deferred or dropped, and why (a dependent names the story
   it was dropped with);
 - the leftover work;

@@ -156,6 +156,10 @@ conflicts:
 #   # `test` and `production` use the same settings. `bir-investigate` and `bir-verify` read their urls, origins and personas.
 #   test:
 #     urls: { app: "${APP_TEST_URL}" }
+#     # Optional: variables the test scripts read directly, names only, never a value.
+#     # `bir doctor` reports each one missing or empty, and what the gap blocks.
+#     requires:
+#       env: [QA_SECRET, INBOX_URL, INBOX_PASSWORD]
 #     # Optional: the data of a story's checks, created and removed once per story by `bir-verify` and the `tester`.
 #     # before:                    # first remove what an interrupted run left
 #     #   - run: "make qa-seed STORY={story}"

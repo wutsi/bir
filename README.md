@@ -74,6 +74,11 @@ bir-align                  → your four documents compared with the code, and t
 
 Each step ends with the next command. Walkthrough: [`kit/LIFECYCLE.md`](kit/LIFECYCLE.md) · Reference: [`kit/WORKFLOW.md`](kit/WORKFLOW.md)
 
+Declare the environment variables a project's scripts read under
+`environment.<name>.requires.env` in its profile. `bir doctor .` reports every
+missing or empty variable of each environment, and what the gap blocks, never
+a value. Shipping checks that environment before any code is written.
+
 ## Coding agents
 
 <p style="text-align: center;">
@@ -98,7 +103,7 @@ bir/
 │   ├── playbooks/            the steps an agent reads when it needs them: a sprint (ship-sprint), the app under test (environment)
 │   ├── references/           the rules the agents follow
 │   │   └── engineering/      coding, API and data, security, privacy, tenancy, operations, web
-│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify, bir-investigate and bir-demo use), demo-video.py (records bir-demo's video), sprint.py (a sprint's queue and lanes), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch), sprint-record.py (a sprint's records, without a path to give), contradictions.py (where a project document and the code disagree)
+│   ├── scripts/              check_kit.py (kit and project checks), gh-board.sh (board snapshot), app-run.py (the app and browser sessions bir-verify, bir-investigate and bir-demo use), demo-video.py (records bir-demo's video), sprint.py (a sprint's queue and lanes), sprint-log.sh (sprint events), sprint-retro.py (a sprint's facts for its retro), record.py (records on the bir branch), sprint-record.py (a sprint's records, without a path to give), contradictions.py (where a project document and the code disagree), preflight.py (the environment check before a ship)
 │   ├── LIFECYCLE.md          the walkthrough, from idea to done
 │   ├── WORKFLOW.md           the reference: board, permissions, review loop, which rules win
 │   ├── agent-report.md       the report every agent ends with

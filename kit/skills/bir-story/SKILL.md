@@ -276,6 +276,14 @@ Follow `~/.bir/kit/agents/bir.md` from its *Ship a story* to its end, as the
 `bir` agent would.
 It owns the dispatches, the gates and the routing.
 
+Before the first `developer`, the environment preflight runs:
+`python3 ~/.bir/kit/scripts/preflight.py <story-id>`.
+It reads the readiness `bir doctor <project>` reports.
+When the environment is not ready, name the missing variables and ask the user
+whether to stop or continue.
+A story whose every criterion is covered by tests, and that is not a bug,
+needs no environment and skips the check.
+
 - Pass `--to-review` on. The chain then ends at the reviewer's approval: report
   `OUTCOME: staged`, with `PR` and the story's `STATUS`.
 - For what is left to the user, add what *Your QA* names.

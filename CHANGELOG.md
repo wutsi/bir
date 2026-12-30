@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **An environment declares the variables it requires, and doctor checks
+  them.** Set `environment.<name>.requires.env` to names only, in upper case.
+  `bir doctor` combines them with the environment's `${NAME}` variables and
+  reports each missing or empty one once, with what it blocks. It never prints
+  a value. Profiles without `requires` keep their findings.
+  `bir-ship`, `bir-story ship` and the `bir` agent check the environment a
+  story needs before the `developer` starts. When it is not ready they name the
+  missing variables and ask whether to stop or continue. A story covered by
+  tests, and not a bug, skips the check.
+
 ## v0.4.30
 
 - **A sprint no longer stalls on an unanswered gate.** Every `GATE: question` line now carries the agent's

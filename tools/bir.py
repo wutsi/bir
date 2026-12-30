@@ -23,7 +23,8 @@ Commands (`--version` prints the kit version, `bir X.Y.Z`):
   copy saved first.
 - `uninstall` — removes what the install created, and nothing else; with it the `bir` command `install.sh` wrote.
 - `doctor [project]` — the kit version, what is installed and current, the third-party skills and tools the agents
-  need, `gh` and `git` and the `gh` login, and, given a project, the kit check on it (`kit/scripts/check_kit.py`).
+  need, `gh` and `git` and the `gh` login, and, given a project, the kit check on it (`kit/scripts/check_kit.py`),
+  including each environment's variable readiness, never a variable's value.
 - `init <project>` — writes `.agents/project-profile.yaml` from the template, and the `AGENTS.md` / `CLAUDE.md`
   instructions pair, where missing; ignores `.bir/` (bir's records), and leaves the `bir` branch and the
   retired `demo` branch out of the clone's fetches.
@@ -799,6 +800,9 @@ def doctor(project: Path | None) -> int:
         findings = check_kit.main(project.resolve(), BIR)
         for finding in findings:
             print(f"project: {finding}")
+        for env, status in check_kit.environment_requirements(project.resolve()).items():
+            if not status["missing"]:
+                print(f"project: {env}: ready")
         print(f"project: {project.resolve()} — " + ("clean" if not findings else f"{len(findings)} findings"))
         problems += len(findings)
     return 1 if problems else 0

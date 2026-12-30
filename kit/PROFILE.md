@@ -307,6 +307,25 @@ data of a story's checks.
 
 These steps never run on production.
 
+`environment.<name>.requires.env` lists the variables an environment's own
+scripts read directly, by name only.
+It is optional, for any environment.
+A name is upper case, such as `QA_SECRET`, never a value.
+`bir doctor` combines these names with the `${NAME}` variables used in the
+same environment.
+It reports each missing or empty variable once, and what the gap blocks.
+For example:
+`test: not ready, 3 variables missing (QA_SECRET, INBOX_URL, INBOX_PASSWORD): stories cannot be verified there`.
+It never prints a value.
+
+Before `bir-ship`, `bir-story ship` or the `bir` agent starts the `developer`,
+they check the environment the story will be verified in.
+When it is not ready, they name the missing variables and ask you whether to
+stop or continue.
+A story whose every criterion is covered by tests, and that is not a bug,
+needs no environment and skips the check.
+Grooming, planning and prototyping are not blocked.
+
 The table's `<name>` is one of `sandbox`, `test` or `production`.
 The template's commented `environment` block is a complete `sandbox` example.
 
@@ -325,6 +344,8 @@ The template's commented `environment` block is a complete `sandbox` example.
 | `environment.<name>.after` | list | no | — | Clean-up steps, always run after a set-up, once the background steps are stopped. Never run in `production`. |
 | `environment.<name>.after[].run` | string | yes | — | A shell command; same placeholders as `environment.<name>.before[].run`. |
 | `environment.<name>.after[].timeout` | integer ≥ 1, seconds | no | `600` | How long it may run. |
+| `environment.<name>.requires` | object | no | — | Variables the environment's own scripts read directly. Names only, never a value. |
+| `environment.<name>.requires.env` | list of variable names | no | — | Upper-case variable names the environment needs, e.g. `[QA_SECRET, INBOX_URL]`. `bir doctor` reports each missing or empty one. |
 | `environment.<name>.origins` | list of origins | no | — | Other origins the app loads from (its API, a CDN, an identity provider). The browser reaches only these and `environment.<name>.urls`. |
 | `environment.<name>.personas` | map | no | — | The roles a plan's QA scripts act as. Each uses the environment's own test account, never a person's. |
 | `environment.<name>.personas.<name>` | object | — | — | One role, named as the scripts name it (`guest`, `member`, `admin`). |

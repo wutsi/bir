@@ -461,6 +461,71 @@ class CheckKitTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertEqual([], self.findings())
 
+    def test_environment_requires_reports_each_missing_variable_once(self):
+        self.write(".agents/project-profile.yaml", PROFILE + """
+environment:
+  test:
+    urls:
+      app: "${BIR_TEST_URL}"
+    requires:
+      env: [QA_SECRET, INBOX_URL, INBOX_URL]
+""")
+        with mock.patch.dict(os.environ, {"BIR_TEST_URL": "https://test.example.com", "QA_SECRET": ""}, clear=True):
+            found = self.findings()
+        expected = (".agents/project-profile.yaml: test: not ready, 2 variables missing (QA_SECRET, INBOX_URL): "
+                    "stories cannot be verified there")
+        self.assertIn(expected, found)
+        self.assertEqual(1, sum("QA_SECRET" in f for f in found))
+        self.assertNotIn("https://test.example.com", "\n".join(found))
+
+    def test_environment_requires_combines_the_environment_variables(self):
+        self.write(".agents/project-profile.yaml", PROFILE + """
+environment:
+  test:
+    requires:
+      env: [QA_SECRET]
+    urls:
+      app: "${BIR_TEST_URL}"
+""")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertIn(
+                ".agents/project-profile.yaml: test: not ready, 2 variables missing (QA_SECRET, BIR_TEST_URL): "
+                "stories cannot be verified there",
+                self.findings(),
+            )
+
+    def test_environment_requires_rejects_a_lowercase_name(self):
+        self.write(".agents/project-profile.yaml", PROFILE + """
+environment:
+  test:
+    requires:
+      env: [qa_secret]
+""")
+        self.assertTrue(any("environment.test.requires.env" in f and "not an upper-case variable name" in f
+                            for f in self.findings()))
+
+    def test_an_environment_without_requires_keeps_today_s_findings(self):
+        self.write(".agents/project-profile.yaml", PROFILE + """
+environment:
+  test:
+    urls:
+      app: "${BIR_TEST_URL}"
+""")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            found = self.findings()
+        self.assertIn(".agents/project-profile.yaml: ${BIR_TEST_URL} is not set in the environment", found)
+        self.assertFalse(any("not ready" in f for f in found))
+
+    def test_a_ready_environment_has_no_readiness_finding(self):
+        self.write(".agents/project-profile.yaml", PROFILE + """
+environment:
+  test:
+    requires:
+      env: [QA_SECRET, INBOX_URL]
+""")
+        with mock.patch.dict(os.environ, {"QA_SECRET": "a", "INBOX_URL": "b"}, clear=True):
+            self.assertEqual([], check_kit.check_environment_readiness(None, self.root))
+
     def test_a_profile_reader_must_name_the_environment_rule(self):
         self.write("kit/agents/x.md", AGENT + "\nRead the project profile (`.agents/project-profile.yaml`).\n")
         self.assertIn("kit/agents/x.md: reads the profile without resolving its ${NAME} values",
@@ -841,6 +906,7 @@ class CheckKitTest(unittest.TestCase):
             self.assertIn(f'- action: {action}\n    resource: "*"\n    effect: deny', head)
 
     SHELL = ["python3 ~/.bir/kit/scripts/sprint.py *", "python3 ~/.bir/kit/scripts/sprint-record.py *",
+             "python3 ~/.bir/kit/scripts/preflight.py *",
              "python3 ~/.bir/kit/scripts/contradictions.py list*", "bash ~/.bir/kit/scripts/gh-board.sh rate", "sleep *"]
     SPRINT = ("kit/playbooks/ship-sprint/steps.md", "kit/playbooks/ship-sprint/run-file.md")
 

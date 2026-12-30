@@ -768,19 +768,267 @@ def check_profile_variable_readers(root: Path) -> list[str]:
     return findings
 
 
+ENVIRONMENT_NAMES = ("sandbox", "test", "production")
+# What an environment's variables make possible: doctor says what a gap blocks.
+ENVIRONMENT_BLOCKS = {
+    "sandbox": "stories cannot be verified there",
+    "test": "stories cannot be verified there",
+    "production": "demos cannot be recorded there",
+}
+VARIABLE_NAME = re.compile(r"[A-Z][A-Z0-9_]*")
+
+
+def _profile_comment_free(line: str) -> str:
+    """The line without a YAML comment, leaving a `#` inside quotes alone."""
+    quote = None
+    for index, char in enumerate(line):
+        if quote:
+            if char == quote and (index == 0 or line[index - 1] != "\\"):
+                quote = None
+        elif char in "'\"":
+            quote = char
+        elif char == "#" and (index == 0 or line[index - 1].isspace()):
+            return line[:index]
+    return line
+
+
+def _unquote(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
+def _flow_list(text: str) -> list[str]:
+    """The values of a YAML flow list, `[A, B]`."""
+    text = text.strip()
+    if not (text.startswith("[") and text.endswith("]")):
+        return []
+    inner = text[1:-1]
+    values: list[str] = []
+    current: list[str] = []
+    quote = None
+    for char in inner:
+        if quote:
+            current.append(char)
+            if char == quote:
+                quote = None
+        elif char in "'\"":
+            quote = char
+            current.append(char)
+        elif char == ",":
+            values.append(_unquote("".join(current)))
+            current = []
+        else:
+            current.append(char)
+    if current or inner.strip():
+        values.append(_unquote("".join(current)))
+    return [value for value in values if value]
+
+
+def _environment_blocks(lines: list[str]) -> dict[str, list[tuple[int, str]]]:
+    """Each `environment.<name>` block's lines, with their 1-based numbers. Inline values count too."""
+    blocks: dict[str, list[tuple[int, str]]] = {}
+    inside = False
+    current: str | None = None
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            if current is not None:
+                blocks[current].append((number, line))
+            continue
+        if not line[0].isspace():
+            inside = stripped == "environment:" or stripped.startswith("environment:")
+            current = None
+            continue
+        if not inside:
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if indent == 2:
+            key = stripped.split(":", 1)[0].strip()
+            if re.fullmatch(r"[a-z][a-z0-9_-]*", key) and ":" in stripped:
+                current = key
+                blocks.setdefault(current, []).append((number, line))
+                continue
+        if current is not None and indent > 2:
+            blocks[current].append((number, line))
+    return blocks
+
+
+def _requires_env_declared(block: list[tuple[int, str]]) -> tuple[bool, list[tuple[str, int]]]:
+    """Whether the environment declares `requires`, and the entries of `requires.env` with their line numbers."""
+    declared = False
+    entries: list[tuple[str, int]] = []
+    for index, (number, line) in enumerate(block):
+        clean = _profile_comment_free(line)
+        stripped = clean.strip()
+        if not stripped.startswith("requires:"):
+            continue
+        declared = True
+        indent = len(line) - len(line.lstrip(" "))
+        rest = stripped.partition(":")[2].strip()
+        if rest.startswith("{"):
+            match = re.search(r"\benv\s*:\s*(\[[^\]]*\])", rest)
+            if match:
+                entries.extend((value, number) for value in _flow_list(match.group(1)))
+        for cursor in range(index + 1, len(block)):
+            child_number, child_line = block[cursor]
+            child_clean = _profile_comment_free(child_line)
+            if not child_clean.strip():
+                continue
+            child_indent = len(child_line) - len(child_line.lstrip(" "))
+            if child_indent <= indent:
+                break
+            child = child_clean.strip()
+            if not child.startswith("env:"):
+                continue
+            raw = child.partition(":")[2].strip()
+            if raw.startswith("["):
+                entries.extend((value, child_number) for value in _flow_list(raw))
+            elif raw:
+                entries.append((_unquote(raw), child_number))
+            else:
+                for item_number, item_line in block[cursor + 1:]:
+                    item_clean = _profile_comment_free(item_line)
+                    if not item_clean.strip():
+                        continue
+                    item_indent = len(item_line) - len(item_line.lstrip(" "))
+                    if item_indent <= child_indent:
+                        break
+                    item = item_clean.strip()
+                    if item.startswith("-"):
+                        entries.append((_unquote(item[1:].strip()), item_number))
+            break
+        break
+    return declared, entries
+
+
+def _environment_names(block: list[tuple[int, str]]) -> list[str]:
+    """The `${NAME}` variables used in an environment block, in order, once each."""
+    names: list[str] = []
+    for _, line in block:
+        for name in PROFILE_VARIABLE.findall(_profile_comment_free(line)):
+            if name not in names:
+                names.append(name)
+    return names
+
+
+def _required_names(block: list[tuple[int, str]]) -> tuple[bool, list[str]]:
+    declared, entries = _requires_env_declared(block)
+    names: list[str] = []
+    for name, _ in entries:
+        if VARIABLE_NAME.fullmatch(name) and name not in names:
+            names.append(name)
+    return declared, names
+
+
+def environment_names(project: Path, name: str) -> list[str]:
+    """The variables an environment uses: `requires.env` first, then its `${NAME}` variables, once each."""
+    blocks = _environment_blocks(_read(project / PROFILE))
+    block = blocks.get(name)
+    if block is None:
+        return []
+    _, required = _required_names(block)
+    return required + [item for item in _environment_names(block) if item not in required]
+
+
+def environment_requirements(project: Path) -> dict[str, dict]:
+    """Each environment with `requires`: its variable names and whether each is set and not empty.
+
+    The names combine `requires.env` with the `${NAME}` variables used in the environment, in order, once each.
+    Environments without `requires` are left out, so their findings stay the ones `check_profile_variables` reports.
+    Only names and readiness are returned: a value is never read into the result.
+    """
+    lines = _read(project / PROFILE)
+    blocks = _environment_blocks(lines)
+    environments: dict[str, dict] = {}
+    for name in ENVIRONMENT_NAMES:
+        block = blocks.get(name)
+        if block is None:
+            continue
+        declared, required = _required_names(block)
+        if not declared:
+            continue
+        names = required + [item for item in _environment_names(block) if item not in required]
+        missing = [item for item in names if not os.environ.get(item)]
+        environments[name] = {
+            "names": names,
+            "missing": missing,
+            "blocks": ENVIRONMENT_BLOCKS.get(name, "the environment cannot be used"),
+        }
+    return environments
+
+
+def readiness_line(env: str, missing: list[str], blocks: str | None = None) -> str:
+    """One environment's readiness, naming only the missing variables and what the gap blocks."""
+    count = len(missing)
+    noun = "variable" if count == 1 else "variables"
+    blocks = blocks or ENVIRONMENT_BLOCKS.get(env, "the environment cannot be used")
+    return f"{env}: not ready, {count} {noun} missing ({', '.join(missing)}): {blocks}"
+
+
+def check_environment_requires(root: Path, project: Path) -> list[str]:
+    """`environment.<name>.requires.env` holds upper-case variable names only, never a value."""
+    blocks = _environment_blocks(_read(project / PROFILE))
+    findings = []
+    for env in ENVIRONMENT_NAMES:
+        block = blocks.get(env)
+        if block is None:
+            continue
+        declared, entries = _requires_env_declared(block)
+        if not declared:
+            continue
+        for name, _ in entries:
+            if not VARIABLE_NAME.fullmatch(name):
+                shown = f" {name!r}" if re.fullmatch(r"[A-Za-z0-9_]+", name) else ""
+                findings.append(
+                    f"{PROFILE}: environment.{env}.requires.env{shown} is not an upper-case variable name"
+                )
+                break
+    return findings
+
+
+def check_environment_readiness(root: Path, project: Path) -> list[str]:
+    """Every environment with `requires` reports its missing variables once, and what the gap blocks."""
+    findings = []
+    for env, status in environment_requirements(project).items():
+        if not status["missing"]:
+            continue
+        findings.append(f"{PROFILE}: {readiness_line(env, status['missing'], status['blocks'])}")
+    return findings
+
+
 def check_profile_variables(root: Path, project: Path) -> list[str]:
     """Every `${NAME}` the profile uses outside a comment is set in the environment this runs in. The obsolete `qa`
-    block is skipped: nothing reads it, and `check_obsolete_qa_block` already asks for its removal."""
+    block is skipped: nothing reads it, and `check_obsolete_qa_block` already asks for its removal.
+
+    A variable of an environment that declares `requires` is reported by `check_environment_readiness` instead: its
+    readiness line combines it with `requires.env` and says what the gap blocks.
+    """
     findings = []
     seen = set()
     in_qa = False
-    for line in _read(project / PROFILE):
+    lines = _read(project / PROFILE)
+    blocks = _environment_blocks(lines)
+    required_lines: set[int] = set()
+    required_names: set[str] = set()
+    for env in ENVIRONMENT_NAMES:
+        block = blocks.get(env)
+        if block is None:
+            continue
+        declared, required = _required_names(block)
+        if not declared:
+            continue
+        required_lines.update(number for number, _ in block)
+        required_names.update(required)
+        required_names.update(_environment_names(block))
+    for number, line in enumerate(lines, 1):
         if line[:1] not in ("", " ", "#"):
             in_qa = line.startswith("qa:")
-        if in_qa:
+        if in_qa or number in required_lines:
             continue
         for name in PROFILE_VARIABLE.findall(line.split("#", 1)[0]):
-            if name not in seen and not os.environ.get(name):
+            if name not in seen and not os.environ.get(name) and name not in required_names:
                 findings.append(f"{PROFILE}: ${{{name}}} is not set in the environment")
             seen.add(name)
     return findings
@@ -1026,7 +1274,9 @@ PROJECT_CHECKS = (
     check_profile_keys,
     check_min_version,
     check_no_shadow,
+    check_environment_requires,
     check_profile_variables,
+    check_environment_readiness,
     check_records_setup,
 )
 BIR = Path(__file__).resolve().parents[2]

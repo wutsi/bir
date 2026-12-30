@@ -23,7 +23,7 @@ copy would silently win; `check_kit.py` flags it.
 | [`skills/`](skills/README.md) | the skills (`SKILL.md` folders, the Agent Skills format) | each harness, through a link in its user skills directory |
 | [`references/`](references/README.md) | [`agent-contract.md`](references/agent-contract.md) (what every agent shares), the agent principles ([`principles/`](references/principles/README.md)), the rule sets (`engineering/`), the GitHub API budget, [`harnesses.md`](references/harnesses.md), [`records.md`](references/records.md), and the rule sets and project documents, the glossary's rule included | the agents |
 | `playbooks/` | the steps `bir-verify`, `bir-investigate` and `bir-demo` share: [`app`](playbooks/environment/app.md) and [`personas`](playbooks/environment/personas.md). Also the steps of a sprint, which `bir` follows: [`ship-sprint`](playbooks/ship-sprint/steps.md). The steps an agent needs only sometimes are beside the `SKILL.md` of its skill | the agents and skills |
-| `scripts/` | `gh-board.sh` (the board snapshot and its one write), `deploy-runs.py` (a merge's deployment runs and their restarts), `ordered-files.py` (a file version two branches both took), `ship-state.py` (the phase a story needs next), `qa-checklist.py` (a story's covered QA items, and the tester's verdicts), `story-cleanup.sh` (a shipped story's worktree and branch), `sprint.py` (a sprint's queue, lanes, gates and run file: it says what to dispatch next), `sprint-watchdog.py` (a sprint's phase deadlines and their progress), `sprint-log.sh` (the sprint events log), `usage.py` (the tokens and the cost of an agent's session, on each harness), `sprint-retro.py` (a sprint's facts for its retro), `record.py` (bir's records on the `bir` branch), `sprint-record.py` (a sprint's records, without a path to give), `contradictions.py` (where a project document and the code disagree, until an alignment), `app-run.py` (the app's set-up and the browser sessions of `bir-verify`, `bir-investigate` and `bir-demo`), `demo-video.py` (the video of `bir-demo`) and `check_kit.py` | the agents and skills; CI |
+| `scripts/` | `gh-board.sh` (the board snapshot and its one write), `deploy-runs.py` (a merge's deployment runs and their restarts), `ordered-files.py` (a file version two branches both took), `ship-state.py` (the phase a story needs next), `qa-checklist.py` (a story's covered QA items, and the tester's verdicts), `story-cleanup.sh` (a shipped story's worktree and branch), `sprint.py` (a sprint's queue, lanes, gates and run file: it says what to dispatch next), `sprint-watchdog.py` (a sprint's phase deadlines and their progress), `sprint-log.sh` (the sprint events log), `usage.py` (the tokens and the cost of an agent's session, on each harness), `sprint-retro.py` (a sprint's facts for its retro), `record.py` (bir's records on the `bir` branch), `sprint-record.py` (a sprint's records, without a path to give), `contradictions.py` (where a project document and the code disagree, until an alignment), `app-run.py` (the app's set-up and the browser sessions of `bir-verify`, `bir-investigate` and `bir-demo`), `demo-video.py` (the video of `bir-demo`), `preflight.py` (the environment check before a ship) and `check_kit.py` | the agents and skills; CI |
 | `agent-report.md` | the report every agent ends with | the agents and the orchestrator skills |
 | `project-profile.schema.json` | the profile's JSON Schema | your editor, `check_kit.py` |
 | [`PROFILE.md`](PROFILE.md) | every setting of the profile: its type, its default and what it does | you, when you fill in the profile |
@@ -62,11 +62,25 @@ project-agnostic, and a project value never goes in them. Its first line names
   ([`references/README.md`](references/README.md), with [*The glossary*](references/README.md#the-glossary)).
 - **Models:** the agent sources never name a model. OpenCode reads them from the project's `opencode.jsonc`
   (`agents.<id>.model`); Claude Code from `agent_models.claude`, which the story skills pass at dispatch.
-- **Environment variables:** a value may name one as `${NAME}`, in upper case (`full: make -C ${SERVICE_DIR} verify`): an agent reads the profile with each `${NAME}` replaced by that variable's value,
-  so a path or a value that differs per machine stays out of the repository. A variable that is not set, or is
-  empty, is a missing value: the agent stops and asks, naming it, never guessing or using the text as written.
-  `bir doctor <project>` reports every one not set in its shell. Lower case (`${user}`) is not a variable. Never put a
-  credential in the profile; a resolved `${NAME}` may be shown wherever the profile's value would be.
+- **Environment variables:** a value may name one as `${NAME}`, in upper case
+  (`full: make -C ${SERVICE_DIR} verify`): an agent reads the profile with each
+  `${NAME}` replaced by that variable's value, so a machine value stays out of
+  the repository. A variable that is not set, or is empty, is a missing value:
+  the agent stops and asks, naming it, never guessing or using the text as
+  written. Lower case (`${user}`) is not a variable. Never put a credential in
+  the profile; a resolved `${NAME}` may be shown wherever the profile's value
+  would be.
+- **Required variables:** `environment.<name>.requires.env` names the variables
+  an environment's own scripts read, in upper case and never a value.
+  `bir doctor <project>` combines them with that environment's `${NAME}`
+  variables. It reports each missing or empty one once, and what the gap
+  blocks, never a value. A profile without `requires` keeps its `${NAME}`
+  findings as before. Before `bir-ship`, `bir-story ship` or `bir` starts the
+  `developer`, they check the story's environment. When it is not ready, they
+  name the missing variables and ask whether to stop or continue. A story
+  whose every criterion is covered by tests, and that is not a bug, needs no
+  environment and skips the check. Grooming, planning and prototyping are not
+  blocked.
 - **Version:** `kit.min_version` is the oldest kit the project's agents may run on; on an older one they stop.
 - **Static permissions:** the layout is fixed, not a profile setting — PRDs in `.bir/prd/<NNN>-<slug>/` (records on the
   `bir` branch, [`references/records.md`](references/records.md)), a story's plan and prototype, and a bug's

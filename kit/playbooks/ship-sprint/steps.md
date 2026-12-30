@@ -100,6 +100,13 @@ Their values are in `~/.bir/kit/references/harnesses.md`, *Nesting*.
     it with the `--lanes` it can run, and say so.
 - **No guess.** Never guess a story, a blocker or a pull request. When a value
   is ambiguous, stop and ask.
+- **The environment.** Before each story's first `developer`, run its
+  environment preflight as *The environment preflight* of
+  `~/.bir/kit/agents/bir.md`, *Ship a story* says.
+  When the environment is not ready, name the missing variables and ask the
+  user whether to stop or continue.
+  A story whose every criterion is covered by tests, and that is not a bug,
+  needs no environment and skips the check.
 
 ## The script
 

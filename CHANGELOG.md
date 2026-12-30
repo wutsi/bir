@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.29
 
 - **A sprint says what it cost.** The events log gets the tokens and the cost of
   each agent, right after it finishes.

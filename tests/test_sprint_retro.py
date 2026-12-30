@@ -261,6 +261,68 @@ class PartialRunTest(unittest.TestCase):
         self.assertIn("#1 reviewer session r1: unknown note kind mood", metrics["anomalies"])
 
 
+class CostTest(unittest.TestCase):
+    """#1 ships after a resumed developer and a review; #2 is dropped; the `bir` agent is in no story."""
+
+    @staticmethod
+    def used(agent, session, cost, story=None, model="m1", out=1000):
+        return ('2026-12-19T10:00:00Z event="llm.usage"' + (f' story="{story}"' if story else "")
+                + f' agent="{agent}" session="{session}" model="{model}" tokens_in="1" tokens_out="{out}" cache_write="2" '
+                f'cache_read="3" cost_usd="{cost}" source="estimated"')
+
+    @staticmethod
+    def phase(story, agent, session, *between, resume=""):
+        start = f'2026-12-19T10:00:00Z event="phase.start" story="{story}" agent="{agent}" session="{session}" phase="p"{resume}'
+        return [start, *between, f'2026-12-19T10:00:00Z event="phase.end" story="{story}" agent="{agent}" session="{session}"']
+
+    def measure(self, reviewer):
+        lines = [*self.phase(1, "developer", "d1"), self.used("developer", "d1", "1.5000", 1),
+                 *self.phase(1, "developer", "d1", resume=' resume="yes"'), self.used("developer", "d1", "0.5000", 1),
+                 *self.phase(1, "reviewer", "r1", self.used("reviewer", "r1", "0.1000", 1)), *reviewer,
+                 '2026-12-19T10:00:00Z event="story.shipped" story="1" pr="11"',
+                 *self.phase(2, "developer", "d2"), self.used("developer", "d2", "4.0000", 2),
+                 '2026-12-19T10:00:00Z event="story.dropped" story="2" reason="x"',
+                 self.used("bir", "main", "3.0000"), '2026-12-19T10:00:00Z event="run.end"']
+        events, bad = retro.read_log(lines)
+        self.assertEqual([], bad)
+        return retro.metrics(events, "s")
+
+    def test_the_cost_of_each_story_phase_and_agent(self):
+        m = self.measure([self.used("reviewer", "r1", "0.2500", 1, model="m2")])
+        self.assertEqual([], m["anomalies"])
+        self.assertEqual((2.35, 4.0), (story(m, 1)["usage"]["cost_usd"], story(m, 2)["usage"]["cost_usd"]))
+        self.assertEqual([1.5, 0.5, 0.35], [p["usage"]["cost_usd"] for p in story(m, 1)["phases"]])
+        self.assertEqual({"bir": 3.0, "developer": 6.0, "reviewer": 0.35}, {a: u["cost_usd"] for a, u in m["cost"]["agents"].items()})
+        self.assertEqual({"m1": 9.1, "m2": 0.25}, {name: u["cost_usd"] for name, u in m["cost"]["models"].items()})
+        self.assertEqual((9.35, 6000), (m["cost"]["cost_usd"], m["cost"]["tokens_out"]))
+        self.assertEqual(2.35, retro.performance(m)["cost_usd_per_shipped"])
+        self.assertIn("Cost: $9.35, an estimate at list prices; bir $3.00, developer $6.00, reviewer $0.35. Tokens: 6 in, 6.0k out",
+                      retro.summary(m, []))
+
+    def test_a_reading_without_a_price_leaves_the_story_without_a_cost(self):
+        m = self.measure([self.used("reviewer", "r1", "-", 1)])
+        self.assertIsNone(story(m, 1)["usage"]["cost_usd"])
+        self.assertIsNone(retro.performance(m)["cost_usd_per_shipped"])
+        self.assertEqual((9.1, 1), (m["cost"]["cost_usd"], m["cost"]["lines_without_cost"]))
+        self.assertIn("$9.10, an estimate at list prices; at least, with 1 reading without a price", retro.summary(m, []))
+
+    def test_a_phase_without_usage_leaves_the_story_without_a_cost(self):
+        m = self.measure(self.phase(1, "deployer", "m1"))
+        self.assertIsNone(story(m, 1)["usage"]["cost_usd"])
+        self.assertEqual(1, m["cost"]["phases_without_usage"])
+        self.assertIn("1 phase without usage", retro.summary(m, []))
+
+    def test_a_log_without_usage_has_no_cost(self):
+        events, _ = retro.read_log(LOG.splitlines())
+        m = retro.metrics(events, "s")
+        self.assertIsNone(m["cost"]["cost_usd"])
+        self.assertIn("Cost: — (the log holds no usage).", retro.summary(m, []))
+
+    def test_a_usage_without_its_numbers_is_an_anomaly(self):
+        m = self.measure([self.used("reviewer", "r1", "cheap", 1)])
+        self.assertEqual(1, len(m["anomalies"]))
+
+
 def fake_metrics(sprint, shipped=1, active=3600, stopped=0, lead=600, agent=300, gate=60, wait=120,
                  merge=60, rounds=1, revises=0, handoffs=0, findings=0, ended=True):
     stories = [{
@@ -297,6 +359,7 @@ class ComparisonTest(unittest.TestCase):
             "revises_per_shipped": 1,
             "handoffs_per_shipped": 1,
             "findings_per_shipped": 4,
+            "cost_usd_per_shipped": None,  # an older metrics.json has no cost
         }, values)
 
     def test_performance_without_shipped_stories_has_no_per_story_values(self):
@@ -373,7 +436,7 @@ class CommandTest(unittest.TestCase):
             self.assertEqual({"previous", "sprints", "sprint", "current", "median", "change_pct", "improved",
                               "comparable"}, set(metrics["comparison"]))
             self.assertIn("| #1 | shipped | 3h 10m |", result.stdout)
-            self.assertIn("| 3 | 2 |\n", result.stdout)  # #1: three findings, two notes
+            self.assertIn("| 3 | 2 | — |\n", result.stdout)  # #1: three findings, two notes
             self.assertIn("Findings: quality 1, testing 2; notes: env 1, off-plan 1, repo 1.", result.stdout)
 
     def test_writes_the_comparison_and_prints_its_tables(self):

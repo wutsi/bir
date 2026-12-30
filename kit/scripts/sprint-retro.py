@@ -16,6 +16,9 @@ the `bir-retro` skill reads them and explains them. Durations are in seconds.
   rounds, the plan revisions, the deployer's handoffs and the tester's verdicts (`story.verified`);
   the agents' notes (`phase.note`: friction by kind, and where the code left the plan) and the reviewer's blocking findings by category (a `phase.end`'s `findings`), as the
   agents reported them.
+- The cost: the tokens and the USD of each `llm.usage` line, per story, agent, phase and model, and for the `bir` agent.
+  A story with a phase that has no cost has none itself: a partial sum would read as a cheap story. The sprint's total
+  is what the log holds, with the number of phases it lacks.
 - The comparison: the sprint's metrics per shipped story against the previous 7 finished sprint folders beside it,
   their median and the change, and each sprint's history row.
 - Anomalies: an unknown event, a phase without its end, a phase started twice, a note kind or a finding category
@@ -38,6 +41,7 @@ EVENTS = {
     "run.start", "run.resume", "run.wakeup", "run.stop", "run.end", "story.queued", "story.skipped", "story.wait",
     "lane.assign", "lane.free", "phase.start", "phase.end", "gate.open", "gate.answer", "merge.staged",
     "merge.handoff", "story.shipped", "story.verified", "story.dropped", "phase.note", "plan.drift",
+    "llm.usage",
 }
 # A note's kind: a FRICTION kind of agent-report.md, or `off-plan` (its OFF_PLAN).
 NOTE_KINDS = {"plan", "repo", "kit", "env", "tooling", "off-plan"}
@@ -57,6 +61,7 @@ PERFORMANCE = (
     ("revises_per_shipped", "Plan revisions per shipped story", "ratio", False),
     ("handoffs_per_shipped", "Handoffs per shipped story", "ratio", False),
     ("findings_per_shipped", "Blocking findings per shipped story", "ratio", False),
+    ("cost_usd_per_shipped", "LLM cost per shipped story", "money", False),
 )
 # The columns of the per-sprint history table.
 HISTORY = (
@@ -66,6 +71,7 @@ HISTORY = (
     ("gate_seconds_per_shipped", "Gates/story", "duration"),
     ("review_rounds_per_shipped", "Rounds/story", "ratio"),
     ("findings_per_shipped", "Findings/story", "ratio"),
+    ("cost_usd_per_shipped", "Cost/story", "money"),
 )
 LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)((?: [a-z][a-z_]*=\"(?:[^\"\\]|\\.)*\")+)$")
 FIELD = re.compile(r" ([a-z][a-z_]*)=\"((?:[^\"\\]|\\.)*)\"")
@@ -125,13 +131,60 @@ def parse_findings(value: str | None, where: str, anomalies: list[str]) -> dict[
     return counts
 
 
+TOKENS = ("tokens_in", "tokens_out", "cache_write", "cache_read")
+
+
+def _usage() -> dict:
+    return {**dict.fromkeys(TOKENS, 0), "cost_usd": 0.0}
+
+
+def add_usage(total: dict, more: dict) -> None:
+    """Add up tokens and cost. A part without a cost leaves the total without one."""
+    for key in TOKENS:
+        total[key] += more[key]
+    known = total["cost_usd"] is not None and more["cost_usd"] is not None
+    total["cost_usd"] = round(total["cost_usd"] + more["cost_usd"], 4) if known else None
+
+
+def parse_usage(e: dict) -> dict | None:
+    """The numbers of an `llm.usage` line, or None when one is not a number."""
+    try:
+        cost = None if e.get("cost_usd", "-") == "-" else float(e["cost_usd"])
+        return {**{key: int(e[key]) for key in TOKENS}, "cost_usd": cost}
+    except (KeyError, ValueError):
+        return None
+
+
+def spending(rows: list[dict], lines: list[dict]) -> dict:
+    """The sprint's cost: every line counts, a dropped story's and the `bir` agent's too."""
+    total, agents, models, sources = _usage(), {}, {}, set()
+    for line in lines:
+        # A line without a cost is counted apart: the total stays the sum of the known ones.
+        add_usage(total, {**line, "cost_usd": line["cost_usd"] or 0.0})
+        for group, key in ((agents, line["agent"]), (models, line["model"])):
+            add_usage(group.setdefault(key, _usage()), line)
+        sources.add(line["source"])
+    missing = sum(1 for row in rows for phase in row["phases"] if phase["usage"] is None)
+    unpriced = sum(1 for line in lines if line["cost_usd"] is None)
+    if len(lines) == unpriced:
+        total["cost_usd"] = None
+    return {**total, "phases_without_usage": missing, "lines_without_cost": unpriced, "sources": sorted(sources),
+            "agents": dict(sorted(agents.items())), "models": dict(sorted(models.items()))}
+
+
 def _story(stories: dict, number: int) -> dict:
     return stories.setdefault(number, {
         "id": number, "outcome": None, "skipped": False, "reason": None, "first_assign": None, "closed_at": None,
         "phases": [], "agent_seconds": {}, "gates": [], "wait_seconds": 0, "merge_queue_seconds": 0,
         "review_rounds": 0, "revises": 0, "handoffs": [], "qa_left": None, "verified": None, "pr": None,
-        "notes": [], "findings": {}, "_gate": None, "_wait": None, "_staged": None,
+        "notes": [], "findings": {}, "usage": _usage(), "_gate": None, "_wait": None, "_staged": None,
     })
+
+
+def story_cost(s: dict) -> float | None:
+    """The story's cost, when every one of its phases has one."""
+    costs = [phase["usage"] and phase["usage"]["cost_usd"] for phase in s["phases"]]
+    return None if not costs or None in costs else s["usage"]["cost_usd"]
 
 
 def metrics(events: list[dict], sprint: str) -> dict:
@@ -145,6 +198,8 @@ def metrics(events: list[dict], sprint: str) -> dict:
     stopped_at = None
     stopped = 0.0
     lanes = None
+    used: list[dict] = []
+    ended: dict[str, dict] = {}  # session -> its last finished phase
     start = events[0]["at"] if events else None
     end = None
     last = events[-1]["at"] if events else None
@@ -170,6 +225,20 @@ def metrics(events: list[dict], sprint: str) -> dict:
             wakeups += 1
         elif kind == "run.end":
             end = at
+        elif kind == "llm.usage":
+            spent = parse_usage(e)
+            if spent is None:
+                anomalies.append(f"llm.usage of session {e.get('session')} at {iso(at)}: a number is missing")
+                continue
+            used.append({"agent": e.get("agent"), "model": e.get("model"), "source": e.get("source"), **spent})
+            if s is not None:
+                add_usage(s["usage"], spent)
+                # A run that stopped read a phase that still runs: that part belongs to the phase too.
+                phase = open_phases.get(e.get("session")) or ended.get(e.get("session"))
+                if phase is not None:
+                    phase["usage"] = phase["usage"] or _usage()
+                    add_usage(phase["usage"], spent)
+            continue
         if s is None:
             continue
         if kind == "story.skipped":
@@ -197,7 +266,7 @@ def metrics(events: list[dict], sprint: str) -> dict:
                 anomalies.append(f"#{s['id']} {e.get('agent')} session {session} started twice without a phase.end")
             open_phases[session] = {"story": s, "since": at, "agent": e.get("agent"), "phase": e.get("phase"),
                                     "round": int(e["round"]) if e.get("round", "").isdigit() else None,
-                                    "resume": e.get("resume") == "yes"}
+                                    "resume": e.get("resume") == "yes", "usage": None}
             if e.get("phase") == "revise" and e.get("resume") != "yes":
                 s["revises"] += 1
             if e.get("round", "").isdigit():
@@ -218,7 +287,8 @@ def metrics(events: list[dict], sprint: str) -> dict:
             s["phases"].append({"agent": phase["agent"], "phase": phase["phase"], "round": phase["round"],
                                 "resume": phase["resume"], "started": iso(phase["since"]), "seconds": int(seconds),
                                 "outcome": e.get("outcome"), "gate": e.get("gate"), "next": e.get("next"),
-                                "findings": found})
+                                "findings": found, "usage": phase["usage"]})
+            ended[session] = s["phases"][-1]
             s["agent_seconds"][phase["agent"]] = s["agent_seconds"].get(phase["agent"], 0) + int(seconds)
         elif kind == "phase.note":
             if e.get("kind") not in NOTE_KINDS:
@@ -277,6 +347,7 @@ def metrics(events: list[dict], sprint: str) -> dict:
             "revises": s["revises"], "handoffs": s["handoffs"], "qa_left": s["qa_left"],
             "verified": s["verified"], "notes": s["notes"],
             "findings": s["findings"], "phases": s["phases"],
+            "usage": {**s["usage"], "cost_usd": story_cost(s)},
         })
 
     agent_totals: dict[str, int] = {}
@@ -314,6 +385,7 @@ def metrics(events: list[dict], sprint: str) -> dict:
             "wait_seconds": {cause: int(seconds) for cause, seconds in sorted(waits.items())},
             "merge_queue_seconds": sum(row["merge_queue_seconds"] for row in rows),
         },
+        "cost": spending(rows, used),
         "stories": rows,
         "anomalies": anomalies,
     }
@@ -327,6 +399,7 @@ def performance(m: dict) -> dict:
     values["shipped"] = count
     if not count:
         return values
+    costs = [(row.get("usage") or {}).get("cost_usd") for row in shipped]
     leads = [row["lead_seconds"] for row in shipped if row["lead_seconds"] is not None]
 
     def per_story(seconds: int) -> int:
@@ -344,6 +417,7 @@ def performance(m: dict) -> dict:
         "revises_per_shipped": round(sum(row["revises"] for row in shipped) / count, 2),
         "handoffs_per_shipped": round(sum(len(row["handoffs"]) for row in shipped) / count, 2),
         "findings_per_shipped": round(sum(sum(row["findings"].values()) for row in shipped) / count, 2),
+        "cost_usd_per_shipped": None if None in costs else round(sum(costs) / count, 2),
     })
     return values
 
@@ -424,11 +498,43 @@ def duration(seconds: int | None) -> str:
     return f"{hours}h {minutes:02d}m" if hours else f"{minutes}m"
 
 
+def money(usd: float | None) -> str:
+    return "—" if usd is None else f"${usd:,.2f}"
+
+
+def tokens(number: int) -> str:
+    for size, unit in ((1_000_000, "M"), (1_000, "k")):
+        if number >= size:
+            return f"{number / size:.1f}{unit}"
+    return str(number)
+
+
+def plural(number: int, noun: str) -> str:
+    return f"{number} {noun}" + ("" if number == 1 else "s")
+
+
+def cost_summary(c: dict) -> str:
+    """One line: the sprint's cost, what it covers and where it went."""
+    if not c["agents"]:
+        return "Cost: — (the log holds no usage)."
+    label = {("estimated",): "an estimate at list prices", ("harness",): "as the harness recorded it"}.get(
+        tuple(c["sources"]), "part estimated at list prices, part as the harness recorded it")
+    gaps = [text for number, text in (
+        (c["phases_without_usage"], plural(c["phases_without_usage"], "phase") + " without usage"),
+        (c["lines_without_cost"], plural(c["lines_without_cost"], "reading") + " without a price")) if number]
+    return (f"Cost: {money(c['cost_usd'])}, {label}" + (f"; at least, with {' and '.join(gaps)}" if gaps else "") + "; "
+            + ", ".join(f"{agent} {money(row['cost_usd'])}" for agent, row in c["agents"].items())
+            + f". Tokens: {tokens(c['tokens_in'])} in, {tokens(c['tokens_out'])} out, {tokens(c['cache_write'])} cache "
+            f"writes, {tokens(c['cache_read'])} cache reads.")
+
+
 def _value(value, kind: str) -> str:
     if value is None:
         return "—"
     if kind == "duration":
         return duration(value)
+    if kind == "money":
+        return money(value)
     if kind == "ratio":
         return f"{value:g}"
     return str(int(value)) if float(value).is_integer() else f"{value:g}"
@@ -488,16 +594,18 @@ def summary(m: dict, bad: list[int]) -> str:
         + "; waits " + (", ".join(f"{c} {duration(s)}" for c, s in m["time"]["wait_seconds"].items()) or "none") + ".",
         "Findings: " + (", ".join(f"{c} {n}" for c, n in m["counts"]["findings"].items()) or "none")
         + "; notes: " + (", ".join(f"{k} {n}" for k, n in m["counts"]["notes"].items()) or "none") + ".",
+        cost_summary(m["cost"]),
         "",
-        "| Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs | Findings | Notes |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs | Findings | Notes | Cost |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in m["stories"]:
         lines.append(
             f"| #{row['id']} | {row['outcome']} | {duration(row['lead_seconds'])} | "
             f"{duration(sum(row['agent_seconds'].values()))} | {duration(sum(g['seconds'] for g in row['gates']))} | "
             f"{duration(row['wait_seconds'])} | {row['review_rounds']} | {row['revises']} | {len(row['handoffs'])} | "
-            f"{sum(row['findings'].values())} | {len(row['notes'])} |")
+            f"{sum(row['findings'].values())} | {len(row['notes'])} | "
+            f"{money(row['usage']['cost_usd'])} |")
     if m.get("comparison"):
         lines += comparison_summary(m["comparison"])
     if m["anomalies"] or bad:

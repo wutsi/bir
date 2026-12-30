@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **A sprint says what it cost.** The events log gets the tokens and the cost of
+  each agent, right after it finishes.
+  - It works on Claude Code and on OpenCode. Nothing has to be set up.
+  - The retro gives the cost of the sprint, of each story and of each agent. It
+    compares the cost per shipped story with the past 7 sprints.
+  - On OpenCode, the cost is the one OpenCode recorded. On Claude Code, it is an
+    estimate at Anthropic's list prices, without your subscription or discount.
+  - The `bir` agent's own cost has its own line.
+  - The cost is in the sprint's record, so it is published on the `bir` branch.
+  - A session that cannot be read is left out, and never stops a sprint.
+
 ## v0.4.28
 
 - **A story's checks on test can have their own data.** Set

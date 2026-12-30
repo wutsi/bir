@@ -176,6 +176,7 @@ When the sprint logs `run.end`, `bir` has the `investigator` write its retro.
 The `investigator` reads the events log and writes `.bir/sprints/<id>/retro.md`.
 The file says where the time went: the agents, your gates, waits for a lane,
 the merge queue.
+It also says what the sprint cost, per story and per agent.
 It compares the sprint with the past 7 finished sprints.
 It also says why, and gives 3 to 5 recommendations for the process, the work
 or the kit.

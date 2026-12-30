@@ -39,7 +39,8 @@ A dispatch, a resume, a `components` and a `drift` line come again in every outp
 It exits 0, or 1 when it refuses: the reason is on stderr, and nothing changed.
 
 The state is `state.json` in the sprint's folder. `run.md` is written from it, never read. `events.log` is written with
-sprint-log.sh, and the deadlines are sprint-watchdog.py's. Standard library only.
+sprint-log.sh, and the deadlines are sprint-watchdog.py's. The tokens and the cost come from usage.py: a session it cannot
+read is left out of the log, and stops nothing. Standard library only.
 """
 
 from __future__ import annotations
@@ -64,6 +65,7 @@ sys.path.insert(0, str(SCRIPTS))
 ship = importlib.import_module("ship-state")
 verify = importlib.import_module("verify")
 watchdog = importlib.import_module("sprint-watchdog")
+usage = importlib.import_module("usage")
 ReadError = ship.ReadError
 
 PHASES = {"developer": "implement", "reviewer": "review", "deployer": "merge", "tester": "verify", "analyst": "revise",
@@ -329,7 +331,40 @@ class Run:
         if not self.state["stopped"]:
             self.state["stopped"] = one_line(reason)
             self.log("run.stop", reason=self.state["stopped"])
+            self.spent_by_the_run()
         self.publish = True
+
+    # What the agents used
+
+    def spent(self, session: str, story: dict | None, agent: str, totals: dict) -> None:
+        """Log what a session used since its last reading: a resumed session is never counted twice."""
+        book = self.state.setdefault("usage", {}).setdefault(session, {"seen": {}})
+        for model, row in usage.since_last(totals, book["seen"]).items():
+            cost = None if row["cost"] is None else f"{row['cost']:.4f}"
+            self.log("llm.usage", story, agent=agent, session=session, model=model, tokens_in=row["in"], tokens_out=row["out"],
+                     cache_write=row["cache_write"], cache_read=row["cache_read"], cost_usd=cost, source=row["source"])
+        book["seen"] = totals
+
+    def spent_by(self, story: dict, agent: str, session: str) -> None:
+        found = usage.session(session)
+        if found:
+            self.spent(session, story, agent, found[1])
+            self.state["usage"][session]["owner"] = found[0]
+        self.state.setdefault("unread", {}).pop(session, None)
+
+    def spent_by_the_run(self) -> None:
+        """The agents whose report never came, then the `bir` agent's own sessions since the run began."""
+        for session, (number, agent) in list(self.state.get("unread", {}).items()):
+            found = usage.session(session)
+            if found:
+                self.spent(session, self.get(number), agent, found[1])
+                self.state["usage"][session]["owner"] = found[0]
+        if self.state.get("since") is None:
+            return
+        for owner in sorted({book["owner"] for book in self.state.get("usage", {}).values() if book.get("owner")}):
+            totals = usage.own(owner, self.state["since"])
+            if totals:
+                self.spent(owner, None, "bir", totals)
 
     # Lanes and locks
 
@@ -557,6 +592,7 @@ class Run:
 
     def end(self) -> None:
         self.state["ended"] = self.publish = True
+        self.spent_by_the_run()
         self.log("run.end", **self.counts())
 
     def counts(self) -> dict:
@@ -615,6 +651,7 @@ class Run:
         if self.state["begun"] or any(s["components"] is None for s in queued):
             return
         early, self.state["begun"], self.state["early"] = self.state["early"], True, []
+        self.state["since"] = self.now
         self.log("run.start", lanes=max(1, min(self.lanes, len(queued))), cap=self.lanes, queued=len(queued))
         self.log_lines += early
         for story in queued:
@@ -678,6 +715,7 @@ class Run:
             if phase["agent"] == "reviewer" and not phase["resume"]:
                 story["rounds"] += 1
             phase.update(state="running", session=session, lost=False)
+            self.state.setdefault("unread", {})[session] = [story["id"], phase["agent"]]
             story["asked"] = None if phase["answer"] else story["asked"]
             keys = {"round": story["rounds"]} if phase["agent"] == "reviewer" else {}
             keys |= {"pr": story["pr"]} if phase["agent"] in ("reviewer", "deployer") else {}
@@ -858,6 +896,7 @@ class Run:
         story.update(status=r["STATUS"] or story["status"], last=PHASES[agent], outcome=outcome, reason=one_line(r["NOTES"], 300))
         self.log("phase.end", story, agent=agent, session=session, outcome=outcome, gate=r["GATE"], approval=r["APPROVAL"],
                  next=one_line(r["NEXT"]), pr=story["pr"], findings=r["FINDINGS"])
+        self.spent_by(story, agent, session)
         for entry in entries(r["FRICTION"]):
             kind, _, what = entry.partition(":")
             self.log("phase.note", story, agent=agent, session=session, kind=kind.strip(), text=what.strip())

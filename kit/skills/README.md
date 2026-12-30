@@ -92,6 +92,7 @@ What each one does:
   - It closes the story and moves it to testing.
 - **`bir-retro`**
   - It counts where the time went from the events log (`sprint-retro.py`).
+  - It says what the sprint cost, per story and per agent.
   - It compares the sprint with the past 7 finished sprints and gives 1 to 3
     trend findings.
   - It follows the outliers and the agents' reported friction into the PRs,
@@ -283,6 +284,7 @@ less:
   `kit/scripts/sprint.py` writes it. The events are:
   - a phase's start and end;
   - the friction and plan departures its agent reported;
+  - the tokens and the cost of its agent's session;
   - a gate opened and answered;
   - a lock wait, a merge, a ship, a verification or a drop.
 

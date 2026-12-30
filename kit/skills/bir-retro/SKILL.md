@@ -96,6 +96,8 @@ It writes `.bir/sprints/<id>/metrics.json`, and prints a summary:
   - the tester's verdicts (`verified`), and the QA items left;
   - its blocking findings by category;
   - the agents' notes: friction by kind, and where the code left the plan;
+  - its LLM cost;
+- the sprint's LLM cost and tokens, per agent (`cost` in `metrics.json`);
 - the comparison with the previous 7 finished sprints: each metric's value,
   the median and the change, and each sprint's history row;
 - the anomalies.
@@ -106,6 +108,13 @@ The comparison is in `metrics.json` under `comparison`.
 
 - Never work out a duration yourself.
 - Never round one into a claim the file does not make.
+
+**The cost.** Say what the number is, as the summary's `Cost:` line does: an
+estimate at list prices, or what the harness recorded.
+
+- When the line says `at least`, repeat it, and name what is missing.
+- A story with `—` has no known cost. Never write it as zero.
+- When the log holds no usage, say so in one line, and leave the cost table out.
 
 An anomaly is a phase with no end, a line that does not parse, or an unknown
 event.
@@ -124,6 +133,7 @@ In `metrics.json`, pick:
 - a wait for a lane over 30 minutes, by its cause (`lock:<name>`, `#<blocker>`);
 - a note kind, or a finding category, in two stories or more;
 - an `off-plan` note, or a `kit` note;
+- a story that cost over 1.5 × the median of the shipped ones;
 - a `run.stop`, a wake-up that recovered a phase, or lane use under 50 %;
 - the anomalies.
 
@@ -225,8 +235,15 @@ Write `.bir/sprints/<id>/retro.md`:
 | merge queue | … |
 | stopped | … |
 
-| Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs | Findings | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|
+| Story | Outcome | Lead | Agents | Gates | Wait | Rounds | Revisions | Handoffs | Findings | Notes | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+
+## What it cost
+
+<the total, and whether it is an estimate at list prices or what the harness recorded; "at least" and what is missing, when the summary says so>
+
+| Agent | Cost | Output tokens |
+|---|---|---|
 
 ## Against the past 7 sprints
 
@@ -246,12 +263,13 @@ Write `.bir/sprints/<id>/retro.md`:
 | Plan revisions per shipped story | … | … | … |
 | Handoffs per shipped story | … | … | … |
 | Blocking findings per shipped story | … | … | … |
+| LLM cost per shipped story | … | … | … |
 
 <improved count of comparable count; when no earlier sprint exists, say so>
 
-| Sprint | Shipped | Active/story | Lead | Agents/story | Gates/story | Rounds/story | Findings/story |
-|---|---|---|---|---|---|---|---|
-| … | … | … | … | … | … | … | … |
+| Sprint | Shipped | Active/story | Lead | Agents/story | Gates/story | Rounds/story | Findings/story | Cost/story |
+|---|---|---|---|---|---|---|---|---|
+| … | … | … | … | … | … | … | … | … |
 
 <1 to 3 findings about the trend, in one paragraph; name each metric, its direction over the sprints, and its numbers from metrics.json>
 

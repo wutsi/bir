@@ -153,6 +153,11 @@ class SprintCase(unittest.TestCase):
             patch = mock.patch.object(sprint, name, stand_in)
             patch.start()
             self.addCleanup(patch.stop)
+        self.used, self.used_by_main = {}, {}  # what usage.py reads: never this machine's own sessions
+        for name, stand_in in (("session", self.used.get), ("own", lambda owner, since: self.used_by_main.get((owner, since)))):
+            patch = mock.patch.object(sprint.usage, name, stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
         self.board = Board()
         self.now = 1_000_000
 
@@ -305,6 +310,82 @@ class QueueTest(SprintCase):
         self.assertEqual({"1": "dto,server,web", "2": "none"},
                          {e["story"]: e["components"] for e in self.events("story.queued")})
         self.assertEqual("mysql", self.events("lane.assign")[0]["locks"])
+
+
+def used(size, cost, model="m1"):
+    return {model: {"in": size, "out": size, "cache_write": size, "cache_read": size, "cost": cost, "source": "harness"}}
+
+
+class UsageTest(SprintCase):
+    def costs(self):
+        return [(e.get("story"), e["agent"], e["tokens_out"], e["cost_usd"]) for e in self.events("llm.usage")]
+
+    def test_a_report_logs_what_its_session_used(self):
+        self.board.add(1)
+        self.begin()
+        self.dispatched("1=dev1")
+        self.used["dev1"] = ("main", {**used(10, 0.5), **used(3, None, "m2")})
+        self.report("dev1", BUILT(57))
+        self.assertEqual([("1", "developer", "10", "0.5000"), ("1", "developer", "3", "-")], self.costs())
+        kinds = [e["event"] for e in self.events()]
+        self.assertEqual("llm.usage", kinds[kinds.index("phase.end") + 1])
+
+    def test_a_resumed_session_logs_only_what_it_added(self):
+        self.board.add(1)
+        self.begin()
+        self.dispatched("1=dev1")
+        self.used["dev1"] = ("main", used(10, 0.5))
+        self.report("dev1", QUESTION)
+        self.cmd("answer", 1, "answered", stdin="blue")
+        self.dispatched("1=dev1")
+        self.used["dev1"] = ("main", used(14, 0.75))
+        self.report("dev1", BUILT(57))
+        self.assertEqual([("1", "developer", "10", "0.5000"), ("1", "developer", "4", "0.2500")], self.costs())
+
+    def test_an_unreadable_session_changes_nothing_else(self):
+        self.board.add(1)
+        self.begin()
+        self.dispatched("1=dev1")
+        self.has("dispatch reviewer 1", self.report("dev1", BUILT(57)))
+        self.assertEqual([], self.costs())
+
+    def test_a_stop_logs_the_running_agents_and_the_bir_agent(self):
+        self.board.add(1).add(2)
+        self.begin()
+        began = self.now
+        self.dispatched("1=dev1", "2=dev2")
+        self.used["dev1"], self.used["dev2"] = ("main", used(10, 0.5)), ("main", used(20, 1.0))
+        self.report("dev1", BUILT(57))
+        self.now += 60
+        self.used_by_main[("main", began)] = used(5, 0.1)
+        self.cmd("stop", "enough")
+        self.assertEqual([("1", "developer", "10", "0.5000"), ("2", "developer", "20", "1.0000"), (None, "bir", "5", "0.1000")],
+                         self.costs())
+        self.used["dev2"] = ("main", used(21, 1.5))
+        self.report("dev2", BUILT(58))
+        self.assertEqual(("2", "developer", "1", "0.5000"), self.costs()[-1])
+
+    def test_the_end_logs_the_bir_agent_before_run_end(self):
+        self.board.add(1)
+        self.begin()
+        self.used["dev1"] = ("main", used(10, 0.5))
+        self.used_by_main[("main", self.now)] = used(5, 0.1)
+        self.ship(1, 57)
+        self.dispatched("1=t1")
+        self.report("t1", VERIFIED)
+        self.assertEqual((None, "bir", "5", "0.1000"), self.costs()[-1])
+        self.assertEqual(["llm.usage", "run.end"], [e["event"] for e in self.events()][-2:])
+
+    def test_a_run_an_older_bir_began_goes_on(self):
+        self.board.add(1)
+        self.begin()
+        self.dispatched("1=dev1")
+        path = self.repo / f".bir/sprints/{SID}/state.json"
+        path.write_text(json.dumps({k: v for k, v in self.state.items() if k not in ("usage", "unread", "since")}))
+        self.used["dev1"] = ("main", used(10, 0.5))
+        self.report("dev1", BUILT(57))
+        self.cmd("stop", "enough")
+        self.assertEqual([("1", "developer", "10", "0.5000")], self.costs())
 
 
 class LaneTest(SprintCase):

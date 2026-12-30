@@ -41,6 +41,7 @@ Never copy an example value, and never guess.
 | Background subagent (a sprint's phases) | the subagent tool with `background: true` before OpenCode 2.3; from 2.3, every subagent runs in the background | the subagent tool with `run_in_background: true` |
 | Background shell (the sprint alarm, a gate's timer) | `shell` with `background: true` | `Bash` with `run_in_background: true` |
 | Liveness (a sprint phase past its deadline) | none: the signs of progress alone | the background agent's task status: running or finished |
+| Usage (a sprint's cost, read by `usage.py`) | `opencode api` and `opencode session export`: the tokens, and the cost OpenCode recorded | the session transcripts in `~/.claude/projects/`: the tokens; the cost is an estimate at list prices |
 | Notification (a gate opened) | none: the gate is only shown | the `PushNotification` tool, when the session has it; none otherwise |
 | Nesting limit | `experimental.subagent_depth` in `opencode.jsonc`, default 1 before OpenCode 2.6 and 2 from it | `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`, default 3; an agent whose `disallowedTools` lists `Agent` cannot dispatch |
 | The source's `permissions:` | rendered verbatim, enforced from OpenCode 2.0 | rendered as `disallowedTools` for an action denied outright (no subagents, no edits, no shell, no questions, no skills), and for a shell limited to a list; path- and command-bound rules hold as instructions only |

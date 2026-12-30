@@ -7,6 +7,7 @@ Read it to understand a log.
 It is `.bir/sprints/<id>/events.log`, beside the run file.
 A retro reads from it how long each story took, and where the time went.
 The time goes to the agents' work, your gates, a held lock or the merge queue.
+It also reads what each agent cost (*The cost*).
 
 There is one line per event.
 The line starts with the UTC time.
@@ -47,6 +48,7 @@ Every value is quoted. These characters are escaped:
 | `phase.start` | `#id` | before each dispatch or resume of a phase agent | `agent`, `session`, `phase`, `lane` (`-` for a gated phase resumed with every lane full), `round` (a review), `pr` |
 | `phase.end` | `#id` | its report is read | `agent`, `session`, `outcome`, `gate`, `approval`, `next`, `pr`, `findings` (the report's `FINDINGS`) |
 | `phase.note` | `#id` | right after its `phase.end`, one per `FRICTION` or `OFF_PLAN` entry of the report (none when it is `-`) | `agent`, `session`, `kind` (a `FRICTION` entry's kind, `off-plan` for an `OFF_PLAN` one), `text` (a `FRICTION` entry after its kind, an `OFF_PLAN` entry whole) |
+| `llm.usage` | `#id`, or `-` for the `bir` agent | right after a `phase.end`, one per model its session used; before `run.end` and after `run.stop`, for the agents that never reported and for the `bir` agent | `agent`, `session`, `model`, `tokens_in`, `tokens_out`, `cache_write`, `cache_read`, `cost_usd` (`-` without a price), `source` (`harness` or `estimated`) |
 | `plan.drift` | `#id` | *Plan drift* found commits on the plan's paths since its base, before the revise or, when every commit was expected, the developer | `base`, `commits` (count), `expected` (the count from a `**Builds on:**` blocker merged on its plan), `revise` (`yes`, or `no` when every commit was expected), `paths` (the paths they touched) |
 | `gate.open` | `#id` | before you show a gate's `NOTES` | `agent`, `session`, `type` (the report's `GATE`) |
 | `gate.answer` | `#id` | the answer goes back to the session, or the plan defect to the analyst | `decision` (`answered`, `revise`, `approved`, `drop`, or `assumed`: the timer took the recommendations) |
@@ -70,3 +72,23 @@ The retro counts it as the same phase.
 | tester | `verify` |
 | analyst | `revise` |
 | designer | `prototype` |
+
+## The cost
+
+`usage.py` reads the tokens and the cost from the harness, never from a report.
+The *Usage* row of `~/.bir/kit/references/harnesses.md` says where.
+
+- A line holds what the session used since its last line.
+  So the lines of a resumed session add up.
+- An agent's helpers count in its line.
+- The `bir` agent's line counts its whole session since `run.start`.
+  Other work you ask it for during the run is in it.
+- The agents that only read plans have no line, because `sprint.py` does not
+  track them.
+
+| `source` | `cost_usd` is |
+|---|---|
+| `harness` | the cost the harness recorded |
+| `estimated` | the tokens at the list prices in `usage.py`: no subscription and no discount |
+
+A session that cannot be read has no line. That never stops a run.

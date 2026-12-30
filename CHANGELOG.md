@@ -12,6 +12,15 @@
   missing variables and ask whether to stop or continue. A story covered by
   tests, and not a bug, skips the check.
 
+## v0.4.31
+
+- **The `bir` agent records demo videos through a `presenter` subagent.**
+  - Ask `bir` for a demo of a story or PRD; it dispatches the `presenter` and relays its gates.
+  - The presenter follows `bir-demo`, including its storyboard and video approvals.
+  - It checks `.bir/demos/<id>/` first. When a video exists, it asks whether to rebuild it.
+  - Rebuilding adds a numbered video and keeps the old one. Direct `bir-demo` asks the same.
+  - `bir` adds `presenter` to its agents and accepts `agent_models.claude.presenter`.
+
 ## v0.4.30
 
 - **A sprint no longer stalls on an unanswered gate.** Every `GATE: question` line now carries the agent's

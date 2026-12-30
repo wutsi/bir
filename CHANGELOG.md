@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.31
 
 - **The `bir` agent records demo videos through a `presenter` subagent.**
   - Ask `bir` for a demo of a story or PRD; it dispatches the `presenter` and relays its gates.

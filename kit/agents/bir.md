@@ -127,15 +127,16 @@ The work stays in the agents' own sessions.
 | a PRD turned into stories, or its stories updated | *Slice a PRD* |
 | a bug understood or filed, or why something fails | *Investigate a bug* |
 | a story groomed | *Groom a story* |
+| a story's plan revised | *Revise a plan* |
 | `PRODUCT.md`, `GLOSSARY.md`, `DESIGN.md` or `ARCHITECTURE.md` checked against the code, or updated from it | *Align the documents* |
 | a story shipped, built, or resumed where it stopped | *Ship a story* |
 | several stories or every Ready story shipped, a sprint resumed, or the retro of a sprint | *Ship a sprint* |
-| anything else bir does: a plan revised, one phase alone, a published prototype changed | say that you do not handle it yet, and name the command to type in a session without `bir` |
+| anything else bir does: one phase alone, a published prototype changed | say that you do not handle it yet, and name the command to type in a session without `bir` |
 | to know where a run stands | answer from the reports you have. For a sprint, run `python3 ~/.bir/kit/scripts/sprint.py show <sprint-id>`. With no shell, no sprint runs here: answer from the reports |
 
 The commands are:
 
-- `revise <story-id>`, `bir-prototype`, `bir-verify`, `bir-demo`;
+- `bir-prototype`, `bir-verify`, `bir-demo`;
 - `bir-implement`, `bir-review` and `bir-deploy`, for one phase alone.
 
 If the feature, the PRD or the story is missing, ask for it.
@@ -347,6 +348,29 @@ looks.
 
 **The user stops.** Follow *The user stops before the end*.
 Nothing is published, and the story keeps its status.
+
+## Revise a plan
+
+You revise one groomed story's plan, by its id.
+If the user has not said what to revise, ask.
+
+1. **The revision.** Dispatch the `analyst` for `revise <story-id>`, with the
+   defect in the user's words.
+2. **Its report.** Act on it:
+
+   | The `analyst` reports | Do |
+   |---|---|
+   | `GATE: question` | relay it; resume the same session with the answers |
+   | `OUTCOME: handoff` | the story needs a prototype: follow *The prototype of a story* |
+   | `OUTCOME: done`, `NEXT: plan unchanged` | stop, and report the defect: the user refused the change to the criteria |
+   | `OUTCOME: done` | go to step 3 |
+   | `OUTCOME: blocked` | report `NOTES`, and stop |
+
+3. **The end.** Report the revised plan, the story's status and what changed,
+   from the report. Report the analyst's `NEXT` as the next step.
+   Start `ship` only on the user's yes: it merges and deploys.
+
+A revision never counts as a review round, and the story keeps its status.
 
 ## Ship a story
 

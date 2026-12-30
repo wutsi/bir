@@ -253,8 +253,8 @@ def test_classes(tests: list[str]) -> list[str]:
     classes = []
     for test in tests:
         name = PurePosixPath(test).name
-        if name.endswith(".java"):
-            name = name[: -len(".java")]
+        if name.endswith((".java", ".kt")):
+            name = name.rsplit(".", 1)[0]
         if not name:
             raise VerifyError(f"empty test name from {test!r}")
         classes.append(name)

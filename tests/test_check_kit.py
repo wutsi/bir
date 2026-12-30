@@ -1260,7 +1260,7 @@ class CheckKitTest(unittest.TestCase):
     def test_changed_environment_prose_is_tight(self):
         for name, marker in (
             ("kit/LIFECYCLE.md", "**Evidence on request, with `bir-verify`:**"),
-            ("kit/agents/README.md", "The nine agent definitions"),
+            ("kit/agents/README.md", "The ten agent definitions"),
         ):
             with self.subTest(file=name):
                 path = BIR / name

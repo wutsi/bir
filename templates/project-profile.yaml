@@ -187,4 +187,5 @@ agent_models:
     reviewer: opus
     deployer: haiku
     tester: sonnet
+    presenter: sonnet
     investigator: opus

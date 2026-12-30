@@ -1,9 +1,9 @@
 # The agents
 
-The nine agent definitions that run the workflow are `bir`, `product`,
-`analyst`, `designer`, `developer`, `reviewer`, `deployer`, `tester` and
-`investigator`.
-`bir` is the main agent: the user starts it, and it dispatches the eight
+The ten agent definitions that run the workflow are `bir`, `product`,
+`analyst`, `designer`, `developer`, `reviewer`, `deployer`, `tester`,
+`presenter` and `investigator`.
+`bir` is the main agent: the user starts it, and it dispatches the nine
 others.
 The `tester` checks a deployed story from the plan's `## QA` entries, and the
 user checks what it leaves.
@@ -42,6 +42,7 @@ it mid-story. Installation (the plugin, the three repositories, the keys) is in
 | `reviewer` | the `bir-review` skill — it reads, runs the repository's checks and posts its review |
 | `deployer` | the `bir-deploy` skill — it merges, waits, restarts a failed run and reports |
 | `tester` | none — it reads the kit's `bir-verify` skill as a file, and needs `playwright-cli` to check a page |
+| `presenter` | none — it reads the kit's `bir-demo` skill as a file, and needs `playwright-cli` and `ffmpeg` |
 | `investigator` | the `bir-investigate` skill, `superpowers:systematic-debugging`; the `bir-retro` skill for a sprint's retro, read as a file; it needs `playwright-cli` to reproduce a bug on a page |
 
 ### The design skills

@@ -5,7 +5,7 @@ between harnesses is here, and the dispatcher tells each agent which harness and
 
 ## What the dispatcher passes
 
-The `bir` agent and the `bir-story`, `bir-ship`, `bir-prd`, `bir-investigate`, `bir-groom` and `bir-align` skills, which dispatch the analyst, developer, reviewer, deployer, tester, investigator and `product` agent, add two lines to the dispatch
+The `bir` agent and the `bir-story`, `bir-ship`, `bir-prd`, `bir-investigate`, `bir-groom` and `bir-align` skills, which dispatch the analyst, developer, reviewer, deployer, presenter, tester, investigator and `product` agent, add two lines to the dispatch
 prompt. For a prototype, the designer writes no commit or comment, so its
 dispatchers pass neither. For `align DESIGN.md`, they pass both:
 

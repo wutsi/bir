@@ -127,6 +127,16 @@ class VerifyTest(unittest.TestCase):
             self.invocations(),
         )
 
+    def test_fast_strips_the_kt_suffix(self):
+        result = self.run_verify(
+            "fast", "api", "--tests", "services/api/src/test/kotlin/com/acme/OrderServiceTest.kt",
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(
+            ["-B -ntp -o -Pfast -f services/api/pom.xml test -Dtest=OrderServiceTest -DfailIfNoTests=false"],
+            self.invocations(),
+        )
+
     def test_format_maps_to_spotless_apply(self):
         result = self.run_verify("format", "app")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)

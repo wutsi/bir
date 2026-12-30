@@ -557,6 +557,18 @@ class CheckKitTest(unittest.TestCase):
     def test_shipping_waits_for_the_users_yes(self):
         self.assertIn("Never start it without a yes: it merges and deploys.", self.flat("kit/agents/bir.md"))
 
+    def test_bir_revises_a_plan_on_request(self):
+        text = (BIR / "kit/agents/bir.md").read_text()
+        row = next(line for line in text.splitlines() if "do not handle it yet" in line)
+        self.assertNotIn("plan revised", row)
+        self.assertIn("| a story's plan revised | *Revise a plan* |", text)
+        section = self.agent_section("bir", "Revise a plan")
+        self.assertIn("Dispatch the `analyst` for `revise <story-id>`", section)
+        self.assertIn("`GATE: question`", section)
+        self.assertIn("`OUTCOME: handoff`", section)
+        self.assertIn("`NEXT: plan unchanged`", section)
+        self.assertIn("`OUTCOME: blocked`", section)
+
     def test_the_developer_finds_the_start_point_with_the_script(self):
         skill = (BIR / "kit/skills/bir-implement/SKILL.md").read_text()
         section = skill[skill.index("## The start point"):skill.index("## Where to start")]

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.32
 
 - **An environment declares the variables it requires, and doctor checks
   them.** Set `environment.<name>.requires.env` to names only, in upper case.

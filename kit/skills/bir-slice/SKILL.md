@@ -159,6 +159,11 @@ The number of modules is a hint, not a rule.
 - One persona outcome that spans four apps is still one slice.
 - A slice that would need two plans is two slices, with no exception.
 
+**Fold a serial follow-up.**
+If a slice only continues the flow of the slice it waits for, make one slice.
+Do this when the two fit one plan.
+Why: a serial edge leaves a lane waiting for work one plan can hold.
+
 **Vertical test:** at the end of the slice, a persona from §2 can see or do
 something they could not before.
 The product is coherent without the next slice.
@@ -173,15 +178,13 @@ The product is coherent without the next slice.
   surface.
 - The migration slice of *One exception* is exempt from this test.
 
-**Order:** only real dependencies order the slices.
-A slice comes after another when either holds:
+**Order:** only a dependency on merged work orders the slices.
+A slice comes after another when its work needs the other's merged work.
+Why: the later slice cannot build or verify without the earlier one.
 
-- its work needs the other's merged work;
-- it changes the same flow as an earlier one: the same steps, screen or rule,
-  where both would edit one piece of code.
-
-Why: if both run at once, the second slice's plan is written against code the
-first slice is about to change.
+A slice that only changes the same flow as another does not wait for it.
+At grooming, the analyst links a hard overlap between their plans
+(`~/.bir/kit/skills/bir-groom/SKILL.md`, *5. Close the loop*).
 
 Nothing else orders them.
 
@@ -292,7 +295,11 @@ Write in English. Write the UI copy examples in `product.ui_language`.
    on*.
 2. Show how many issues will be created.
 3. Say that the PRD index and §11 will be updated and published.
-4. Ask for approval. The `product` ends with `GATE: approval`.
+4. Name how many slices can start at once: those with no slice to wait for.
+   Compare that count with the profile's `sprint.lanes`.
+   When the count is 1 and the profile has more lanes, say the sprint will use
+   one lane.
+5. Ask for approval. The `product` ends with `GATE: approval`.
 
 Create nothing before the approval. When the split changes, update the table.
 

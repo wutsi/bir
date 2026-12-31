@@ -121,7 +121,7 @@ The checks:
 **`**PRD:** PRD-NNN`** is the header's first line, when the story has a PRD.
 Why: `bir-slice` finds a PRD's plans by it.
 
-Two more lines are read by the developer, or a sprint, before the story is
+The lines below are read by the developer, or a sprint, before the story is
 implemented.
 
 **`**Base:** <sha>`** is `git rev-parse origin/<repository.default_branch>` in
@@ -134,8 +134,7 @@ It asks for a revision when they moved.
 blocker, or reads `none`.
 
 - Find the blockers before writing the plan, with the two scans of *5. Close the
-  loop* (`SKILL.md`): the open prerequisites, and the groomed stories whose
-  plans change what yours changes.
+  loop* (`SKILL.md`): the open prerequisites, and the hard overlaps.
 - A blocker with no published plan yet is a `GATE: question`. Recommend grooming
   #<blocker> first.
 - Read each blocker's plan before writing yours.
@@ -144,6 +143,12 @@ blocker, or reads `none`.
 - Plan none of its steps again.
 - Where your step depends on a detail of its plan, say so in that step. A
   blocker that merges off its plan then shows up as drift.
+
+**`**Overlaps:** #<story> (<the shared path and what each plan changes>)`**
+names a soft overlap with a groomed story that is not yet merged.
+It is not a blocker: the two stories may run at once.
+The developer rebases on the other story when it merges first.
+Write one line per overlapping story, or omit the line when there is none.
 
 **An ordered identifier** the default branch may take first is never fixed in
 the plan: a migration version, a sequence or an enum number.

@@ -1306,6 +1306,13 @@ def start(args, folder: Path, profile: Profile, reader, now: float, deadlines: P
                "order": [], "stories": {}, "merges": [], "verifies": [], "failed": [], "gates": 0, "alarm": None, "alarms": 0},
               profile, reader, now, deadlines)
     run.build(facts, ids)
+    open_blockers = {item["number"]: {b["number"] for b in item["blocked_by"] if not b["closed"]} for item in facts}
+    order = run.state["order"]
+    startable = sum(1 for n in order if not (open_blockers.get(n, set()) & set(order)))
+    waiting = len(order) - startable
+    if waiting:
+        starting = min(startable, run.lanes)
+        run.infos.append(f"info lanes: {starting} of {run.lanes} lanes start now, {waiting} stories wait on a blocker")
     run.dog.append(["reset"])
     run.begin()
     return run

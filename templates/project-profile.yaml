@@ -68,9 +68,6 @@ deployment:
   conflict_passes: 2
   # Reruns the deployer may start for a failed deployment run before it rolls back (default 2; 0: roll back on the first failure).
   restarts: 2
-  # Command that restores the previous release when a run stays red after its restarts (optional).
-  # The deployer reverts the merged pull request even when this is unset.
-  # rollback: "<command>"
 
 branch:
   pattern: "<type>/<story-id>-<scope>-<topic>"
@@ -97,6 +94,7 @@ components:
     path: "."
     kind: service
     title_prefix: app
+    # rollback: "<command that restores this component's previous release>"
 
 locks: {}   # replace {} with one entry per lock
   # A resource two verifications cannot use at once; a sprint runs one story per lock, e.g.

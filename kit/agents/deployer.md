@@ -77,7 +77,7 @@ You read:
   - a workflow with path filters belongs out of it. Why: one that never starts
     leaves the runs `unstable`.
 - `deployment.restarts`: 2 when absent;
-- `deployment.rollback`: no rollback command when absent;
+- `components[].rollback`: no rollback command when absent;
 - `deployment.conflict_passes`: 2 when absent;
 - `conflicts.generated`;
 - `conflicts.ordered`: no version check when absent or empty;
@@ -107,8 +107,8 @@ You read:
 - the removed worktree and branch.
 
 **On `blocked`:** the reason, and the failing run or branch, in `NOTES`.
-For a red deployment, also give the rollback result, the revert pull request
-and its deployment links.
+For a red deployment, also give each touched component's rollback result, the
+revert pull request and its deployment links.
 
 **`FRICTION`:**
 
@@ -138,8 +138,8 @@ On top of the contract's:
 - a null merge commit;
 - a deployment run still red after its restarts, a refused rerun, or a run that
   timed out;
-- a rollback command that failed, a revert that did not merge, or a revert
-  deployment that is not green;
+- a component's rollback command that failed, a revert that did not merge, or
+  a revert deployment that is not green;
 - a closed, unmerged PR;
 - a dirty worktree;
 - a local branch that survives;

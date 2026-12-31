@@ -347,7 +347,7 @@ def _profile_keys(root: Path) -> set[str]:
 # documents: one the profile does not name is skipped (references/README.md).
 OPTIONAL_ROOTS: set[str] = set()
 OPTIONAL_KEYS = {
-    "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts", "deployment.rollback",
+    "tracker.issue_labels.bug", "review.rounds", "deployment.conflict_passes", "deployment.restarts", "components[].rollback",
     "sprint.lanes", "sprint.watchdog", "sprint.gate_timeout",
     # Optional in the schema: a schema-valid profile may omit every one of them.
     "tracker.story_title", "tracker.story_title.separator", "deployment.workflows", "conflicts.generated", "conflicts.ordered",

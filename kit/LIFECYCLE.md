@@ -236,9 +236,9 @@ back to review.
 2. If the merge conflicts, it resolves a mechanical conflict and sends the pull request back to review; it leaves a
 real conflict to the developer. A file whose version another story took (`conflicts.ordered`) goes to the developer too.
 3. It waits for the deployment workflows, restarting a failed run up to `deployment.restarts` times (2 by default).
-4. When a run stays red after its restarts, it runs the profile's `deployment.rollback` command when one is set,
-reverts the merged pull request with `gh pr revert`, merges that revert, waits for its deployment, and stops for
-`bir-investigate` to file the bug.
+4. When a run stays red after its restarts, it runs the `components[].rollback` command of each touched component that
+sets one, reverts the merged pull request with `gh pr revert`, merges that revert, waits for its deployment, and stops
+for `bir-investigate` to file the bug.
 5. Otherwise it closes the story, ticks its `(covered by tests)` QA items (their tests passed before the merge) and
 moves it to testing.
 

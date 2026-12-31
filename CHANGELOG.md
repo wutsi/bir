@@ -8,6 +8,14 @@
   - A missing or contradicted term is a `GATE: question` at grooming, before the plan and Ready.
   - `GLOSSARY.md` still changes only in an alignment (`bir-align`).
 
+- **Stories share files without waiting for one another unless the change
+  overlaps.** `bir-slice` orders slices only when one needs another's merged
+  work, and folds a small serial follow-up into its blocker.
+  `bir-groom` links a `blockedBy` only for a hard overlap: a needed type,
+  signature, endpoint, file or the same lines.
+  A soft overlap becomes `**Overlaps:**` in the plan, not a blocker.
+  The slice gate and `sprint.py start` report how many lanes can start now.
+
 - **Ordered file versions compare across folders within one entry.**
   The files one `conflicts.ordered` entry's `paths` match share one
   sequence, as a Flyway version space does.

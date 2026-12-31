@@ -341,15 +341,20 @@ This step only adds the links they found.
    on:
    `gh issue edit <id> --add-blocked-by <blocker>`. An open blocker does not
    keep the story out of Ready.
-2. **Overlaps.** Link, the same way, every story already groomed and not yet
-   merged whose plan changes a path, a flow or a signature this plan changes.
-   Side by side, one of them would merge under the other's plan.
+2. **Hard overlaps.** Link, the same way, a groomed story that is not yet
+   merged when either holds:
+   - its plan adds, changes or removes a type, a signature, an endpoint or a
+     file this plan needs;
+   - both plans rewrite the same lines, screen or rule.
+   A story whose plan only touches a separate part of a shared file does not
+   wait: record it as `**Overlaps:**` in the plan (`plan.md`).
    - The candidates are the stories in `tracker.statuses.ready`,
      `tracker.statuses.in_progress` or `tracker.statuses.review` on the board
      snapshot.
    - Read each candidate's plan where its `**Plan:**` line points (*Where a plan
      lives*).
-   - Compare the paths in its *File Structure* with yours.
+   - Compare the *Change* column of its *File Structure* with yours.
+   - Ignore a path under `docs/`, a `README.md` and a prototype file.
    - The story groomed first is the blocker.
    - Never link a story that this story already blocks, directly or
      transitively: that is a cycle.

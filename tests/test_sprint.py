@@ -231,6 +231,16 @@ class QueueTest(SprintCase):
         self.begin()
         self.assertEqual([6, 5, 1], self.order())
 
+    def test_a_chain_reports_the_lanes_it_can_use(self):
+        self.board.add(3).add(2, blocked_by=[3]).add(1, blocked_by=[2])
+        out = self.cmd("start")
+        self.has("info lanes: 1 of 2 lanes start now, 2 stories wait on a blocker", out)
+
+    def test_a_queue_with_no_waiter_reports_no_lane_info(self):
+        self.board.add(1).add(2)
+        out = self.cmd("start")
+        self.lacks("info lanes:", out)
+
     def test_explicit_ids_give_the_order_and_never_bypass_a_blocker(self):
         self.board.add(1, blocked_by=[3]).add(2).add(3).add(4)
         self.begin(1, 3, 2)

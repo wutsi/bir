@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.35
 
 - **Deployment rollback is per component.** The rollback command moves from
   `deployment.rollback` to `components[].rollback`. The deployer runs it for

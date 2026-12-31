@@ -77,6 +77,9 @@ The `Events:` line of the `drift <id>` prompt gives the log's path.
 Outside a sprint, nothing shows the blocker merged on its plan, so its commits
 are unexplained.
 
+A commit from a story the plan's `**Overlaps:**` lines name is never expected.
+Why: the plan did not build on its code; the analyst re-plans against it.
+
 **Every commit expected.** Ask for no revision. Carry on.
 
 - The plan's base and its `**Builds on:**` lines stay as they are.

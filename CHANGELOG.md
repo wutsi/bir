@@ -14,6 +14,7 @@
   `bir-groom` links a `blockedBy` only for a hard overlap: a needed type,
   signature, endpoint, file or the same lines.
   A soft overlap becomes `**Overlaps:**` in the plan, not a blocker.
+  Revisions, drift checks and conflict handoffs read it.
   The slice gate and `sprint.py start` report how many lanes can start now.
 
 - **Ordered file versions compare across folders within one entry.**

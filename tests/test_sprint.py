@@ -241,6 +241,11 @@ class QueueTest(SprintCase):
         out = self.cmd("start")
         self.lacks("info lanes:", out)
 
+    def test_one_waiter_reads_as_one_story(self):
+        self.board.add(2).add(1, blocked_by=[2])
+        out = self.cmd("start")
+        self.has("info lanes: 1 of 2 lanes start now, 1 story waits on a blocker", out)
+
     def test_explicit_ids_give_the_order_and_never_bypass_a_blocker(self):
         self.board.add(1, blocked_by=[3]).add(2).add(3).add(4)
         self.begin(1, 3, 2)

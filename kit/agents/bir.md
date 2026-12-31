@@ -231,7 +231,7 @@ If it is not, *Create a PRD* comes first.
    | The `product` reports | Do |
    |---|---|
    | `GATE: question` | relay it; resume the same session with the answers |
-   | `GATE: approval` | show the epic's title, the whole table and the number of issues; ask the user to approve; resume the same session with the answer |
+   | `GATE: approval` | show the epic's title, the whole table, the number of issues and the number of slices that can start at once; ask the user to approve; resume the same session with the answer |
    | `OUTCOME: done` | go to step 3 |
    | `OUTCOME: blocked` | report `NOTES`, and stop |
 

@@ -144,7 +144,7 @@ blocker, or reads `none`.
 - Where your step depends on a detail of its plan, say so in that step. A
   blocker that merges off its plan then shows up as drift.
 
-**`**Overlaps:** #<story> (<the shared path and what each plan changes>)`**
+**`**Overlaps:** #<story> (<its plan, relative link>; <the shared path and what each plan changes>)`**
 names a soft overlap with a groomed story that is not yet merged.
 It is not a blocker: the two stories may run at once.
 The developer rebases on the other story when it merges first.

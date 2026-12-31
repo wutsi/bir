@@ -16,6 +16,8 @@ The story stays in `tracker.statuses.review`.
    `git merge --no-commit origin/<repository.default_branch>`.
 2. Resolve every conflict under *2. Implement*'s rules.
    - The plan is the authority for what each side meant.
+   - For a soft overlap, read the plan's `**Overlaps:**` lines and the other
+     story's plan.
    - A semantic choice the plan does not settle is your judgment. Record it in
      the merge commit's body.
    - When that choice is an open question, record it as

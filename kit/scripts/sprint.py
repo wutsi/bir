@@ -1312,7 +1312,8 @@ def start(args, folder: Path, profile: Profile, reader, now: float, deadlines: P
     waiting = len(order) - startable
     if waiting:
         starting = min(startable, run.lanes)
-        run.infos.append(f"info lanes: {starting} of {run.lanes} lanes start now, {waiting} stories wait on a blocker")
+        noun = "story waits" if waiting == 1 else "stories wait"
+        run.infos.append(f"info lanes: {starting} of {run.lanes} lanes start now, {waiting} {noun} on a blocker")
     run.dog.append(["reset"])
     run.begin()
     return run

@@ -258,7 +258,7 @@ components:
 | --- | --- | --- | --- | --- |
 | `conflicts` | object | no | — | Merge conflicts the deployer may resolve itself, and the versions it checks before a merge. |
 | `conflicts.generated` | list of paths or globs | no | `[]` | Files CI regenerates on the default branch (a lock file, generated clients). In a conflict, the deployer takes the default branch's copy. |
-| `conflicts.ordered` | list | no | `[]` | Files whose name carries a version two branches must not both take, such as database migrations. Git sees no conflict there, so the deployer checks them before the merge and the developer renumbers its own file. Each folder is its own sequence. |
+| `conflicts.ordered` | list | no | `[]` | Files whose name carries a version two branches must not both take, such as database migrations. Git sees no conflict there, so the deployer checks them before the merge and the developer renumbers its own file. A folder is not necessarily one sequence: the files one entry's `paths` match share one sequence, across folders. Use a separate entry for each separate sequence. |
 | `conflicts.ordered[].paths` | list of globs | yes | — | The files, from the repository's root, e.g. `["**/db/migration/V*__*.sql"]`. |
 | `conflicts.ordered[].version` | regular expression | yes | — | Searched in the file's name; its first group is the version, e.g. `'^V([0-9._]+)__'`. |
 | `conflicts.ordered[].increasing` | boolean | no | `true` | `false`: a version below the default branch's latest is allowed; only a taken one is not. |

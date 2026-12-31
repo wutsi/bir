@@ -12,7 +12,7 @@ conflict, and the tool that applies the files then refuses them. Run it once per
 - `--version` is searched in the file's name, and its first group is the version: numbers joined by `.`, `_` or `-`.
   They compare as numbers, and trailing zeros do not count: `042` is `42`, and `1.0` is `1`.
 - A file whose name does not match `--version` has no version, and is skipped.
-- Each folder is its own sequence.
+- Every file one entry's paths match shares one sequence, across folders. Run it once per entry for a separate sequence.
 - Files the branch adds together may share a version (an `up` and a `down` script).
 
 The last line of stdout is the verdict, and the exit code matches it:
@@ -101,9 +101,8 @@ def check(args) -> int:
         version = versions[path]
         if version is None:
             continue
-        folder = posixpath.dirname(path)
         base = [(versions[other], other) for other in existing
-                if other != path and versions[other] is not None and posixpath.dirname(other) == folder]
+                if other != path and versions[other] is not None]
         taken = [other for number, other in base if number == version]
         if taken:
             found.append(f"taken {path} by {taken[0]}")

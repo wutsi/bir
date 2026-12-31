@@ -94,10 +94,29 @@ class OrderedFilesTest(unittest.TestCase):
         self.commit("story", f"{DIR}/V42__b.sql")
         self.assertEqual(self.check("--any-order")[0], 1)
 
-    def test_each_folder_is_its_own_sequence(self):
+    def test_folders_of_one_entry_are_one_sequence(self):
         self.commit("main", "billing/db/migration/V42__a.sql")
         self.commit("story", f"{DIR}/V42__b.sql")
-        self.assertEqual(self.check()[0], 0)
+        code, lines, err = self.check()
+        self.assertEqual(code, 1, err)
+        self.assertEqual(lines, [f"taken {DIR}/V42__b.sql by billing/db/migration/V42__a.sql", "collision"])
+
+    def test_one_entry_spans_folders_of_a_version_space(self):
+        migration = "modules/server/src/main/resources/db/migration"
+        self.commit("main", f"{migration}/test/V65_0__qa.sql")
+        self.commit("story", f"{migration}/common/V65_0__earned.sql")
+        code, lines, err = self.check(paths=(f"{migration}/**/V*__*.sql",))
+        self.assertEqual(code, 1, err)
+        self.assertEqual(lines, [
+            f"taken {migration}/common/V65_0__earned.sql by {migration}/test/V65_0__qa.sql",
+            "collision",
+        ])
+
+    def test_a_separate_entry_is_its_own_sequence(self):
+        self.commit("main", "billing/db/migration/V42__a.sql")
+        self.commit("story", f"{DIR}/V42__b.sql")
+        code, lines, err = self.check(paths=(f"{DIR}/V*__*.sql",))
+        self.assertEqual((code, lines), (0, ["clear"]), err)
 
     def test_a_pair_sharing_one_version_is_not_a_collision(self):
         self.commit("story", "migrations/000042_b.up.sql", "migrations/000042_b.down.sql")

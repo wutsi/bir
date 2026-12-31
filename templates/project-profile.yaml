@@ -106,7 +106,8 @@ conflicts:
   # Files whose name carries a version two branches must not both take, such as database migrations. Git merges
   # `V42__a.sql` and `V42__b.sql` without a conflict. The deployer hands such a pull request back, and the developer
   # renumbers its own file. `version`: a regular expression, its first group is the version. `increasing: false`
-  # allows a version below the default branch's latest. Each folder is its own sequence. e.g.
+  # allows a version below the default branch's latest. One folder is not necessarily one sequence: the files one
+  # entry's `paths` match share one sequence, across folders. Use a separate entry for each separate sequence. e.g.
   # ordered:
   #   - paths: ["**/db/migration/V*__*.sql"]
   #     version: '^V([0-9._]+)__'

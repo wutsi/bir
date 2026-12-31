@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Ordered file versions compare across folders within one entry.**
+  The files one `conflicts.ordered` entry's `paths` match share one
+  sequence, as a Flyway version space does.
+  A folder is not necessarily one sequence.
+  A profile that relied on each folder being its own sequence lists one
+  entry per folder.
+
 ## v0.4.32
 
 - **An environment declares the variables it requires, and doctor checks

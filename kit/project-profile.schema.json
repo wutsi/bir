@@ -332,7 +332,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "Globs from the repository's root. Each folder is its own sequence."
+                "description": "Globs from the repository's root. All files one entry matches share one sequence, across folders."
               },
               "version": {
                 "type": "string",

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.33
 
 - **Glossary terms settle at the PRD and at grooming, before the review.**
   - The `product` lists every user-facing label the PRD's §6 shows in §10, and settles them at the PRD gate.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.34
 
 - **A failed deployment rolls back and reverts the merge.** After
   `deployment.restarts` reruns leave a run red, the deployer runs

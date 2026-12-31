@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Deployment rollback is per component.** The rollback command moves from
+  `deployment.rollback` to `components[].rollback`. The deployer runs it for
+  each component the story touches and each component that depends on one.
+
 ## v0.4.34
 
 - **A failed deployment rolls back and reverts the merge.** After

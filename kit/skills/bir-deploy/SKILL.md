@@ -180,10 +180,14 @@ So the approval stays exact.
    Post the pull request comment of step 3 before you report, even when a
    later step stopped.
 
-   1. **Roll back.** When the profile sets `deployment.rollback`, run its
-      command in the repository clone.
-      Record its exit status and last lines, or `no rollback command`.
-      A failed command does not stop the revert.
+   1. **Roll back.** Read the story's plan if you have not read it in this
+      session (`1. Gate` step 2).
+      Map its *File Structure* paths to components as `~/.bir/kit/PROFILE.md`
+      says, with the components that depend on them.
+      For each of those components, in profile order, when it sets
+      `components[].rollback`, run the command in the repository clone.
+      Record each exit status and its last lines, or `no rollback command`.
+      A failed command does not stop the others, or the revert.
    2. **Revert.** Open the revert pull request at once:
 
       ```bash

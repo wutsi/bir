@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Glossary terms settle at the PRD and at grooming, before the review.**
+  - The `product` lists every user-facing label the PRD's §6 shows in §10, and settles them at the PRD gate.
+  - The analyst checks the story's criteria and the user-facing copy of its approved prototype against the glossary and §10.
+  - A missing or contradicted term is a `GATE: question` at grooming, before the plan and Ready.
+  - `GLOSSARY.md` still changes only in an alignment (`bir-align`).
+
 - **Ordered file versions compare across folders within one entry.**
   The files one `conflicts.ordered` entry's `paths` match share one
   sequence, as a Flyway version space does.

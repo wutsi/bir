@@ -155,6 +155,16 @@ A term that is missing, wrong or contradicted is proposed to the user first:
 - the analyst, the designer and the developer raise it as a `GATE: question`;
 - the reviewer raises it as a finding.
 
+Settle the terms in the phase that introduces them:
+
+- At the PRD, list every new or changed term, and every user-facing label the
+  PRD's §6 shows, in §10, and settle them with the user at the PRD gate.
+- At grooming, check the story's criteria and the user-facing copy of its
+  approved prototype against the glossary and the PRD's §10. Settle every
+  missing or contradicted term as a `GATE: question` before the plan and Ready.
+- Settling a term is the user approving its entry. The file still changes only
+  in an alignment.
+
 The analyst lists the settled terms in the story's `## Glossary` section, and
 logs each term of the story that the glossary lacks.
 Until the glossary has a term, every agent spells it as the story's `## Glossary`

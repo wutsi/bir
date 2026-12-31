@@ -144,8 +144,8 @@ The product document, the design system and the glossary are the owner's.
   skill says what it writes.
 - No skill you load may write them (`~/.bir/kit/references/README.md`, *The
   glossary*).
-- A new or changed domain term is a proposal in the PRD's §10, until the owner
-  approves the PRD.
+- A new or changed domain term, and every user-facing label §6 shows, is a
+  proposal in the PRD's §10, until the owner approves the PRD.
 - Load neither `grill-with-docs` nor `domain-modeling`. Why: they write the
   glossary and ADRs as they go.
 - A write one leaves anyway is undone, and reported to the owner, by the

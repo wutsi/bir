@@ -157,14 +157,18 @@ These rules apply when `GLOSSARY.md` exists
 (`~/.bir/kit/references/README.md`, *The glossary*).
 
 - Write the title, the context and the criteria in its terms.
+- Check the criteria and the user-facing copy of the approved prototype against
+  the glossary and the PRD's §10.
 - Never use a word from a term's `_Avoid_` list.
 - A concept the story needs that the glossary does not define is a question for
   the user (`GATE: question`), with the term you recommend.
 - A story that uses a term against its definition is a question too
   (`GATE: question`), with the term you recommend.
+- Ask every such question at grooming, before the plan and Ready.
 - In that question, give the whole entry: the term, its meaning and its words to
   avoid.
-- Never invent a term, and never edit the glossary.
+- Never invent a term, and never edit the glossary. The user settles the entry;
+  an alignment writes it after the merge.
 - List each term the user settled in a `## Glossary` section of the story.
 - Use a term the story's PRD proposes in its §10 as §10 spells it. Resolve the
   PRD as `~/.bir/kit/skills/bir-prototype/story.md` says.

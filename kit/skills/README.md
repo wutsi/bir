@@ -89,6 +89,8 @@ What each one does:
   - It changes no file.
 - **`bir-deploy`**
   - The `deployer` merges an approved head and waits for its deployment.
+  - On a red deployment it rolls back, reverts the merge and asks for an
+    investigation.
   - It closes the story and moves it to testing.
 - **`bir-retro`**
   - It counts where the time went from the events log (`sprint-retro.py`).

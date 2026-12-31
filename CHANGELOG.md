@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **A failed deployment rolls back and reverts the merge.** After
+  `deployment.restarts` reruns leave a run red, the deployer runs
+  `deployment.rollback` when set, opens and merges a revert pull request, waits
+  for its deployment, and reports `bir-investigate` for the failure.
+
 ## v0.4.33
 
 - **Glossary terms settle at the PRD and at grooming, before the review.**

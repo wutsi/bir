@@ -5,7 +5,8 @@ description: Use when the user says `bir-review <pr-number>` — review the pull
 
 # Review
 
-The author fixes the findings, and the deployer merges only an approved head.
+The author fixes the findings, and the deployer merges only an approved head,
+except a failed deployment's revert pull request.
 
 ## Entry: `bir-review <pr-number>`
 

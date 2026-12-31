@@ -170,7 +170,11 @@
           "type": "integer",
           "minimum": 0,
           "default": 2,
-          "description": "Reruns the deployer may start for a failed deployment run before blocking."
+          "description": "Reruns the deployer may start for a failed deployment run before it rolls back."
+        },
+        "rollback": {
+          "type": "string",
+          "description": "A shell command, run in the repository clone, that restores the previous release when a deployment run stays red after its restarts. Unset: the deployer still reverts the merged pull request."
         }
       }
     },

@@ -110,7 +110,8 @@ What the deployer waits for after a merge.
 | `deployment` | object | no | — | The deployment. |
 | `deployment.workflows` | list of paths | no | `[]` | The workflow files to wait for, e.g. `.github/workflows/deploy.yml`. Empty: every run the merge commit starts. |
 | `deployment.conflict_passes` | integer ≥ 0 | no | `2` | Mechanical conflict resolutions (`conflicts.generated`) the deployer may make on one pull request before handing the conflict to its author. `0`: every conflict goes to the author. |
-| `deployment.restarts` | integer ≥ 0 | no | `2` | Reruns the deployer may start for a failed deployment run before it stops and reports. `0`: stop on the first failure. |
+| `deployment.restarts` | integer ≥ 0 | no | `2` | Reruns the deployer may start for a failed deployment run before it rolls back and reports. `0`: roll back on the first failure. |
+| `deployment.rollback` | string | no | — | A shell command, run in the repository clone, that restores the previous release when a deployment run stays red after its restarts. Unset: the deployer still reverts the merged pull request. A non-zero exit is recorded and does not stop the revert. |
 
 ## `branch`
 

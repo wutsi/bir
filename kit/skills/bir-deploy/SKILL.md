@@ -1,6 +1,6 @@
 ---
 name: bir-deploy
-description: Use when the user says `bir-deploy <pr-number>` — merge the approved pull request of one bir story, wait for its deployment, then close the story and move it to testing. Never merges a head no review approved (`bir-review`), and verifies nothing (`bir-ship`).
+description: Use when the user says `bir-deploy <pr-number>` — merge the approved pull request of one bir story, wait for its deployment, then close the story and move it to testing. A failed deployment rolls back and reverts the merge. Never merges a head no review approved (`bir-review`), except that revert, and verifies nothing (`bir-ship`).
 ---
 
 # Deploy
@@ -33,6 +33,7 @@ Work from the branch's worktree when one exists (`git worktree list`).
 | Story status | PR | Start at |
 |---|---|---|
 | `tracker.statuses.review` | open | 1. Gate |
+| `tracker.statuses.deploying` | merged, with the deployer's `Rollback:` comment | Stop: report the failed deployment, the rollback and the revert; never run them twice |
 | `tracker.statuses.review` or `tracker.statuses.deploying` | merged | 3. Deploy, with its merge commit: a resume |
 | `tracker.statuses.deploying` | open | Stop: the status and the merge disagree |
 | `tracker.statuses.in_testing` or `tracker.statuses.done` | any | Shipped: when its worktree or local branch is left, read the branch (`head.ref`) and run 4.4; then report `done` |
@@ -166,18 +167,64 @@ So the approval stays exact.
    |---|---|
    | `green <links>` | → 4. Close |
    | `none` | → 4. Close, with "No deployment run started": the merge started no workflow |
-   | `red <url> <conclusion> attempt=<n> restarts=<k>` | blocked: *A red run*, below |
+   | `red <url> <conclusion> attempt=<n> restarts=<k>` | → *A red run: roll back and revert*, below |
    | `unstable` | blocked: the set of runs never settled, or a workflow in `deployment.workflows` never started (it must run on every merge) |
    | `red <url> timeout …` | blocked: the run did not finish in time (a deployment waiting for a manual approval, say); the story stays in `tracker.statuses.deploying`, and `merge <pr-number>` resumes here once it has |
    | `blocked comment-failed <url>` | blocked: the restart comment could not be posted |
    | any other last line, or a crash | blocked, with the script's output in `NOTES` |
 
-   **A red run.**
-   - The story stays in `tracker.statuses.deploying`, and the issue open.
-   - Running `merge <pr-number>` again resumes here.
-   - The failing log may point at the merged code rather than the environment.
-     Then say so in `NOTES`: a rerun will not help. The fix is a new story or a
-     revert PR, which the user decides on.
+   **A red run: roll back and revert.**
+   The deployment run is still red after its restarts.
+   The story stays in `tracker.statuses.deploying`, and the issue open.
+   Do these steps in order, then report `OUTCOME: blocked`.
+   Post the pull request comment of step 3 before you report, even when a
+   later step stopped.
+
+   1. **Roll back.** When the profile sets `deployment.rollback`, run its
+      command in the repository clone.
+      Record its exit status and last lines, or `no rollback command`.
+      A failed command does not stop the revert.
+   2. **Revert.** Open the revert pull request at once:
+
+      ```bash
+      gh pr revert <pr> --title "Revert #<pr>" \
+        --body $'Reverts #<pr> after its deployment failed: <failed run URL>\n\n<attribution footer>'
+      ```
+
+      - It prints the revert pull request's URL. Read its number from the URL.
+      - Keep `Refs #<story-id>` out of its body: it must not match the story's
+        pull requests.
+      - Wait for its checks as in 1. Gate step 6. A red check stops the revert:
+        leave the revert pull request open and report it.
+      - Read its head, then merge it without a review. It is the exact inverse
+        of the approved merge, and the user's standing instruction for a
+        failed deployment:
+
+        ```bash
+        gh api repos/<owner>/<repo>/pulls/<revert-pr> --jq .head.sha
+        gh pr merge <revert-pr> --<merge_method> --match-head-commit <revert-head-sha>
+        ```
+
+      - A failed `gh pr revert`, a refused merge, or a null merge commit stops
+        the revert: report what it left, and never write a manual revert.
+      - Read the revert's merge commit, then wait for its deployment:
+
+        ```bash
+        gh api repos/<owner>/<repo>/pulls/<revert-pr> --jq .merge_commit_sha
+        python3 ~/.bir/kit/scripts/deploy-runs.py watch --sha <revert-merge-sha> \
+          --pr <revert-pr> --workflows "<deployment.workflows, comma-separated>" \
+          --restarts 0 --footer "<attribution footer>"
+        ```
+
+        Record its links. A revert deployment that is not green stops the
+        report; never roll back or revert a second time.
+   3. **Comment and report.** Comment on the pull request and the story with
+      the failed run, the rollback result and the revert links.
+      Start the pull request comment with `Rollback:`.
+      Report `OUTCOME: blocked`, `STATUS: <tracker.statuses.deploying>`,
+      `APPROVAL: yes`, `NEXT: bir-investigate <the failure>`, and the links in
+      `NOTES`. A revert that did not merge reports `NEXT: -` and its open pull
+      request in `NOTES`.
 
 ## 4. Close
 

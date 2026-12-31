@@ -199,7 +199,9 @@ local branch.
   the QA instead (*Your QA*).
 - A deployment still red after its restarts leaves the story in
   `tracker.statuses.deploying` and the issue open.
-  Report the failing run and every attempt.
+  The deployer rolls it back and reverts the merge, then reports the failed
+  run, every attempt and the revert.
+  `bir-investigate <the failure>` files the bug.
 - If the deployer could not delete a branch, report a block with the branch
   name. Never report it as done.
 

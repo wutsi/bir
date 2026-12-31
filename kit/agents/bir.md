@@ -444,7 +444,9 @@ Grooming, planning and prototyping are not blocked by this check.
      comment, or why it was not verified;
    - what is left for the user: the unticked QA items and the `**QA:**` link;
    - where the story is deployed, from the profile's `environment.test.urls`;
-   - on a `FAIL`, `bir-investigate <the failure>`, which files the bug.
+   - on a `FAIL`, `bir-investigate <the failure>`, which files the bug;
+   - on a failed deployment, the deployer's rollback and revert links, and
+     `bir-investigate <the failure>`, which files the bug.
 
    When the `tester`'s `NOTES` say `feature complete: PRD-NNN`, ask the user
    whether to record a demo now (`demo PRD-NNN`). On a yes, follow *Demo a

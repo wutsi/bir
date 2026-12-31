@@ -73,7 +73,8 @@ Together they are the skill's frontier.
 - Ask the whole frontier in numbered rounds, each with your recommended answer.
 - Settle §2, §5–§8 and §10 slot by slot.
 - Record every settled decision in §9, with the user's reason.
-- Record domain terms in §10.
+- Record every new or changed domain term, and every user-facing label §6
+  shows, in §10.
 
 Never load `grill-with-docs` or `domain-modeling`.
 Why: both write the glossary and ADRs as the interview goes.
@@ -89,9 +90,10 @@ Hold the language to the glossary yourself, read-only:
 - **Probe with scenarios.** Settle where one concept ends and the next begins
   with a concrete edge case, not a definition.
 - **Propose first.** Put every new or changed term in §10, as a proposed
-  glossary change, for the user to approve with the PRD. If the feature
-  contradicts a definition, put it to the user, like a contradiction of the
-  product document.
+  glossary change, for the user to approve with the PRD. Include every
+  user-facing label §6 quotes or names, and the label in `product.ui_language`
+  when that language is not English. If the feature contradicts a definition,
+  put it to the user, like a contradiction of the product document.
 
 Write no ADR. Record a decision in §9.
 

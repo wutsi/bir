@@ -142,7 +142,8 @@ Keep the reporter's original text and the comments. Add:
   plan's QA scripts cite a criterion by that label.
 - **Dependencies, risks, assumptions, out of scope.** *Dependencies* names every
   story-level prerequisite: the stories whose merged work the plan builds on. §5
-  turns each open one into a `blockedBy` link.
+  turns each open prerequisite, and each hard overlap of plans, into a
+  `blockedBy` link.
 - **`UI: yes|no`:** whether the story changes user-facing UI. When the story has
   a PRD, the PRD decides:
 
@@ -331,9 +332,9 @@ Name the worktree in the report, so the resumed session reuses it.
 
 ## 5. Close the loop
 
-Before moving the story to Ready, record its story-level prerequisites as
-`blockedBy` links.
-Both scans below run before the plan is written (§3): each link is a
+Before moving the story to Ready, record the story-level blockers found below
+as `blockedBy` links.
+Both scans run before the plan is written (§3): each link is a
 `**Builds on:**` line of the plan (`plan.md`).
 This step only adds the links they found.
 
@@ -428,7 +429,9 @@ A groom is done when:
 - the plan is on the `bir` branch at `.bir/stories/<id>/plan.md`; verify it
   with
   `git fetch origin bir && git cat-file -e origin/bir:.bir/stories/<id>/plan.md`;
-- every open story-level prerequisite the plan names has a `blockedBy` link;
+- every open story-level prerequisite and hard overlap the plan names has a
+  `blockedBy` link;
+- every soft overlap the plan names has an `**Overlaps:**` line;
 - no parent or closed story is linked;
 - the grooming worktree and its branch `groom/<id>-<topic>` are removed (a gate
   or a handoff keeps them for the resume);

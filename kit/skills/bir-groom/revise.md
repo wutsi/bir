@@ -33,7 +33,7 @@ Read the story, its plan (the `**Plan:**` line) and the defect.
 plan's paths since its `**Base:**`.
 
 1. Read those commits.
-2. Read every plan the `**Builds on:**` lines name.
+2. Read every plan the `**Builds on:**` and `**Overlaps:**` lines name.
 3. Re-plan each step they invalidate against the default branch as it is now:
    its files, signatures, copy and tests, and the *File Structure*.
 4. The defect may name a blocker that merged off its plan, with its developer's
@@ -112,6 +112,8 @@ Then close the loop, as *5. Close the loop* does:
   title and type are unchanged.
 - Correct the `blockedBy` links to what the plan now requires. But never remove
   a link to an open bug: the user added it on a failed check.
+- Correct the `**Overlaps:**` lines to the soft overlaps the plan has now:
+  add a new overlap, and remove one the plan no longer shares.
 - Comment on the story: `Plan revised: <plan URL>`, and one line naming what
   changed.
 - Set no status, and do not run `gh-board.sh set-status`.

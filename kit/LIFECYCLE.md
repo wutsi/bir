@@ -60,7 +60,8 @@ All four live on the `bir` branch, at these paths ([`references/records.md`](ref
 In a plain session, `bir-slice PRD-<NNN>` does the same in that session.
 
 **The agent does:** Reads the PRD as a slicing brief and cuts it into vertical slices. Each slice delivers something a
-user can see and is small enough for one plan. It files an epic and its sub-issues in dependency order.
+user can see and is small enough for one plan. It files an epic and its sub-issues in dependency order. Only a slice that
+needs another's merged work waits for it; plans record other shared files as soft overlaps.
 
 **You get:**
 

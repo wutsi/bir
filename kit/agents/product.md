@@ -238,7 +238,7 @@ Do not reimplement it, or shortcut a decision.
 | the PRD is approved, `UI: yes` | `OUTCOME: handoff`, `PRD: <absolute path>`, `WORKTREE: <path>`, `APPROVAL: yes`, `NEXT: build the prototype` |
 | the PRD is published | `OUTCOME: done`, `PRD: <path>`, `PROTOTYPE: <path>\|-`, `APPROVAL: yes`, `NEXT: bir-slice PRD-NNN`, and in `NOTES` the PRD's five-line summary |
 | the PRD is ready to approve | `OUTCOME: gate`, `GATE: approval`, `PRD: <path>`, `WORKTREE: <path>`, and in `NOTES` the path, a five-line summary and every glossary entry §10 adds or changes, in full |
-| the split is ready to approve | `OUTCOME: gate`, `GATE: approval`, `PRD: <path>`, `WORKTREE: <path>`, and in `NOTES` the epic's title, the skill's table and the number of issues |
+| the split is ready to approve | `OUTCOME: gate`, `GATE: approval`, `PRD: <path>`, `WORKTREE: <path>`, and in `NOTES` the epic's title, the skill's table, the number of issues and the number of slices that can start at once |
 | the stories are filed | `OUTCOME: done`, `PRD: <path>`, `STATUS: <tracker.statuses.backlog>`, `APPROVAL: yes`, `NEXT: bir-groom <first story-id>`, and in `NOTES` the epic and the table with the issue numbers |
 | you need an answer | `OUTCOME: gate`, `GATE: question`, the questions in `NOTES`, and the worktree path as `WORKTREE` |
 

@@ -152,7 +152,7 @@ Only read, and read each thing once (GHB-1, GHB-2: REST, no polling).
 | a plan gate, a revision | the plan where the story's `**Plan:**` line points (`records.md`, *Reading*) and its history (`git log origin/bir -- <plan path>`): the defect, and what the revision changed |
 | a handoff | the deployer's comment on the pull request: the conflict, and which merge before it caused it |
 | a drop, a block | its `reason` and `unblock` in the log and the run file |
-| a wait | the lock or blocker, which story held it and for how long; whether the two stories' plans touch the same files |
+| a wait | the lock or blocker, which story held it and for how long; whether the two stories' plans have a hard overlap, or the link was over-declared |
 | a note | what it names — the file, the plan line, the CI run, the kit section — to check it holds |
 | a finding category | the findings of that category in each pull request's reviews: one cause behind them, or several |
 
